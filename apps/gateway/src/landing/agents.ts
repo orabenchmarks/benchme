@@ -6,7 +6,9 @@
  *
  * The lists follow ora's catalog of harnesses and models: a harness is here when a reader would know it by name and
  * the mark registry has a monochrome drawing for it under a confirmed licence (agent-marks.ts). A harness wears its
- * own mark, else its maker's, as it does in ora's own pages.
+ * own mark, else its maker's, as ora's own pages draw it (Codex the OpenAI knot, DeepAgents LangChain's mark, the
+ * Claude Agent SDK the Claude burst). Gemini CLI, which ora's catalog does not carry, wears Google's Gemini spark, the
+ * mark the registry gives a harness Google makes.
  */
 import { AGENT_MARKS, type AgentMark, type AgentMarkKey } from "./agent-marks.js";
 import { esc } from "./html.js";
@@ -21,8 +23,9 @@ export const AGENT_HARNESSES: readonly AgentItem[] = [
   { name: "Gemini CLI", mark: "google-gemini" },
   { name: "OpenClaw", mark: "openclaw" },
   { name: "Hermes", mark: "hermes-agent" },
-  { name: "opencode", mark: "opencode" },
+  { name: "Claude Agent SDK", mark: "claude" },
   { name: "Cursor Agent", mark: "cursor" },
+  { name: "opencode", mark: "opencode" },
   { name: "Aider", mark: "aider" },
   { name: "Continue", mark: "continue" },
   { name: "DeepAgents", mark: "langchain" },
@@ -43,16 +46,32 @@ export const AGENT_OPEN_FAMILIES: readonly string[] = ["Qwen", "Kimi", "GLM", "M
 /** Every name the strip shows: what a neutrality test looks for everywhere else. */
 export const AGENT_STRIP_NAMES: readonly string[] = [...AGENT_HARNESSES.map((a) => a.name), ...AGENT_MODEL_FAMILIES.map((a) => a.name), ...AGENT_OPEN_FAMILIES];
 
-/** How tall a mark is drawn, in px: one optical size for all of them. */
+/** How tall a mark is drawn, in px: one size for all of them. */
 const MARK_HEIGHT = 20;
+
+/**
+ * The marks that fill their whole box with ink and so look bigger than the rest at the same size, and how much of the
+ * box each is drawn in for all of them to look one size. The drawing is never changed: its box is widened around it.
+ */
+export const OPTICAL_SCALE: Readonly<Partial<Record<AgentMarkKey, number>>> = { opencode: 0.84, aider: 0.84, "hermes-agent": 0.94, cursor: 0.94 };
+
+/** Round to two decimals, as an attribute is written. */
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** A mark's box as it is drawn: its own, widened about its centre by its optical scale. */
+export function drawnBox(key: AgentMarkKey): [number, number, number, number] {
+  const [x = 0, y = 0, w = 1, h = 1] = AGENT_MARKS[key].viewBox.split(" ").map(Number);
+  const scale = OPTICAL_SCALE[key] ?? 1;
+  const [bw, bh] = [w / scale, h / scale];
+  return [r2(x - (bw - w) / 2), r2(y - (bh - h) / 2), r2(bw), r2(bh)];
+}
 
 /** A mark, inline: its paths in the colour of the text around it, for the eye alone (its name is beside it). */
 export function agentMark(key: AgentMarkKey): string {
   const mark: AgentMark = AGENT_MARKS[key];
-  const [, , w = 1, h = 1] = mark.viewBox.split(" ").map(Number);
-  const width = Math.round(((MARK_HEIGHT * w) / h) * 100) / 100;
+  const [x, y, w, h] = drawnBox(key);
   const paths = mark.paths.map((p) => `<path${p.evenodd ? ' fill-rule="evenodd" clip-rule="evenodd"' : ""} d="${p.d}"/>`).join("");
-  return `<svg class="agent-mark" viewBox="${mark.viewBox}" width="${width}" height="${MARK_HEIGHT}" fill="currentColor" aria-hidden="true" focusable="false">${paths}</svg>`;
+  return `<svg class="agent-mark" viewBox="${x} ${y} ${w} ${h}" width="${r2((MARK_HEIGHT * w) / h)}" height="${MARK_HEIGHT}" fill="currentColor" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
 const item = (a: AgentItem): string => `<li>${agentMark(a.mark)}${esc(a.name)}</li>`;
