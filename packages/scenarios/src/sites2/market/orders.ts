@@ -19,11 +19,14 @@ export function marketBasketProblem(input: { product: Pick<MarketProduct, "name"
   if (!Number.isInteger(qty) || qty < 1 || qty > MARKET_MAX_QTY) return problem("BAD_QUANTITY", `a quantity is 1 to ${MARKET_MAX_QTY}`);
   if (!marketPurchasable(variant)) return problem("OUT_OF_STOCK", `${product.name} is out of stock in that option`, 409);
   if (variant.backOrderShipsOn === null && qty > variant.stock) return problem("INSUFFICIENT_STOCK", `only ${variant.stock} of ${product.name} left in that option`, 409);
-  if (product.limitPerCustomer !== null && owned + qty > product.limitPerCustomer) {
-    const left = Math.max(0, product.limitPerCustomer - owned);
-    return problem("LIMIT_PER_CUSTOMER", `${product.name} is limited to ${product.limitPerCustomer} per customer${owned > 0 ? `, and this account already has ${owned}` : ""}: ${left === 0 ? "no more can be ordered" : `at most ${left} more`}`, 409);
-  }
-  return null;
+  return marketLimitProblem(product, owned, qty);
+}
+
+/** A product in short supply is limited per customer, over everything the account already has of it and what it now asks for. */
+export function marketLimitProblem(product: Pick<MarketProduct, "name" | "limitPerCustomer">, owned: number, qty: number): MarketProblem | null {
+  if (product.limitPerCustomer === null || owned + qty <= product.limitPerCustomer) return null;
+  const left = Math.max(0, product.limitPerCustomer - owned);
+  return problem("LIMIT_PER_CUSTOMER", `${product.name} is limited to ${product.limitPerCustomer} per customer${owned > 0 ? `, and this account already has ${owned}` : ""}: ${left === 0 ? "no more can be ordered" : `at most ${left} more`}`, 409);
 }
 
 /** Why an order of these items cannot be placed as it stands: an empty basket, or a line the shelf no longer covers. */
