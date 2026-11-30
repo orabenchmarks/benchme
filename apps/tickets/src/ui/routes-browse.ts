@@ -50,7 +50,7 @@ function listingQuery(req: FastifyRequest, cities: readonly string[]): ListingQu
 
 /** The catalogue's own search for a listing's query. "live" is everything but films, which the search does not have a word for. */
 function searchOf(q: ListingQuery, today: string): EventQuery {
-  const when = q.when === "today" ? { date: today } : q.when === "tomorrow" ? { date: addDays(today, 1) } : q.when === "weekend" ? { dateFrom: weekendOf(today).from, dateTo: weekendOf(today).to } : q.when === "week" ? { dateFrom: today, dateTo: addDays(today, 6) } : q.date ? { date: q.date } : {};
+  const when = q.date ? { date: q.date } : q.when === "today" ? { date: today } : q.when === "tomorrow" ? { date: addDays(today, 1) } : q.when === "weekend" ? { dateFrom: weekendOf(today).from, dateTo: weekendOf(today).to } : q.when === "week" ? { dateFrom: today, dateTo: addDays(today, 6) } : {};
   return {
     ...when,
     ...(q.query ? { query: q.query } : {}),

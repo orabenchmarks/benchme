@@ -28,6 +28,8 @@ Environment, the same as `cinema`'s:
 
 It needs no Redis, no volume and no outbound network. It sends mail from `tickets@orrowen.example`.
 
+The pages depend on `@benchme/site-ui` (in the app's `package.json`, the lock's `apps/tickets` entry and its `tsconfig.json` references) and serve `apps/tickets/public` (the stylesheets, the script, the display fonts and the venue photographs), which the image copies with the app as it does every site's: nothing is built for them.
+
 ## Lists to add `tickets` to
 
 | File | Where |

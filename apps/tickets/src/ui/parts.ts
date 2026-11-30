@@ -89,11 +89,12 @@ export function timeButton(ctx: PageCtx, s: ShowtimeView, o: { exchange?: string
   const status = statusWord(s);
   const access = s.access.map((a) => `<abbr class="tk-time__acc" title="${esc(ACCESS_LABEL[a] ?? a)}">${esc(ACCESS_SHORT[a] ?? a)}</abbr>`).join("");
   const fmt = o.showFormat === false ? "" : `<span class="tk-time__fmt">${esc(FORMAT_LABEL[s.format] ?? s.format)}</span>`;
-  const price = s.status === "on-sale" ? `<span class="tk-time__from">${s.memberFrom !== null && s.memberFrom < s.adultFrom ? `${esc(money(s.adultFrom, { cents: true }))}` : esc(money(s.adultFrom, { cents: true }))}</span>` : "";
+  const club = s.memberFrom !== null && s.memberFrom < s.adultFrom ? `<span class="tk-time__club" title="Reel Club price">Club ${esc(money(s.memberFrom, { cents: true }))}</span>` : "";
+  const price = s.status === "on-sale" ? `<span class="tk-time__from">${esc(money(s.adultFrom, { cents: true }))}</span>${club}` : "";
   const tag = status ? `<span class="tk-time__tag tk-time__tag--${status.tone}">${esc(status.word)}</span>` : "";
   const moved = s.change?.kind === "rescheduled" && s.change.from ? `<span class="tk-time__was">was ${esc(date(s.change.from.date, "short"))} ${esc(s.change.from.time)}</span>` : "";
   const inner = `<span class="tk-time__at">${esc(s.time)}</span><span class="tk-time__meta">${fmt}${access}${price}</span>${tag}${moved}`;
-  const label = `${s.time}, ${FORMAT_LABEL[s.format] ?? s.format}${s.access.length ? `, ${s.access.map((a) => ACCESS_LABEL[a]).join(", ")}` : ""}${status ? `, ${status.word}` : `, from ${money(s.adultFrom, { cents: true })}`}`;
+  const label = `${s.time}, ${FORMAT_LABEL[s.format] ?? s.format}${s.access.length ? `, ${s.access.map((a) => ACCESS_LABEL[a]).join(", ")}` : ""}${status ? `, ${status.word}` : `, from ${money(s.adultFrom, { cents: true })}`}${club ? `, Reel Club from ${money(s.memberFrom ?? 0, { cents: true })}` : ""}`;
   if (s.status !== "on-sale") return `<span class="tk-time tk-time--off tk-time--${status?.tone ?? "off"}" aria-label="${esc(label)}">${inner}</span>`;
   return `<a class="tk-time${status ? ` tk-time--${status.tone}` : ""}" href="${esc(seatsHref(ctx, s.id, { exchange: o.exchange }))}" aria-label="${esc(label)}" data-showing="${esc(s.id)}">${inner}</a>`;
 }

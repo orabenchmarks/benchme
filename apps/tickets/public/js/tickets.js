@@ -196,7 +196,29 @@
         }
         render();
       });
-      form.addEventListener("input", render);
+      form.addEventListener("input", function () {
+        render();
+      });
+
+      // On a narrow screen: the map opens at its middle, and the total and the way on stay at the foot of the screen.
+      var scroller = form.querySelector(".tk-map__scroll");
+      if (scroller && scroller.scrollWidth > scroller.clientWidth) scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+      var bar = ui.el("div", "tk-mbar");
+      var barText = ui.el("p", "tk-mbar__text");
+      var barGo = ui.el("button", "btn btn--primary tk-mbar__go", cfg.exchange ? "Hold seats" : "Continue");
+      barGo.type = "submit";
+      barGo.name = "how";
+      barGo.value = "auto";
+      bar.appendChild(barText);
+      bar.appendChild(barGo);
+      form.appendChild(bar);
+      var renderAll = render;
+      render = function () {
+        renderAll();
+        var total = summary.querySelector(".tk-sum__total strong");
+        var seats = picked().length;
+        barText.innerHTML = total ? "<span>" + (seats ? seats + (seats === 1 ? " seat" : " seats") : "Best available") + "</span><strong>" + total.textContent + "</strong>" : "<span>Choose tickets and seats</span>";
+      };
       render();
     });
   }

@@ -126,7 +126,7 @@ export function seatMap(map: SeatMapView, o: { cinema: boolean; chosen?: Readonl
       return `<div class="tk-section" data-section="${esc(section)}">${label ? `<p class="tk-section__label">${esc(label)}</p>` : ""}${rows.map((r) => rowHtml(r, map, chosen)).join("")}</div>`;
     })
     .join("");
-  return `<div class="tk-map${o.cinema ? " tk-map--cinema" : " tk-map--stage"}" data-ui="seat-map"><div class="tk-map__scroll" tabindex="0" aria-label="Seat map: scroll to see every seat"><div class="tk-map__canvas">${stage}${areas ? `<div class="tk-areas">${areas}</div>` : ""}${body}</div></div></div>`;
+  return `<div class="tk-map${o.cinema ? " tk-map--cinema" : " tk-map--stage"}" data-ui="seat-map"><div class="tk-map__scroll" tabindex="0" aria-label="Seat map: scroll to see every seat"><div class="tk-map__canvas">${stage}${areas ? `<div class="tk-areas">${areas}</div>` : ""}${body}</div></div><p class="tk-map__hint">Swipe sideways to see every seat.</p></div>`;
 }
 
 /** The map's key: each tier with its colour and this showing's adult price, then the marks. */

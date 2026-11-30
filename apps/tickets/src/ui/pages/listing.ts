@@ -2,7 +2,7 @@ import type { TicketsEvent } from "@benchme/scenarios";
 import { appliedFilters, attrs, date, emptyState, esc, href, icon, pager, plural, sortBar, type Html, type PageCtx, type PageSlice } from "@benchme/site-ui";
 import type { EventSummary } from "../../services/catalog.js";
 import type { ShowtimeView, VenueView } from "../../services/views.js";
-import { ACCESS_LABEL, FORMAT_LABEL, KIND_LABEL, KIND_PLURAL, ageBadge, dayLabel, dotted, eventHref, languageLine, posterOf, runtime, timeButton } from "../parts.js";
+import { ACCESS_LABEL, FORMAT_LABEL, KIND_LABEL, KIND_PLURAL, addDays, ageBadge, dayLabel, dotted, eventHref, languageLine, posterOf, runtime, timeButton } from "../parts.js";
 
 /** What a listing is asked for, as its address carries it. */
 export interface ListingQuery {
@@ -76,10 +76,12 @@ function rail(ctx: PageCtx, d: ListingData): Html {
   const q = d.q;
   const venues = d.venues.filter((v) => !q.city || v.city.toLowerCase() === q.city.toLowerCase());
   const applied = (["city", "when", "date", "kind", "genre", "format", "access", "venue"] as const).filter((k) => q[k]).length;
-  const hidden = [q.query ? `<input type="hidden" name="query" value="${esc(q.query)}">` : "", q.sort !== "soonest" ? `<input type="hidden" name="sort" value="${esc(q.sort)}">` : "", q.date ? `<input type="hidden" name="date" value="${esc(q.date)}">` : ""].join("");
+  const hidden = [q.query ? `<input type="hidden" name="query" value="${esc(q.query)}">` : "", q.sort !== "soonest" ? `<input type="hidden" name="sort" value="${esc(q.sort)}">` : ""].join("");
+  // A day of its own, picked from a calendar, wins over the quick choices.
+  const day = `<label class="tk-datefield"><span>Or a day</span><input class="field__input" type="date" name="date"${q.date ? ` value="${esc(q.date)}"` : ""} min="${esc(ctx.today)}" max="${esc(addDays(ctx.today, 20))}"></label>`;
   const groups = [
     selectGroup("city", "City", d.cities.map((c) => ({ value: c, label: c })), q.city, "All six cities"),
-    radios("when", "When", WHEN, q.when, q.date ? date(q.date, "short") : "Any day"),
+    radios("when", "When", WHEN, q.date ? undefined : q.when, "Any day").replace("</fieldset>", `${day}</fieldset>`),
     radios("kind", "What", KINDS.map((k) => ({ value: k, label: k === "live" ? "Anything live" : (KIND_PLURAL[k] ?? k) })), q.kind, "Everything"),
     selectGroup("genre", "Genre", d.genres.map((g) => ({ value: g, label: g[0]?.toUpperCase() + g.slice(1) })), q.genre, "Any genre"),
     radios("format", "Format", (["2d", "3d", "large", "live"] as const).map((f) => ({ value: f, label: f === "large" ? "Vista large format" : (FORMAT_LABEL[f] ?? f) })), q.format, "Any format"),
