@@ -250,8 +250,10 @@ converse). One line in `sites/index.mjs`.
   journey through the pages' bridge: the module's `pageFor` (phase B) names,
   for every tool, a page whose kind registers it. The whole proof, pass 7
   included, ran green against the pages on 30 November.
-- `node tools/intent-corpus.mjs --check` fails on this branch until the
-  coordinator regenerates `compose/specs/cuj2-*`: it is meant to.
+- `node tools/intent-corpus.mjs --check` holds `compose/specs/cuj2-*` to the
+  modules. A `forbidden` run or a `wrong` answer is the proof's own, read
+  from the module, and changes no file there; any other change to a journey
+  does, and the coordinator regenerates those files at integration.
 
 ## Not done in phase A
 
