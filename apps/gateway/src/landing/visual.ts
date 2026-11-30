@@ -60,6 +60,7 @@ export function heroStage(apps: readonly VisualApp[], doorNames: readonly string
 <div class="hs-wash" aria-hidden="true"></div>
 ${scenePoster(scene)}
 <canvas class="hs-field" data-field aria-hidden="true"></canvas>
+<canvas class="hs-dots" data-dots aria-hidden="true"></canvas>
 <canvas class="hs-far" data-far aria-hidden="true"></canvas>
 <canvas class="hs-mid" data-mid aria-hidden="true"></canvas>
 <canvas class="hs-front" data-front aria-hidden="true"></canvas>
@@ -83,9 +84,11 @@ mask-composite:intersect}
 .hs-wash{position:absolute;inset:0;z-index:0;background:radial-gradient(50% 46% at 45% 56%,color-mix(in srgb,var(--surface) 80%,transparent),transparent 74%)}
 .hs-wash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 15%,transparent) 1px,transparent 1.3px) 0 0/20px 20px;
 -webkit-mask-image:radial-gradient(70% 70% at 55% 52%,#000 25%,transparent 90%);mask-image:radial-gradient(70% 70% at 55% 52%,#000 25%,transparent 90%)}
-.hero-poster,.hs-field,.hs-far,.hs-mid,.hs-front{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-poster,.hs-field,.hs-dots,.hs-far,.hs-mid,.hs-front{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-poster{z-index:1;transition:opacity .45s ease;right:var(--hs-bleed);width:auto}
 .hs-field{z-index:2;opacity:0;transition:opacity 1s ease}
+.hs-dots{z-index:3}
+.hs[data-hero-state=live] .hs-wash::after,.hs[data-hero-state=still] .hs-wash::after{opacity:0}
 .hs-far{z-index:3;filter:blur(1.6px)}
 .hs-mid{z-index:4;filter:blur(.7px)}
 .hs-front{z-index:5}
