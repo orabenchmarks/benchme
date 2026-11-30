@@ -1,5 +1,5 @@
 import { MARKET_MAX_QTY, MARKET_RETURNS, MARKET_SHIPPING, type MarketProduct, type MarketProductView } from "@benchme/scenarios";
-import { breadcrumb, button, counter, date, esc, gallery, href, icon, notice, pager, plural, query, type Html, type PageCtx, type PageSlice } from "@benchme/site-ui";
+import { breadcrumb, button, counter, date, drawer, esc, gallery, href, icon, notice, pager, plural, query, type Html, type PageCtx, type PageSlice } from "@benchme/site-ui";
 import type { ReviewView, ReviewsView, Shelf } from "../../db/catalog-repo.js";
 import { ARROW, CATEGORY_LABEL, badgesHtml, chipList, collectionHref, eyebrow, helpHref, img, picture, price, priceHtml, productHref, specChips, starsHtml, stockNote, stockWords, sum, swatchStyle, typeLine, variantWords } from "../parts.js";
 
@@ -211,5 +211,11 @@ export function productPage(ctx: PageCtx, d: ProductData, collectionHero: string
 <aside class="hd-help" aria-labelledby="help-title"><h2 class="hd-help__title" id="help-title">Questions about ${esc(p.name)}?</h2><p class="hd-help__text">Our support team answers the phone themselves, Monday to Friday, 8 am to 6 pm.</p><a class="hd-arrow-link" href="${esc(helpHref(ctx, "contact"))}">Contact us${ARROW}</a></aside>
 ${specs(ctx, p)}</div></div>
 ${goesWith(ctx, d)}${reviews(ctx, d)}${shipping(ctx, p)}
+${drawer({
+    id: "added",
+    title: "Added to your basket",
+    body: `<div class="hd-added"><div class="hd-added__item"><span class="hd-line__media">${img(ctx, d.chosen.image, "")}</span><span class="hd-added__text"><span class="hd-added__name">${esc(p.name)}</span><span class="hd-added__meta" data-added-meta>${esc(variantWords(d.chosen))}</span></span><span class="hd-added__price" data-added-price>${esc(price(d.chosen.price))}</span></div>
+<p class="hd-added__count" data-added-count></p><div class="hd-added__actions">${button({ label: "Checkout", href: href(ctx.prefix, "/checkout/address"), icon: "lock", block: true })}${button({ label: "View basket", href: href(ctx.prefix, "/basket"), variant: "secondary", block: true })}<button class="hd-linkbtn hd-added__keep" type="button" data-close>Keep shopping</button></div></div>`,
+  })}
 <div class="hd-buybar" aria-hidden="true" data-ui="hd-buy-bar"><div class="hd-buybar__info"><span class="hd-buybar__name">${esc(p.name)}</span><span class="hd-buybar__price" data-price-text>${esc(price(d.chosen.price))}</span></div><button class="btn btn--primary hd-buybar__btn" type="submit" form="buy-form" tabindex="-1"${p.variants.every((v) => v.availability === "out") ? " disabled" : ""}>Add to basket</button></div>`;
 }

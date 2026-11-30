@@ -171,6 +171,12 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
   page does.
 - **The upsell** is the basket's "Goes with your basket": accessories made for what is in it, never added for the
   shopper (each has its own Add button).
+- **The header** has a panel under each collection's link (hover or focus, wide screens only: its most loved
+  products, distinct photographs first), read from the shelf once a request (`Ui.shelf`, `Ui.store`).
+- **Help pages**: the nine policies of the rows (written from the rules' own numbers), and five of the
+  store's own in `pages/help.ts`: contact, payments (what the kit's payment rules and the store's refunds
+  do), how we tune, privacy, terms. A policy page is a `get_policy` read (ledgered); the store's own are
+  not rows.
 
 ## The journeys (phase C)
 

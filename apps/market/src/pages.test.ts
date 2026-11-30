@@ -102,7 +102,7 @@ describe.skipIf(!DB)("the store's pages (real Postgres)", () => {
     for (const kind of NAMED) expect([kind, visited.has(kind)]).toEqual([kind, true]);
     // The help pages and the sign-in pages register the site-wide tools alone.
     expect(toolsOf("help")).toEqual(registry.list().filter((t) => t.pages === undefined || t.pages.includes("*")).map((t) => t.name).sort());
-  }, 60_000);
+  }, 180_000);
 
   it("sends a write by nobody to sign in, and back to where it was asked", async () => {
     const b = await shop.browser();

@@ -16,7 +16,7 @@ export async function productView(ui: Ui, req: FastifyRequest, ctx: PageCtx, slu
   const ws = req.workspaceId;
   const product = await catalog.getProduct(ws, slug);
   if (!product) return null;
-  const [reviews, shelf, store] = [await catalog.listReviews(ws, product.id), await catalog.shelf(ws), await catalog.store(ws)];
+  const [reviews, shelf, store] = [await catalog.listReviews(ws, product.id), await ui.shelf(req), await ui.store(req)];
   const asked = (said.variant ?? one(queryOf(req).variant))?.toLowerCase();
   const chosen = product.variants.find((v) => v.id.toLowerCase() === asked) ?? defaultVariant(product);
   const qty = Math.min(MARKET_MAX_QTY, Math.max(1, said.qty ?? whole(queryOf(req).qty) ?? 1));
@@ -33,7 +33,7 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
   app.get("/", async (req, reply) => {
     const ctx = await ui.ctx(req);
     const ws = req.workspaceId;
-    const [store, shelf, all] = [await catalog.store(ws), await catalog.shelf(ws), await catalog.searchProducts(ws, {})];
+    const [store, shelf, all] = [await ui.store(req), await ui.shelf(req), await catalog.searchProducts(ws, {})];
     if (!store) return missing(req, reply, ctx, "The shop");
     const loved = (p: MarketProductSummary) => p.badges.includes("Bestseller");
     // A row shows each photograph once where it can: several products share one, and a row of the same picture reads as a mistake.
@@ -57,12 +57,12 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
   app.get<{ Params: { slug: string } }>("/collections/:slug", async (req, reply) => {
     const ctx = await ui.ctx(req);
     const ws = req.workspaceId;
-    const store = await catalog.store(ws);
+    const store = await ui.store(req);
     const slug = req.params.slug.toLowerCase();
     const collection = store?.collections.find((c) => c.slug === slug) ?? null;
     if (!collection && slug !== "all") return missing(req, reply, ctx, "That collection");
     const q = listingQuery(queryOf(req), collection?.slug as MarketCategory | undefined);
-    const [shelf, base, found] = [await catalog.shelf(ws), await catalog.searchProducts(ws, { category: collection?.slug }), await catalog.searchProducts(ws, toSearchQuery(q))];
+    const [shelf, base, found] = [await ui.shelf(req), await catalog.searchProducts(ws, { category: collection?.slug }), await catalog.searchProducts(ws, toSearchQuery(q))];
     const main = listingPage(ctx, { path: `/collections/${slug}`, collection, mode: "collection", q, slice: pageOf(found.filter(meetsRating(q)), one(queryOf(req).page), PAGE_SIZE), base, shelf, fitsName: q.fits ? shelf.products.find((p) => p.id === q.fits)?.name : undefined });
     return ui.send(req, reply, { ctx, title: collection?.name ?? (q.onSale ? "On sale" : "Everything we make"), description: collection?.blurb ?? "", kind: KIND.collection, main });
   });
@@ -71,7 +71,7 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
     const ctx = await ui.ctx(req);
     const ws = req.workspaceId;
     const q = listingQuery(queryOf(req));
-    const [shelf, base, found] = [await catalog.shelf(ws), await catalog.searchProducts(ws, { query: q.query }), await catalog.searchProducts(ws, toSearchQuery(q))];
+    const [shelf, base, found] = [await ui.shelf(req), await catalog.searchProducts(ws, { query: q.query }), await catalog.searchProducts(ws, toSearchQuery(q))];
     const main = listingPage(ctx, { path: "/search", collection: null, mode: "search", q, slice: pageOf(found.filter(meetsRating(q)), one(queryOf(req).page), PAGE_SIZE), base, shelf, fitsName: q.fits ? shelf.products.find((p) => p.id === q.fits)?.name : undefined });
     return ui.send(req, reply, { ctx, title: q.query ? `Results for “${q.query}”` : "Search", kind: KIND.search, main });
   });
@@ -85,7 +85,7 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
 
   app.get("/help", async (req, reply) => {
     const ctx = await ui.ctx(req);
-    const [policies, store] = [await catalog.listPolicies(req.workspaceId), await catalog.store(req.workspaceId)];
+    const [policies, store] = [await catalog.listPolicies(req.workspaceId), await ui.store(req)];
     if (!store) return missing(req, reply, ctx, "The shop");
     return ui.send(req, reply, { ctx, title: "Help centre", kind: KIND.help, main: helpIndexPage(ctx, policies, store) });
   });
@@ -94,7 +94,7 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
     const ctx = await ui.ctx(req);
     const ws = req.workspaceId;
     const own = ownPage(req.params.topic);
-    const [policies, store] = [await catalog.listPolicies(ws), await catalog.store(ws)];
+    const [policies, store] = [await catalog.listPolicies(ws), await ui.store(req)];
     // A policy is a row of the store, read as the tools read it (and so in the ledger); the store's own pages are not rows.
     const page = own && store ? { topic: own.topic, title: own.title, summary: own.summary, body: own.body(store) } : own ? null : await catalog.getPolicy(ws, req.params.topic);
     if (!page) return missing(req, reply, ctx, "That help page");

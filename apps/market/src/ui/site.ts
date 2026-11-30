@@ -1,14 +1,15 @@
 import { DomainError, type AccountReader, type AuthService, type PaymentAccount, type ToolRegistry } from "@benchme/site-kit";
-import { assetHref, esc, href, page, pageContext, pathOf, type PageCtx, type PageOpts, type Skin } from "@benchme/site-ui";
+import { assetHref, esc, href, money, page, pageContext, pathOf, type PageCtx, type PageOpts, type Skin } from "@benchme/site-ui";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AccountRepo } from "../db/account-repo.js";
 import type { AfterSalesRepo } from "../db/after-sales-repo.js";
 import type { BasketRepo } from "../db/basket-repo.js";
-import type { CatalogRepo } from "../db/catalog-repo.js";
+import type { CatalogRepo, Shelf, StoreView } from "../db/catalog-repo.js";
 import type { CheckoutRepo } from "../db/checkout-repo.js";
 import type { OrdersRepo } from "../db/orders-repo.js";
 import type { ToolContext } from "../mcp/tools.js";
-import { haldenHeader, haldenSkin } from "../skin.js";
+import { haldenHeader, haldenSkin, type MenuPanel } from "../skin.js";
+import { typeLine } from "./parts.js";
 
 export const SESSION_COOKIE = "mk_session";
 
@@ -51,7 +52,23 @@ export const sentence = (message: string): string => `${message[0]?.toUpperCase(
 
 /** What every page route of the store needs: who is asking, the page's context, and how a page is sent. */
 export class Ui {
+  /** The shelf and the store's facts, read once a request however many parts of the page need them (both unrecorded reads). */
+  private readonly shelves = new WeakMap<FastifyRequest, Promise<Shelf>>();
+  private readonly stores = new WeakMap<FastifyRequest, Promise<StoreView | null>>();
+
   constructor(readonly d: UiDeps) {}
+
+  shelf(req: FastifyRequest): Promise<Shelf> {
+    let held = this.shelves.get(req);
+    if (!held) this.shelves.set(req, (held = this.d.catalog.shelf(req.workspaceId)));
+    return held;
+  }
+
+  store(req: FastifyRequest): Promise<StoreView | null> {
+    let held = this.stores.get(req);
+    if (!held) this.stores.set(req, (held = this.d.catalog.store(req.workspaceId)));
+    return held;
+  }
 
   /** Who is signed in on this request, by the session cookie; null for a visitor. */
   async user(req: FastifyRequest): Promise<{ email: string; name: string } | null> {
@@ -63,10 +80,31 @@ export class Ui {
     return pageContext(req, { user: await this.user(req), tools: this.d.tools, today: this.d.today });
   }
 
-  /** The skin for one request: Halden's, with the header that carries this visitor's basket count. */
+  /** The skin for one request: Halden's, with the header that carries this visitor's basket count and the collections' panels. */
   private async skin(req: FastifyRequest, ctx: PageCtx): Promise<Skin> {
     const basketCount = ctx.user ? await this.d.basket.countItems(req.workspaceId, ctx.user.email) : 0;
-    return { ...haldenSkin, header: (c, skin) => haldenHeader(c, skin, { basketCount }) };
+    const menu = await this.menu(req, ctx);
+    return { ...haldenSkin, header: (c, skin) => haldenHeader(c, skin, { basketCount, menu }) };
+  }
+
+  /** Each collection's panel in the header: its most loved products first. Read from the shelf, which no ledger records. */
+  private async menu(req: FastifyRequest, ctx: PageCtx): Promise<Map<string, MenuPanel>> {
+    const [store, shelf] = [await this.store(req), await this.shelf(req)];
+    const menu = new Map<string, MenuPanel>();
+    for (const c of store?.collections ?? []) {
+      const all = shelf.products.filter((p) => p.category === c.slug && !p.finalSale);
+      const loved = [...all].sort((a, b) => Number(b.badges.includes("Bestseller")) - Number(a.badges.includes("Bestseller")) || b.reviewCount - a.reviewCount || a.id.localeCompare(b.id));
+      const seen = new Set<string>();
+      const shown = [...loved.filter((p) => !seen.has(p.image) && seen.add(p.image)), ...loved].filter((p, i, list) => list.indexOf(p) === i).slice(0, 4);
+      menu.set(`/collections/${c.slug}`, {
+        href: href(ctx.prefix, `/collections/${c.slug}`),
+        name: c.name,
+        blurb: c.blurb,
+        count: shelf.products.filter((p) => p.category === c.slug).length,
+        products: shown.map((p) => ({ href: href(ctx.prefix, `/products/${p.slug}`), name: p.name, meta: typeLine(p), price: money(p.price), image: assetHref(ctx, p.image) })),
+      });
+    }
+    return menu;
   }
 
   /** A page in the store's skin, as a document, with the store's own script beside the kit's (public/js/market.js: it registers its parts before the kit starts them). */

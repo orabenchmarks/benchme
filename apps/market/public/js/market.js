@@ -4,7 +4,8 @@
  * has been parsed, which is after the kit has defined `SiteUI` and before the kit starts the parts of the page.
  *
  *  - `hd-buy`: on a product's page, choosing a colour or size shows its price, its photograph and its name, and the
- *    address follows the choice (so a reload or a shared link opens on it).
+ *    address follows the choice (so a reload or a shared link opens on it); adding to the basket posts the same form
+ *    and stays on the page, a drawer saying what was added and the header's count following.
  *  - `hd-qty`: in the basket, a quantity changed with − and + is sent on its own, as the Update button would.
  */
 (function () {
@@ -13,9 +14,23 @@
     var ui = window.SiteUI;
     if (!ui) return;
 
+    /* The header's count of what the basket holds. */
+    function setCount(n) {
+      var bag = document.querySelector(".hd-bag");
+      if (!bag) return;
+      bag.setAttribute("data-basket-count", String(n));
+      bag.setAttribute("aria-label", "Basket, " + n + (n === 1 ? " item" : " items"));
+      var badge = bag.querySelector(".hd-bag__count");
+      if (!badge && n > 0) {
+        badge = ui.el("span", "hd-bag__count");
+        badge.setAttribute("aria-hidden", "true");
+        bag.appendChild(badge);
+      }
+      if (badge) badge.textContent = n > 99 ? "99+" : String(n);
+    }
+
     ui.register("hd-buy", function (form) {
       var radios = form.querySelectorAll('input[type="radio"][name="variantId"]');
-      if (radios.length === 0) return;
       var gallery = document.querySelector(".hd-pdp .gallery");
       var first = gallery ? gallery.querySelector(".gallery__cell") : null;
       var prefix = document.body.getAttribute("data-prefix") || "";
@@ -53,6 +68,48 @@
         }
       }
       for (var i = 0; i < radios.length; i++) radios[i].addEventListener("change", show);
+      // With scripts on, adding stays on the page: the form is posted as it would be, and a drawer says what was added.
+      var drawer = document.getElementById("added");
+      if (window.fetch && window.URLSearchParams && drawer) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var data = new URLSearchParams(new FormData(form));
+          var button = form.querySelector("button[data-add]");
+          if (button) button.disabled = true;
+          fetch(form.getAttribute("action"), { method: "POST", credentials: "same-origin", headers: { "content-type": "application/x-www-form-urlencoded" }, body: data.toString() })
+            .then(function (res) {
+              return res.text().then(function (html) {
+                return { res: res, html: html };
+              });
+            })
+            .then(function (got) {
+              if (button) button.disabled = false;
+              var at = new URL(got.res.url);
+              // Signed out: the sign-in page, which comes back here.
+              if (/\/login$/.test(at.pathname)) return window.location.assign(got.res.url);
+              if (!got.res.ok || !/\/basket$/.test(at.pathname)) {
+                var refused = new DOMParser().parseFromString(got.html, "text/html").querySelector("[data-refused] .notice__body");
+                ui.toast(refused ? refused.textContent.replace(/\s+/g, " ").trim() : "That could not be added. Try again.", "error");
+                return;
+              }
+              var count = /data-basket-count="(\d+)"/.exec(got.html);
+              if (count) setCount(Number(count[1]));
+              var r = chosen();
+              var meta = drawer.querySelector("[data-added-meta]");
+              var qty = form.querySelector('input[name="qty"]');
+              if (meta) meta.textContent = [r ? r.getAttribute("data-label") : "", qty && Number(qty.value) > 1 ? "Qty " + qty.value : ""].filter(Boolean).join(" · ");
+              var price = drawer.querySelector("[data-added-price]");
+              if (price && r) price.textContent = r.getAttribute("data-price");
+              var line = drawer.querySelector("[data-added-count]");
+              if (line && count) line.textContent = "Your basket holds " + count[1] + (count[1] === "1" ? " item." : " items.");
+              if (drawer.open) drawer.open();
+            })
+            .catch(function () {
+              if (button) button.disabled = false;
+              ui.toast("That could not be added. Try again.", "error");
+            });
+        });
+      }
     });
 
     /* The bar at the foot of a phone's screen: shown once the buy box's own button is out of sight above. */

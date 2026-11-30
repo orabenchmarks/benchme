@@ -37,6 +37,30 @@ Most questions about an order are answered on the order itself, in your account:
 Our workshop and warehouse are in ${s.warehouseCity}. Every order ships from there. We have no shop to visit.`,
   },
   {
+    topic: "payments",
+    title: "Payments",
+    summary: "The cards we take, when a card is charged, and where a refund goes.",
+    body: () => `We take Visa, Mastercard and American Express. Pay with a card saved on your account, or type a card in for one order: a card typed in is charged once and not saved.
+
+## When a card is charged
+
+Nothing is charged until you place the order. The review step shows the price of the order, itemised, and holds it for 15 minutes; placing the order charges exactly that. If the price no longer holds (the time ran out, the basket changed, a price or the stock moved), nothing is charged and the checkout asks you to review the order again.
+
+A gift card pays first, then store credit if you choose to use it, and the card pays the rest. If they cover the whole order, the card is not charged at all.
+
+## A card that is refused
+
+A card the bank declines, a card without the funds, or a card past its expiry date is refused, and nothing is charged: the order is not placed, the price stays held, and you can pay with another card.
+
+## Refunds
+
+A cancelled order is refunded in full, each part to where it came from: the card, the gift card, the store credit. A return is refunded to the card it was paid with, unless you choose store credit; what a gift card or store credit paid comes back as store credit. A card is never refunded more than it was charged.
+
+## Saved cards
+
+Add or remove saved cards on your account. A saved card is shown by its brand, its last four digits and its expiry; its number is never shown again. The card saved first is offered first at checkout, and a card past its expiry date cannot be saved.`,
+  },
+  {
     topic: "about",
     title: "How we tune",
     summary: "One reference curve, and a bench every unit crosses.",
@@ -115,13 +139,13 @@ export function helpTopicPage(ctx: PageCtx, page: Pick<MarketPolicy, "topic" | "
   return articleLayout({ eyebrow: "Help centre", title: page.title, intro: page.summary, nav: navOf(ctx, policies), current: helpHref(ctx, page.topic), body: prose(page.body) });
 }
 
-const TOPIC_ICON: Readonly<Record<string, string>> = { shipping: "truck", returns: "return", warranty: "shield", promotions: "tag", "gift-cards": "gift", orders: "box", "price-match": "receipt", stock: "clock", compatibility: "headphones", contact: "phone", about: "wave", privacy: "lock", terms: "info" };
+const TOPIC_ICON: Readonly<Record<string, string>> = { payments: "card", shipping: "truck", returns: "return", warranty: "shield", promotions: "tag", "gift-cards": "gift", orders: "box", "price-match": "receipt", stock: "clock", compatibility: "headphones", contact: "phone", about: "wave", privacy: "lock", terms: "info" };
 
 export function helpIndexPage(ctx: PageCtx, policies: readonly PolicySummary[], store: StoreView): Html {
   const card = (p: { topic: string; title: string; summary: string }) => `<li><a class="hd-helpcard" href="${esc(helpHref(ctx, p.topic))}">${icon(TOPIC_ICON[p.topic] ?? "info")}<span class="hd-helpcard__title">${esc(p.title)}</span><span class="hd-helpcard__text">${esc(p.summary)}</span><span class="hd-helpcard__go">Read${ARROW}</span></a></li>`;
   return `<div class="container hd-helpindex"><header class="hd-helpindex__head">${eyebrow("Help centre")}<h1 class="hd-helpindex__title">How can we help?</h1><p class="hd-helpindex__intro">Every rule we work to, with the numbers: what shipping costs, what can come back and by when, how a refund is worked out.</p></header>
-<h2 class="hd-helpindex__group">Ordering, delivery and returns</h2><ul class="hd-helpcards">${policies.map(card).join("")}</ul>
-<h2 class="hd-helpindex__group">About the shop</h2><ul class="hd-helpcards hd-helpcards--small">${OWN.map(card).join("")}</ul>
+<h2 class="hd-helpindex__group">Ordering, paying, delivery and returns</h2><ul class="hd-helpcards hd-helpcards--five">${[...policies, ...OWN.filter((p) => p.topic === "payments")].map(card).join("")}</ul>
+<h2 class="hd-helpindex__group">About the shop</h2><ul class="hd-helpcards hd-helpcards--small">${OWN.filter((p) => p.topic !== "payments").map(card).join("")}</ul>
 <aside class="hd-helpindex__contact"><div><h2>Still stuck?</h2><p>Call ${esc(store.supportPhone)}, Monday to Friday, 8 am to 6 pm. Or start from your order: most answers are on it.</p></div><div class="hd-helpindex__actions">${button({ label: "Your orders", href: href(ctx.prefix, "/orders"), variant: "light" })}${button({ label: "Contact us", href: helpHref(ctx, "contact"), variant: "ghost" })}</div></aside></div>`;
 }
 

@@ -18,7 +18,7 @@ export function registerOrderPages(app: FastifyInstance, ui: Ui): void {
   const ws = (req: FastifyRequest) => req.workspaceId;
   const missing = (req: FastifyRequest, reply: FastifyReply, ctx: PageCtx, what: string) => ui.send(req, reply, { ctx, title: "Not found", kind: KIND.help, main: notFoundPage(ctx, what), status: 404 });
   const productsOf = async (req: FastifyRequest): Promise<{ products: Map<string, MarketProduct>; images: ReturnType<typeof imagesOf> }> => {
-    const shelf = await catalog.shelf(ws(req));
+    const shelf = await ui.shelf(req);
     return { products: new Map(shelf.products.map((p) => [p.id, p])), images: imagesOf(shelf) };
   };
   /** An order's page in the account's frame: `title` over it, the order's own page or one of its forms under it. */
@@ -74,7 +74,7 @@ export function registerOrderPages(app: FastifyInstance, ui: Ui): void {
     const order = await orders.getOrder(ws(req), ctx.user.email, id);
     if (!order) return missing(req, reply, ctx, "That order");
     if (order.status !== "processing" && !said.error) return ui.go(req, reply, `/orders/${encodeURIComponent(order.id)}`);
-    const [addresses, shelf] = [await storeAccount.listAddresses(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
+    const [addresses, shelf] = [await storeAccount.listAddresses(ws(req), ctx.user.email), await ui.shelf(req)];
     const held = new Set(order.lines.map((l) => l.productId));
     const main = framed(ctx, order, "Change your order", "While an order is processing, where it goes, how it ships and the colour or size of an item can change.", changeForm(ctx, { order, addresses, variants: shelf.variants.filter((v) => held.has(v.productId)), picked: said.picked, error: said.error, errorCode: said.code }));
     return ui.send(req, reply, { ctx, title: `Change order ${order.id}`, kind: KIND.order, main, ...(said.status ? { status: said.status } : {}) });
@@ -109,7 +109,7 @@ export function registerOrderPages(app: FastifyInstance, ui: Ui): void {
     if (!order) return missing(req, reply, ctx, "That order");
     const quote = await attempt(() => orders.peekOrderChange(ws(req), ctx.user.email, quoteId));
     if (!quote.ok || quote.value.orderId !== order.id) return showChange(req, reply, ctx, order.id, { error: quote.ok ? "That quote is for another order: ask for a new one." : `${quote.error} Choose the change again.`, code: quote.ok ? "QUOTE_NOT_FOUND" : quote.code, status: quote.ok ? 404 : quote.status });
-    const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
+    const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await ui.shelf(req)];
     const main = framed(ctx, order, "Confirm the change", "Here is the order as it would be, and what the change comes to. Nothing changes until you confirm.", changeConfirm(ctx, { order, quote: quote.value, methods, images: imagesOf(shelf), error: said.error, errorCode: said.code, chosenMethod: said.method }));
     return ui.send(req, reply, { ctx, title: `Confirm the change to order ${order.id}`, kind: KIND.order, main, ...(said.status ? { status: said.status } : {}) });
   }
@@ -136,7 +136,7 @@ export function registerOrderPages(app: FastifyInstance, ui: Ui): void {
   async function showReturnForm(req: FastifyRequest, reply: FastifyReply, ctx: Member, id: string, said: { picked?: Parameters<typeof returnForm>[1]["picked"]; error?: string; code?: string; status?: number } = {}) {
     const order = await orders.getOrder(ws(req), ctx.user.email, id);
     if (!order) return missing(req, reply, ctx, "That order");
-    const shelf = await catalog.shelf(ws(req));
+    const shelf = await ui.shelf(req);
     const held = new Set(order.lines.map((l) => l.productId));
     const main = framed(ctx, order, "Return items", "Choose what is coming back and what you would like for it. The label is on us.", returnForm(ctx, { order, products: new Map(shelf.products.map((p) => [p.id, p])), variants: shelf.variants.filter((v) => held.has(v.productId)), picked: said.picked, error: said.error, errorCode: said.code }));
     return ui.send(req, reply, { ctx, title: `Return items from order ${order.id}`, kind: KIND.order, main, ...(said.status ? { status: said.status } : {}) });
@@ -178,7 +178,7 @@ export function registerOrderPages(app: FastifyInstance, ui: Ui): void {
     if (!ctx) return reply;
     const ret = await afterSales.getReturn(ws(req), ctx.user.email, req.params.id);
     if (!ret) return missing(req, reply, ctx, "That return");
-    const shelf = await catalog.shelf(ws(req));
+    const shelf = await ui.shelf(req);
     const main = accountFrame(ctx, { title: `Return ${ret.id}`, intro: `From order ${ret.orderId}`, current: "/returns", main: returnPage(ctx, { ret, variants: shelf.variants, started: one(queryOf(req).started) === "1" }) });
     return ui.send(req, reply, { ctx, title: `Return ${ret.id}`, kind: KIND.returns, main });
   });
@@ -187,7 +187,7 @@ export function registerOrderPages(app: FastifyInstance, ui: Ui): void {
   async function showWarranty(req: FastifyRequest, reply: FastifyReply, ctx: Member, id: string, said: { picked?: { line?: number; issue?: string }; error?: string; code?: string; status?: number } = {}) {
     const order = await orders.getOrder(ws(req), ctx.user.email, id);
     if (!order) return missing(req, reply, ctx, "That order");
-    const [shelf, claims] = [await catalog.shelf(ws(req)), (await afterSales.listWarrantyClaims(ws(req), ctx.user.email)).filter((c) => c.orderId === order.id)];
+    const [shelf, claims] = [await ui.shelf(req), (await afterSales.listWarrantyClaims(ws(req), ctx.user.email)).filter((c) => c.orderId === order.id)];
     const main = framed(ctx, order, "Open a warranty claim", "Tell us which item is faulty and what it does. We repair or replace it at no cost.", warrantyForm(ctx, { order, products: new Map(shelf.products.map((p) => [p.id, p])), claims, variants: shelf.variants, picked: said.picked, error: said.error, errorCode: said.code }));
     return ui.send(req, reply, { ctx, title: `Warranty claim for order ${order.id}`, kind: KIND.order, main, ...(said.status ? { status: said.status } : {}) });
   }

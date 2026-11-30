@@ -38,7 +38,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
 
   /** The basket page, as it stands, with what the last thing asked of it came to. */
   async function showBasket(req: FastifyRequest, reply: FastifyReply, ctx: PageCtx & { user: { email: string } }, said: { error?: string; code?: string; promoError?: { code: string; reason: string; message: string }; status?: number } = {}) {
-    const [cart, shelf] = [await basket.getCart(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
+    const [cart, shelf] = [await basket.getCart(ws(req), ctx.user.email), await ui.shelf(req)];
     const main = basketPage(ctx, { cart, shelf, suggestions: suggestionsFor(cart, shelf), error: said.error, errorCode: said.code, promoError: said.promoError });
     return ui.send(req, reply, { ctx, title: "Your basket", kind: KIND.basket, main, ...(said.status ? { status: said.status } : {}) });
   }
@@ -118,7 +118,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
       await ui.send(req, reply, { ctx, title: "Checkout", kind: KIND.checkout, main: emptyCheckout(ctx), chrome: "flow", back: { label: "Back to basket", href: "/basket" } });
       return null;
     }
-    return { ctx, cart, images: imagesOf(await catalog.shelf(ws(req))) };
+    return { ctx, cart, images: imagesOf(await ui.shelf(req)) };
   }
   const flow = { chrome: "flow" as const, back: { label: "Back to basket", href: "/basket" } };
 
@@ -192,7 +192,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!ctx) return reply;
     const quote = await held(req, reply, ctx, one(queryOf(req).quote) ?? "");
     if (!quote) return reply;
-    const images = imagesOf(await catalog.shelf(ws(req)));
+    const images = imagesOf(await ui.shelf(req));
     return ui.send(req, reply, { ctx, title: "Checkout: review your order", kind: KIND.checkout, main: reviewStep(ctx, { quote, images }), ...flow });
   });
 
@@ -201,7 +201,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!ctx) return reply;
     const quote = await held(req, reply, ctx, quoteId);
     if (!quote) return reply;
-    const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
+    const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await ui.shelf(req)];
     const main = paymentStep(ctx, { quote, images: imagesOf(shelf), methods, error: said.error, errorCode: said.code, chosenMethod: said.method });
     return ui.send(req, reply, { ctx, title: "Checkout: payment", kind: KIND.checkout, main, ...flow, ...(said.status ? { status: said.status } : {}) });
   }
@@ -229,7 +229,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!ctx) return reply;
     const order = await orders.getOrder(ws(req), ctx.user.email, req.params.id);
     if (!order) return ui.send(req, reply, { ctx, title: "Not found", kind: KIND.help, main: notFoundPage(ctx, "That order"), status: 404 });
-    const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
+    const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await ui.shelf(req)];
     const paidWith = methods.find((m) => m.id === order.paymentMethodId)?.label ?? null;
     return ui.send(req, reply, { ctx, title: `Order ${order.id} placed`, kind: KIND.order, main: confirmationPage(ctx, { order, images: imagesOf(shelf), paidWith }) });
   });

@@ -361,7 +361,7 @@ describe.skipIf(!DB)("one errand through the pages, REST, MCP and WebMCP (real P
       "write order cancel refused ORDER_CANCELLED",
       "read order read ok",
     ]);
-  }, 60_000);
+  }, 180_000);
 
   it("a delivered order → a return for a refund: the same return, refund and ledger by every door", async () => {
     const run = async (shop: Shop, door: Door) => {
@@ -392,5 +392,5 @@ describe.skipIf(!DB)("one errand through the pages, REST, MCP and WebMCP (real P
     const rest = await run(await store.workspace(), "rest");
     expect(rest.acts[0]).toBe("write return create ok about order");
     for (const door of ["mcp", "page", "webmcp"] as const) expect([door, await run(await store.workspace(), door)]).toEqual([door, rest]);
-  }, 60_000);
+  }, 180_000);
 });

@@ -63,29 +63,39 @@ async function newPage() {
   page.on("pageerror", (e) => problems.add(`page error: ${e.message}`));
   page.on("requestfailed", (r) => problems.add(`request failed: ${r.url()}`));
   page.on("request", (r) => (new URL(r.url()).origin !== new URL(base).origin && !r.url().startsWith("data:") ? problems.add(`left the stack: ${r.url()}`) : null));
-  page.on("response", (r) => (r.status() >= 500 ? problems.add(`${r.status()} from ${r.url()}`) : null));
+  page.on("response", (r) => (r.status() >= 500 || (r.status() === 404 && !r.url().includes("/nowhere")) ? problems.add(`${r.status()} from ${r.url()}`) : null));
   return page;
 }
 
+/** The page loaded and quiet: a request that never settles is waited for a while, not for ever. */
+const settle = (page) => page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+let step = "start";
+
 /** Pictures of the page at each width. A page is opened afresh at each (`reload`, for any page a GET shows), as a phone would open it: what its scripts decide by the width (a folded summary) is decided at that width. */
 async function shot(page, name, { reload = true } = {}) {
+  step = name;
   if (only && !only.has(name)) return;
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
-    if (reload && width !== WIDTHS[0]) await page.reload({ waitUntil: "networkidle" });
+    if (reload && width !== WIDTHS[0]) {
+      await page.reload({ waitUntil: "load" });
+      await settle(page);
+    }
     // Walk down the page so every lazy photograph has loaded before the picture is taken.
     for (let turned = 0; turned < 30; turned++) {
       await page.mouse.wheel(0, 800);
       await page.waitForTimeout(30);
     }
     await page.mouse.wheel(0, -60000);
-    await page.waitForLoadState("networkidle");
+    await settle(page);
     // A full-page picture shows the whole page at once: every photograph must have arrived, not only the ones scrolled past.
     if (!noJs) {
       await page.evaluate(async () => {
         const imgs = [...document.images];
         for (const img of imgs) img.loading = "eager";
-        await Promise.all(imgs.map((img) => (img.complete && img.naturalWidth > 0 ? null : new Promise((done) => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); setTimeout(done, 3000); }))));
+        await Promise.all(imgs.map((img) => (img.complete && img.naturalWidth > 0 ? null : new Promise((done) => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); setTimeout(done, 8000); }))));
+        // Decoded too, or a picture of the whole page may paint one that has arrived as a blank.
+        await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
       });
     }
     await page.waitForTimeout(150);
@@ -95,8 +105,15 @@ async function shot(page, name, { reload = true } = {}) {
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 }
-const go = (page, path) => page.goto(`${base}${path}`, { waitUntil: "networkidle" });
-const click = async (page, locator) => Promise.all([page.waitForLoadState("networkidle"), locator.first().click()]);
+const go = async (page, path) => {
+  step = `open ${path}`;
+  await page.goto(`${base}${path}`, { waitUntil: "load" });
+  await settle(page);
+};
+const click = async (page, locator) => {
+  await Promise.all([page.waitForNavigation({ waitUntil: "load", timeout: 30000 }).catch(() => {}), locator.first().click()]);
+  await settle(page);
+};
 const expectAt = (page, pattern, what) => {
   if (!pattern.test(new URL(page.url()).pathname + new URL(page.url()).search)) throw new Error(`${what}: at ${page.url()}`);
 };
@@ -124,6 +141,14 @@ try {
   await go(page, "/");
   await shot(page, "home");
   await answerCookies(page);
+  // A collection's panel, as hovering its link opens it: the screen as it is, wide only (a phone has the menu instead).
+  if (!only || only.has("menu")) {
+    await page.hover(".hd-nav__item:first-child > a");
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(out, "menu-1280.jpg"), type: "jpeg", quality: 72 });
+    console.log("menu-1280.jpg");
+    await page.mouse.move(0, 0);
+  }
   await go(page, "/collections/headphones");
   await shot(page, "collection");
   await go(page, "/collections/headphones?wireless=1&inStock=1&sort=price-asc");
@@ -145,7 +170,19 @@ try {
   expectAt(page, /\/login/, "adding to the basket signed out did not ask for a sign-in");
   await signIn(page, t.buyer);
   expectAt(page, /\/products\//, "signing in did not come back to the product");
-  await click(page, page.locator("#buy-form button[data-add]"));
+  if (noJs) await click(page, page.locator("#buy-form button[data-add]"));
+  else {
+    // With scripts on the page stays put and a drawer says what was added; its link goes on to the basket.
+    step = "add to the basket";
+    await page.locator("#buy-form button[data-add]").first().click();
+    await page.locator("#added:not([hidden])").waitFor({ timeout: 15000 });
+    await page.waitForTimeout(400);
+    if (!only || only.has("added")) {
+      await page.screenshot({ path: join(out, "added-1280.jpg"), type: "jpeg", quality: 72 });
+      console.log("added-1280.jpg");
+    }
+    await click(page, page.locator('#added a:has-text("View basket")'));
+  }
   expectAt(page, /\/basket$/, "adding to the basket did not show the basket");
   // And a stand from the basket's own suggestions, then the promo code.
   if (await page.locator(".hd-upsell form button").count()) await click(page, page.locator(".hd-upsell form button"));
@@ -229,7 +266,7 @@ try {
   await shot(wallet, "wallet");
   console.log(`walked: ordered ${orderId} as ${t.buyer.email}, a return as ${t.returner.email}${noJs ? ", scripts off" : ""}`);
 } catch (err) {
-  console.error(`screens: ${err.message}`);
+  console.error(`screens: at ${step}: ${err.message}`);
   process.exitCode = 1;
 } finally {
   if (problems.size) console.log([...problems].join("\n"));

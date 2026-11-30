@@ -45,9 +45,27 @@ export const ACCOUNT_LINKS = [
   { label: "Gift cards and credit", href: "/account/wallet" },
 ] as const;
 
-/** What the header shows that changes with the visitor: how many units their basket holds. */
+/** A collection's panel under its link in the header: what it is, how many, and a few of its products. */
+export interface MenuPanel {
+  href: string;
+  name: string;
+  blurb: string;
+  count: number;
+  products: readonly { href: string; name: string; meta: string; price: string; image: string }[];
+}
+
+/** What the header shows that changes with the visitor and the shelf: the basket's count, and each collection's panel (by its link). */
 export interface HeaderState {
   basketCount: number;
+  menu?: ReadonlyMap<string, MenuPanel>;
+}
+
+/** A collection's panel: opened by hovering or focusing its link on a wide screen; on a phone the menu has the plain links. */
+function panel(p: MenuPanel): Html {
+  const items = p.products
+    .map((x) => `<li><a class="hd-mega__product" href="${esc(x.href)}"><span class="hd-mega__media"><img src="${esc(x.image)}" alt="" loading="lazy" decoding="async"></span><span class="hd-mega__name">${esc(x.name)}</span><span class="hd-mega__meta">${esc(x.meta)}</span><span class="hd-mega__price">${esc(x.price)}</span></a></li>`)
+    .join("");
+  return `<div class="hd-mega"><div class="container hd-mega__inner"><div class="hd-mega__intro"><p class="hd-mega__title">${esc(p.name)}</p><p class="hd-mega__blurb">${esc(p.blurb)}</p><a class="hd-arrow-link" href="${esc(p.href)}">Shop all ${p.count} ${esc(p.name.toLowerCase())}${icon("arrow-right", "icon icon--sm hd-arrow")}</a></div><ul class="hd-mega__products">${items}</ul></div></div>`;
 }
 
 const next = (ctx: PageCtx): string => (ctx.path && ctx.path !== "/" ? `?next=${encodeURIComponent(ctx.path)}` : "");
@@ -63,7 +81,12 @@ function account(ctx: PageCtx): Html {
 
 /** Logo left, the collections beside it; search, account and basket on the right (the search is an icon on a narrow screen). */
 export function haldenHeader(ctx: PageCtx, skin: Skin, state: HeaderState): Html {
-  const nav = skin.nav.map((l) => `<li><a class="site-nav__link hd-nav__link${l.label === "Sale" ? " hd-nav__link--sale" : ""}" href="${esc(href(ctx.prefix, l.href))}">${esc(l.label)}</a></li>`).join("");
+  const nav = skin.nav
+    .map((l) => {
+      const p = state.menu?.get(l.href);
+      return `<li class="hd-nav__item"><a class="site-nav__link hd-nav__link${l.label === "Sale" ? " hd-nav__link--sale" : ""}" href="${esc(href(ctx.prefix, l.href))}">${esc(l.label)}</a>${p ? panel(p) : ""}</li>`;
+    })
+    .join("");
   const count = state.basketCount;
   return `<header class="site-header hd-header"><div class="container site-header__bar">${mobileMenu(ctx, skin)}${logoLink(ctx, skin)}
 <nav class="site-nav hd-nav" aria-label="Collections"><ul>${nav}</ul></nav>
@@ -114,7 +137,7 @@ export const haldenSkin: Skin = {
     columns: [
       { title: "Shop", links: [...COLLECTION_NAV.slice(0, 5), { label: "Everything", href: "/collections/all" }] },
       { title: "Help", links: [{ label: "Help centre", href: "/help" }, { label: "Shipping and delivery", href: "/help/shipping" }, { label: "Returns and exchanges", href: "/help/returns" }, { label: "Warranty", href: "/help/warranty" }, { label: "Your order", href: "/help/orders" }, { label: "Contact us", href: "/help/contact" }] },
-      { title: "Good to know", links: [{ label: "Promo codes and offers", href: "/help/promotions" }, { label: "Gift cards and store credit", href: "/help/gift-cards" }, { label: "What fits what", href: "/help/compatibility" }, { label: "Stock and back-orders", href: "/help/stock" }, { label: "Price matching", href: "/help/price-match" }, { label: "How we tune", href: "/help/about" }] },
+      { title: "Good to know", links: [{ label: "Promo codes and offers", href: "/help/promotions" }, { label: "Gift cards and store credit", href: "/help/gift-cards" }, { label: "Payments", href: "/help/payments" }, { label: "What fits what", href: "/help/compatibility" }, { label: "Stock and back-orders", href: "/help/stock" }, { label: "Price matching", href: "/help/price-match" }, { label: "How we tune", href: "/help/about" }] },
     ],
     legal: [
       { label: "Terms of sale", href: "/help/terms" },
