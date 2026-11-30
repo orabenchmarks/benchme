@@ -85,6 +85,11 @@ export async function storeCredit(db: Db, ws: string, email: string, lock = fals
 /** Adds to (or, with a negative amount, takes from) an account's store credit. The table's CHECK refuses a balance under zero. */
 export async function addStoreCredit(db: Db, ws: string, email: string, cents: number): Promise<void> {
   if (cents === 0) return;
+  // Taking is an update of the row that is there: an insert of a negative balance is refused before any conflict is seen.
+  if (cents < 0) {
+    await db.query("UPDATE market.store_credit SET balance_cents = balance_cents + $3 WHERE workspace_id = $1 AND email = $2", [ws, email, cents]);
+    return;
+  }
   await db.query(
     `INSERT INTO market.store_credit (workspace_id, email, balance_cents) VALUES ($1, $2, $3)
      ON CONFLICT (workspace_id, email) DO UPDATE SET balance_cents = market.store_credit.balance_cents + EXCLUDED.balance_cents`,
