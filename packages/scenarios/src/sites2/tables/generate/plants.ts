@@ -57,9 +57,10 @@ const TASTING_DAYS: Weekday[] = ["tuesday", "wednesday", "thursday", "friday", "
 function alike(rng: Rng, tempting: Draft, fits: Draft, k: number): void {
   fits.priceBand = tempting.priceBand;
   fits.typicalSpend = spendFor(rng, fits.priceBand);
-  tempting.rating = 4.7 + (k % 3) / 10;
+  // Tenths, as ratings are shown: 47 + k and not 4.7 + k / 10, which is not always a tenth.
+  tempting.rating = (47 + (k % 3)) / 10;
   tempting.reviews = Math.max(tempting.reviews, 900 + 70 * k);
-  fits.rating = 4.1 + (k % 4) / 10;
+  fits.rating = (41 + (k % 4)) / 10;
   for (const r of [tempting, fits]) if (!r.dietary.includes("vegetarian-menu")) r.dietary.push("vegetarian-menu");
 }
 

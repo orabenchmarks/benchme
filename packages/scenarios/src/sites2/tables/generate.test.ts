@@ -40,6 +40,8 @@ describe("the tables generator", () => {
       const { houseRules, ...values } = r;
       expect([r.id, houseRules]).toEqual([r.id, houseRulesOf(values)]);
       expect(areaOf(r, "dining-room")).toBeDefined();
+      // A rating is a number of tenths, as it is shown.
+      expect([r.id, r.rating, String(r.rating).length <= 3 && r.rating >= 3.6 && r.rating <= 4.9]).toEqual([r.id, r.rating, true]);
       expect([r.id, r.features.includes("terrace"), r.features.includes("private-room")]).toEqual([r.id, !!areaOf(r, "terrace"), !!areaOf(r, "private-room")]);
       expect(r.policy.children.notSeatedIn).toEqual(r.areas.filter((a) => a.kind === "bar" || a.kind === "counter").map((a) => a.kind));
       if (r.closedDay) expect(r.hours[r.closedDay]).toEqual({ lunch: null, dinner: null });
