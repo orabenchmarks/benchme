@@ -242,3 +242,8 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
   shipping to a city except from the help page's figures.
 - An error that is no rule's refusal (a database error) reaches an MCP client as the SDK's error
   text; the kit decides that, not this app.
+- The pages: the account's profile (name, email, phone) is shown, not edited, as no service changes it. A
+  refused form is answered with the refusal's own status (404 for a promo code that is none, 409, 422), as
+  stays does, so a browser's console logs the page itself as a failed request. Card labels and the card
+  form's refusals are the kit's and name the three card networks ("Visa ending 4242"), as the payments
+  help page does. Some products share a photograph (see Photographs above).
