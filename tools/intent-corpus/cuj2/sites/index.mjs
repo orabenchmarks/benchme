@@ -15,4 +15,5 @@
  * Empty until the first site lands: the corpus is then empty, and
  * compose/specs/cuj2-tasks.md shows every cell as 0 of its target.
  */
-export const SITE_MODULES = [];
+import tables from "./tables.mjs";
+export const SITE_MODULES = [tables];
