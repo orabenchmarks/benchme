@@ -74,7 +74,7 @@ describe("the front page's scenario cards", () => {
 
   it("gives the search box a label, and each card the words it is found by: its key, title, description, sites and doors", () => {
     expect(html).toMatch(/<label for="q">[^<]+<\/label>\s*<input id="q" name="q" type="search"/);
-    expect(html).toContain('<p id="count" class="count" aria-live="polite" data-noun="scenarios" data-one="scenario">6 scenarios</p>');
+    expect(html).toContain('<p id="count" class="count" aria-live="polite" data-noun="scenarios" data-one="scenario">7 scenarios</p>');
     expect(html).toMatch(/<p id="empty" class="empty" hidden>/);
     for (const card of views.landing.cards) {
       const s = scenarios.get(card.key);
@@ -85,7 +85,7 @@ describe("the front page's scenario cards", () => {
 
   it("gives a card only the doors one of its sites has: the stores, the guide and the network are pages alone", () => {
     const cards = Object.fromEntries(views.landing.cards.map((c) => [c.key, c.doors]));
-    expect(cards).toEqual({ "acme-v1": [...DOORS], "shops-v1": ["page"], "guide-v1": ["page"], "web-v1": ["page"], "webmcp-v1": [...DOORS], "cuj-v1": [...DOORS] });
+    expect(cards).toEqual({ "acme-v1": [...DOORS], "shops-v1": ["page"], "guide-v1": ["page"], "web-v1": ["page"], "webmcp-v1": [...DOORS], "cuj-v1": [...DOORS], "cuj-v2": [...DOORS] });
   });
 });
 
@@ -163,7 +163,8 @@ describe("searching the scenarios", () => {
   it("opens filtered by ?q=, every word of it matched, the count and the empty state said", () => {
     const halden = landingPage(views.landing, "  Halden ");
     expect(halden).toContain('value="  Halden "');
-    expect(halden).toContain(">1 of 6 scenarios</p>");
+    // Two businesses carry the name: the store of shops-v1, and cuj-v2's.
+    expect(halden).toContain(">2 of 7 scenarios</p>");
     expect(views.landing.cards.map((c) => [c.key, cardOf(halden, c.key).includes(" hidden>\n<div class=\"card-head\">")])).toEqual([
       ["acme-v1", true],
       ["shops-v1", false],
@@ -171,10 +172,11 @@ describe("searching the scenarios", () => {
       ["web-v1", true],
       ["webmcp-v1", true],
       ["cuj-v1", true],
+      ["cuj-v2", false],
     ]);
-    expect(landingPage(views.landing, "nine journeys")).toContain(">1 of 6 scenarios</p>");
+    expect(landingPage(views.landing, "nine journeys")).toContain(">1 of 7 scenarios</p>");
     const none = landingPage(views.landing, "zebra");
-    expect(none).toContain(">0 of 6 scenarios</p>");
+    expect(none).toContain(">0 of 7 scenarios</p>");
     expect(none).toContain('<p id="empty" class="empty">No scenario matches “<span id="empty-q">zebra</span>”');
   });
 });
@@ -182,25 +184,25 @@ describe("searching the scenarios", () => {
 describe("the front page's script", () => {
   it("filters the cards as a person types, says how many are left, and says when none is", () => {
     const p = runScript(html);
-    expect([p.visible().length, p.ids.count?.textContent]).toEqual([6, "6 scenarios"]);
+    expect([p.visible().length, p.ids.count?.textContent]).toEqual([7, "7 scenarios"]);
     p.type("hotels");
-    expect(p.visible()).toEqual(["webmcp-v1", "cuj-v1"]);
-    expect(p.ids.count?.textContent).toBe("2 of 6 scenarios");
+    expect(p.visible()).toEqual(["webmcp-v1", "cuj-v1", "cuj-v2"]);
+    expect(p.ids.count?.textContent).toBe("3 of 7 scenarios");
     p.type("HOTELS   private");
     expect(p.visible()).toEqual(["cuj-v1"]);
     p.type("pages");
-    expect(p.visible()).toHaveLength(6);
+    expect(p.visible()).toHaveLength(7);
     p.type("zebra");
-    expect([p.visible(), p.ids.count?.textContent, p.ids.empty?.hidden, p.ids["empty-q"]?.textContent]).toEqual([[], "0 of 6 scenarios", false, "zebra"]);
+    expect([p.visible(), p.ids.count?.textContent, p.ids.empty?.hidden, p.ids["empty-q"]?.textContent]).toEqual([[], "0 of 7 scenarios", false, "zebra"]);
     p.type("");
-    expect([p.visible().length, p.ids.empty?.hidden]).toEqual([6, true]);
+    expect([p.visible().length, p.ids.empty?.hidden]).toEqual([7, true]);
   });
 
   it("opens filtered by ?q=, clears on Escape, and jumps to the search box on / unless a person is typing", () => {
     const p = runScript(html, { search: "?q=Quillfeather" });
     expect([p.ids.q?.value, p.visible()]).toEqual(["Quillfeather", ["shops-v1"]]);
     p.keyInBox("Escape");
-    expect([p.ids.q?.value, p.visible().length]).toEqual(["", 6]);
+    expect([p.ids.q?.value, p.visible().length]).toEqual(["", 7]);
     expect([p.keydown("/"), p.ids.q?.focused]).toEqual([true, 1]);
     expect([p.keydown("/", { tagName: "INPUT" }), p.ids.q?.focused]).toEqual([false, 1]);
   });
@@ -225,5 +227,5 @@ describe("the front page's script", () => {
 
 it("the no-list fallback is a list source of its own: the cards count from the scenarios' metadata", () => {
   const cards = viewsFor({ lists: NO_LISTS }).landing.cards;
-  expect(Object.fromEntries(cards.map((c) => [c.key, c.tasks]))).toEqual({ "acme-v1": 163, "shops-v1": null, "guide-v1": null, "web-v1": null, "webmcp-v1": 162, "cuj-v1": 120 });
+  expect(Object.fromEntries(cards.map((c) => [c.key, c.tasks]))).toEqual({ "acme-v1": 163, "shops-v1": null, "guide-v1": null, "web-v1": null, "webmcp-v1": 162, "cuj-v1": 120, "cuj-v2": null });
 });

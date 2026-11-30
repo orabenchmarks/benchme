@@ -5,6 +5,7 @@ import { shopsV1 } from "./shops-v1/index.js";
 import { webV1 } from "./web-v1/index.js";
 import { webmcpV1 } from "./webmcp-v1/index.js";
 import { cujV1 } from "./cuj-v1/index.js";
+import { cujV2 } from "./cuj-v2/index.js";
 
 export { ACME_V1_SIZES, acmeV1 } from "./acme-v1/index.js";
 export { AMENITIES, HOTEL_SIZES } from "./sites/hotels/generate.js";
@@ -14,6 +15,8 @@ export { webV1 } from "./web-v1/index.js";
 export { webmcpV1 } from "./webmcp-v1/index.js";
 export { cujV1 } from "./cuj-v1/index.js";
 export { ACCOUNTS_PER_SITE, siteAccounts } from "./cuj-v1/accounts.js";
+export * from "./cuj-v2/index.js";
+export { SITE_GENERATORS, SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type SiteGenerator, type Sites2Rows } from "./sites2/index.js";
 export { APP_INFO, appInfo, type AppDoor, type AppInfo } from "./apps.js";
 export { SITE_APPS, noSiteRows, siteRows, type SiteApp, type SiteRows } from "./sites/rows.js";
 export * from "./sites/flights/index.js";
@@ -47,6 +50,7 @@ export {
   MAILBOXES,
   ScenarioRegistry,
   UnknownScenarioError,
+  inboxOwnersOf,
   mailboxesOf,
   sitesOf,
   type Agent,
@@ -85,4 +89,4 @@ export {
  * The default registry with every shipped scenario. acme-v1 stays first: the
  * gateway's robots.txt advertises the shared workspace of the first one.
  */
-export const scenarios = new ScenarioRegistry().register(acmeV1).register(shopsV1).register(guideV1).register(webV1).register(webmcpV1).register(cujV1);
+export const scenarios = new ScenarioRegistry().register(acmeV1).register(shopsV1).register(guideV1).register(webV1).register(webmcpV1).register(cujV1).register(cujV2);

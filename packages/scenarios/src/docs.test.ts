@@ -70,8 +70,21 @@ describe("the apps' names", () => {
   // theirs are descriptions.
   const DESCRIBED = ["data", "web", "verify"];
 
-  it.each(Object.keys(APP_INFO).filter((key) => !DESCRIBED.includes(key)))("%s: its name is the one its own pages carry", (key) => {
+  /**
+   * The cuj-v2 sites that are in the catalog before their app is in the repository (docs/scenarios/cuj-v2-build.md):
+   * a site's builder takes its key off this list with the commit that adds `apps/<site>`, and its name is then held
+   * to its pages like every other's. The test below keeps the list honest in both directions.
+   */
+  const NOT_BUILT_YET = ["market", "air", "stays", "tables", "tickets", "care"];
+  const built = (key: string) => existsSync(join(ROOT, "apps", SOURCE[key] ?? key, "src"));
+
+  it.each(Object.keys(APP_INFO).filter((key) => !DESCRIBED.includes(key) && !NOT_BUILT_YET.includes(key)))("%s: its name is the one its own pages carry", (key) => {
     expect(sourceOf(SOURCE[key] ?? key)).toContain(`${APP_INFO[key]!.name}`);
+  });
+
+  it("waits for no app that is built, and for none the catalog does not name", () => {
+    expect(NOT_BUILT_YET.filter((key) => built(key))).toEqual([]);
+    expect(NOT_BUILT_YET.filter((key) => !Object.hasOwn(APP_INFO, key))).toEqual([]);
   });
 
   it("gives an app it does not know its key for a name, and its pages alone", () => {
