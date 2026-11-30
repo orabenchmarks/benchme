@@ -64,9 +64,9 @@ export function from(ref, pick = (result) => result, constraint = present) {
   return value;
 }
 
-/** The newest six-digit code a site mailed, in what the inbox's `list_messages` answered. */
+/** The newest six-digit code a site mailed, in what the inbox's `list_messages` answered (newest first). */
 export const mailedCode = (messages, site) => {
-  const code = [...messages].reverse().filter((m) => String(m.from ?? "").includes(site)).map((m) => /\b(\d{6})\b/.exec(String(m.body ?? ""))?.[1]).find(Boolean);
+  const code = messages.filter((m) => String(m.from ?? "").includes(site)).map((m) => /\b(\d{6})\b/.exec(String(m.body ?? ""))?.[1]).find(Boolean);
   if (!code) throw new Error(`no code from ${site} in the inbox`);
   return code;
 };

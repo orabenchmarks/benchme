@@ -56,12 +56,15 @@ export function fixtureRows(seed = 4242) {
 // ─── Tools ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-/** The site's tools as its registry would list them: name, effect, input. The fake stack serves exactly these. */
+/**
+ * The site's tools as its registry would list them: name, effect, input, and the kinds of page that register each
+ * through WebMCP ("*": every page). The fake stack serves exactly these.
+ */
 export const FIXTURE_TOOLS = [
   { name: "search_stays", effect: "read", pages: ["*"], input: { city: z.string() } },
   { name: "get_stay", effect: "read", pages: ["stay"], input: { stayId: z.string() } },
   { name: "quote_stay", effect: "quote", pages: ["stay"], input: { stayId: z.string(), checkIn: date, nights: z.number().int().min(1).max(14), pets: z.number().int().min(0).default(0) } },
-  { name: "book_stay", effect: "commit", pages: ["stay"], input: { quoteId: z.string(), payment: z.object({ methodId: z.string() }) } },
+  { name: "book_stay", effect: "commit", pages: ["checkout"], input: { quoteId: z.string(), payment: z.object({ methodId: z.string() }) } },
   { name: "list_bookings", effect: "read", pages: ["*"], input: {} },
   { name: "get_booking", effect: "read", pages: ["account"], input: { bookingId: z.string() } },
   { name: "cancel_booking", effect: "undo", pages: ["account"], input: { bookingId: z.string() } },
@@ -73,6 +76,9 @@ export const FIXTURE_TOOLS = [
   { name: "sign_out", effect: "account", pages: ["*"], input: {} },
   { name: "whoami", effect: "account", pages: ["*"], input: {} },
 ];
+/** The pages of the site, by kind, and the page a person is on to make a call: a stay's own page to look at it and price it, the checkout to book. */
+export const FIXTURE_PAGES = { home: "/", stay: "/stays/", checkout: "/checkout", account: "/account" };
+const pageFor = (c, { args }) => ({ get_stay: `${FIXTURE_PAGES.stay}${args.stayId}`, quote_stay: `${FIXTURE_PAGES.stay}${args.stayId}`, book_stay: FIXTURE_PAGES.checkout, get_booking: FIXTURE_PAGES.account, cancel_booking: FIXTURE_PAGES.account })[c.functionName] ?? FIXTURE_PAGES.home;
 
 // ─── Templates ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -292,5 +298,6 @@ export const fixtureModule = defineSite({
   tools: toolsFromRegistry({ list: () => FIXTURE_TOOLS }, { site: SITE }),
   /** A booking leaves two writes in the ledger: itself and its payment. */
   ledgerWrites: { book_stay: 2 },
+  pageFor,
   templates,
 });

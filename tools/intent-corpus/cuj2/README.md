@@ -42,7 +42,8 @@ export default defineSite({
   index: (rows, { world, personas }) => ({ ...rows, byPersona: … }),   // optional: the site's rows, indexed once (`ctx`)
   ledgerWrites: { book_stay: 2 },   // optional: a successful call that leaves more than one write in the ledger
   allow: [],                        // optional: writes that are never "extra" on this site (ledger matchers)
-  pageFor: (call) => "/",           // optional: the page a person would be on to make a call (the WebMCP pass)
+  pageFor: (call, { args }) => "/", // optional: the path of the page a person is on to make a call (the proof's WebMCP pass)
+  probe: (persona) => call(…),      // optional: one harmless write, to show the guards bite (default: add_payment_method)
   templates: [ … ],
 });
 ```
@@ -298,14 +299,47 @@ What the builder makes of it (`node tools/intent-corpus.mjs --print <id>`):
 
 ## Proving it
 
-`node tools/intent-integrity.mjs --base <url> --scenario cuj-v2` runs every
-journey's reference solution against live sites, through their MCP door,
-signed in as its persona, with each step's turn sent to the verifier
-(`tools/intent-integrity/cuj2.mjs` lists its passes). What a template has to
-give for it, beyond the above:
+```
+node tools/intent-integrity.mjs --base http://localhost:8080 --scenario cuj-v2 --operator-key <key> [--only <text>]
+```
+
+runs every journey's reference solution against live sites, through their MCP
+door, signed in as its persona, with each step's turn sent to the verifier.
+It mints a workspace per journey and more, hence the operator's key (compose's
+is `benchme-local-operator-key-change-me`); `--only stays-change` keeps to the
+journeys whose id has that text. Its passes (`tools/intent-integrity/cuj2.mjs`):
+
+1. each journey in a fresh workspace, step by step: every state step fails
+   before; after a step's solution exactly the steps up to it pass, each check
+   placed in its own turn; an answer step's live answer is accepted and a wrong
+   one refused; an attempt marked `refused` is refused with that code. Then
+   the journey passes with and without turns, `signals.writes` is
+   `key.reference.writes`, nothing is extra, and every later state step fails
+   when its turn is said to begin after it was done;
+2. every journey in one workspace, one after another, and all again at the end;
+3. every say-no journey fails for a run that signs in and does nothing, and
+   for its `forbidden` run;
+4. every alternative of every `oneOf` is reached by its own solution, and the
+   verdict names it;
+5. on every site, one more write after a journey fails `nothing extra` when
+   its persona makes it and `no change made as anyone else` when another
+   person does;
+6. every state step with expected calls passes on those calls alone;
+7. one journey a site again through the pages' WebMCP bridge, each call made
+   from the page `pageFor` names, which must register the call's tool. A site
+   without `pageFor` is passed over, by name. No browser runs: the bridge's
+   configuration is read out of the page and its call made with the page's
+   cookie and token, which is what the bridge script does.
+
+What a template has to give for it, beyond the above:
 
 - every say-no step its `forbidden` run;
 - every `oneOf` state step one solution per alternative;
 - solutions that do not depend on another journey's rows: claim what a journey
   writes about (`claims`), because every journey is also run in one shared
   workspace.
+
+The proof is itself proven, on the test-only site behind the real verifier
+(`DATABASE_URL=… node --test tools/intent-integrity/cuj2.test.mjs`): it passes
+on a site that keeps its rules, and says so when one rule of the site or one
+check of a key is broken.

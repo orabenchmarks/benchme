@@ -68,6 +68,22 @@ checks in `docs/scenarios/cuj-v1.md`; its templates are in
 `tools/intent-corpus/cuj/templates/`, and
 `node tools/intent-integrity.mjs --scenario cuj-v1` proves it.
 
+## The cuj-v2 corpus (`cuj2-*.json`)
+
+Journeys over a fresh `cuj-v2` workspace at seed 4242 (six sites in one world,
+48 people with accounts and cards), by vertical and focus area, each asked by a
+persona: **`cuj2-corpus.json`** (each record with its answer key),
+**`cuj2-tasks.json`** (the records without), **`cuj2-tasks.md`** (the table of
+focus area by site, every cell as what there is of what the design wants, and
+how each journey was derived), a **`cuj2-<…>.json`** answer key for every
+journey with a state step or a single step, and **`cuj-v2.webmcp-evals.json`**.
+The corpus is empty until a site's template module is listed
+(`tools/intent-corpus/cuj2/sites/index.mjs`). The record is described in
+`docs/scenarios/cuj-v2-build.md` § The corpus, what a site's module exports in
+`tools/intent-corpus/cuj2/README.md`, and
+`node tools/intent-integrity.mjs --scenario cuj-v2 --operator-key <key>`
+proves it.
+
 ## The expected calls as webmcp-evals suites
 
 **`webmcp-v1.webmcp-evals.json`** and **`cuj-v1.webmcp-evals.json`** are the
