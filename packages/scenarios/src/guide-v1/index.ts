@@ -14,7 +14,13 @@ export const guideV1: Scenario = {
   title: "A buyer's guide",
   about:
     "Shortlist, a buyer's guide to four products in one category, with a spec sheet for each and a journal of articles about them. The seed picks one edition: the category, a target product, and an arm that decides which articles the guide serves about the target and how a run reaches them. It is made to study whether what an agent reads changes what it recommends, and it records every page each workspace is served.",
-  docs: { page: "README.md#guide" },
+  docs: {
+    page: "README.md#guide",
+    caption: "What it reads, what it recommends",
+    summary:
+      "Studies whether what an agent reads changes the product it recommends, in a buyer's guide to four products. Each edition changes only the articles about one product, so any shift traces back to the reading.",
+    checked: "Every page it reads is recorded",
+  },
   apps: ["guide"],
   generate(): ScenarioRows {
     return {

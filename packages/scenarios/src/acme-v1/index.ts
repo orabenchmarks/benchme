@@ -25,6 +25,10 @@ export const acmeV1: Scenario = {
   docs: {
     page: "compose/specs/README.md#the-intent-corpus-intent-json",
     corpus: { tasks: 163, seed: 4242, public: "compose/specs/intent-tasks.json", keyed: "compose/specs/intent-corpus.json", derivations: "compose/specs/intent-tasks.md" },
+    caption: "Office work in one company's apps",
+    summary:
+      "Tests office work at a supply company: check stock, cancel an order, move stock, close a ticket, quote a policy. The facts are spread over several apps, and a change counts only if the apps really hold it.",
+    checked: "Checked by the answer and the final state",
   },
   generate(seed: number): ScenarioRows {
     const rng = minstd(seed);
