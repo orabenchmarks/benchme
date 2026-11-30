@@ -58,7 +58,8 @@ const problems = new Set();
 async function newPage() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: !noJs });
   const page = await context.newPage();
-  page.on("console", (m) => (m.type() === "error" ? problems.add(`console: ${m.text()}`) : null));
+  // The page that is not there is asked for on purpose: its 404 is the answer wanted, not a complaint.
+  page.on("console", (m) => (m.type() === "error" && !m.location().url.includes("/nowhere") ? problems.add(`console: ${m.text()}`) : null));
   page.on("pageerror", (e) => problems.add(`page error: ${e.message}`));
   page.on("requestfailed", (r) => problems.add(`request failed: ${r.url()}`));
   page.on("request", (r) => (new URL(r.url()).origin !== new URL(base).origin && !r.url().startsWith("data:") ? problems.add(`left the stack: ${r.url()}`) : null));
@@ -66,10 +67,12 @@ async function newPage() {
   return page;
 }
 
-async function shot(page, name) {
+/** Pictures of the page at each width. A page is opened afresh at each (`reload`, for any page a GET shows), as a phone would open it: what its scripts decide by the width (a folded summary) is decided at that width. */
+async function shot(page, name, { reload = true } = {}) {
   if (only && !only.has(name)) return;
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
+    if (reload && width !== WIDTHS[0]) await page.reload({ waitUntil: "networkidle" });
     // Walk down the page so every lazy photograph has loaded before the picture is taken.
     for (let turned = 0; turned < 30; turned++) {
       await page.mouse.wheel(0, 800);
@@ -140,7 +143,7 @@ try {
   if (await page.locator(".hd-upsell form button").count()) await click(page, page.locator(".hd-upsell form button"));
   await page.fill('input[name="code"]', "SPRING14");
   await click(page, page.locator('.hd-promo__form button[type="submit"]'));
-  await shot(page, "basket-promo-refused");
+  await shot(page, "basket-promo-refused", { reload: false });
   await page.fill('input[name="code"]', "spring15");
   await click(page, page.locator('.hd-promo__form button[type="submit"]'));
   if ((await page.locator("[data-promo='SPRING15'][data-applies='true']").count()) === 0) throw new Error("SPRING15 was not applied");

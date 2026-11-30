@@ -211,5 +211,5 @@ export function productPage(ctx: PageCtx, d: ProductData, collectionHero: string
 <aside class="hd-help" aria-labelledby="help-title"><h2 class="hd-help__title" id="help-title">Questions about ${esc(p.name)}?</h2><p class="hd-help__text">Our support team answers the phone themselves, Monday to Friday, 8 am to 6 pm.</p><a class="hd-arrow-link" href="${esc(helpHref(ctx, "contact"))}">Contact us${ARROW}</a></aside>
 ${specs(ctx, p)}</div></div>
 ${goesWith(ctx, d)}${reviews(ctx, d)}${shipping(ctx, p)}
-<div class="hd-buybar" aria-hidden="true"><div class="hd-buybar__info"><span class="hd-buybar__name">${esc(p.name)}</span><span class="hd-buybar__price" data-price-text>${esc(price(d.chosen.price))}</span></div><button class="btn btn--primary hd-buybar__btn" type="submit" form="buy-form" tabindex="-1"${p.variants.every((v) => v.availability === "out") ? " disabled" : ""}>Add to basket</button></div>`;
+<div class="hd-buybar" aria-hidden="true" data-ui="hd-buy-bar"><div class="hd-buybar__info"><span class="hd-buybar__name">${esc(p.name)}</span><span class="hd-buybar__price" data-price-text>${esc(price(d.chosen.price))}</span></div><button class="btn btn--primary hd-buybar__btn" type="submit" form="buy-form" tabindex="-1"${p.variants.every((v) => v.availability === "out") ? " disabled" : ""}>Add to basket</button></div>`;
 }

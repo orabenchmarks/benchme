@@ -1,4 +1,4 @@
-import { MARKET_DELIVERY_CITIES, type MarketAddress, type MarketOrder, type MarketOrderLine, type MarketShippingOption } from "@benchme/scenarios";
+import { MARKET_DELIVERY_CITIES, MARKET_RETURNS, MARKET_WAREHOUSE_CITY, type MarketAddress, type MarketOrder, type MarketOrderLine, type MarketShippingOption } from "@benchme/scenarios";
 import type { PaymentMethod } from "@benchme/site-kit";
 import { button, cardFields, check, choiceCards, date, definitions, emptyState, esc, field, flowLayout, href, icon, notice, panel, plural, query, secureLine, select, stepper, type Choice, type Html, type PageCtx } from "@benchme/site-ui";
 import type { GiftCardView } from "../../db/account-repo.js";
@@ -35,13 +35,20 @@ type Images = ReadonlyMap<string, VariantView>;
 const imageOf = (images: Images, variantId: string): string | undefined => images.get(variantId)?.image;
 
 /** The summary beside the steps before there is a quote: the basket, and what has been chosen for it. */
+/**
+ * The summary rail in a <details>: open beside the form on a wide screen; on a phone, where it comes first, a line
+ * with the total that opens it (the store's script folds it there; with scripts off it stays open, long but whole).
+ */
+const foldable = (amount: number, attrs: string, body: Html): Html =>
+  `<details class="hd-rail" open data-ui="hd-rail"${attrs}><summary class="hd-rail__toggle"><span>${icon("bag", "icon icon--sm")}Order summary</span><strong>${esc(sum(amount))}</strong></summary>${body}</details>`;
+
 function basketRail(ctx: PageCtx, cart: CartView, images: Images, rows: { label: string; value: string }[]): Html {
   const lines: TotalsLine[] = [{ label: `Subtotal (${plural(cart.itemCount, "item")})`, amount: cart.subtotal }, ...(cart.promo && cart.discount > 0 ? [{ label: `Promo code ${cart.promo.code}`, amount: -cart.discount, kind: "discount" as const }] : [])];
-  return `<aside class="summary hd-summary" aria-label="Your order"><h2 class="summary__title">Your order</h2>
+  return foldable(cart.itemsTotal, "", `<aside class="summary hd-summary" aria-label="Your order"><h2 class="summary__title">Your order</h2>
 <ul class="hd-lines">${cart.items.map((i) => lineRow(ctx, i, { image: imageOf(images, i.variantId), note: i.availability === "back-order" && i.backOrderShipsOn ? `Back-order: ships ${date(i.backOrderShipsOn)}` : undefined })).join("")}</ul>
 ${rows.length ? `<dl class="summary__rows">${rows.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join("")}</dl>` : ""}
 ${totals({ lines, total: { label: "Items", amount: cart.itemsTotal }, footnote: "Shipping and sales tax are added on the review step, before anything is paid." })}
-<p class="hd-summary__edit"><a href="${esc(href(ctx.prefix, "/basket"))}">Edit basket</a></p></aside>`;
+<p class="hd-summary__edit"><a href="${esc(href(ctx.prefix, "/basket"))}">Edit basket</a></p></aside>`);
 }
 
 /** A quote's price as lines that add up: items, discount, shipping, tax, the total; then the gift card, the credit and what is left for a card. */
@@ -61,10 +68,10 @@ export function quoteTotals(q: Pick<OrderQuoteView, "items" | "subtotal" | "disc
 }
 
 function quoteRail(ctx: PageCtx, q: OrderQuoteView, images: Images): Html {
-  return `<aside class="summary hd-summary" aria-label="Your order" data-quote-id="${esc(q.quoteId)}"><h2 class="summary__title">Your order</h2>
+  return foldable(q.total, "", `<aside class="summary hd-summary" aria-label="Your order" data-quote-id="${esc(q.quoteId)}"><h2 class="summary__title">Your order</h2>
 <ul class="hd-lines">${q.items.map((l) => lineRow(ctx, l, { image: imageOf(images, l.variantId) })).join("")}</ul>
 <dl class="summary__rows"><div><dt>Deliver to</dt><dd>${esc(`${q.address.recipient}, ${q.address.city}`)}</dd></div><div><dt>${esc(q.shippingLabel)}</dt><dd>Arrives by ${esc(date(q.estimatedDelivery, "short"))}</dd></div></dl>
-${quoteTotals(q)}</aside>`;
+${quoteTotals(q)}</aside>`);
 }
 
 export interface AddressStep {
@@ -232,7 +239,14 @@ export function confirmationPage(ctx: PageCtx, d: { order: MarketOrder; images: 
 <header class="hd-confirm__head"><span class="hd-confirm__mark">${icon("check")}</span><p class="hd-eyebrow">Order placed</p><h1 class="hd-confirm__title">Thank you${first ? `, ${esc(first)}` : ""}.</h1>
 <p class="hd-confirm__text">Order <strong>${esc(o.id)}</strong> is in. It leaves our warehouse soon and should arrive by <strong>${esc(date(o.estimatedDelivery, "full"))}</strong>.</p>
 <div class="hd-confirm__actions">${button({ label: "View your order", href: href(ctx.prefix, `/orders/${encodeURIComponent(o.id)}`) })}${button({ label: "Keep shopping", href: href(ctx.prefix, "/collections/all"), variant: "secondary" })}</div></header>
-<div class="hd-confirm__grid">${panel({ title: "What you ordered", body: itemTable(ctx, o.lines, d.images) })}
+<div class="hd-confirm__grid"><div class="hd-confirm__main">${panel({ title: "What you ordered", body: itemTable(ctx, o.lines, d.images) })}
+${panel({
+  title: "What happens next",
+  body: `<ol class="hd-next"><li><strong>We pack it</strong><span>It leaves our warehouse in ${esc(MARKET_WAREHOUSE_CITY)} on the day the checkout showed you.</span></li>
+<li><strong>You can still change your mind</strong><span>Until it ships, cancel it or change where it goes, how it ships, or a colour or size, from <a href="${esc(href(ctx.prefix, `/orders/${encodeURIComponent(o.id)}`))}">the order</a>.</span></li>
+<li><strong>It ships, with tracking</strong><span>The tracking number appears on the order as soon as the carrier has it.</span></li>
+<li><strong>${MARKET_RETURNS.windowDays} days to be sure</strong><span>Not right? Send it back within ${MARKET_RETURNS.windowDays} days of delivery; the label is on us.</span></li></ol>`,
+})}</div>
 <div class="hd-confirm__side">${panel({ title: "Delivery", body: definitions([{ label: "Deliver to", value: addressLines(o.address).join(", ") }, { label: "Arrives by", value: date(o.estimatedDelivery, "full") }]) })}
 ${panel({ title: "Paid", body: `${totals({ lines, total: { label: "Order total", amount: o.total }, payments, due: { label: d.paidWith ? `Charged to ${d.paidWith}` : "Charged to your card", amount: o.paid } })}` })}</div></div>
 <p class="hd-confirm__note">You can cancel or change this order while it is still processing. <a href="${esc(helpHref(ctx, "orders"))}">Your order</a></p></div>`;

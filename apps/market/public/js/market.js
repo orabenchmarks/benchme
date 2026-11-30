@@ -55,6 +55,24 @@
       for (var i = 0; i < radios.length; i++) radios[i].addEventListener("change", show);
     });
 
+    /* The bar at the foot of a phone's screen: shown once the buy box's own button is out of sight above. */
+    ui.register("hd-buy-bar", function (bar) {
+      var button = document.querySelector("#buy-form button[data-add]");
+      if (!button || !window.IntersectionObserver) {
+        bar.classList.add("is-shown");
+        return;
+      }
+      new IntersectionObserver(function (seen) {
+        var e = seen[0];
+        bar.classList.toggle("is-shown", !e.isIntersecting && e.boundingClientRect.top < 0);
+      }).observe(button);
+    });
+
+    /* The checkout's summary: folded on a phone, where it comes before the form; a line with the total opens it. */
+    ui.register("hd-rail", function (details) {
+      if (window.matchMedia && window.matchMedia("(max-width: 979px)").matches) details.removeAttribute("open");
+    });
+
     ui.register("hd-qty", function (form) {
       var input = form.querySelector('input[name="qty"]');
       if (!input) return;
