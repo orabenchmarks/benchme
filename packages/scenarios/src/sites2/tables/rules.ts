@@ -18,6 +18,7 @@
  * - faults: what each kind of declared fault does
  * - content: the house rules in the restaurant's own words
  * - views: the shapes every door answers with
+ * - codes: the reason codes each kind of request can be refused with
  */
 export * from "./rules/clock.js";
 export * from "./rules/hours.js";
@@ -31,3 +32,4 @@ export * from "./rules/search.js";
 export * from "./rules/faults.js";
 export * from "./rules/content.js";
 export * from "./rules/views.js";
+export * from "./rules/codes.js";
