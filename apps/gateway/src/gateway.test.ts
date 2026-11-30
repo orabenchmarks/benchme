@@ -475,7 +475,9 @@ describe.skipIf(!DB)("gateway (real Postgres + stub app)", () => {
   it("serves the portal, the registry and the workspace page", async () => {
     const home = (await gateway.inject("/")).body;
     expect(home).toContain("acme-v1");
-    expect(home).toContain('<li title="halden">');
+    // A card names no site: its scenario's own page lists them, a path-based target among them.
+    expect(home).not.toContain('<li title="halden">');
+    expect((await gateway.inject("/scenarios/shops-v1")).body).toContain('<li title="halden">');
     // A card for every registered scenario, and the search over them, opened filtered by ?q=.
     for (const s of scenarios.list()) expect(home).toContain(`data-scenario="${s.key}"`);
     expect(home).toContain('<input id="q" name="q" type="search"');
