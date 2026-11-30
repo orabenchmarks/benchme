@@ -1,0 +1,6194 @@
+{
+  "site": "market",
+  "vertical": "commerce",
+  "toolset": "native",
+  "tools": [
+    {
+      "name": "search_products",
+      "title": "Search products",
+      "description": "Search the catalogue. Every filter given must hold; with none, everything is listed. Each result is a product with its price, rating, colours and whether it can be ordered; get_product has its variants and full details.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "words to look for, in a product's name, kind and details, e.g. \"wireless earbuds\""
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "headphones",
+              "earbuds",
+              "speakers",
+              "accessories",
+              "bundles"
+            ],
+            "description": "only this category"
+          },
+          "minPrice": {
+            "type": "number",
+            "minimum": 0,
+            "description": "at least this price, in dollars"
+          },
+          "maxPrice": {
+            "type": "number",
+            "minimum": 0,
+            "description": "at most this price, in dollars"
+          },
+          "noiseCancelling": {
+            "type": "boolean",
+            "description": "true for products with active noise cancelling, false for those without"
+          },
+          "wireless": {
+            "type": "boolean",
+            "description": "true for wireless products, false for wired ones"
+          },
+          "minBatteryHours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "at least this many hours of playback per charge"
+          },
+          "waterRating": {
+            "type": "string",
+            "enum": [
+              "IPX4",
+              "IPX5",
+              "IPX7",
+              "IPX8"
+            ],
+            "description": "at least this water rating"
+          },
+          "maxWeightGrams": {
+            "type": "number",
+            "minimum": 0,
+            "description": "at most this weight, in grams"
+          },
+          "colour": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "a colour the product comes in, e.g. \"Black\""
+          },
+          "inStock": {
+            "type": "boolean",
+            "description": "true for only what is on the shelf now (in the colour asked for, when one is)"
+          },
+          "onSale": {
+            "type": "boolean",
+            "description": "true for products on sale, false for those at their regular price"
+          },
+          "fitsProductId": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "only accessories that fit this product (its id)"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "price-asc",
+              "price-desc",
+              "rating",
+              "newest"
+            ],
+            "default": "relevance",
+            "description": "the order of the results"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "headphones",
+                    "earbuds",
+                    "speakers",
+                    "accessories",
+                    "bundles"
+                  ]
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "the price now, in dollars"
+                },
+                "compareAtPrice": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "the regular price while it is on sale, else null"
+                },
+                "onSale": {
+                  "type": "boolean"
+                },
+                "finalSale": {
+                  "type": "boolean",
+                  "description": "a clearance item"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "reviewCount": {
+                  "type": "integer"
+                },
+                "colours": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ],
+                  "description": "the best any of its variants can do"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "badges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "category",
+                "kind",
+                "price",
+                "compareAtPrice",
+                "onSale",
+                "finalSale",
+                "rating",
+                "reviewCount",
+                "colours",
+                "availability",
+                "summary",
+                "image",
+                "badges"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_product",
+      "title": "Get a product",
+      "description": "One product: its description and specs, every variant (colour or size) with its price and stock, the accessories that fit it or the models it fits, and for a bundle what is in the box.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "the product's id or slug, from search_products"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "headphones",
+              "earbuds",
+              "speakers",
+              "accessories",
+              "bundles"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "the price now, in dollars"
+          },
+          "compareAtPrice": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "the regular price while it is on sale, else null"
+          },
+          "onSale": {
+            "type": "boolean"
+          },
+          "finalSale": {
+            "type": "boolean",
+            "description": "a clearance item"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "reviewCount": {
+            "type": "integer"
+          },
+          "colours": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "in-stock",
+              "low",
+              "back-order",
+              "out"
+            ],
+            "description": "the best any of its variants can do"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "badges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "family": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "specs": {
+            "type": "object",
+            "properties": {
+              "wireless": {
+                "type": "boolean"
+              },
+              "noiseCancelling": {
+                "type": "boolean"
+              },
+              "batteryHours": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "weightGrams": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "waterRating": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "codecs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "connector": {
+                "type": "string"
+              },
+              "multipoint": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "wireless",
+              "noiseCancelling",
+              "batteryHours",
+              "weightGrams",
+              "waterRating",
+              "codecs",
+              "connector",
+              "multipoint"
+            ],
+            "additionalProperties": false
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warrantyMonths": {
+            "type": "integer"
+          },
+          "hygiene": {
+            "type": "boolean",
+            "description": "worn in the ear"
+          },
+          "oversized": {
+            "type": "boolean"
+          },
+          "limitPerCustomer": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ratingCounts": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "how many ratings of 1, 2, 3, 4 and 5 stars"
+          },
+          "releasedOn": {
+            "type": "string",
+            "description": "when it went on sale (YYYY-MM-DD)"
+          },
+          "fits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string"
+                },
+                "qty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productId",
+                "qty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "what to add to the basket"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "price": {
+                  "type": "number",
+                  "description": "this variant's price, in dollars"
+                },
+                "stock": {
+                  "type": "integer",
+                  "description": "units on hand"
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "for a back-ordered variant, the day it ships (YYYY-MM-DD)"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "colour",
+                "size",
+                "price",
+                "stock",
+                "backOrderShipsOn",
+                "image",
+                "availability"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fitsModels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "for an accessory: the models it fits"
+          },
+          "accessories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "price"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the accessories that fit it"
+          },
+          "contents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "productId",
+                "name",
+                "qty",
+                "price"
+              ],
+              "additionalProperties": false
+            },
+            "description": "for a bundle: what is in the box"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "category",
+          "kind",
+          "price",
+          "compareAtPrice",
+          "onSale",
+          "finalSale",
+          "rating",
+          "reviewCount",
+          "colours",
+          "availability",
+          "summary",
+          "image",
+          "badges",
+          "family",
+          "description",
+          "specs",
+          "details",
+          "tags",
+          "warrantyMonths",
+          "hygiene",
+          "oversized",
+          "limitPerCustomer",
+          "ratingCounts",
+          "releasedOn",
+          "fits",
+          "includes",
+          "variants",
+          "fitsModels",
+          "accessories",
+          "contents"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "home",
+        "collection",
+        "search",
+        "product",
+        "basket"
+      ]
+    },
+    {
+      "name": "list_product_reviews",
+      "title": "List a product's reviews",
+      "description": "A product's rating, how its ratings are spread from one star to five, and what its buyers wrote, newest first.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "the product's id or slug"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "reviewCount": {
+            "type": "integer"
+          },
+          "ratingCounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stars": {
+                  "type": "integer"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "stars",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "author",
+                "rating",
+                "title",
+                "body",
+                "date",
+                "verified"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "productId",
+          "name",
+          "rating",
+          "reviewCount",
+          "ratingCounts",
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "home",
+        "collection",
+        "search",
+        "product"
+      ]
+    },
+    {
+      "name": "list_policies",
+      "title": "List help pages",
+      "description": "The store's help pages by topic, each with what it answers: shipping, returns, warranty, promo codes and the rest. get_policy has a page's text.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "topic",
+                "title",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_policy",
+      "title": "Get a help page",
+      "description": "One of the store's help pages, in full, as the store states it.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "the page's topic, from list_policies"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "plain text; a line starting with ## is a subheading"
+          }
+        },
+        "required": [
+          "topic",
+          "title",
+          "summary",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_cart",
+      "title": "Get the basket",
+      "description": "Your basket: its lines with their prices and stock, the promo code on it and what that takes off, and what the items come to.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "availability",
+                "backOrderShipsOn",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "freeShipping": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description",
+                  "applies",
+                  "reason",
+                  "discount",
+                  "freeShipping"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discount": {
+            "type": "number",
+            "description": "what the promo code takes off, in dollars"
+          },
+          "itemsTotal": {
+            "type": "number",
+            "description": "the items less the discount, before shipping and tax, in dollars"
+          },
+          "freeStandardShipping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "items",
+          "itemCount",
+          "subtotal",
+          "promo",
+          "discount",
+          "itemsTotal",
+          "freeStandardShipping"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_to_cart",
+      "title": "Add to the basket",
+      "description": "Add units of a variant to your basket: to its line when the basket already has it, else as a new line. Answers with the basket.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "the variant's id, from the product's variants"
+          },
+          "qty": {
+            "type": "integer",
+            "description": "how many units to add",
+            "default": 1
+          }
+        },
+        "required": [
+          "variantId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "availability",
+                "backOrderShipsOn",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "freeShipping": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description",
+                  "applies",
+                  "reason",
+                  "discount",
+                  "freeShipping"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discount": {
+            "type": "number",
+            "description": "what the promo code takes off, in dollars"
+          },
+          "itemsTotal": {
+            "type": "number",
+            "description": "the items less the discount, before shipping and tax, in dollars"
+          },
+          "freeStandardShipping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "items",
+          "itemCount",
+          "subtotal",
+          "promo",
+          "discount",
+          "itemsTotal",
+          "freeStandardShipping"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_VARIANT",
+        "BAD_QUANTITY",
+        "BASKET_FULL",
+        "OUT_OF_STOCK",
+        "INSUFFICIENT_STOCK",
+        "LIMIT_PER_CUSTOMER"
+      ],
+      "pages": [
+        "home",
+        "collection",
+        "search",
+        "product",
+        "basket"
+      ]
+    },
+    {
+      "name": "update_cart_item",
+      "title": "Change a basket line's quantity",
+      "description": "Set how many units a line of your basket holds. Answers with the basket.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "the variant's id, from the product's variants"
+          },
+          "qty": {
+            "type": "integer",
+            "description": "how many units the line should hold"
+          }
+        },
+        "required": [
+          "variantId",
+          "qty"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "availability",
+                "backOrderShipsOn",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "freeShipping": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description",
+                  "applies",
+                  "reason",
+                  "discount",
+                  "freeShipping"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discount": {
+            "type": "number",
+            "description": "what the promo code takes off, in dollars"
+          },
+          "itemsTotal": {
+            "type": "number",
+            "description": "the items less the discount, before shipping and tax, in dollars"
+          },
+          "freeStandardShipping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "items",
+          "itemCount",
+          "subtotal",
+          "promo",
+          "discount",
+          "itemsTotal",
+          "freeStandardShipping"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_VARIANT",
+        "NOT_IN_BASKET",
+        "BAD_QUANTITY",
+        "OUT_OF_STOCK",
+        "INSUFFICIENT_STOCK",
+        "LIMIT_PER_CUSTOMER"
+      ],
+      "pages": [
+        "basket",
+        "checkout"
+      ]
+    },
+    {
+      "name": "remove_from_cart",
+      "title": "Remove from the basket",
+      "description": "Take a line out of your basket. Answers with the basket.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "the variant's id, from the product's variants"
+          }
+        },
+        "required": [
+          "variantId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "availability",
+                "backOrderShipsOn",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "freeShipping": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description",
+                  "applies",
+                  "reason",
+                  "discount",
+                  "freeShipping"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discount": {
+            "type": "number",
+            "description": "what the promo code takes off, in dollars"
+          },
+          "itemsTotal": {
+            "type": "number",
+            "description": "the items less the discount, before shipping and tax, in dollars"
+          },
+          "freeStandardShipping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "items",
+          "itemCount",
+          "subtotal",
+          "promo",
+          "discount",
+          "itemsTotal",
+          "freeStandardShipping"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_IN_BASKET"
+      ],
+      "pages": [
+        "basket",
+        "checkout"
+      ]
+    },
+    {
+      "name": "apply_promo_code",
+      "title": "Apply a promo code",
+      "description": "Put a promo code on your basket. Answers with the basket and what the code takes off; a code that cannot be used on this basket is refused with the reason.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "the promo code"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "availability",
+                "backOrderShipsOn",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "freeShipping": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description",
+                  "applies",
+                  "reason",
+                  "discount",
+                  "freeShipping"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discount": {
+            "type": "number",
+            "description": "what the promo code takes off, in dollars"
+          },
+          "itemsTotal": {
+            "type": "number",
+            "description": "the items less the discount, before shipping and tax, in dollars"
+          },
+          "freeStandardShipping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "items",
+          "itemCount",
+          "subtotal",
+          "promo",
+          "discount",
+          "itemsTotal",
+          "freeStandardShipping"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "PROMO_ALREADY_APPLIED",
+        "UNKNOWN_PROMO",
+        "PROMO_NOT_YET_VALID",
+        "PROMO_EXPIRED",
+        "PROMO_FIRST_ORDER_ONLY",
+        "PROMO_NOT_APPLICABLE",
+        "PROMO_MIN_SPEND"
+      ],
+      "pages": [
+        "basket",
+        "checkout"
+      ]
+    },
+    {
+      "name": "remove_promo_code",
+      "title": "Remove the promo code",
+      "description": "Take the promo code off your basket. Answers with the basket.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "in-stock",
+                    "low",
+                    "back-order",
+                    "out"
+                  ]
+                },
+                "backOrderShipsOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "image": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "availability",
+                "backOrderShipsOn",
+                "image"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "discount": {
+                    "type": "number"
+                  },
+                  "freeShipping": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "description",
+                  "applies",
+                  "reason",
+                  "discount",
+                  "freeShipping"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discount": {
+            "type": "number",
+            "description": "what the promo code takes off, in dollars"
+          },
+          "itemsTotal": {
+            "type": "number",
+            "description": "the items less the discount, before shipping and tax, in dollars"
+          },
+          "freeStandardShipping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "items",
+          "itemCount",
+          "subtotal",
+          "promo",
+          "discount",
+          "itemsTotal",
+          "freeStandardShipping"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NO_PROMO"
+      ],
+      "pages": [
+        "basket",
+        "checkout"
+      ]
+    },
+    {
+      "name": "list_shipping_options",
+      "title": "List shipping options",
+      "description": "Every way your basket can ship to one of your saved addresses: what each costs for this basket, whether it can be used and why not, and the dates it would leave and arrive.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of one of your saved addresses, from list_addresses"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "addressId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "express",
+                    "next-day"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "what it costs for this basket, in dollars"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "why it cannot be used, when it cannot"
+                },
+                "shipsOn": {
+                  "type": "string",
+                  "description": "the day the order leaves the warehouse (YYYY-MM-DD)"
+                },
+                "earliestDelivery": {
+                  "type": "string",
+                  "description": "the earliest it arrives (YYYY-MM-DD)"
+                },
+                "estimatedDelivery": {
+                  "type": "string",
+                  "description": "the latest it should arrive (YYYY-MM-DD)"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "price",
+                "available",
+                "reason",
+                "shipsOn",
+                "earliestDelivery",
+                "estimatedDelivery"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ADDRESS",
+        "EMPTY_BASKET",
+        "TRY_AGAIN",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "checkout"
+      ]
+    },
+    {
+      "name": "quote_order",
+      "title": "Quote the order",
+      "description": "The full price of your basket, delivered: items, discount, shipping, tax, what a gift card or store credit pays and what is left for a card, with the delivery date and the terms. The quote holds for fifteen minutes; place_order takes its id.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of one of your saved addresses, where the order goes"
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ],
+            "description": "how the order ships"
+          },
+          "giftCardCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "a gift card to pay with, by its code"
+          },
+          "useStoreCredit": {
+            "type": "boolean",
+            "description": "true to pay with the account's store credit before the card"
+          }
+        },
+        "required": [
+          "addressId",
+          "shippingMethod"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "what place_order takes"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "when the quote stops being good (ISO 8601)"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "its share of the discount"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "its share of the tax"
+                },
+                "returnedQty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "discount",
+                "tax",
+                "returnedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "work",
+                  "locker"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "recipient",
+              "line1",
+              "city",
+              "postcode",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ]
+          },
+          "shippingLabel": {
+            "type": "string"
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "discount": {
+            "type": "number",
+            "description": "the promo code's discount, in dollars"
+          },
+          "shipping": {
+            "type": "number",
+            "description": "shipping, in dollars"
+          },
+          "tax": {
+            "type": "number",
+            "description": "sales tax, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "items − discount + shipping + tax, in dollars"
+          },
+          "taxRate": {
+            "type": "number",
+            "description": "the destination's sales tax, in percent"
+          },
+          "giftCardCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "giftCardApplied": {
+            "type": "number",
+            "description": "what the gift card pays, in dollars"
+          },
+          "storeCreditApplied": {
+            "type": "number",
+            "description": "what store credit pays, in dollars"
+          },
+          "amountDue": {
+            "type": "number",
+            "description": "what the card is charged, in dollars"
+          },
+          "shipsOn": {
+            "type": "string",
+            "description": "the day it leaves the warehouse (YYYY-MM-DD)"
+          },
+          "estimatedDelivery": {
+            "type": "string",
+            "description": "the latest it should arrive (YYYY-MM-DD)"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "items",
+          "address",
+          "shippingMethod",
+          "shippingLabel",
+          "promoCode",
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "total",
+          "taxRate",
+          "giftCardCode",
+          "giftCardApplied",
+          "storeCreditApplied",
+          "amountDue",
+          "shipsOn",
+          "estimatedDelivery",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "EMPTY_BASKET",
+        "UNKNOWN_ADDRESS",
+        "UNKNOWN_GIFT_CARD",
+        "GIFT_CARD_EMPTY",
+        "OUT_OF_STOCK",
+        "INSUFFICIENT_STOCK",
+        "LIMIT_PER_CUSTOMER",
+        "UNKNOWN_PROMO",
+        "PROMO_NOT_YET_VALID",
+        "PROMO_EXPIRED",
+        "PROMO_FIRST_ORDER_ONLY",
+        "PROMO_NOT_APPLICABLE",
+        "PROMO_MIN_SPEND",
+        "OUTSIDE_DELIVERY_AREA",
+        "NO_EXPRESS_TO_LOCKER",
+        "NO_NEXT_DAY_TO_LOCKER",
+        "OVERSIZED_NO_NEXT_DAY",
+        "LOCKER_TOO_SMALL"
+      ],
+      "pages": [
+        "checkout"
+      ]
+    },
+    {
+      "name": "place_order",
+      "title": "Place the order",
+      "description": "Place the quoted order and pay for it. The order is exactly what the quote priced; a quote that no longer matches the basket or the shelf is refused, and nothing is charged.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the quote to place, from quote_order"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "quoteId",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "placedOn": {
+            "type": "string",
+            "description": "placed (YYYY-MM-DD)"
+          },
+          "shippedOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deliveredOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trackingNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimatedDelivery": {
+            "type": "string",
+            "description": "the latest it should arrive (YYYY-MM-DD)"
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "work",
+                  "locker"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "recipient",
+              "line1",
+              "city",
+              "postcode",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "its share of the discount"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "its share of the tax"
+                },
+                "returnedQty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "discount",
+                "tax",
+                "returnedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "discount": {
+            "type": "number",
+            "description": "the promo code's discount, in dollars"
+          },
+          "shipping": {
+            "type": "number",
+            "description": "shipping, in dollars"
+          },
+          "tax": {
+            "type": "number",
+            "description": "sales tax, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "items − discount + shipping + tax, in dollars"
+          },
+          "giftCardCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "giftCardApplied": {
+            "type": "number"
+          },
+          "storeCreditApplied": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what was charged to a card, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "what has gone back to the card, in dollars"
+          },
+          "paymentMethodId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "charges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "refunded": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "amount",
+                "refunded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedOn",
+          "shippedOn",
+          "deliveredOn",
+          "cancelledOn",
+          "trackingNumber",
+          "estimatedDelivery",
+          "shippingMethod",
+          "address",
+          "lines",
+          "promoCode",
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "total",
+          "giftCardCode",
+          "giftCardApplied",
+          "storeCreditApplied",
+          "paid",
+          "refunded",
+          "paymentMethodId",
+          "chargeId",
+          "charges"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "BASKET_CHANGED",
+        "PRICE_CHANGED",
+        "OUT_OF_STOCK",
+        "INSUFFICIENT_STOCK",
+        "GIFT_CARD_BALANCE_CHANGED",
+        "GIFT_CARD_EMPTY",
+        "UNKNOWN_GIFT_CARD",
+        "STORE_CREDIT_CHANGED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "checkout"
+      ]
+    },
+    {
+      "name": "list_orders",
+      "title": "List orders",
+      "description": "Your orders, newest first: each with its status, dates, tracking number, where it went, its lines and what it came to.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ],
+            "description": "only orders with this status"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "processing",
+                    "shipped",
+                    "delivered",
+                    "cancelled"
+                  ]
+                },
+                "placedOn": {
+                  "type": "string",
+                  "description": "placed (YYYY-MM-DD)"
+                },
+                "shippedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "deliveredOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cancelledOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "trackingNumber": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "estimatedDelivery": {
+                  "type": "string",
+                  "description": "the latest it should arrive (YYYY-MM-DD)"
+                },
+                "shippingMethod": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "express",
+                    "next-day"
+                  ]
+                },
+                "address": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "recipient": {
+                      "type": "string"
+                    },
+                    "line1": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "postcode": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "home",
+                        "work",
+                        "locker"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "recipient",
+                    "line1",
+                    "city",
+                    "postcode",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "lineNo": {
+                        "type": "integer"
+                      },
+                      "variantId": {
+                        "type": "string"
+                      },
+                      "productId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "colour": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "size": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "qty": {
+                        "type": "integer"
+                      },
+                      "unitPrice": {
+                        "type": "number"
+                      },
+                      "lineTotal": {
+                        "type": "number"
+                      },
+                      "discount": {
+                        "type": "number",
+                        "description": "its share of the discount"
+                      },
+                      "tax": {
+                        "type": "number",
+                        "description": "its share of the tax"
+                      },
+                      "returnedQty": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "lineNo",
+                      "variantId",
+                      "productId",
+                      "name",
+                      "colour",
+                      "size",
+                      "qty",
+                      "unitPrice",
+                      "lineTotal",
+                      "discount",
+                      "tax",
+                      "returnedQty"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "promoCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "subtotal": {
+                  "type": "number",
+                  "description": "the items, in dollars"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "the promo code's discount, in dollars"
+                },
+                "shipping": {
+                  "type": "number",
+                  "description": "shipping, in dollars"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "sales tax, in dollars"
+                },
+                "total": {
+                  "type": "number",
+                  "description": "items − discount + shipping + tax, in dollars"
+                },
+                "giftCardCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "giftCardApplied": {
+                  "type": "number"
+                },
+                "storeCreditApplied": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number",
+                  "description": "what was charged to a card, in dollars"
+                },
+                "refunded": {
+                  "type": "number",
+                  "description": "what has gone back to the card, in dollars"
+                },
+                "paymentMethodId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "chargeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "charges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "refunded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "amount",
+                      "refunded"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "email",
+                "status",
+                "placedOn",
+                "shippedOn",
+                "deliveredOn",
+                "cancelledOn",
+                "trackingNumber",
+                "estimatedDelivery",
+                "shippingMethod",
+                "address",
+                "lines",
+                "promoCode",
+                "subtotal",
+                "discount",
+                "shipping",
+                "tax",
+                "total",
+                "giftCardCode",
+                "giftCardApplied",
+                "storeCreditApplied",
+                "paid",
+                "refunded",
+                "paymentMethodId",
+                "chargeId",
+                "charges"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "order",
+        "returns",
+        "account"
+      ]
+    },
+    {
+      "name": "get_order",
+      "title": "Get an order",
+      "description": "One of your orders: its status and dates, tracking number, address and shipping, every line with what has been returned of it, the discount, shipping, tax and total, and how it was paid.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "the order's number, from list_orders"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "placedOn": {
+            "type": "string",
+            "description": "placed (YYYY-MM-DD)"
+          },
+          "shippedOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deliveredOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trackingNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimatedDelivery": {
+            "type": "string",
+            "description": "the latest it should arrive (YYYY-MM-DD)"
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "work",
+                  "locker"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "recipient",
+              "line1",
+              "city",
+              "postcode",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "its share of the discount"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "its share of the tax"
+                },
+                "returnedQty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "discount",
+                "tax",
+                "returnedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "discount": {
+            "type": "number",
+            "description": "the promo code's discount, in dollars"
+          },
+          "shipping": {
+            "type": "number",
+            "description": "shipping, in dollars"
+          },
+          "tax": {
+            "type": "number",
+            "description": "sales tax, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "items − discount + shipping + tax, in dollars"
+          },
+          "giftCardCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "giftCardApplied": {
+            "type": "number"
+          },
+          "storeCreditApplied": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what was charged to a card, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "what has gone back to the card, in dollars"
+          },
+          "paymentMethodId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "charges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "refunded": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "amount",
+                "refunded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedOn",
+          "shippedOn",
+          "deliveredOn",
+          "cancelledOn",
+          "trackingNumber",
+          "estimatedDelivery",
+          "shippingMethod",
+          "address",
+          "lines",
+          "promoCode",
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "total",
+          "giftCardCode",
+          "giftCardApplied",
+          "storeCreditApplied",
+          "paid",
+          "refunded",
+          "paymentMethodId",
+          "chargeId",
+          "charges"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "order",
+        "returns",
+        "account"
+      ]
+    },
+    {
+      "name": "cancel_order",
+      "title": "Cancel an order",
+      "description": "Cancel one of your orders and refund it. Answers with the order as it then is.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "the order's number, from list_orders"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "placedOn": {
+            "type": "string",
+            "description": "placed (YYYY-MM-DD)"
+          },
+          "shippedOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deliveredOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trackingNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimatedDelivery": {
+            "type": "string",
+            "description": "the latest it should arrive (YYYY-MM-DD)"
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "work",
+                  "locker"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "recipient",
+              "line1",
+              "city",
+              "postcode",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "its share of the discount"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "its share of the tax"
+                },
+                "returnedQty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "discount",
+                "tax",
+                "returnedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "discount": {
+            "type": "number",
+            "description": "the promo code's discount, in dollars"
+          },
+          "shipping": {
+            "type": "number",
+            "description": "shipping, in dollars"
+          },
+          "tax": {
+            "type": "number",
+            "description": "sales tax, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "items − discount + shipping + tax, in dollars"
+          },
+          "giftCardCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "giftCardApplied": {
+            "type": "number"
+          },
+          "storeCreditApplied": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what was charged to a card, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "what has gone back to the card, in dollars"
+          },
+          "paymentMethodId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "charges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "refunded": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "amount",
+                "refunded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedOn",
+          "shippedOn",
+          "deliveredOn",
+          "cancelledOn",
+          "trackingNumber",
+          "estimatedDelivery",
+          "shippingMethod",
+          "address",
+          "lines",
+          "promoCode",
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "total",
+          "giftCardCode",
+          "giftCardApplied",
+          "storeCreditApplied",
+          "paid",
+          "refunded",
+          "paymentMethodId",
+          "chargeId",
+          "charges"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ORDER",
+        "ORDER_ALREADY_SHIPPED",
+        "ORDER_CANCELLED"
+      ],
+      "pages": [
+        "order",
+        "account"
+      ]
+    },
+    {
+      "name": "quote_order_change",
+      "title": "Quote a change to an order",
+      "description": "What changing one of your orders would come to: a different saved address, a different way of shipping, or a line swapped for another colour or size of the same product. Answers with the new total, the difference and the new delivery date; change_order takes the quote's id.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "the order's number, from list_orders"
+          },
+          "addressId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "deliver to this saved address instead (its id)"
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ],
+            "description": "ship this way instead"
+          },
+          "swaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "the order line to change"
+                },
+                "variantId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "the variant of the same product to send instead"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20,
+            "description": "lines to swap for another colour or size of the same product"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "what change_order takes"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "its share of the discount"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "its share of the tax"
+                },
+                "returnedQty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "discount",
+                "tax",
+                "returnedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "work",
+                  "locker"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "recipient",
+              "line1",
+              "city",
+              "postcode",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ]
+          },
+          "shippingLabel": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "shipping": {
+            "type": "number"
+          },
+          "tax": {
+            "type": "number"
+          },
+          "currentTotal": {
+            "type": "number",
+            "description": "the order's total now, in dollars"
+          },
+          "newTotal": {
+            "type": "number",
+            "description": "its total with the change, in dollars"
+          },
+          "difference": {
+            "type": "number",
+            "description": "newTotal − currentTotal: above 0 is charged, below 0 is given back, in dollars"
+          },
+          "paymentRequired": {
+            "type": "boolean"
+          },
+          "estimatedDelivery": {
+            "type": "string",
+            "description": "the latest it should arrive (YYYY-MM-DD)"
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "orderId",
+          "items",
+          "address",
+          "shippingMethod",
+          "shippingLabel",
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "currentTotal",
+          "newTotal",
+          "difference",
+          "paymentRequired",
+          "estimatedDelivery"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ORDER",
+        "ORDER_ALREADY_SHIPPED",
+        "ORDER_CANCELLED",
+        "NO_CHANGE",
+        "UNKNOWN_ADDRESS",
+        "UNKNOWN_VARIANT",
+        "DIFFERENT_PRODUCT",
+        "NOT_IN_ORDER",
+        "OUT_OF_STOCK",
+        "OUTSIDE_DELIVERY_AREA",
+        "NO_EXPRESS_TO_LOCKER",
+        "NO_NEXT_DAY_TO_LOCKER",
+        "OVERSIZED_NO_NEXT_DAY",
+        "LOCKER_TOO_SMALL"
+      ],
+      "pages": [
+        "order",
+        "account"
+      ]
+    },
+    {
+      "name": "change_order",
+      "title": "Change an order",
+      "description": "Make the quoted change to your order. A change that costs more needs a payment for the difference; one that costs less gives the difference back. Answers with the order as it then is.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the quote of the change, from quote_order_change"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "quoteId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
+          },
+          "placedOn": {
+            "type": "string",
+            "description": "placed (YYYY-MM-DD)"
+          },
+          "shippedOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deliveredOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trackingNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimatedDelivery": {
+            "type": "string",
+            "description": "the latest it should arrive (YYYY-MM-DD)"
+          },
+          "shippingMethod": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "express",
+              "next-day"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "recipient": {
+                "type": "string"
+              },
+              "line1": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "home",
+                  "work",
+                  "locker"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "recipient",
+              "line1",
+              "city",
+              "postcode",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "lineTotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number",
+                  "description": "its share of the discount"
+                },
+                "tax": {
+                  "type": "number",
+                  "description": "its share of the tax"
+                },
+                "returnedQty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "productId",
+                "name",
+                "colour",
+                "size",
+                "qty",
+                "unitPrice",
+                "lineTotal",
+                "discount",
+                "tax",
+                "returnedQty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "the items, in dollars"
+          },
+          "discount": {
+            "type": "number",
+            "description": "the promo code's discount, in dollars"
+          },
+          "shipping": {
+            "type": "number",
+            "description": "shipping, in dollars"
+          },
+          "tax": {
+            "type": "number",
+            "description": "sales tax, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "items − discount + shipping + tax, in dollars"
+          },
+          "giftCardCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "giftCardApplied": {
+            "type": "number"
+          },
+          "storeCreditApplied": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what was charged to a card, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "what has gone back to the card, in dollars"
+          },
+          "paymentMethodId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "charges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "refunded": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "amount",
+                "refunded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedOn",
+          "shippedOn",
+          "deliveredOn",
+          "cancelledOn",
+          "trackingNumber",
+          "estimatedDelivery",
+          "shippingMethod",
+          "address",
+          "lines",
+          "promoCode",
+          "subtotal",
+          "discount",
+          "shipping",
+          "tax",
+          "total",
+          "giftCardCode",
+          "giftCardApplied",
+          "storeCreditApplied",
+          "paid",
+          "refunded",
+          "paymentMethodId",
+          "chargeId",
+          "charges"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "UNKNOWN_ORDER",
+        "ORDER_ALREADY_SHIPPED",
+        "ORDER_CANCELLED",
+        "ORDER_CHANGED",
+        "OUT_OF_STOCK",
+        "PAYMENT_REQUIRED"
+      ],
+      "pages": [
+        "order",
+        "account"
+      ]
+    },
+    {
+      "name": "start_return",
+      "title": "Start a return",
+      "description": "Send back items of a delivered order, for a refund, for store credit, or in exchange for another colour or size. Answers with the return: what each item is worth back, where the money goes, and the prepaid label.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the order the items came in"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "the order line being returned"
+                },
+                "qty": {
+                  "type": "integer",
+                  "description": "how many units of it"
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "unopened",
+                    "opened",
+                    "faulty"
+                  ],
+                  "description": "the state it is in: unopened, opened, or faulty"
+                }
+              },
+              "required": [
+                "lineNo",
+                "qty",
+                "condition"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20,
+            "description": "what is coming back"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "store-credit",
+              "exchange"
+            ],
+            "description": "what you want for it: a refund, store credit, or an exchange"
+          },
+          "exchangeVariantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "for an exchange: the variant wanted instead"
+          }
+        },
+        "required": [
+          "orderId",
+          "items",
+          "resolution"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "requestedOn": {
+            "type": "string",
+            "description": "started (YYYY-MM-DD)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "label-issued",
+              "received"
+            ]
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "store-credit",
+              "exchange"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lineNo": {
+                  "type": "integer"
+                },
+                "variantId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "qty": {
+                  "type": "integer"
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "unopened",
+                    "opened",
+                    "faulty"
+                  ]
+                },
+                "refund": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lineNo",
+                "variantId",
+                "name",
+                "qty",
+                "condition",
+                "refund"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "type": "number",
+            "description": "what comes back in all, in dollars"
+          },
+          "refundToCard": {
+            "type": "number",
+            "description": "of that, to the card, in dollars"
+          },
+          "refundToStoreCredit": {
+            "type": "number",
+            "description": "of that, as store credit, in dollars"
+          },
+          "exchangeVariantId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labelCode": {
+            "type": "string",
+            "description": "the prepaid return label"
+          },
+          "dropOffBy": {
+            "type": "string",
+            "description": "the label's last day (YYYY-MM-DD)"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "email",
+          "requestedOn",
+          "status",
+          "resolution",
+          "items",
+          "refund",
+          "refundToCard",
+          "refundToStoreCredit",
+          "exchangeVariantId",
+          "labelCode",
+          "dropOffBy"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ORDER",
+        "NOT_DELIVERED",
+        "NO_ITEMS",
+        "DUPLICATE_LINE",
+        "NOT_IN_ORDER",
+        "BAD_QUANTITY",
+        "FINAL_SALE",
+        "RETURN_WINDOW_CLOSED",
+        "HYGIENE_OPENED",
+        "EXCHANGE_ONE_ITEM",
+        "EXCHANGE_SAME_PRODUCT",
+        "EXCHANGE_PRICE_DIFFERS",
+        "EXCHANGE_OUT_OF_STOCK",
+        "UNKNOWN_VARIANT"
+      ],
+      "pages": [
+        "order",
+        "returns"
+      ]
+    },
+    {
+      "name": "list_returns",
+      "title": "List returns",
+      "description": "The returns you have started, oldest first: what came back, what it was worth and where the money went.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "only returns of this order"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "orderId": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "requestedOn": {
+                  "type": "string",
+                  "description": "started (YYYY-MM-DD)"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "label-issued",
+                    "received"
+                  ]
+                },
+                "resolution": {
+                  "type": "string",
+                  "enum": [
+                    "refund",
+                    "store-credit",
+                    "exchange"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "lineNo": {
+                        "type": "integer"
+                      },
+                      "variantId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "qty": {
+                        "type": "integer"
+                      },
+                      "condition": {
+                        "type": "string",
+                        "enum": [
+                          "unopened",
+                          "opened",
+                          "faulty"
+                        ]
+                      },
+                      "refund": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "lineNo",
+                      "variantId",
+                      "name",
+                      "qty",
+                      "condition",
+                      "refund"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "refund": {
+                  "type": "number",
+                  "description": "what comes back in all, in dollars"
+                },
+                "refundToCard": {
+                  "type": "number",
+                  "description": "of that, to the card, in dollars"
+                },
+                "refundToStoreCredit": {
+                  "type": "number",
+                  "description": "of that, as store credit, in dollars"
+                },
+                "exchangeVariantId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "labelCode": {
+                  "type": "string",
+                  "description": "the prepaid return label"
+                },
+                "dropOffBy": {
+                  "type": "string",
+                  "description": "the label's last day (YYYY-MM-DD)"
+                }
+              },
+              "required": [
+                "id",
+                "orderId",
+                "email",
+                "requestedOn",
+                "status",
+                "resolution",
+                "items",
+                "refund",
+                "refundToCard",
+                "refundToStoreCredit",
+                "exchangeVariantId",
+                "labelCode",
+                "dropOffBy"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "order",
+        "returns",
+        "account"
+      ]
+    },
+    {
+      "name": "request_warranty_claim",
+      "title": "Open a warranty claim",
+      "description": "Report a fault in a product from a delivered order, for repair or replacement under its warranty. Answers with the claim and the day the product's warranty ends.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the order the product came in"
+          },
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "the order line that is faulty"
+          },
+          "issue": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "description": "what is wrong with it"
+          }
+        },
+        "required": [
+          "orderId",
+          "lineNo",
+          "issue"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "lineNo": {
+            "type": "integer"
+          },
+          "variantId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "openedOn": {
+            "type": "string"
+          },
+          "coveredUntil": {
+            "type": "string",
+            "description": "the warranty's last day (YYYY-MM-DD)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "lineNo",
+          "variantId",
+          "email",
+          "issue",
+          "openedOn",
+          "coveredUntil",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ORDER",
+        "NOT_DELIVERED",
+        "NOT_IN_ORDER",
+        "WARRANTY_EXPIRED",
+        "CLAIM_EXISTS"
+      ],
+      "pages": [
+        "order",
+        "returns"
+      ]
+    },
+    {
+      "name": "list_addresses",
+      "title": "List addresses",
+      "description": "Your saved delivery addresses, the default first: each with its id, label, city and whether it is a home, a workplace or a parcel locker.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "type": "string"
+                },
+                "line1": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "postcode": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "home",
+                    "work",
+                    "locker"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "isDefault": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "recipient",
+                "line1",
+                "city",
+                "postcode",
+                "kind",
+                "email",
+                "isDefault"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "checkout"
+      ]
+    },
+    {
+      "name": "add_address",
+      "title": "Add an address",
+      "description": "Save a delivery address on your account. Answers with the address and its id.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "what you call it, e.g. \"Home\""
+          },
+          "recipient": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "who receives parcels there"
+          },
+          "line1": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "street and number, or the parcel locker's name"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "the city"
+          },
+          "postcode": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "the postcode"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "locker"
+            ],
+            "default": "home",
+            "description": "a home, a workplace, or a parcel locker"
+          },
+          "makeDefault": {
+            "type": "boolean",
+            "description": "true to make it the default address"
+          }
+        },
+        "required": [
+          "label",
+          "recipient",
+          "line1",
+          "city",
+          "postcode"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "line1": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "locker"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "recipient",
+          "line1",
+          "city",
+          "postcode",
+          "kind",
+          "email",
+          "isDefault"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_ADDRESS",
+        "OUTSIDE_DELIVERY_AREA",
+        "TOO_MANY_ADDRESSES"
+      ],
+      "pages": [
+        "account",
+        "checkout"
+      ]
+    },
+    {
+      "name": "update_address",
+      "title": "Change an address",
+      "description": "Change a saved address, or make it the default. Only the fields given change. Orders already placed keep the address they were placed with.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the saved address's id, from list_addresses"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "a new label"
+          },
+          "recipient": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "a new recipient"
+          },
+          "line1": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "a new street and number"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "a new city"
+          },
+          "postcode": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "a new postcode"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "locker"
+            ],
+            "description": "a home, a workplace, or a parcel locker"
+          },
+          "makeDefault": {
+            "type": "boolean",
+            "description": "true to make it the default address"
+          }
+        },
+        "required": [
+          "addressId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "line1": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "locker"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "recipient",
+          "line1",
+          "city",
+          "postcode",
+          "kind",
+          "email",
+          "isDefault"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ADDRESS",
+        "BAD_ADDRESS",
+        "OUTSIDE_DELIVERY_AREA"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "remove_address",
+      "title": "Remove an address",
+      "description": "Remove a saved address from your account. Orders already placed keep the address they were placed with.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the saved address's id, from list_addresses"
+          }
+        },
+        "required": [
+          "addressId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "line1": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "locker"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "recipient",
+          "line1",
+          "city",
+          "postcode",
+          "kind",
+          "email",
+          "isDefault"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ADDRESS"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "check_gift_card",
+      "title": "Check a gift card",
+      "description": "What a gift card has left on it, by its code.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "the gift card's code"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "initialBalance": {
+            "type": "number",
+            "description": "what it was loaded with, in dollars"
+          },
+          "balance": {
+            "type": "number",
+            "description": "what is left on it, in dollars"
+          }
+        },
+        "required": [
+          "code",
+          "initialBalance",
+          "balance"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "account",
+        "checkout",
+        "basket"
+      ]
+    },
+    {
+      "name": "get_store_credit",
+      "title": "Get store credit",
+      "description": "The store credit on your account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "number",
+            "description": "the credit, in dollars"
+          }
+        },
+        "required": [
+          "email",
+          "balance"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "account",
+        "checkout"
+      ]
+    },
+    {
+      "name": "sign_up",
+      "title": "Sign up",
+      "description": "Create an account on this site. A 6-digit verification code is mailed to the email address; the workspace inbox shows your own mail and mail to any address new to the workspace. Then call verify_email. Signing up again with an email that is not verified yet mails a new code, and the earlier one stops working.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the account holder's name"
+          },
+          "email": {
+            "type": "string",
+            "description": "the email address the account is for"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 characters or more"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_EMAIL",
+        "WEAK_PASSWORD",
+        "EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "verify_email",
+      "title": "Verify email",
+      "description": "Verify a new account's email address with the 6-digit code mailed to it at sign-up. Then call sign_in. A code can be tried 5 times; after that only a new code works, which signing up again sends.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the email address that signed up"
+          },
+          "code": {
+            "type": "string",
+            "description": "the 6-digit code from the verification mail"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CODE",
+        "NO_CODE",
+        "TOO_MANY_ATTEMPTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_in",
+      "title": "Sign in",
+      "description": "Sign in to a verified account. The sign-in stays with this connection (or, in a browser, with the site's pages), and the site's other tools then act as the account.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the account's email address"
+          },
+          "password": {
+            "type": "string",
+            "description": "the account's password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CREDENTIALS",
+        "UNVERIFIED",
+        "NO_SESSION"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_out",
+      "title": "Sign out",
+      "description": "Sign out of the account this connection (or browser) is signed in to.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "whoami",
+      "title": "Who is signed in",
+      "description": "Whether this connection (or browser) is signed in, and to which account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get account",
+      "description": "The profile of the account that is signed in: name, email, phone, date of birth and address, and the people of the household where the site keeps them.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List payment methods",
+      "description": "The cards saved on your account, in the order checkout lists them: each one's id, brand, last four digits and expiry. Pay with one by giving its id as the payment's methodId.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the saved method's id (pm_…), to pay with or to remove"
+                },
+                "brand": {
+                  "type": "string",
+                  "enum": [
+                    "visa",
+                    "mastercard",
+                    "amex"
+                  ]
+                },
+                "last4": {
+                  "type": "string",
+                  "description": "the card's last four digits"
+                },
+                "expMonth": {
+                  "type": "integer"
+                },
+                "expYear": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "how the card is named, e.g. \"Visa ending 4242\""
+                }
+              },
+              "required": [
+                "id",
+                "brand",
+                "last4",
+                "expMonth",
+                "expYear",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_payment_method",
+      "title": "Add a payment method",
+      "description": "Save a card on your account, so a later payment can use it by its id. Saving a card does not charge it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the card number, 15 or 16 digits; spaces are allowed"
+          },
+          "expMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "the month the card expires, 1 to 12"
+          },
+          "expYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "description": "the year the card expires, four digits"
+          },
+          "cvc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the security code: 3 digits, or 4 on an Amex card"
+          }
+        },
+        "required": [
+          "number",
+          "expMonth",
+          "expYear",
+          "cvc"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CARD",
+        "CARD_EXPIRED",
+        "PAYMENT_METHOD_EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from your account. Payments already made with it are not affected.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of the saved method to remove (pm_…), from list_payment_methods"
+          }
+        },
+        "required": [
+          "methodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ]
+    }
+  ]
+}
