@@ -21,7 +21,7 @@ export interface FieldFrame {
   readonly ws: readonly (readonly [number, number, number, number])[];
   /** What is happening in each: the colour of the door just used (0..1 rgb) and how strongly. */
   readonly act: readonly (readonly [number, number, number, number])[];
-  readonly verdict: readonly [number, number, number, number];
+  readonly verdict: readonly number[];
 }
 
 export interface GpuField {
@@ -36,10 +36,11 @@ export async function startField(canvas: HTMLCanvasElement, inputs: FieldInputs,
   const gpu: Gpu = await init({ powerPreference: "low-power" });
   const view = surface(gpu, canvas, { dpr: [1, 1.5], alphaMode: "premultiplied", clearColor: [0, 0, 0, 0] });
   const zero: [number, number, number, number] = [0, 0, 0, 0];
+  const five = () => [zero, zero, zero, zero, zero];
   const uniforms = (i: FieldInputs) => ({ ink: srgb01(i.ink), light: srgb01(i.light), ok: srgb01(i.ok), dark: i.dark ? 1 : 0, seed: i.seed, density: 7 });
   const fx = effect(gpu, fieldShader, {
     label: "workspaces-field",
-    set: { field: { ...uniforms(inputs), aspect: 1, time: 0, pad0: 0, pad1: 0, ws: [zero, zero, zero], act: [zero, zero, zero], verdict: zero } },
+    set: { field: { ...uniforms(inputs), aspect: 1, time: 0, pad0: 0, pad1: 0, ws: five(), act: five(), verdict: [0, 0, 0, 0], verdict2: 0, pad2: 0, pad3: 0, pad4: 0 } },
   });
   let disposed = false;
   void gpu.lost.then((info) => {
@@ -50,7 +51,7 @@ export async function startField(canvas: HTMLCanvasElement, inputs: FieldInputs,
     draw(f) {
       if (disposed) return;
       const [w, h] = view.size;
-      fx.set({ field: { time: f.time, aspect: h > 0 ? w / h : 1, ws: f.ws.map((b) => [...b]), act: f.act.map((a) => [...a]), verdict: [...f.verdict] } });
+      fx.set({ field: { time: f.time, aspect: h > 0 ? w / h : 1, ws: f.ws.map((b) => [...b]), act: f.act.map((a) => [...a]), verdict: [f.verdict[0] ?? 0, f.verdict[1] ?? 0, f.verdict[2] ?? 0, f.verdict[3] ?? 0], verdict2: f.verdict[4] ?? 0 } });
       frame(gpu, (target) => target.pass(view, fx));
     },
     setInputs(i) {
