@@ -78,17 +78,19 @@ async function shoot(page, name, o = {}) {
     await page.mouse.move(1, 1);
     // A whole-page picture shows every photograph: the lazy ones are asked for now, the page is scrolled through so
     // each is drawn, and every one is decoded before the picture is taken.
+    // The scrolling is driven from here, not by a timer in the page: with scripts off a page's timers never run.
     await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((i) => { i.loading = "eager"; }));
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 60));
-      }
-    });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += width < 600 ? 420 : 450) {
+      await page.evaluate((to) => window.scrollTo(0, to), y);
+      await page.waitForTimeout(40);
+    }
     await page.waitForLoadState("networkidle");
-    await page.evaluate(async () => {
-      await Promise.all([...document.images].map((img) => (img.complete ? img.decode().catch(() => null) : new Promise((r) => { img.onload = img.onerror = r; }))));
-    });
+    if (!noJs) {
+      await page.evaluate(async () => {
+        await Promise.all([...document.images].map((img) => (img.complete ? img.decode().catch(() => null) : new Promise((r) => { img.onload = img.onerror = r; }))));
+      });
+    } else await page.waitForTimeout(400);
     await page.evaluate((id) => (id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0)), o.anchor ?? null);
     await page.waitForTimeout(300);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
