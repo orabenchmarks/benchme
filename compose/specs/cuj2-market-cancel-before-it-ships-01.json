@@ -1,0 +1,95 @@
+{
+  "id": "cuj2-market-cancel-before-it-ships-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "market",
+        "path": "/api/v1/orders/HA-20808?email=ulla.rahman%40inbox.example",
+        "expect": {
+          "status": "cancelled",
+          "refunded": 282.73
+        },
+        "entity": {
+          "type": "order",
+          "id": "HA-20808"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "HA-20808"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "ulla.rahman@inbox.example"
+        }
+      },
+      {
+        "name": "refunded",
+        "app": "market",
+        "path": "/api/v1/charges/ch_seed_ha20808?email=ulla.rahman%40inbox.example",
+        "expect": {
+          "refunded": 282.73
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "ulla.rahman@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "ulla.rahman@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "ulla.rahman@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

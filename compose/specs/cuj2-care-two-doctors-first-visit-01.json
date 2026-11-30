@@ -1,0 +1,28 @@
+{
+  "id": "cuj2-care-two-doctors-first-visit-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "first": {
+        "value": 165,
+        "tolerance": 0.01
+      },
+      "second": {
+        "value": 35,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "kalinda.strand@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 0
+  }
+}

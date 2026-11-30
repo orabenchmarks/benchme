@@ -1,0 +1,101 @@
+{
+  "id": "cuj2-air-cancelled-flight-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "air",
+        "path": "/api/v1/trips/82X25F?email=nadim.thackeray%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "version": 2,
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM206-TM305-20270302"
+          },
+          "total": 267.6
+        },
+        "entity": {
+          "type": "trip",
+          "id": "82X25F"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "82X25F"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "nadim.thackeray@inbox.example"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "nothing was charged for it",
+        "app": "air",
+        "path": "/api/v1/charges?email=nadim.thackeray%40inbox.example",
+        "where": {
+          "memo": "Change to trip 82X25F"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "nadim.thackeray@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "nadim.thackeray@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "nadim.thackeray@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 1
+  }
+}

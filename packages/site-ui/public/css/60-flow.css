@@ -66,7 +66,8 @@
 .side-nav__link:hover { color: var(--fg); background: var(--tint); }
 .side-nav__link[aria-current] { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
 @media (min-width: 960px) { .side-nav { position: sticky; top: calc(var(--header-h) + 24px); } .side-nav ul { flex-direction: column; overflow: visible; } }
-.account__main { display: grid; gap: 24px; min-width: 0; }
+/* One column that may be narrower than its widest child: a row of tabs scrolls inside it and never widens the page. */
+.account__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
 .account__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
 .account__title, .article__title { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.9rem); }
 .account__intro, .article__intro { max-width: 42rem; margin-top: 10px; color: var(--muted); font-size: 1.05rem; }

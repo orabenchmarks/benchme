@@ -1,0 +1,148 @@
+{
+  "id": "cuj2-care-doctor-who-speaks-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Petra Ormsby",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "care",
+            "path": "/api/v1/appointments?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "appointmentType": "new-patient",
+              "visitType": "in-person",
+              "status": "booked"
+            },
+            "where": {
+              "clinicianId": "petra-ormsby",
+              "bookedAt": "2027-03-01T09:00:00Z",
+              "date": "2027-03-09",
+              "time": "15:00"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Konrad Easton",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "care",
+            "path": "/api/v1/appointments?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "appointmentType": "new-patient",
+              "visitType": "in-person",
+              "status": "booked"
+            },
+            "where": {
+              "clinicianId": "konrad-easton",
+              "bookedAt": "2027-03-01T09:00:00Z",
+              "date": "2027-03-10",
+              "time": "09:00"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "mireille.vasquez@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "mireille.vasquez@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "mireille.vasquez@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 1
+  }
+}

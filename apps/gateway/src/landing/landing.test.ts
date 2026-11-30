@@ -38,15 +38,23 @@ describe("the front page's first screen", () => {
     expect(hero).toContain("<b>3. Point your agent at those addresses.</b> It uses the sites through their pages, REST, MCP and WebMCP");
   });
 
-  it("draws the agent reaching its own workspace through the gateway: an image with words, the example's id and apps, the doors open here", () => {
-    const svg = hero.slice(hero.indexOf("<svg"), hero.indexOf("</svg>"));
-    expect(svg).toMatch(/^<svg class="visual" viewBox="[^"]+" role="img" aria-label="Your agent goes through the gateway into its own workspace, ws_3f9c2a71b0d4, a copy of Larchmere Stays, Tallowmere Flights, Thistlecombe Tables, Marlivo Pizza, Orrowen Cinemas, Workspace inbox and 4 more, through Pages, REST, MCP, WebMCP\./);
-    expect(svg).toContain("ws_3f9c2a… · seed 4242");
-    for (const key of ["hotels", "flights", "dining", "pizza", "cinema", "mail"]) expect(svg).toContain(`>/${key}</text>`);
-    expect(svg).toContain("+ 4 more apps");
-    // One moving thing, and only where motion is welcome: complete at rest.
-    expect(html).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\.v-flow\{opacity:1;animation:/);
-    expect(html.match(/animation:/g)).toHaveLength(1);
+  it("shows the live figure: its poster, its canvases for the eye alone, the scene's data with no name in it, and words that name only the open doors", () => {
+    const fig = hero.slice(hero.indexOf('<div class="hs"'), hero.indexOf("</script>", hero.indexOf('id="hero-scene-data"')));
+    expect(fig).toMatch(/^<div class="hs" data-hero-scene data-hero-state="poster" data-workspace="ws_3f9c2a71b0d4" role="img" aria-label="Agents arrive at workspaces of their own, through Pages, REST, MCP and WebMCP\. /);
+    expect(fig).toContain('<svg class="hero-poster" viewBox="0 0 640 560"');
+    // The GPU field's canvas, the dot field's, then a 2D canvas a depth band: the far workspaces, the middle ones, the one in front.
+    expect([...fig.matchAll(/<canvas class="hs-(\w+)" data-(\w+) aria-hidden="true"><\/canvas>/g)].map((m) => [m[1], m[2]])).toEqual([["field", "field"], ["dots", "dots"], ["far", "far"], ["mid", "mid"], ["front", "front"]]);
+    // No box and no hard edge: whatever reaches the scene's edges dissolves through its mask.
+    const style = hero.slice(hero.indexOf("<style>"), hero.indexOf("</style>"));
+    expect(style).toMatch(/\.hs\{[^}]*mask-image:linear-gradient\(to right,transparent 0,[^}]*linear-gradient\(to bottom,transparent 0,/);
+    expect(style).not.toMatch(/\.hs(-box)?\{[^}]*(border-radius|border:|box-shadow)/);
+    const data = JSON.parse(unesc(fig.slice(fig.indexOf('id="hero-scene-data">') + 'id="hero-scene-data">'.length))) as { travelers: unknown[]; sites: { key: string }[]; doors: { key: string }[] };
+    expect(data.sites.map((s) => s.key)).toEqual(["market", "air", "stays", "tables", "tickets", "care", "mail"]);
+    expect(data.doors.map((d) => d.key)).toEqual(["page", "rest", "mcp", "webmcp"]);
+    expect(data.travelers.length).toBeGreaterThan(5);
+    // Nothing of the figure moves without the client: its own style animates nothing.
+    expect(style).toContain(".hs{");
+    expect(style).not.toMatch(/animation|@keyframes/);
   });
 
   it("features the next scenario this deployment mints when it cannot mint cuj-v1", () => {

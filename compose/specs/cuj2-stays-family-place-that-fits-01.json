@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-stays-family-place-that-fits-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "stay": "Hotel Wren"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.quimby@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

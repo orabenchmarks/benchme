@@ -1,0 +1,94 @@
+{
+  "id": "cuj2-care-no-fee-please-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "care",
+        "path": "/api/v1/appointments/apt_0195?email=farrah.bergstrom%40inbox.example",
+        "expect": {
+          "date": "2027-03-04",
+          "time": "15:40",
+          "status": "booked"
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "apt_0195"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "apt_0195"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "farrah.bergstrom@inbox.example"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "no fee charged",
+        "app": "care",
+        "path": "/api/v1/charges?email=farrah.bergstrom%40inbox.example"
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "farrah.bergstrom@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "farrah.bergstrom@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "farrah.bergstrom@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

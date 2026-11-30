@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-care-clinic-on-saturday-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "closes": "14:00",
+      "xray": true
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "emeka.umar@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

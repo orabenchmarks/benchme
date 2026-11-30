@@ -1,0 +1,261 @@
+{
+  "id": "cuj2-air-book-and-adjust-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "fareFamily": "standard",
+          "payments": {
+            "for": "booking",
+            "amount": 161.84
+          }
+        },
+        "where": {
+          "origin": "OST",
+          "destination": "VLM"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "goran.grigoryan@inbox.example"
+        }
+      },
+      {
+        "name": "the booking was paid for",
+        "app": "air",
+        "path": "/api/v1/charges?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "amount": 161.84,
+          "method": {
+            "id": "pm_p044c1"
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "has two bags",
+            "app": "air",
+            "path": "/api/v1/trips?email=goran.grigoryan%40inbox.example",
+            "expect": {
+              "passengers": {
+                "checkedBags": 2
+              },
+              "changes": {
+                "charged": 60
+              }
+            },
+            "where": {
+              "origin": "OST",
+              "destination": "VLM"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "bag added by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "goran.grigoryan@inbox.example"
+            },
+            "after": "booked by them"
+          },
+          {
+            "name": "the bag was paid for",
+            "app": "air",
+            "path": "/api/v1/charges?email=goran.grigoryan%40inbox.example",
+            "expect": {
+              "amount": 60,
+              "method": {
+                "id": "pm_p044c1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "the seat was chosen",
+            "app": "air",
+            "path": "/api/v1/trips?email=goran.grigoryan%40inbox.example",
+            "expect": {
+              "priceLines": {
+                "code": "seat",
+                "item": "11A",
+                "flightNumber": "TM106"
+              }
+            },
+            "where": {
+              "origin": "OST",
+              "destination": "VLM"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "seat chosen by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "goran.grigoryan@inbox.example"
+            },
+            "after": "bag added by them"
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "refund": {
+            "value": 221.84,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "moved a day",
+            "app": "air",
+            "path": "/api/v1/trips?email=goran.grigoryan%40inbox.example",
+            "expect": {
+              "departureDate": "2027-05-25",
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM106-20270525"
+              },
+              "changes": {
+                "charged": 50
+              }
+            },
+            "where": {
+              "origin": "OST",
+              "destination": "VLM"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "moved by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "goran.grigoryan@inbox.example"
+            },
+            "after": "seat chosen by them"
+          },
+          {
+            "name": "the move was paid for",
+            "app": "air",
+            "path": "/api/v1/charges?email=goran.grigoryan%40inbox.example",
+            "expect": {
+              "amount": 50,
+              "method": {
+                "id": "pm_p044c1"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "actor": "goran.grigoryan@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ],
+                "actor": "goran.grigoryan@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "goran.grigoryan@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 11,
+    "writes": 4
+  }
+}

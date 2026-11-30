@@ -18,9 +18,12 @@
 import market from "./market.mjs";
 import air from "./air.mjs";
 import tables from "./tables.mjs";
+import tickets from "./tickets.mjs";
+import stays from "./stays.mjs";
+import care from "./care.mjs";
 import plan from "./plan.mjs";
 import { standInsFor } from "./plan/standins.mjs";
 
 /** The sites' own modules. The plans come last, after a stand-in for each site whose module has not landed yet (./plan/standins.mjs). */
-const SITES = [market, air, tables];
+const SITES = [market, air, tables, tickets, stays, care];
 export const SITE_MODULES = [...SITES, ...standInsFor(SITES), plan];

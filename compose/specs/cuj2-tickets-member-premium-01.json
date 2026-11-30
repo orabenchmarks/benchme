@@ -1,0 +1,115 @@
+{
+  "id": "cuj2-tickets-member-premium-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "tickets",
+        "path": "/api/v1/orders/OR-60058?email=jorun.eze%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "showing": {
+            "id": "sh-07325"
+          },
+          "ticketsTotal": 11.5,
+          "paid": 11.5,
+          "exchanges": {
+            "fromShowingId": "sh-07325",
+            "toShowingId": "sh-07325",
+            "fee": 0,
+            "difference": 3,
+            "free": true
+          },
+          "tickets": {
+            "tier": "premium"
+          }
+        },
+        "entity": {
+          "type": "order",
+          "id": "OR-60058"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "OR-60058"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "jorun.eze@inbox.example"
+        }
+      },
+      {
+        "name": "moved: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=jorun.eze%40inbox.example",
+        "expect": {
+          "amount": 3,
+          "method": {
+            "id": "pm_p040c2"
+          }
+        },
+        "where": {
+          "memo": "Exchange of order OR-60058"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "jorun.eze@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "jorun.eze@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "jorun.eze@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "cuj2-air-ask-then-book-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 181.72,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "air",
+            "path": "/api/v1/trips?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "fareFamily": "standard",
+              "tripType": "one-way",
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM306-20270425"
+              },
+              "total": 181.72,
+              "passengers": {
+                "name": "Kalinda Strand",
+                "checkedBags": 1
+              }
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "BNM",
+              "destination": "VLM",
+              "departureDate": "2027-04-25"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "trip",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "kalinda.strand@inbox.example"
+            }
+          },
+          {
+            "name": "booked: paid",
+            "app": "air",
+            "path": "/api/v1/charges?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "amount": 181.72,
+              "method": {
+                "id": "pm_p035c1"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "actor": "kalinda.strand@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ],
+                "actor": "kalinda.strand@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "kalinda.strand@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

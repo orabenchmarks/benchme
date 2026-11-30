@@ -19,14 +19,27 @@ export type SeatMapView = air.SeatMap & {
 
 export type PolicySummary = Pick<air.PolicyArticle, "id" | "title" | "summary">;
 
+/** What the pages' date strips and destination tiles ask: the cheapest way to fly each route on each date, for a party. */
+export type LowestFareRequest = { routes: readonly { origin: string; destination: string }[]; dates: readonly string[]; cabin?: air.Cabin | undefined } & Partial<air.PartyCounts>;
+/** One route on one date: the lowest total for the party (fares, taxes and fees) and how many itineraries can be booked; `from` is null when there is none. */
+export type LowestFare = { origin: string; destination: string; date: string; from: number | null; itineraries: number };
+
 export interface AirCatalog {
   listAirports(ws: string): Promise<air.Airport[]>;
+  /** The aircraft types the airline flies, by the code a flight names ("C180") and the name a page shows ("Curlew 180"). */
+  listAircraft(ws: string): Promise<{ type: string; name: string }[]>;
+  /** The pairs of cities with a nonstop flight between them, each pair once (by airport code, in alphabetical order): the route map. */
+  listRoutes(ws: string): Promise<{ a: string; b: string }[]>;
   search(ws: string, request: SearchRequest): Promise<SearchPage>;
   getItinerary(ws: string, id: string, party: air.PartyCounts): Promise<air.ItineraryDetail>;
   getSeatMap(ws: string, flightNumber: string, date: string): Promise<SeatMapView | null>;
   getFlightStatus(ws: string, flightNumber: string, date: string): Promise<air.FlightStatus | null>;
   listPolicies(ws: string): Promise<PolicySummary[]>;
   getPolicy(ws: string, id: string): Promise<air.PolicyArticle | null>;
+  /** The lowest price of each route on each date: what a results page's date strip and the home page's destinations show. Read in one go, and not recorded: it is a search. */
+  lowestFares(ws: string, request: LowestFareRequest): Promise<LowestFare[]>;
+  /** Every flight of a route on a date with how it is running, in the order they leave: a departures board. Not recorded: it is a list. */
+  flightBoard(ws: string, request: { origin: string; destination: string; date: string }): Promise<air.FlightStatus[]>;
 }
 
 /** What a fare was bought under, in the fare table's words, and where the rules behind them are written. */
@@ -50,6 +63,12 @@ export type ChangeQuote = {
   after: Pick<air.Trip, "itineraries" | "passengers" | "extras" | "total">;
 };
 
+/** A trip priced and not held: what the pages show beside each step before a quote is asked for. */
+export type TripPreview = Omit<air.TripDraft, "fares"> & { currency: "USD"; terms: Terms };
+
+/** A change priced and not held, or why it cannot be made: what a page lists beside each way of changing a trip. */
+export type ChangePreview = ({ ok: true } & Pick<ChangeQuote, "kinds" | "priceLines" | "due" | "credit" | "after">) | { ok: false; code: string; message: string };
+
 export type Membership = { memberNumber: string; tier: air.TierId; tierName: string; since: number; benefits: string[] };
 export type CreditBalance = { balance: number; credits: air.TravelCredit[] };
 
@@ -63,4 +82,12 @@ export interface AirTrips {
   cancelTrip(ws: string, email: string, id: string): Promise<air.TripView>;
   getMembership(ws: string, email: string): Promise<Membership | null>;
   listCredits(ws: string, email: string): Promise<CreditBalance>;
+  /** The price quoteTrip would give, without a quote: nothing is held, kept or recorded. `email` may be nobody's (""): then no tier and no credit apply. */
+  previewTrip(ws: string, email: string, request: air.TripRequest): Promise<TripPreview>;
+  /** A trip quote read without using it, for the page that shows what is about to be paid. Refuses as a commit would (QUOTE_NOT_FOUND, QUOTE_EXPIRED, QUOTE_USED). */
+  peekQuote(ws: string, email: string, quoteId: string): Promise<TripQuote>;
+  /** What each of several changes to one trip would cost, without a quote: one answer per request, in order. Refuses only a trip that is not the account's. */
+  previewChanges(ws: string, email: string, tripId: string, requests: readonly air.TripChangeRequest[]): Promise<ChangePreview[]>;
+  /** A change quote read without using it. */
+  peekChange(ws: string, email: string, quoteId: string): Promise<ChangeQuote>;
 }

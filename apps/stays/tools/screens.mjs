@@ -8,10 +8,10 @@
  *        [--out apps/stays/docs/screens] [--no-js] [--playwright /path/to/playwright/index.mjs]
  *
  * The walk: sign-in page, home, results, a place, sign in, review your stay, payment (a card typed in), the
- * confirmation, the trips list, the booking, its change quote (new dates, not confirmed), its cancellation page, a
+ * confirmation, the trips list, the booking, its change form and its change quote (new dates, not confirmed), its cancellation page, a
  * policy page, the offers, the profile, the saved cards, a page that is not there. Each is saved as
- * <name>-1280.jpg and <name>-390.jpg. With --no-js the same walk is made with scripts off (forms and links only),
- * into <out>/no-js: every step must still be reachable.
+ * <name>-1280.jpg and <name>-390.jpg. With --no-js the same walk is made with scripts off (forms and links only):
+ * every step must still be reachable, and the pages a script would have dressed are saved into <out>/no-js.
  *
  * Prints one line a picture, with how far the page scrolls sideways at that width (0 is right), and at the end
  * anything the browser complained of (a failed request, a console error). Exits 1 if a step could not be walked.
@@ -42,13 +42,26 @@ const { chromium } = await import(pathToFileURL(resolve(playwrightPath)).href);
 const WIDTHS = [1280, 390];
 mkdirSync(out, { recursive: true });
 
-/** A place to book that no declared fault touches, on flexible terms, and dates clear of every event: read off the scenario's own rows. */
+/**
+ * A place to book that no declared fault touches, on flexible terms, with three weekday nights and the same three a
+ * week later free in every one of its rooms and clear of every event: read off the scenario's own rows, so the walk
+ * survives a change to the generator.
+ */
 async function target() {
-  const { cujV2 } = await import(pathToFileURL(join(ROOT, "packages", "scenarios", "dist", "index.js")).href);
+  const { cujV2, CUJ2_TODAY, addDays, eventOn, staysInventory } = await import(pathToFileURL(join(ROOT, "packages", "scenarios", "dist", "index.js")).href);
   const rows = cujV2.generate(Number(opt("seed", "4242"))).stays;
-  const faulted = new Set(rows.faults.map((f) => f.stayId));
-  const stay = rows.properties.find((p) => p.city === "Ostrand" && p.kind !== "apartment" && !faulted.has(p.id) && p.plans.some((x) => x.id === "flexible") && p.extras.length >= 2);
-  return { stayId: stay.id, city: stay.city, checkIn: "2027-04-12", checkOut: "2027-04-15", changeIn: "2027-04-19", changeOut: "2027-04-22" };
+  // Not a place the guest already has a booking at: the trips list then shows two different places.
+  const faulted = new Set([...rows.faults.map((f) => f.stayId), ...rows.bookings.filter((b) => b.email === email.toLowerCase()).map((b) => b.stayId)]);
+  const inventory = staysInventory(rows.properties, rows.nights, rows.bookings);
+  const free = (stay, from) => [0, 1, 2].every((d) => !eventOn(rows.events, stay.city, addDays(from, d)) && stay.rooms.every((r) => inventory.left(stay.id, r.id, addDays(from, d)) >= 1));
+  for (const stay of rows.properties) {
+    if (stay.city !== "Ostrand" || stay.kind === "apartment" || faulted.has(stay.id) || !stay.plans.some((x) => x.id === "flexible") || stay.extras.length < 2) continue;
+    for (let week = 6; week < 16; week++) {
+      const monday = addDays(CUJ2_TODAY, week * 7);
+      if (free(stay, monday) && free(stay, addDays(monday, 7))) return { stayId: stay.id, city: stay.city, checkIn: monday, checkOut: addDays(monday, 3), changeIn: addDays(monday, 7), changeOut: addDays(monday, 10) };
+    }
+  }
+  throw new Error("the rows hold no place for the walk");
 }
 
 const browser = await chromium.launch();
@@ -60,7 +73,11 @@ page.on("pageerror", (e) => problems.add(`page error: ${e.message}`));
 page.on("requestfailed", (r) => problems.add(`request failed: ${r.url()}`));
 page.on("request", (r) => (new URL(r.url()).origin !== new URL(base).origin && !r.url().startsWith("data:") ? problems.add(`left the stack: ${r.url()}`) : null));
 
+/** With scripts off the walk is the proof; a picture is kept only of the pages a script would have dressed. */
+const NO_JS_KEEPS = new Set(["home", "results", "property", "review", "payment", "confirmation", "booking-change-form", "booking-change"]);
+
 async function shot(name) {
+  if (noJs && !NO_JS_KEEPS.has(name)) return console.log(`${name}  reached`);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
     // Walk down the page so every lazy photograph has loaded before the picture is taken: by the wheel, which works
@@ -84,13 +101,13 @@ try {
   const t = await target();
   await go("/login");
   await shot("sign-in");
-  await go("/");
-  // The cookie notice is answered once, as a visitor would, so it is in the first picture and not in every one.
-  await shot("home");
+  // The cookie notice is answered once, as a visitor would, so it is in the first picture and not over every one.
   if (await page.locator(".cookie-notice button[value=all]").count()) {
-    await page.locator(".cookie-notice button[value=all]").click();
+    await click(page.locator(".cookie-notice button[value=all]"));
     await page.waitForTimeout(400);
   }
+  await go("/");
+  await shot("home");
   await go(`/search?city=${t.city}&checkIn=${t.checkIn}&checkOut=${t.checkOut}&adults=2`);
   await shot("results");
   await go(`/stays/${t.stayId}?checkIn=${t.checkIn}&checkOut=${t.checkOut}&adults=2`);
@@ -124,6 +141,7 @@ try {
   await go(`/bookings/${bookingId}`);
   await shot("booking");
   await go(`/bookings/${bookingId}/change`);
+  await shot("booking-change-form");
   if (noJs) {
     await page.fill('input[name="checkIn"]', t.changeIn);
     await page.fill('input[name="checkOut"]', t.changeOut);

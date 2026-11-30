@@ -75,10 +75,20 @@
     });
   });
 
-  /* The filter rail is open beside a list on a wide screen and folded above it on a phone: the page is sent open, and folds here. */
+  /*
+   * The filter rail is open beside a list on a wide screen and folded above it on a narrow one: the page is sent
+   * open, and folds here. It follows the width afterwards too (a phone turned, a window narrowed).
+   */
   ui.register("filters", function (rail) {
     var details = rail.querySelector("details");
-    if (details && window.matchMedia && window.matchMedia("(max-width: 1023px)").matches) details.removeAttribute("open");
+    if (!details || !window.matchMedia) return;
+    var narrow = window.matchMedia("(max-width: 1023px)");
+    function fit() {
+      if (narrow.matches) details.removeAttribute("open");
+      else details.setAttribute("open", "");
+    }
+    fit();
+    if (narrow.addEventListener) narrow.addEventListener("change", fit);
   });
 
   /* A small form of one select (sort by): choosing is submitting. */

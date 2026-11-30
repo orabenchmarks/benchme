@@ -1,0 +1,124 @@
+{
+  "id": "cuj2-tickets-ask-then-move-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "cost": {
+        "value": 2.5,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "moved",
+            "app": "tickets",
+            "path": "/api/v1/orders/OR-60027?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-07309"
+              },
+              "ticketsTotal": 8.5,
+              "paid": 16.5,
+              "exchanges": {
+                "fromShowingId": "sh-07129",
+                "toShowingId": "sh-07309",
+                "fee": 2.5,
+                "difference": 0,
+                "free": false
+              }
+            },
+            "entity": {
+              "type": "order",
+              "id": "OR-60027"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "moved by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "OR-60027"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "yusuf.jaramillo@inbox.example"
+            }
+          },
+          {
+            "name": "moved: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "amount": 2.5,
+              "method": {
+                "id": "pm_p034c1"
+              }
+            },
+            "where": {
+              "memo": "Exchange of order OR-60027"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "yusuf.jaramillo@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ],
+                "actor": "yusuf.jaramillo@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "yusuf.jaramillo@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

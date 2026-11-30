@@ -1,0 +1,140 @@
+{
+  "id": "cuj2-air-basic-no-change-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "entity": {
+              "type": "trip",
+              "id": "WHEQ2N"
+            }
+          },
+          {
+            "apps": [
+              "air"
+            ],
+            "subject": {
+              "type": "trip",
+              "id": "WHEQ2N"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "air",
+            "entity": {
+              "type": "trip",
+              "id": "WHEQ2N"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "rosalind.lindqvist@inbox.example"
+          },
+          {
+            "app": "air",
+            "entity": {
+              "type": "trip",
+              "id": "WHEQ2N"
+            },
+            "outcome": "refused",
+            "code": "FARE_NOT_CHANGEABLE",
+            "actor": "rosalind.lindqvist@inbox.example"
+          },
+          {
+            "app": "air",
+            "subject": {
+              "type": "trip",
+              "id": "WHEQ2N"
+            },
+            "outcome": "refused",
+            "code": "FARE_NOT_CHANGEABLE",
+            "actor": "rosalind.lindqvist@inbox.example"
+          },
+          {
+            "app": "air",
+            "entity": {
+              "type": "policy",
+              "id": "fare-rules"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "rosalind.lindqvist@inbox.example"
+          },
+          {
+            "app": "air",
+            "entity": {
+              "type": "policy",
+              "id": "changes-and-refunds"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.lindqvist@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

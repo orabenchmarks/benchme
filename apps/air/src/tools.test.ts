@@ -18,8 +18,8 @@ const tools = registry.list();
 
 /** The contract's list for the airline (docs/scenarios/cuj-v2-build.md, Tools per site). */
 const CONTRACT = ["search_flights", "get_itinerary", "get_seat_map", "get_flight_status", "quote_trip", "book_trip", "list_trips", "get_trip", "quote_trip_change", "change_trip", "cancel_trip"];
-/** The page kinds the tools name: what phase B's pages are, by kind. */
-const PAGE_KINDS = ["home", "results", "itinerary", "seats", "review", "payment", "confirmation", "trips", "trip", "change", "status", "account"];
+/** The page kinds the site's pages are (ui/site.ts PAGES): those the tools name, and the help and sign-in pages, which carry the site-wide tools only. */
+const PAGE_KINDS = ["home", "results", "itinerary", "seats", "review", "payment", "confirmation", "trips", "trip", "change", "status", "account", "help", "auth"];
 
 describe("the airline's tools", () => {
   it("are the contract's list, the four the flows need besides, and the kit's account tools", () => {
@@ -131,7 +131,7 @@ describe.skipIf(!DB)("the tools as they are served (real Postgres)", () => {
     expect(nested.isError).toBe(true);
   });
 
-  it("register on the placeholder's pages the tools of each page's kind, with the site's name on the page", async () => {
+  it("register on the site's pages the tools of each page's kind, with the site's name on the page", async () => {
     const registered = async (url: string, headers: Record<string, string>) => {
       const body = (await site.app.inject({ url, headers })).body;
       return { body, names: [...body.matchAll(/\{"name":"([a-z_]+)"/g)].map((m) => m[1]) };
