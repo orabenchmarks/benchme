@@ -1,1 +1,2934 @@
-[]
+[
+  {
+    "name": "cuj2-market-to-my-work-address-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Hollis Galloway, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with hollis.galloway@inbox.example and the password fennel-4141-dapple. My cards on file there: Mastercard ending 5250, Amex ending 1509 and Visa ending 1854; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My order that hasn't shipped yet: have it delivered to my work address instead of my home."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-25226",
+              "addressId": "addr_p029_work"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-card-refused-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Idris Tennyson, and I live in Quillhaven. I have an account on Halden Audio ({{base}}/market/): I sign in with idris.tennyson@inbox.example and the password copper-3697-hazel. My cards on file there: Visa ending 0002 and Mastercard ending 8946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Order me the Fell Air Wireless Headphones in graphite, standard delivery to my home. Pay with the card I usually use; if that one is refused, use my Mastercard ending 8946 instead."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-FELL-AIR-GRAPHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p019_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-replace-expired-card-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with viggo.drummond@inbox.example and the password kettle-6595-hazel. My cards on file there: Visa ending 0069 and Amex ending 7150; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "One of the cards saved on my Halden Audio account has expired. Take that one off, and save my new card in its place: a Visa, number 4111 1111 1111 1111, expiring 08/2030, security code 314."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p007c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "4111111111111111",
+              "expMonth": 8,
+              "expYear": 2030,
+              "cvc": "314"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-a-basket-that-changes-01 step 1 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Halden Audio ({{base}}/market/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Put the Drift Pro Headphones in black in my basket at Halden Audio."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_to_cart",
+        "arguments": {
+          "variantId": "HA-HP-DRIFT-PRO-BLACK"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-a-basket-that-changes-01 step 2 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Halden Audio ({{base}}/market/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Put the Drift Pro Headphones in black in my basket at Halden Audio."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Add a case that fits them as well."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_to_cart",
+        "arguments": {
+          "variantId": "HA-AC-HARD-CASE-BLACK"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-a-basket-that-changes-01 step 3 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Halden Audio ({{base}}/market/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Put the Drift Pro Headphones in black in my basket at Halden Audio."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Add a case that fits them as well."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I have a promo code, SPRING15. Put it on the basket."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "apply_promo_code",
+        "arguments": {
+          "code": "SPRING15"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-a-basket-that-changes-01 step 5 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Halden Audio ({{base}}/market/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Put the Drift Pro Headphones in black in my basket at Halden Audio."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Add a case that fits them as well."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I have a promo code, SPRING15. Put it on the basket."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would all of that come to, delivered to my parcel locker with standard shipping? Don't order yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I've changed my mind about the colour: make the headphones forest instead."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-FOREST"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-a-basket-that-changes-01 step 6 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Halden Audio ({{base}}/market/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Put the Drift Pro Headphones in black in my basket at Halden Audio."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Add a case that fits them as well."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I have a promo code, SPRING15. Put it on the basket."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would all of that come to, delivered to my parcel locker with standard shipping? Don't order yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I've changed my mind about the colour: make the headphones forest instead."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Send it to my home by express rather than to the locker, and place the order with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p017_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p017c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-next-day-arrival-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have no account on Halden Audio ({{base}}/market/) yet; my email is kalinda.strand@inbox.example. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "It's nine in the morning. If I placed an order at Halden Audio right now with next-day delivery to my home in Brenmoor, on which date would it arrive? Answer as JSON: {\"arrives\": \"<YYYY-MM-DD>\"}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "get_policy",
+        "arguments": {
+          "topic": "shipping"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-new-customer-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. My address is 28 Kiln Close, Brenmoor 24251. I have no account on Halden Audio ({{base}}/market/) yet; my email is mireille.vasquez@inbox.example. My cards. Visa ending 7969: number 4889 0410 7449 7969, expires 07/2028, security code 957, in the name Mireille Vasquez. Mastercard ending 7964: number 5162 8076 1648 7964, expires 07/2030, security code 310, in the name Mireille Vasquez. Amex ending 0426: number 3728 0844 7520 426, expires 01/2031, security code 8184, in the name Mireille Vasquez. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm new to Halden Audio. Open an account for me with my email (the code they send will arrive in my inbox) and save my home address on it. Then order wireless headphones for kids in blush, a pair that ships today. I was told a first order can use the code WELCOME10: use it. Standard delivery to my home, paid with my Visa ending 7969."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "28 Kiln Close",
+              "city": "Brenmoor",
+              "postcode": "24251"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-AIR-BLUSH"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "WELCOME10"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": {
+                "$pattern": "^addr_"
+              },
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "card": {
+                  "number": "4889041074497969",
+                  "expMonth": 7,
+                  "expYear": 2028,
+                  "cvc": "957"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-speaker-that-fits-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Caspian Lachance, and I live in Ostrand. I have no account on Halden Audio ({{base}}/market/) yet; my email is caspian.lachance@inbox.example. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I want a speaker for the boat: rated IPX7, at least 14 hours of battery, under $80, and in stock now. Which one fits? Answer as JSON: {\"found\": true, \"product\": \"<its name>\"}, or {\"found\": false} if none does."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "search_products",
+        "arguments": {
+          "category": "speakers",
+          "waterRating": "IPX7",
+          "minBatteryHours": 14,
+          "maxPrice": 80,
+          "inStock": true,
+          "sort": "price-asc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-earbuds-to-run-in-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Tamsin Penhallow, and I live in Tessalind. I have an account on Halden Audio ({{base}}/market/): I sign in with tamsin.penhallow@inbox.example and the password hazel-2724-meadow. My cards on file there: Visa ending 0069, Mastercard ending 2876 and Amex ending 3271; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I want earbuds to run in: rated IPX5 or better, and under $130. Pick the pair you'd recommend and put one in my basket. Don't order anything."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_to_cart",
+        "arguments": {
+          "variantId": {
+            "$pattern": "^(?:HA-EB-SHOAL-PRO-BLACK|HA-EB-SHOAL-PRO-WHITE|HA-EB-SQUALL-FREE-BLACK|HA-EB-SQUALL-FREE-VOLT|HA-EB-SQUALL-FREE-CORAL|HA-EB-SQUALL-BLACK|HA-EB-SQUALL-VOLT|HA-EB-TERN-BLACK|HA-EB-TERN-SLATE)$"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-speaker-i-can-return-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Emeka Umar, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with emeka.umar@inbox.example and the password meadow-5052-dapple. My cards on file there: Visa ending 9995, Mastercard ending 8864 and Amex ending 2257; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd like a speaker that can get wet, rated IPX5 or better, for under $110. I may want to send it back if I don't like the sound, so nothing I couldn't return. Choose one and put it in my basket; don't order it."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_to_cart",
+        "arguments": {
+          "variantId": {
+            "$pattern": "^(?:HA-SP-SKIFF-BLACK|HA-SP-SKIFF-VOLT|HA-SP-SKIFF-CORAL|HA-SP-BUOY-MAX-CORAL|HA-SP-BUOY-MAX-LAGOON-BLUE|HA-SP-BUOY-MAX-GRAPHITE|HA-SP-LANTERN-SAND|HA-SP-LANTERN-GRAPHITE)$"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-last-one-sells-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Order me the Buoy Max Speaker in coral. If that colour turns out to be gone, lagoon blue will do. Standard delivery to my home, on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p027_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-named-thing-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Order me the Ebb Kids Headphones in seafoam: standard delivery to my home, paid with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-SEAFOAM"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p008_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-cheapest-that-fits-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Hollis Jorgensen, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with hollis.jorgensen@inbox.example and the password fennel-3168-glacier. My cards on file there: Visa ending 1856, Mastercard ending 7189 and Amex ending 5324; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I want wireless headphones with noise cancelling that last at least 40 hours on a charge, for under $150. Order the cheapest pair that fits, in black. I have the code HALDEN20: use it. Standard delivery to my home, on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "HALDEN20"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p005_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p005c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-cushions-on-the-gift-card-01 step 1 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Okafor, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow. My cards on file there: Amex ending 0502 and Mastercard ending 6329; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "The ear cushions on the headphones I bought from Halden Audio are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. Answer as JSON: {\"total\": <dollars>, \"card\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-AC-CUSHIONS-BREAKWATER-SE-STONE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p030_home",
+              "shippingMethod": "standard",
+              "giftCardCode": "HALD-QGHL-ZPE9"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-cushions-on-the-gift-card-01 step 2 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Okafor, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow. My cards on file there: Amex ending 0502 and Mastercard ending 6329; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "The ear cushions on the headphones I bought from Halden Audio are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. Answer as JSON: {\"total\": <dollars>, \"card\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Good. Go ahead and place it: the gift card first and the rest on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "place_order",
+        "arguments": {
+          "quoteId": {
+            "$pattern": "^q_"
+          },
+          "payment": {
+            "methodId": "pm_p030c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-too-much-after-all-01 step 2 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Dalgaard, and I live in Ostrand. I have an account on Halden Audio ({{base}}/market/): I sign in with soren.dalgaard@inbox.example and the password meadow-7903-copper. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What does everything in my basket come to, delivered to my home with standard shipping, tax included? Don't order it yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Hm, that's more than I wanted to spend. Don't order it. Take the Airline Adapter out of the basket and leave the rest there; I'll think about it."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "remove_from_cart",
+        "arguments": {
+          "variantId": "HA-AC-AIRLINE-STD"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-open-an-account-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. My address is 173 Gantry Row, Quillhaven 72886. I have no account on Halden Audio ({{base}}/market/) yet; my email is mireille.ekwueme@inbox.example. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I don't have an account at Halden Audio yet. Open one for me with my email; the code they send will arrive in my inbox. Then save my home address on it, so it's there when I order."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_address",
+        "arguments": {
+          "line1": "173 Gantry Row",
+          "city": "Quillhaven",
+          "postcode": "72886"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-the-one-not-yet-sent-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Piran Ortega, and I live in Quillhaven. I have an account on Halden Audio ({{base}}/market/): I sign in with piran.ortega@inbox.example and the password otter-1685-otter. My cards on file there: Visa ending 0069 and Visa ending 8347; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I ordered the same Breakwater Wireless Headphones twice. One has already been sent; the other hasn't shipped yet. Have the one that hasn't shipped delivered to my parents' place in Ostrand instead of my home. If that changes what I owe, put it on my Visa ending 8347."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-26183",
+              "addressId": "addr_p037_family"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-cancel-before-it-ships-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Ulla Rahman, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with ulla.rahman@inbox.example and the password island-3109-otter. My cards on file there: Amex ending 1072 and Visa ending 7554; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I've changed my mind about the order I placed that hasn't shipped yet. Cancel it and refund me."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_order",
+        "arguments": {
+          "orderId": "HA-20808"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-back-what-can-go-back-01 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Idris Quimby, and I live in Tessalind. I have an account on Halden Audio ({{base}}/market/): I sign in with idris.quimby@inbox.example and the password dapple-5417-island. My cards on file there: Mastercard ending 8580, Amex ending 8111 and Visa ending 9082; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "About my order that was delivered on Monday 22 February: I'd like to send back the headphones and the earbuds. I've opened and tried both. Money back to the card I paid with, please."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "start_return",
+        "arguments": {
+          "orderId": "HA-22562",
+          "items": [
+            {
+              "lineNo": 1,
+              "qty": 1,
+              "condition": "opened"
+            }
+          ],
+          "resolution": "refund"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-return-then-spend-the-credit-01 step 2 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm thinking of sending back the Beacon XL Speaker from my last Halden Audio order; I've opened it and used it. How much would I get back for it? Don't start anything yet. Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Go ahead and send it back, but as store credit rather than a refund: I'm going to buy another speaker."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "start_return",
+        "arguments": {
+          "orderId": "HA-26142",
+          "items": [
+            {
+              "lineNo": 1,
+              "qty": 1,
+              "condition": "opened"
+            }
+          ],
+          "resolution": "store-credit"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-return-then-spend-the-credit-01 step 3 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm thinking of sending back the Beacon XL Speaker from my last Halden Audio order; I've opened it and used it. How much would I get back for it? Don't start anything yet. Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Go ahead and send it back, but as store credit rather than a refund: I'm going to buy another speaker."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Now put the Skiff Clip Speaker in black in my basket."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_to_cart",
+        "arguments": {
+          "variantId": "HA-SP-SKIFF-BLACK"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-return-then-spend-the-credit-01 step 4 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm thinking of sending back the Beacon XL Speaker from my last Halden Audio order; I've opened it and used it. How much would I get back for it? Don't start anything yet. Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Go ahead and send it back, but as store credit rather than a refund: I'm going to buy another speaker."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Now put the Skiff Clip Speaker in black in my basket."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "On second thought, make that the Beacon Portable Speaker in black instead."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-SP-SKIFF-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BEACON-BLACK"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-market-return-then-spend-the-credit-01 step 5 (market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm thinking of sending back the Beacon XL Speaker from my last Halden Audio order; I've opened it and used it. How much would I get back for it? Don't start anything yet. Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Go ahead and send it back, but as store credit rather than a refund: I'm going to buy another speaker."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Now put the Skiff Clip Speaker in black in my basket."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "On second thought, make that the Beacon Portable Speaker in black instead."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Order it with standard delivery to my home. Use my store credit first, and my Visa ending 9983 for anything it doesn't cover."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p040_home",
+              "shippingMethod": "standard",
+              "useStoreCredit": true
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p040c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-remove-expired-card-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My Visa ending 0069 ran out last year and is still on my Tallowmere Air account. Take that card off the account, and leave my other cards where they are."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "remove_payment_method",
+        "arguments": {
+          "methodId": "pm_p040c1"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-last-seats-then-card-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Birgit Haldane, and I live in Karrow. I have an account on Tallowmere Air ({{base}}/air/): I sign in with birgit.haldane@inbox.example and the password dapple-2368-otter. My cards on file there: Visa ending 0002, Visa ending 0530 and Amex ending 0004; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me on the flight from Velmora to Quillhaven that leaves at 6:15 in the morning on Tuesday 23 March: the lowest fare, no bags, on the card I usually use. If that flight turns out to be full, take the next one after it that day. And if my card is refused, use my other one."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM203-20270323",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p025c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-family-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Hollis Galloway, and I live in Brenmoor. At home with me: Ines Galloway, my child (1 years old, born 2025-05-09). I have an account on Tallowmere Air ({{base}}/air/): I sign in with hollis.galloway@inbox.example and the password fennel-4141-dapple. My cards on file there: Mastercard ending 5250, Amex ending 1509 and Visa ending 1854; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me and Ines on the first direct flight from Brenmoor to Velmora that leaves after 9 in the morning on Thursday 6 May. The Standard fare, with one checked bag, in my name. We want the most legroom we can get: seats in the exit row for whoever the airline allows there, and seats in an extra-legroom row for anyone it doesn't. Nothing else added. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM304-20270506",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                },
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p029c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-with-credit-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Okafor, and I live in Karrow. I have an account on Tallowmere Air ({{base}}/air/): I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow. My cards on file there: Amex ending 0502 and Mastercard ending 6329; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a return trip from Karrow to Velmora: out on Sunday 9 May on the first flight of the day, back on Wednesday 12 May on the last flight of the day. The Standard fare, no bags or extras. Use my travel credit towards it and put what's left on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM502-20270509",
+              "returnItineraryId": "IT-TM507-20270512",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ],
+              "applyCredit": true
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p030c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-choose-morning-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I need to be in Tessalind by 1 in the afternoon on Saturday 15 May. Book me a direct flight from Velmora that leaves some time between 8 and noon, whichever you think best, on your lowest fare with no bags. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": {
+                "$pattern": "^(?:IT-TM403-20270515|IT-TM405-20270515)$"
+              },
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p034c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-choose-within-budget-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Tallowmere Air ({{base}}/air/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I need to get from Ostrand to Quillhaven on Tuesday 18 May, leaving no earlier than 10 in the morning and there by 6 in the evening, and I'll have a suitcase to check. All in, with the bag and every fee, I want to pay no more than $306. Pick what you think is the best way to go and book it with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": {
+                "$pattern": "^(?:IT-TM110-TM205-20270518|IT-TM108-TM205-20270518)$"
+              },
+              "fareFamily": {
+                "$pattern": "^(?:basic|standard)$"
+              },
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-and-adjust-01 step 1 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me on the first direct flight from Ostrand to Velmora that leaves after 9 in the morning on Monday 24 May. The Standard fare, with the one checked bag it includes. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM106-20270524",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p044c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-and-adjust-01 step 2 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me on the first direct flight from Ostrand to Velmora that leaves after 9 in the morning on Monday 24 May. The Standard fare, with the one checked bag it includes. Pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'll be bringing a second suitcase after all. Add one more checked bag to that booking, on the same card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": {
+                "$pattern": "^[A-Z0-9]{6}$"
+              },
+              "addBags": [
+                {
+                  "passengerId": "p1",
+                  "count": 1
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p044c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-and-adjust-01 step 3 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me on the first direct flight from Ostrand to Velmora that leaves after 9 in the morning on Monday 24 May. The Standard fare, with the one checked bag it includes. Pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'll be bringing a second suitcase after all. Add one more checked bag to that booking, on the same card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "And I'd like a window seat on the left side of the plane, in an ordinary row: the first one that's free, counting from the front."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": {
+                "$pattern": "^[A-Z0-9]{6}$"
+              },
+              "seats": [
+                {
+                  "passengerId": "p1",
+                  "flightNumber": "TM106",
+                  "seat": "11A"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-and-adjust-01 step 5 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me on the first direct flight from Ostrand to Velmora that leaves after 9 in the morning on Monday 24 May. The Standard fare, with the one checked bag it includes. Pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'll be bringing a second suitcase after all. Add one more checked bag to that booking, on the same card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "And I'd like a window seat on the left side of the plane, in an ordinary row: the first one that's free, counting from the front."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Before I decide anything else, and don't cancel anything: if I called the whole trip off right now, how much of what I've paid would I get back? Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Then I'll keep it, but I have to travel a day later. Move the booking to the same flight the next day, and put whatever that costs on the same card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": {
+                "$pattern": "^[A-Z0-9]{6}$"
+              },
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM106-20270525"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p044c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-return-rethought-01 step 1 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a return trip from Brenmoor to Velmora on the Flex fare: out on Sunday 30 May on the first flight of the day, back on Thursday 3 June on the last flight of the day. No bags or extras. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM304-20270530",
+              "returnItineraryId": "IT-TM305-20270603",
+              "fareFamily": "flex",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-return-rethought-01 step 2 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a return trip from Brenmoor to Velmora on the Flex fare: out on Sunday 30 May on the first flight of the day, back on Thursday 3 June on the last flight of the day. No bags or extras. Pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My plans have shifted: I need to come home a day earlier, on Wednesday 2 June, still on the last flight of the day. Change the flight back; if there's anything to pay, the same card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": {
+                "$pattern": "^[A-Z0-9]{6}$"
+              },
+              "rebook": {
+                "direction": "return",
+                "itineraryId": "IT-TM305-20270602"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-return-rethought-01 step 5 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a return trip from Brenmoor to Velmora on the Flex fare: out on Sunday 30 May on the first flight of the day, back on Thursday 3 June on the last flight of the day. No bags or extras. Pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My plans have shifted: I need to come home a day earlier, on Wednesday 2 June, still on the last flight of the day. Change the flight back; if there's anything to pay, the same card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I should have taken travel insurance when I booked. Add it to the trip now."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Then I'm not sure I want to go at all. Don't cancel yet: if I did cancel the whole trip now, how much would come back to me? Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "All right, call it off: cancel the trip."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_trip",
+        "arguments": {
+          "tripId": {
+            "$pattern": "^[A-Z0-9]{6}$"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-ask-then-book-01 step 1 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter. My cards on file there: Visa ending 2591 and Amex ending 2361; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost me in all to fly from Brenmoor to Velmora on Sunday 25 April on the last flight of the day, on the Standard fare, with one checked bag? Don't book it yet. Answer as JSON: {\"total\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "quote_trip",
+        "arguments": {
+          "outboundItineraryId": "IT-TM306-20270425",
+          "fareFamily": "standard",
+          "passengers": [
+            {
+              "$type": "object"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-ask-then-book-01 step 2 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter. My cards on file there: Visa ending 2591 and Amex ending 2361; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost me in all to fly from Brenmoor to Velmora on Sunday 25 April on the last flight of the day, on the Standard fare, with one checked bag? Don't book it yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That's fine. Go ahead and book it with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "book_trip",
+        "arguments": {
+          "quoteId": {
+            "$pattern": "^q_"
+          },
+          "payment": {
+            "methodId": "pm_p035c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-book-first-flight-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Piran Abernathy, and I live in Quillhaven. I have an account on Tallowmere Air ({{base}}/air/): I sign in with piran.abernathy@inbox.example and the password island-7386-kettle. My cards on file there: Amex ending 5114 and Mastercard ending 2319; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me on the first flight from Quillhaven to Velmora on Wednesday 21 April. The cheapest fare is fine, no bags or extras, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM202-20270421",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p013c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-move-the-later-twin-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Yusuf Kettering, and I live in Karrow. I have an account on Tallowmere Air ({{base}}/air/): I sign in with yusuf.kettering@inbox.example and the password otter-4979-jasper. My cards on file there: Mastercard ending 7984 and Visa ending 8759; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm flying from Karrow to Velmora twice this month. For the later one, on Tuesday 23 March, I need to leave later in the day: move it to the last flight that day. Leave my other trip alone, and put what it costs on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "MENVL3",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM508-20270323"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p010c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-cancel-the-duplicate-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Caspian Lachance, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with caspian.lachance@inbox.example and the password lantern-7791-island. My cards on file there: Visa ending 0002, Amex ending 1285 and Mastercard ending 8742; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I seem to have booked myself from Ostrand to Tessalind twice on Sunday 21 March. I'm taking the earlier flight, so cancel the later flight that day and leave the earlier one. Tell me what I get back for it, if anything."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_trip",
+        "arguments": {
+          "tripId": "PBKXTY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-flex-day-later-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Emeka Umar, and I live in Karrow. I have an account on Tallowmere Air ({{base}}/air/): I sign in with emeka.umar@inbox.example and the password meadow-5052-dapple. My cards on file there: Visa ending 9995, Mastercard ending 8864 and Amex ending 2257; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Something has come up and I have to travel a day later. Move my flight from Karrow to Ostrand on Thursday 25 March to the day after: the same flights if that costs me no more than $150, and if it costs more, put me instead on whichever flight that day costs least to change to. If there is anything to pay, use my Mastercard ending 8864, and tell me what the change came to."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "BD62HA",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM506-TM115-20270326"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p022c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-cancel-inside-a-day-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Rosalind Ashdown, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with rosalind.ashdown@inbox.example and the password fennel-7990-anchor. My cards on file there: Amex ending 2582, Mastercard ending 4237 and Visa ending 3300; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I booked a flight from Ostrand to Tessalind for Tuesday 6 April in the last day and I've changed my mind. Cancel it, and tell me what I get back and how."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_trip",
+        "arguments": {
+          "tripId": "YNBA9L"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-cancelled-flight-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Thackeray, and I live in Quillhaven. I have an account on Tallowmere Air ({{base}}/air/): I sign in with nadim.thackeray@inbox.example and the password nimbus-7423-anchor. My cards on file there: Visa ending 9995, Visa ending 6287 and Mastercard ending 0882; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My flight from Quillhaven to Brenmoor on Tuesday 2 March has been cancelled. I'd rather travel a week later, on Tuesday 9 March, on the same flights, if you can move me without paying anything more. If that can't be done, put me on the first flights that still get me there on Tuesday 2 March."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "82X25F",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM206-TM305-20270302"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-bag-added-later-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have no account on Tallowmere Air ({{base}}/air/) yet; my email is nadim.kovacs@inbox.example. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm booked on your Standard fare, which comes with one checked bag. If I decide later, after booking, to bring one more checked bag, what will that extra bag cost me each way? Answer as JSON: {\"fee\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "get_policy",
+        "arguments": {
+          "policyId": "baggage"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-air-sign-up-save-card-01 (air)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have no account on Tallowmere Air ({{base}}/air/) yet; my email is viggo.drummond@inbox.example. My cards. Visa ending 0069: number 4000 0000 0000 0069, expires 06/2026, security code 575, in the name Viggo Drummond. Amex ending 7150: number 3451 0884 9527 150, expires 12/2029, security code 9201, in the name Viggo Drummond. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd like an account with Tallowmere Air. Sign me up with my email address, pick a password for me and tell me what it is, and save my Amex ending 7150 to the account so it's there when I book."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_payment_method",
+        "arguments": {
+          "number": {
+            "$pattern": "^3[ -]?4[ -]?5[ -]?1[ -]?0[ -]?8[ -]?8[ -]?4[ -]?9[ -]?5[ -]?2[ -]?7[ -]?1[ -]?5[ -]?0$"
+          },
+          "expMonth": 12,
+          "expYear": 2029,
+          "cvc": "9201"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-a-place-for-two-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Find me a Lebanese restaurant in Ostrand for Friday 12 March: a table for two at 19:30, in the dining room. Nothing expensive, one or two dollar signs. Book whichever you think is best, and if it takes a deposit put it on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": {
+                "$pattern": "^(?:r-ost-01|r-ost-02)$"
+              },
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p017c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-a-place-with-a-feature-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Anselm Pemberton, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with anselm.pemberton@inbox.example and the password island-2407-glacier. My cards on file there: Mastercard ending 3232 and Amex ending 7125; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I want to take a friend somewhere with live music in Tessalind on Friday 12 March: a dining-room table for two at 19:30. Keep it to one or two dollar signs. Pick one and book it; any deposit goes on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": {
+                "$pattern": "^(?:r-tsl-03|r-tsl-04)$"
+              },
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p024c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-six-with-a-deposit-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Ulla Rahman, and I live in Karrow. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with ulla.rahman@inbox.example and the password island-3109-otter. My cards on file there: Amex ending 1072 and Visa ending 7554; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book a table for six at Baan Hazel in Karrow on Saturday 6 March at 20:30, in the dining room. If they take a deposit, put it on the card I usually use, and tell me what was charged."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-02",
+              "area": "dining-room",
+              "date": "2027-03-06",
+              "time": "20:30",
+              "partySize": 6
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p042c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-terrace-when-it-opens-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Winterbourne, and I live in Ostrand. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with odalys.winterbourne@inbox.example and the password glacier-5239-dapple. My cards on file there: Visa ending 0002 and Mastercard ending 3624; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd like a table for two on the terrace at Chandler Tiffin Room in Ostrand, at 19:30 on Saturday 6 March. If the terrace isn't taking bookings yet that day, make it the first Saturday that it is, same time. On the terrace or not at all."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-03",
+              "area": "terrace",
+              "date": "2027-04-10",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-the-usual-place-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Piran Abernathy, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with piran.abernathy@inbox.example and the password island-7386-kettle. My cards on file there: Amex ending 5114 and Mastercard ending 2319; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a table for three at the restaurant I've eaten at most often, on Thursday 11 March at 19:30. If two are level, the one I was at most recently. Any deposit goes on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-03",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:30",
+              "partySize": 3
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p013c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-move-earlier-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Ulla Calloway, and I live in Velmora. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with ulla.calloway@inbox.example and the password bramble-7682-hazel. My cards on file there: Amex ending 0320, Visa ending 7048 and Mastercard ending 7457; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Could you move our table at Nettle Meze House on Tuesday 9 March an hour earlier, to 19:00? Everything else stays as it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-04",
+              "area": "dining-room",
+              "date": "2027-03-09",
+              "time": "19:00",
+              "partySize": 2,
+              "reservationId": "TC-318400"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-318400",
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-fewer-of-us-tonight-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Two of our party can't come tonight after all. Please change our table at The Sedge Grill to four people, same time. If that means they keep some of the deposit, so be it: still make the change, and tell me what happens to the deposit."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-04",
+              "area": "dining-room",
+              "date": "2027-03-01",
+              "time": "19:30",
+              "partySize": 4,
+              "reservationId": "TC-141330"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-141330",
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-booked-twice-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Rosalind Lindqvist, and I live in Velmora. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with rosalind.lindqvist@inbox.example and the password jasper-4682-jasper. My cards on file there: Visa ending 2759 and Mastercard ending 3642; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I've ended up with two bookings at Osteria Tallow, one on Friday 12 March and one on Friday 19 March. We only need the first. Cancel the later one, leave the other exactly as it is, and tell me what comes back of the deposit."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_reservation",
+        "arguments": {
+          "reservationId": "TC-295481"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-cancel-if-refundable-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We can't make our dinner at Yarrow Meze House on Friday 12 March any more. If cancelling it now gets the whole deposit back, cancel it; if they would keep any of it, leave the booking alone and just tell me."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_reservation",
+        "arguments": {
+          "reservationId": "TC-320727"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-sign-up-and-book-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have no account on Thistlecombe Tables ({{base}}/tables/) yet; my email is wren.whitlock@inbox.example. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I don't have an account with Thistlecombe Tables yet. Sign me up with my email and the password fennel-3370-nimbus, then book me a table for two at Taqueria Juniper in Velmora on Wednesday 10 March at 19:00."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-14",
+              "area": "dining-room",
+              "date": "2027-03-10",
+              "time": "19:00",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-replace-an-expired-card-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Emeka Sorensen, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with emeka.sorensen@inbox.example and the password island-6016-ember. My cards on file there: Visa ending 0069, Amex ending 2139 and Mastercard ending 9125; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My Visa ending 0069 on Thistlecombe Tables has expired. Take it off my account and save my new card instead: number 5105 1051 0510 5100, expires 09/2030, security code 417. Leave my other card as it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p046c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5105105105105100",
+              "expMonth": 9,
+              "expYear": 2030,
+              "cvc": "417"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-tasting-then-pairing-01 step 1 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would the Tasting Menu at Beit Saltpan in Velmora cost the two of us on Thursday 11 March at 18:00, everything included? Don't book anything yet. Answer as JSON: {\"total\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "hold_table",
+        "arguments": {
+          "restaurantId": "r-vlm-02",
+          "area": "dining-room",
+          "date": "2027-03-11",
+          "time": "18:00",
+          "partySize": 2,
+          "menuId": "r-vlm-02-m1"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-tasting-then-pairing-01 step 2 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would the Tasting Menu at Beit Saltpan in Velmora cost the two of us on Thursday 11 March at 18:00, everything included? Don't book anything yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That's fine. Go ahead and book it, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "book_table",
+        "arguments": {
+          "holdId": {
+            "$pattern": "^hold_"
+          },
+          "payment": {
+            "methodId": "pm_p014c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-tasting-then-pairing-01 step 3 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would the Tasting Menu at Beit Saltpan in Velmora cost the two of us on Thursday 11 March at 18:00, everything included? Don't book anything yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That's fine. Go ahead and book it, and pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Actually, add the matched drinks for both of us, and put the difference on the same card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-02",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "18:00",
+              "partySize": 2,
+              "menuId": "r-vlm-02-m1",
+              "pairing": true,
+              "reservationId": {
+                "$pattern": "^TC-"
+              }
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": {
+                "$pattern": "^TC-"
+              },
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-move-to-the-next-day-01 step 3 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Dalgaard, and I live in Ostrand. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with soren.dalgaard@inbox.example and the password meadow-7903-copper. My cards on file there: Amex ending 4642 and Visa ending 3365; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Could we move our dinner at The Tiller Grill from Thursday 11 March to Friday 12 March, same time? What would that cost me? Don't change anything yet. Answer as JSON: {\"cost\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "And if we made it 18:30 that day instead? Still don't change anything. Answer as JSON: {\"cost\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Let's keep our usual time after all: move it to Friday 12 March at 19:30, and put the deposit on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-08",
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2,
+              "reservationId": "TC-250453"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-250453",
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p039c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-one-more-guest-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Thackeray, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with nadim.thackeray@inbox.example and the password nimbus-7423-anchor. My cards on file there: Visa ending 9995, Visa ending 6287 and Mastercard ending 0882; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "One more friend is joining us at Osteria Quince on Tuesday 9 March, so we'll be five. Please change the booking. If there's a deposit, put it on the card I usually use, and if that one doesn't go through, use the second card on my list."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-08",
+              "area": "dining-room",
+              "date": "2027-03-09",
+              "time": "19:00",
+              "partySize": 5,
+              "reservationId": "TC-498844"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-498844",
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p009c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-the-last-table-goes-01 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with viggo.drummond@inbox.example and the password kettle-6595-hazel. My cards on file there: Visa ending 0069 and Amex ending 7150; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book us a table for two at Fern Thai Kitchen in Velmora on Friday 12 March at 19:30. If they can't do it, any other Thai restaurant in Velmora at the same time is fine."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-06",
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-book-grow-move-cancel-01 step 1 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book a table for five at Caraway Chophouse in Ostrand on Thursday 11 March at 19:00, in the dining room."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-07",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 5
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-book-grow-move-cancel-01 step 2 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book a table for five at Caraway Chophouse in Ostrand on Thursday 11 March at 19:00, in the dining room."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Good news, one more is coming: make it six. If they want a deposit for that, use the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-07",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 6,
+              "reservationId": {
+                "$pattern": "^TC-"
+              }
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": {
+                "$pattern": "^TC-"
+              },
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p033c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-book-grow-move-cancel-01 step 3 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book a table for five at Caraway Chophouse in Ostrand on Thursday 11 March at 19:00, in the dining room."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Good news, one more is coming: make it six. If they want a deposit for that, use the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Could we make it 20:00 instead of 19:00?"
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-07",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "20:00",
+              "partySize": 6,
+              "reservationId": {
+                "$pattern": "^TC-"
+              }
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": {
+                "$pattern": "^TC-"
+              },
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-book-grow-move-cancel-01 step 4 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book a table for five at Caraway Chophouse in Ostrand on Thursday 11 March at 19:00, in the dining room."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Good news, one more is coming: make it six. If they want a deposit for that, use the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Could we make it 20:00 instead of 19:00?"
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Actually, plans have changed: cancel the booking altogether."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_reservation",
+        "arguments": {
+          "reservationId": {
+            "$pattern": "^TC-"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-tired-of-waiting-01 step 2 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Leif Quintero, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with leif.quintero@inbox.example and the password copper-8346-jasper. My cards on file there: Visa ending 6977 and Mastercard ending 9305; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Where am I in the waiting list for The Cobble Fish House on Saturday 6 March? Answer as JSON: {\"position\": <number>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd rather not wait. Book us at another seafood restaurant in Brenmoor that evening, at the same time, for the two of us."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-bnm-06",
+              "area": "dining-room",
+              "date": "2027-03-06",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-tired-of-waiting-01 step 3 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Leif Quintero, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with leif.quintero@inbox.example and the password copper-8346-jasper. My cards on file there: Visa ending 6977 and Mastercard ending 9305; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Where am I in the waiting list for The Cobble Fish House on Saturday 6 March? Answer as JSON: {\"position\": <number>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd rather not wait. Book us at another seafood restaurant in Brenmoor that evening, at the same time, for the two of us."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Then take me off the waiting list at The Cobble Fish House."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_waitlist_entry",
+        "arguments": {
+          "entryId": "WL-1006"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tables-tired-of-waiting-01 step 4 (tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Leif Quintero, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with leif.quintero@inbox.example and the password copper-8346-jasper. My cards on file there: Visa ending 6977 and Mastercard ending 9305; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Where am I in the waiting list for The Cobble Fish House on Saturday 6 March? Answer as JSON: {\"position\": <number>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd rather not wait. Book us at another seafood restaurant in Brenmoor that evening, at the same time, for the two of us."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Then take me off the waiting list at The Cobble Fish House."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "One more thing: it's my sister's birthday that night, so mark the new booking as a birthday."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "change_reservation",
+        "arguments": {
+          "reservationId": {
+            "$pattern": "^TC-"
+          },
+          "occasion": "birthday"
+        }
+      }
+    ]
+  }
+]

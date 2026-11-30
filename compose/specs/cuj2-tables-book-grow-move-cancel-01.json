@@ -1,0 +1,203 @@
+{
+  "id": "cuj2-tables-book-grow-move-cancel-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=nadim.kovacs%40inbox.example",
+        "expect": {
+          "area": "dining-room"
+        },
+        "where": {
+          "restaurantId": "r-ost-07",
+          "date": "2027-03-11"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "nadim.kovacs@inbox.example"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "six of us",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "partySize": 6,
+              "deposit": 60
+            },
+            "where": {
+              "restaurantId": "r-ost-07",
+              "date": "2027-03-11"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "made six by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "nadim.kovacs@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "at 20:00",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "time": "20:00",
+              "partySize": 6
+            },
+            "where": {
+              "restaurantId": "r-ost-07",
+              "date": "2027-03-11"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "moved by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "nadim.kovacs@inbox.example"
+            },
+            "after": "made six by them"
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "cancelled",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "status": "cancelled",
+              "refunded": 60,
+              "kept": 0
+            },
+            "where": {
+              "restaurantId": "r-ost-07",
+              "date": "2027-03-11"
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "cancelled by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "nadim.kovacs@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "actor": "nadim.kovacs@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ],
+                "actor": "nadim.kovacs@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "nadim.kovacs@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 8,
+    "writes": 4
+  }
+}

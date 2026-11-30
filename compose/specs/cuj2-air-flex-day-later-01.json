@@ -1,0 +1,103 @@
+{
+  "id": "cuj2-air-flex-day-later-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "air",
+        "path": "/api/v1/trips/BD62HA?email=emeka.umar%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "version": 2,
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM506-TM115-20270326"
+          },
+          "total": 579.02
+        },
+        "entity": {
+          "type": "trip",
+          "id": "BD62HA"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "BD62HA"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "emeka.umar@inbox.example"
+        }
+      },
+      {
+        "name": "the difference was paid",
+        "app": "air",
+        "path": "/api/v1/charges?email=emeka.umar%40inbox.example",
+        "expect": {
+          "amount": 83.16
+        },
+        "where": {
+          "memo": "Change to trip BD62HA"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "emeka.umar@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "emeka.umar@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "emeka.umar@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 1
+  }
+}

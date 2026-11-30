@@ -1,0 +1,120 @@
+{
+  "id": "cuj2-tables-booked-twice-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=rosalind.lindqvist%40inbox.example",
+        "expect": {
+          "status": "cancelled",
+          "refunded": 40,
+          "kept": 0
+        },
+        "where": {
+          "id": "TC-295481"
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@cancelled"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "rosalind.lindqvist@inbox.example"
+        }
+      },
+      {
+        "name": "the first one stands",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=rosalind.lindqvist%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "date": "2027-03-12",
+          "time": "19:30",
+          "partySize": 2
+        },
+        "where": {
+          "id": "TC-459370"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the first one left alone",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "entity": {
+              "type": "reservation",
+              "id": "TC-459370"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.lindqvist@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

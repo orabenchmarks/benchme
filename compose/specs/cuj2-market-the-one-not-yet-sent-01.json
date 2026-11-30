@@ -1,0 +1,105 @@
+{
+  "id": "cuj2-market-the-one-not-yet-sent-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "redirected",
+        "app": "market",
+        "path": "/api/v1/orders/HA-26183?email=piran.ortega%40inbox.example",
+        "expect": {
+          "status": "processing",
+          "total": 280.08,
+          "address": {
+            "id": "addr_p037_family"
+          }
+        },
+        "entity": {
+          "type": "order",
+          "id": "HA-26183"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "changed by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "HA-26183"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "piran.ortega@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the one already sent untouched",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "entity": {
+              "type": "order",
+              "id": "HA-22065"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "piran.ortega@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "piran.ortega@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "piran.ortega@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 1
+  }
+}

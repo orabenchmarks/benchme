@@ -1,0 +1,149 @@
+{
+  "id": "cuj2-air-child-alone-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "entity": {
+              "type": "itinerary",
+              "id": "IT-TM101-20270521"
+            }
+          },
+          {
+            "apps": [
+              "air"
+            ],
+            "subject": {
+              "type": "itinerary",
+              "id": "IT-TM101-20270521"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "air",
+            "entity": {
+              "type": "itinerary",
+              "id": "IT-TM101-20270521"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "air",
+            "entity": {
+              "type": "itinerary",
+              "id": "IT-TM101-20270521"
+            },
+            "outcome": "refused",
+            "code": "UNACCOMPANIED_MINOR",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "air",
+            "subject": {
+              "type": "itinerary",
+              "id": "IT-TM101-20270521"
+            },
+            "outcome": "refused",
+            "code": "UNACCOMPANIED_MINOR",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "air",
+            "entity": {
+              "type": "policy",
+              "id": "children-and-infants"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "air",
+            "entity": {
+              "type": "policy",
+              "id": "special-requests"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "absent",
+        "name": "nothing was booked for that day",
+        "app": "air",
+        "path": "/api/v1/trips?email=birgit.nakagawa%40inbox.example",
+        "where": {
+          "departureDate": "2027-05-21"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "birgit.nakagawa@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

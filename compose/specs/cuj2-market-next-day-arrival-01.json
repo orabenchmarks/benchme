@@ -1,0 +1,21 @@
+{
+  "id": "cuj2-market-next-day-arrival-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "arrives": "2027-03-03"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "kalinda.strand@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

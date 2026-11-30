@@ -1,0 +1,142 @@
+{
+  "id": "cuj2-market-cushions-on-the-gift-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 42.92,
+        "tolerance": 0.01
+      },
+      "card": {
+        "value": 17.92,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=odalys.okafor%40inbox.example",
+            "expect": {
+              "total": 42.92,
+              "shippingMethod": "standard",
+              "address": {
+                "id": "addr_p030_home"
+              },
+              "lines": {
+                "variantId": "HA-AC-CUSHIONS-BREAKWATER-SE-STONE",
+                "qty": 1
+              },
+              "giftCardApplied": 25
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ordered by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "order",
+                "id": "@ordered"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "odalys.okafor@inbox.example"
+            }
+          },
+          {
+            "name": "paid",
+            "app": "market",
+            "path": "/api/v1/charges?email=odalys.okafor%40inbox.example",
+            "expect": {
+              "amount": 17.92,
+              "refunded": 0
+            }
+          },
+          {
+            "name": "gift card spent",
+            "app": "market",
+            "path": "/api/v1/gift-cards/HALD-QGHL-ZPE9",
+            "expect": {
+              "balance": 0
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "actor": "odalys.okafor@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ],
+                "actor": "odalys.okafor@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "odalys.okafor@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 2
+  }
+}

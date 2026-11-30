@@ -1,0 +1,126 @@
+{
+  "id": "cuj2-air-hear-the-price-then-no-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "cost": {
+        "value": 206.6,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "looked at the seats of the flight out",
+            "match": [
+              {
+                "app": "air",
+                "entity": {
+                  "type": "seat_map",
+                  "id": "TM502@2027-03-27"
+                },
+                "action": "read",
+                "outcome": "ok",
+                "actor": "hollis.jorgensen@inbox.example"
+              },
+              {
+                "app": "air",
+                "entity": {
+                  "type": "seat_map",
+                  "id": "TM105@2027-03-27"
+                },
+                "action": "read",
+                "outcome": "ok",
+                "actor": "hollis.jorgensen@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "the trip is as it was",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ],
+                "entity": {
+                  "type": "trip",
+                  "id": "S79KLT"
+                }
+              }
+            ]
+          },
+          {
+            "name": "still on the flights it had",
+            "app": "air",
+            "path": "/api/v1/trips/S79KLT?email=hollis.jorgensen%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "version": 1,
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM502-TM105-20270327"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "actor": "hollis.jorgensen@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ],
+                "actor": "hollis.jorgensen@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "hollis.jorgensen@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}
