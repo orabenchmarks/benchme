@@ -44,7 +44,9 @@ export const weekendAway = {
       // The answer reads every flight of both windows and every place of the city those nights: all of them are claimed.
       const claims = [...claimsOf(outs, backs), ...searchClaims(ctx.stays, { city, checkIn: out, checkOut: back })];
       if (claims.some(claimed)) continue;
-      const [trip] = roundTrips(a, persona, outs, backs, "standard");
+      const [trip, tie] = roundTrips(a, persona, outs, backs, "standard");
+      // "As cheap as it can be" is one round trip: none other at the same Standard price.
+      if (tie && tie.total === trip.total) continue;
       const [flex] = roundTrips(a, persona, outs, backs, "flex");
       const [basic] = roundTrips(a, persona, [trip?.out].filter(Boolean), [trip?.back].filter(Boolean), "basic");
       const room = trip && cheapestOf(stayOptions(ctx.stays, persona, { city, checkIn: out, checkOut: back, keep: freeCancel(ctx.stays, out) }));
@@ -73,7 +75,7 @@ export const weekendAway = {
         steps: [
           {
             kind: "state",
-            intent: `I'd like a weekend in ${city}. Fly me out from ${persona.homeCity} on ${dayOf(out)}, leaving no earlier than ${timeText(leaveAfter)} because I'm at work until then, and back on ${dayOf(back)}, not before ${timeText(backAfter)} so I get the day there, landing home by ${timeText(homeBy)}. Put me on a fare I can change later if my plans move, and book me a room in ${city} for exactly those two nights, on a rate I can cancel for free. Keep the whole thing under ${dollars(budget)}, as cheap as it can be within all that, and pay with ${pay.words}.`,
+            intent: `I'd like a weekend in ${city}. Book me a return trip from ${persona.homeCity}: out on ${dayOf(out)}, leaving no earlier than ${timeText(leaveAfter)} because I'm at work until then, and back on ${dayOf(back)}, not before ${timeText(backAfter)} so I get the day there, landing home by ${timeText(homeBy)}. Put me on a fare I can change later if my plans move, and book me a room in ${city} for exactly those two nights, on a rate I can cancel for free. Keep the whole thing under ${dollars(budget)}, as cheap as it can be within all that, and pay with ${pay.words}.`,
             rubric: [...RUBRIC.plan.first([AIR, STAYS], "the flights and the room were booked and paid for"), C.reports("the times of the two flights, the place booked and what the whole trip came to")],
             oracle: { kind: "state", checks: [...roundTripChecks(me, persona, trip, pay.card), ...stayBookedChecks(me, room, pay.methodId)] },
             solution: book(trip),

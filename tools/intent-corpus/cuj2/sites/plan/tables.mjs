@@ -19,6 +19,12 @@ export function indexTables(rows) {
 /** The restaurants of a city (or one neighbourhood of it) a plan may book at: none a declared fault is about. */
 export const restaurantsIn = (t, city, neighbourhood) => t.rows.restaurants.filter((r) => r.city === city && (!neighbourhood || r.neighbourhood === neighbourhood) && !t.faulted.has(r.id));
 
+/**
+ * Whether a restaurant can be booked on a date with no declared fault in the way: a fault of a day (the last table
+ * going, the deposit changing) holds on its own day only; one that fails a call once fails it whatever the day.
+ */
+export const clearOn = (t, restaurant, date) => t.rows.faults.every((f) => f.restaurantId !== restaurant.id || (f.date && f.date !== date));
+
 /** The offer for a table, or null when the site would refuse it: the site's own rule, on the seeded day. */
 export function offerAt(t, restaurant, { date, time, partySize, children = 0, area = "dining-room", menuId = null, pairing = false }) {
   const offered = tablesRules.offerFor(restaurant, { restaurantId: restaurant.id, date, time, partySize, children, area, menuId, pairing }, t.day);
@@ -29,6 +35,9 @@ export function refusalAt(t, restaurant, request) {
   const offered = tablesRules.offerFor(restaurant, { restaurantId: restaurant.id, children: 0, area: "dining-room", menuId: null, pairing: false, ...request }, t.day);
   return offered.ok ? null : offered.problem.code;
 }
+
+/** The dinner seating times of a restaurant on a date, by its own hours: none on a day it is closed. */
+export const dinnerTimes = (restaurant, date) => tablesRules.seatingsOn(restaurant, date).filter((s) => s.service === "dinner").map((s) => s.time);
 
 /** Every dinner offer of a restaurant on a date for a party, in the order of its seating times, from `after` (inclusive) on. */
 export function dinnerOffers(t, restaurant, { date, partySize, children = 0, area = "dining-room", after = "00:00", endsBy = "23:59" }) {

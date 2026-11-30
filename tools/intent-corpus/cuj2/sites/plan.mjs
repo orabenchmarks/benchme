@@ -13,7 +13,7 @@
  *   trip already half made   land-then-dine         air (held) + stays + tables
  *   move of plans            appointment-moves      care (held) + tables
  *   occasion                 brave-at-the-clinic    care + market
- *   say no                   specialist-away        air + care
+ *   say no                   specialist-away        stays + care
  *   evening                  dinner-before-the-film tickets + tables
  *   ask first                birthday-matinee       tickets + market
  *   weekend away for a show  away-for-a-show        tickets + air + stays

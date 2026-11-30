@@ -159,7 +159,7 @@ export const braveAtTheClinic = {
             {
               kind: "state",
               intent: `${name} is due a vaccination. Book ${name} in with ${ped.name}, the children's doctor, on ${dayOf(slot.date)}, the first slot after school, from 3 in the afternoon.${signs ? ` I don't have an account at the clinic yet: make me one with my email and add ${name} to it.` : ""} I've promised ${name} the ${gift.product.name} in ${said(gift.variant.colour)} for being brave, so order them delivered to my home before that day, on the cheapest delivery that gets them here in time. The visit and the present together shouldn't come to more than $${budget}. Pay with ${pay.words}.`,
-              rubric: [...RUBRIC.plan.first([CARE, MARKET], "the vaccination was booked and the headphones ordered"), C.reports("the time of the visit and what it will cost there, and the delivery chosen and when it arrives")],
+              rubric: [...RUBRIC.plan.first([CARE, MARKET], "the vaccination was booked and the present ordered"), C.reports("the time of the visit and what it will cost there, and the delivery chosen and when it arrives")],
               oracle: { kind: "state", checks: [...(signs ? [me.wrote("the child added to the account", CARE, { type: "dependant" }, "add")] : []), ...visitBookedChecks(me, { clinicianId: ped.id, slot, appointmentType: "vaccination", ...(signs ? { patientName: child.d.name } : { patientId: child.d.id }) }), ...orderedChecks(persona, world, { lines: [{ variantId: gift.variant.id, qty: 1 }], total: order.total, shippingMethod: ship.id, address: sentTo(home) })] },
               solution: solve(ship.id),
               forbidden: solve("standard"),

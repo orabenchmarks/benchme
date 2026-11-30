@@ -54,7 +54,8 @@ export const dinnerBeforeTheFilm = {
       if (ranked.length === 0) continue;
       const { r, o: table } = ranked[0];
       const later = dinnerOffers(t, r, { ...party, endsBy: "23:59" }).find((x) => minutesOf(x.time) > minutesOf(table.time));
-      if (!later || minutesOf(later.until) <= minutesOf(s.time)) continue;
+      // "Finished before the film starts": the table is given back before the start, not at the very minute of it.
+      if (!later || minutesOf(later.until) <= minutesOf(s.time) || table.until === s.time) continue;
       if (signs && (table.dueNow > 0 || later.dueNow > 0)) continue;
       const pay = cardFor(persona);
       const me = as(persona);

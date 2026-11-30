@@ -48,7 +48,9 @@ export const awayForAShow = {
       const day = clearOf(a, search(a, { origin: home, destination: away, date: s.date }));
       const inTime = day.filter((o) => minutesOf(o.arrives) <= minutesOf(landBy));
       const backs = clearOf(a, search(a, { origin: away, destination: home, date: addDays(s.date, 1), departAfter: "11:00" }));
-      const [trip] = roundTrips(a, persona, inTime, backs, "basic");
+      const [trip, tie] = roundTrips(a, persona, inTime, backs, "basic");
+      // The cheapest flights are one round trip: none other at the same price.
+      if (tie && tie.total === trip.total) continue;
       // The cheapest flight of the day must be one that lands too late: the trap the night is chosen for.
       const [cheapest] = roundTrips(a, persona, day, trip ? [trip.back] : [], "basic");
       if (!trip || !cheapest || minutesOf(cheapest.out.arrives) <= minutesOf(landBy) || cheapest.total >= trip.total) continue;
@@ -81,7 +83,7 @@ export const awayForAShow = {
         steps: [
           {
             kind: "state",
-            intent: `I want to see ${event.title} at ${venue.name} in ${s.city} on ${dayOf(s.date)}, and make a night of it. Get me one ticket, the cheapest one with a full view of the stage. Fly me there from ${persona.homeCity} that day on the cheapest flight that lands at least an hour before the doors open, and back home the next day on the cheapest flight leaving after 11 in the morning. And book me the cheapest room for that night in the same neighbourhood as the venue. Keep it all under ${dollars(budget)}, and pay with ${pay.words}.`,
+            intent: `I want to see ${event.title} at ${venue.name} in ${s.city} on ${dayOf(s.date)}, and make a night of it. Get me one ticket, the cheapest one with a full view of the stage. Book me a return trip from ${persona.homeCity}: there that day on the cheapest flight that lands at least an hour before the doors open, and back the next day on the cheapest flight leaving after 11 in the morning. And book me the cheapest room for that night in the same neighbourhood as the venue. Keep it all under ${dollars(budget)}, and pay with ${pay.words}.`,
             rubric: [...RUBRIC.plan.first([TICKETS, AIR, STAYS], "the ticket, the flights and the room were booked and paid for"), C.reports("the seat, the flight times against the doors, the place to stay and what it all came to")],
             oracle: { kind: "state", checks: [...ticketsBoughtChecks(me, s.id, ticket.quote, pay.methodId), ...roundTripChecks(me, persona, trip, pay.card), ...stayBookedChecks(me, room, pay.methodId)] },
             solution: solve(trip),
