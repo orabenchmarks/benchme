@@ -2,7 +2,7 @@ import { WORKSPACE_HEADER, WORKSPACE_SIG_HEADER } from "@benchme/core";
 import type { FastifyInstance } from "fastify";
 
 /** Paths the gateway answers itself: a service may not take them. */
-export const RESERVED_SERVICE_NAMES = ["w", "api", "registry", "brand", "robots.txt", "healthz", "readyz"] as const;
+export const RESERVED_SERVICE_NAMES = ["w", "api", "registry", "brand", "assets", "robots.txt", "healthz", "readyz"] as const;
 
 const NAME = /^[a-z][a-z0-9-]{1,40}$/;
 

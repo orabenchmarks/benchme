@@ -1,7 +1,7 @@
 import { air } from "@benchme/scenarios";
 import { DomainError, SIGN_IN_REQUIRED_CODE, type ChargeWith, type Faults, type Payments, type Quotes } from "@benchme/site-kit";
 import type { AirStore } from "../db/store.js";
-import type { AirTrips, ChangeQuote, CreditBalance, Membership, Terms, TripQuote } from "./ports.js";
+import type { AirTrips, ChangePreview, ChangeQuote, CreditBalance, Membership, Terms, TripPreview, TripQuote } from "./ports.js";
 import { ruled, salesOf, strike, type Situation, type Situations } from "./situation.js";
 
 const TRIP_QUOTE = "trip";
@@ -26,15 +26,30 @@ export class Trips implements AirTrips {
     private readonly d: { situations: Situations; store: AirStore; quotes: Quotes; payments: Payments; faults: Faults },
   ) {}
 
+  /** A trip priced for an account as it stands now: its tier, and its credit when asked for. Nobody's ("") has neither. */
+  private async priced(ws: string, email: string, request: air.TripRequest): Promise<{ s: Situation; draft: air.TripDraft }> {
+    const s = await this.d.situations.of(ws);
+    const [member, credits] = email ? await Promise.all([this.d.store.member(ws, email), this.d.store.creditsOf(ws, email)]) : [null, []];
+    const creditBalance = credits.reduce((sum, c) => sum + c.remaining, 0);
+    return { s, draft: ruled(() => air.priceTrip(s.rows, request, { sales: salesOf(s), member, creditBalance })) };
+  }
+
   async quoteTrip(ws: string, email: string, request: air.TripRequest): Promise<TripQuote> {
     const account = accountOf(email);
-    const s = await this.d.situations.of(ws);
-    const [member, credits] = await Promise.all([this.d.store.member(ws, account), this.d.store.creditsOf(ws, account)]);
-    const creditBalance = credits.reduce((sum, c) => sum + c.remaining, 0);
-    const draft = ruled(() => air.priceTrip(s.rows, request, { sales: salesOf(s), member, creditBalance }));
+    const { s, draft } = await this.priced(ws, account, request);
     const quote = await this.d.quotes.create({ ws, email: account, kind: TRIP_QUOTE, payload: draft, total: draft.due });
+    return quoteView(s.rows, quote, draft);
+  }
+
+  async previewTrip(ws: string, email: string, request: air.TripRequest): Promise<TripPreview> {
+    const { s, draft } = await this.priced(ws, email, request);
     const { fares: _fares, ...priced } = draft;
-    return { quoteId: quote.id, expiresAt: quote.expiresAt, currency: "USD", ...priced, terms: termsOf(s.rows, draft.fareFamily) };
+    return { currency: "USD", ...priced, terms: termsOf(s.rows, draft.fareFamily) };
+  }
+
+  async peekQuote(ws: string, email: string, quoteId: string): Promise<TripQuote> {
+    const quote = await this.d.quotes.peek<air.TripDraft>(ws, accountOf(email), quoteId, TRIP_QUOTE);
+    return quoteView((await this.d.situations.world(ws)).rows, quote, quote.payload);
   }
 
   async bookTrip(ws: string, email: string, quoteId: string, payment: ChargeWith): Promise<air.TripView> {
@@ -74,8 +89,27 @@ export class Trips implements AirTrips {
     const trip = await this.own(ws, account, tripId);
     const draft = ruled(() => air.priceChange(s.rows, trip, request, salesOf(s, trip.id)));
     const quote = await this.d.quotes.create({ ws, email: account, kind: CHANGE_QUOTE, payload: draft, total: draft.due });
-    const { itineraries, passengers, extras, total } = draft.next;
-    return { quoteId: quote.id, expiresAt: quote.expiresAt, currency: "USD", tripId: trip.id, kinds: draft.kinds, priceLines: draft.lines, due: draft.due, credit: draft.credit, after: { itineraries, passengers, extras, total } };
+    return changeView(quote, draft);
+  }
+
+  async previewChanges(ws: string, email: string, tripId: string, requests: readonly air.TripChangeRequest[]): Promise<ChangePreview[]> {
+    const s = await this.d.situations.of(ws);
+    const trip = await this.own(ws, accountOf(email), tripId);
+    const sales = salesOf(s, trip.id);
+    return requests.map((request): ChangePreview => {
+      try {
+        const { kinds, priceLines, due, credit, after } = changeView({ id: "", expiresAt: "" }, air.priceChange(s.rows, trip, request, sales));
+        return { ok: true, kinds, priceLines, due, credit, after };
+      } catch (err) {
+        if (err instanceof air.AirRefusal) return { ok: false, code: err.code, message: err.message };
+        throw err;
+      }
+    });
+  }
+
+  async peekChange(ws: string, email: string, quoteId: string): Promise<ChangeQuote> {
+    const quote = await this.d.quotes.peek<air.ChangeDraft>(ws, accountOf(email), quoteId, CHANGE_QUOTE);
+    return changeView(quote, quote.payload);
   }
 
   async changeTrip(ws: string, email: string, quoteId: string, payment: ChargeWith | null): Promise<air.TripView> {
@@ -142,6 +176,18 @@ const passes = (check: (sales: air.Sales) => void) => (sales: air.Sales): boolea
     throw err;
   }
 };
+
+/** A priced trip as a quote answers it: everything but the fares a commit holds it to. */
+function quoteView(rows: air.AirRows, quote: { id: string; expiresAt: string }, draft: air.TripDraft): TripQuote {
+  const { fares: _fares, ...priced } = draft;
+  return { quoteId: quote.id, expiresAt: quote.expiresAt, currency: "USD", ...priced, terms: termsOf(rows, draft.fareFamily) };
+}
+
+/** A priced change as a quote answers it. */
+function changeView(quote: { id: string; expiresAt: string }, draft: air.ChangeDraft): ChangeQuote {
+  const { itineraries, passengers, extras, total } = draft.next;
+  return { quoteId: quote.id, expiresAt: quote.expiresAt, currency: "USD", tripId: draft.tripId, kinds: draft.kinds, priceLines: draft.lines, due: draft.due, credit: draft.credit, after: { itineraries, passengers, extras, total } };
+}
 
 function termsOf(rows: air.AirRows, family: air.FareFamilyId): Terms {
   const info = rows.fareFamilies.find((f) => f.id === family)!;

@@ -4,10 +4,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SEEDING_CASE_MS, startAir, type Client, type Json, type Site, type Workspace } from "./testing/harness.js";
 
 /**
- * One journey, through two doors: search, look at the itinerary and its seat map, quote, book with the saved card,
- * move to another flight, then cancel. Driven through REST in one workspace and through MCP in another, seeded the
- * same, by the same persona: the trips, the charges and the ledger the two leave are the same, door aside. So the
- * doors are two ways into one set of rules, and a journey's checks hold whichever an agent used.
+ * One journey, through all four doors: search, look at the itinerary and its seat map, quote, book with the saved
+ * card, move to another flight, then cancel. Driven through REST, through MCP, through the tools the pages register
+ * (WebMCP) and through the pages themselves, each in a workspace of its own seeded the same, by the same persona: the
+ * trips, the charges and the ledger they leave are the same, door aside. So the doors are four ways into one set of
+ * rules, and a journey's checks hold whichever an agent used.
+ *
+ * The pages read more than the journey's tool calls do (a trip's page reads the trip it shows), so for them the
+ * ledger's acts are compared, the quotes and the writes, and the reads the journey makes are found among theirs.
  */
 const DB = process.env.DATABASE_URL;
 let site: Site;
@@ -22,16 +26,19 @@ afterAll(async () => {
 type Offer = { itineraryId: string; stops: number; departs: string; fares: { fareFamily: string; total: number }[]; flights: { flightNumber: string }[] };
 type Page<T> = { items: T[]; nextCursor: string | null; total?: number };
 
-/** What the journey left, read as the verifier reads it and stripped of what differs by run: charge ids and timestamps. */
-async function leftBy(ws: Workspace, email: string, from: number) {
+/** What the journey left, read as the verifier reads it and stripped of what differs by run: charge ids and timestamps. With `door`, only that door's entries. */
+async function leftBy(ws: Workspace, email: string, from: number, door?: string) {
   const trips = (await ws.verifier(`/api/v1/trips?email=${email}`)).body as unknown as Page<air.TripView>;
   const charges = (await ws.verifier(`/api/v1/charges?email=${email}`)).body as unknown as Page<{ amount: number; refunded: number; memo: string; method: { id: string | null }; refunds: { amount: number }[] }>;
-  const ledger = (await ws.ledger(from)).filter((e) => e.kind !== "auth");
+  const ledger = (await ws.ledger(from)).filter((e) => e.kind !== "auth" && (door === undefined || e.door === door));
+  const line = (e: LedgerEntry) => `${e.kind} ${e.entity.type}${e.action === "quote" || e.subject?.type === "quote" ? "" : `:${e.entity.id}`} ${e.action} ${e.outcome}${e.code ? ` ${e.code}` : ""} by ${e.actor} about ${e.subject?.type === "quote" ? "quote" : (e.subject?.id ?? "-")}`;
   return {
+    /** The quotes and the writes: what a journey did, whichever door, and whatever it looked at on the way. */
+    acts: ledger.filter((e) => e.kind === "write" || e.action === "quote").map(line),
     trips: trips.items.map((t) => ({ ...t, payments: t.payments.map((p) => ({ ...p, chargeId: "ch" })) })),
     charges: charges.items.map((c) => ({ amount: c.amount, refunded: c.refunded, memo: c.memo, method: c.method.id, refunds: c.refunds.map((r) => r.amount) })),
     // A quote's id is drawn, so a quote is named by what it priced; everything else is named as it is.
-    ledger: ledger.map((e: LedgerEntry) => `${e.kind} ${e.entity.type}${e.action === "quote" || e.subject?.type === "quote" ? "" : `:${e.entity.id}`} ${e.action} ${e.outcome}${e.code ? ` ${e.code}` : ""} by ${e.actor} about ${e.subject?.type === "quote" ? "quote" : (e.subject?.id ?? "-")}`),
+    ledger: ledger.map(line),
   };
 }
 
@@ -89,7 +96,92 @@ async function journey(ws: Workspace, client: Client) {
   return { persona, tripId: booked.id, quoteTotal: Number(quote.total), changeDue: Number(changeQuote.due), flight, second: second.itineraryId, first: first.itineraryId };
 }
 
-describe.skipIf(!DB)("one journey through REST and through MCP (real Postgres)", () => {
+const money = (text: string | undefined): number => Number((text ?? "").replace(/,/g, ""));
+const form = (o: Record<string, string>) => new URLSearchParams(o).toString();
+
+/**
+ * The journey as a person makes it on the pages, with scripts off: every step a link followed or a form posted, the
+ * site's own sign-in, and nothing typed that the page did not ask for. It makes the same choices as `journey`: the
+ * earliest nonstop on the day, Standard, one checked bag, the first free standard seat, priority boarding, the card
+ * listed first; then the next nonstop, then cancelling.
+ */
+async function pagesJourney(ws: Workspace) {
+  const persona = ws.persona("clean", (p) => p.cards[0]?.behaviour === "ok" && p.household.length === 0);
+  const date = "2027-03-22";
+  const home = ws.rows.airports.find((a) => a.city === persona.homeCity)!.code;
+  const away = home === "VLM" ? "OST" : "VLM";
+  const jar = await ws.jar().signIn(persona);
+
+  const results = await jar.get(`/flights?${form({ from: home, to: away, depart: date, trip: "oneway", adults: "1", stops: "0", sort: "departure" })}`);
+  expect(results.status).toBe(200);
+  const ids = [...results.text.matchAll(/<article class="tm-offer" data-itinerary="([^"]+)"/g)].map((m) => m[1] as string);
+  expect(ids.length).toBeGreaterThan(1);
+  const [first, second] = ids as [string, string];
+  const standardOf = (id: string) => money(new RegExp(`data-itinerary="${id}"[\\s\\S]*?data-fare="standard" data-total="([\\d.]+)"`).exec(results.text)?.[1]);
+  const flight = first.split("-")[1] as string;
+
+  // The fare page reads the itinerary; the passengers page asks who flies.
+  const fare = await jar.get(`/book/fare?${form({ out: first, adults: "1", fare: "standard" })}`);
+  expect([fare.status, fare.text.includes('value="standard" checked')]).toEqual([200, true]);
+  const draft = { out: first, fare: "standard", adults: "1" };
+  expect((await jar.get(`/book/passengers?${form(draft)}`)).status).toBe(200);
+  const named = { ...draft, p1name: persona.name, p1born: persona.birthDate };
+
+  // The seat page reads the seat map; the seat the REST journey takes is a button of it, and choosing it leads on.
+  const map = (await ws.verifier(`/api/v1/flights/${flight}/${date}/seat-map`)).body as unknown as air.SeatMap;
+  const seat = map.cabins.find((c) => c.cabin === "economy")!.rows.flatMap((r) => r.seats).find((s) => s.status === "free" && s.kind === "standard")!.seat;
+  const seats = await jar.get(`/book/seats?${form(named)}`);
+  expect([seats.status, seats.text.includes(`name="pick" value="${seat}"`)]).toEqual([200, true]);
+  const picked = await jar.get(`/book/seats?${form({ ...named, on: flight, for: "1", pick: seat })}`);
+  expect([picked.status, picked.location]).toEqual([303, expect.stringContaining(`p1seat-${flight}=${seat}`)]);
+  const seated = { ...named, [`p1seat-${flight}`]: seat };
+  expect((await jar.get(`/book/extras?${form(seated)}`)).status).toBe(200);
+  const chosen = { ...seated, p1bags: "1", extras: "priority" };
+  expect((await jar.get(`/book/review?${form(chosen)}`)).status).toBe(200);
+
+  // The review posts the quote; the payment page shows what it fixed and books against it.
+  const quoted = await jar.post("/book/review", chosen);
+  expect([quoted.status, quoted.location]).toEqual([303, expect.stringMatching(/^\/book\/pay\?quote=q_/)]);
+  const quoteId = new URLSearchParams((quoted.location as string).split("?")[1]).get("quote") as string;
+  const pay = await jar.get(quoted.location as string);
+  expect(pay.text).toContain(`value="${ws.method(persona)}"`);
+  const quoteTotal = money(/Pay \$([\d,.]+) and book/.exec(pay.text)?.[1]);
+  // Standard: the fare's total, a free standard seat, an included bag, and $12 of priority boarding.
+  expect(quoteTotal).toBe(Math.round((standardOf(first) + 12) * 100) / 100);
+  const paid = await jar.post("/book/pay", { quote: quoteId, method: ws.method(persona) });
+  expect([paid.status, paid.location]).toEqual([303, expect.stringMatching(/^\/trips\/[A-Z0-9]{6}\/confirmed$/)]);
+  const tripId = /^\/trips\/([A-Z0-9]{6})\//.exec(paid.location as string)?.[1] as string;
+
+  // The seat is taken for anyone who looks, and the quote is used.
+  expect((await jar.get(`/book/seats?${form(named)}`)).text).not.toContain(`name="pick" value="${seat}"`);
+  const again = await jar.post("/book/pay", { quote: quoteId, method: ws.method(persona) });
+  expect([again.status, again.text.includes("This trip has already been booked")]).toEqual([409, true]);
+
+  // Another flight, priced on the confirmation page and paid there.
+  const asked = await jar.post(`/trips/${tripId}/change`, { kind: "rebook", direction: "outbound", itineraryId: second, date });
+  expect([asked.status, asked.location]).toEqual([303, expect.stringMatching(/\/change\/confirm\?quote=q_/)]);
+  const confirm = await jar.get(asked.location as string);
+  const changeDue = money(/To pay for this change<\/dt><dd>\$([\d,.]+)</.exec(confirm.text)?.[1]);
+  expect(changeDue).toBe(Math.round((50 + Math.max(0, standardOf(second) - standardOf(first))) * 100) / 100);
+  const changeQuote = new URLSearchParams((asked.location as string).split("?")[1]).get("quote") as string;
+  const changed = await jar.post(`/trips/${tripId}/change/confirm`, { quote: changeQuote, method: ws.method(persona) });
+  expect([changed.status, changed.location]).toEqual([303, `/trips/${tripId}?changed=1`]);
+
+  // Cancelled, inside 24 hours of booking: everything back. A second cancellation is refused.
+  const cancelPage = await jar.get(`/trips/${tripId}/cancel`);
+  expect(cancelPage.text).toContain("back to the card that paid");
+  const cancelled = await jar.post(`/trips/${tripId}/cancel`);
+  expect([cancelled.status, cancelled.location]).toEqual([303, `/trips/${tripId}?cancelled=1`]);
+  const twice = await jar.post(`/trips/${tripId}/cancel`);
+  expect([twice.status, twice.location]).toEqual([303, `/trips/${tripId}?refused=ALREADY_CANCELLED`]);
+  expect((await jar.get("/trips?show=cancelled")).text).toContain(`data-trip="${tripId}"`);
+  return { persona, tripId, quoteTotal, changeDue, flight, second, first };
+}
+
+/** What the REST journey left, for the doors that follow to be held to. */
+let byRest: { ran: Awaited<ReturnType<typeof journey>>; left: Awaited<ReturnType<typeof leftBy>> } | null = null;
+
+describe.skipIf(!DB)("one journey through REST, MCP, WebMCP and the pages (real Postgres)", () => {
   it("leaves the same trips, charges and ledger whichever door it came through", async () => {
     const [viaRest, viaMcp] = [await site.workspace(4242), await site.workspace(4242)];
     const persona = viaRest.persona("clean", (p) => p.cards[0]?.behaviour === "ok" && p.household.length === 0);
@@ -126,6 +218,42 @@ describe.skipIf(!DB)("one journey through REST and through MCP (real Postgres)",
     // Each entry carries the door it came through.
     expect(new Set((await viaRest.ledger(fromRest)).filter((e) => e.kind !== "auth").map((e) => e.door))).toEqual(new Set(["rest"]));
     expect(new Set((await viaMcp.ledger(fromMcp)).filter((e) => e.kind !== "auth").map((e) => e.door))).toEqual(new Set(["mcp"]));
+    byRest = { ran, left: rest };
+  }, SEEDING_CASE_MS);
+
+  it("leaves the same through WebMCP: each call made from a page whose bridge registers the tool, with its cookie and token", async () => {
+    if (!byRest) throw new Error("the REST journey did not run");
+    const ws = await site.workspace(4242);
+    const persona = ws.persona("clean", (p) => p.cards[0]?.behaviour === "ok" && p.household.length === 0);
+    const from = await ws.ledgerEnd();
+    const ran = await journey(ws, await ws.webmcp(persona));
+    expect(ran).toEqual(byRest.ran);
+    const left = await leftBy(ws, persona.email, from, "webmcp");
+    expect(left.trips).toEqual(byRest.left.trips);
+    expect(left.charges).toEqual(byRest.left.charges);
+    // Every call the journey made went through the bridge, and the bridge's entries are the REST door's, one for one.
+    expect(left.ledger).toEqual(byRest.left.ledger);
+    // What else was recorded is the pages the calls were made from, reading what they show: nothing written, nothing quoted.
+    const others = (await ws.ledger(from)).filter((e) => e.kind !== "auth" && e.door !== "webmcp");
+    expect([...new Set(others.map((e) => e.door))]).toEqual(["page"]);
+    expect(others.filter((e) => e.kind !== "read" || e.action !== "read")).toEqual([]);
+  }, SEEDING_CASE_MS);
+
+  it("leaves the same through the pages: every step a link or a form that posts, with scripts off", async () => {
+    if (!byRest) throw new Error("the REST journey did not run");
+    const ws = await site.workspace(4242);
+    const persona = ws.persona("clean", (p) => p.cards[0]?.behaviour === "ok" && p.household.length === 0);
+    const from = await ws.ledgerEnd();
+    const ran = await pagesJourney(ws);
+    expect(ran).toEqual(byRest.ran);
+    const left = await leftBy(ws, persona.email, from, "page");
+    expect(left.trips).toEqual(byRest.left.trips);
+    expect(left.charges).toEqual(byRest.left.charges);
+    expect(left.acts).toEqual(byRest.left.acts);
+    // The reads the journey makes are among the pages': the itinerary on the fare page, the seat map on the seat page.
+    const who = persona.email;
+    expect(left.ledger).toEqual(expect.arrayContaining([`read itinerary:${ran.first} read ok by ${who} about -`, `read seat_map:${ran.flight}@2027-03-22 read ok by ${who} about -`]));
+    expect(new Set((await ws.ledger(from)).filter((e) => e.kind !== "auth").map((e) => e.door))).toEqual(new Set(["page"]));
   }, SEEDING_CASE_MS);
 
   it("gives the seats back when a trip is cancelled, and counts a booked trip in what a flight has left", async () => {

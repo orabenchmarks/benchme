@@ -68,22 +68,37 @@ re-exports every site with `export *`, and an unprefixed name would collide sile
   go through `tools/fetch-images.mjs`.
 - `docs.test.ts` holds every app's pages to its catalog name: the string `Orrowen` must stay in the source.
 
-## For phase C (journeys)
+## Phase C: the journeys
 
-- Templates go in `tools/intent-corpus/cuj2/sites/tickets.mjs`, written against the rows and rules, never a running
-  site. Start from `situations.ts` and the table in situations.md; price answers with `ticketsHoldQuote(
-  ticketsContextOf(index, showingId, { personaId, exchangeOrderId }), request)`, which is exactly what `hold_seats`
-  computes (the journey test holds the site to it).
-- Keep every non-recover journey off the showings in `rows.faults`: a fault happens once per workspace, and all
-  journeys are proven in one workspace.
-- One journey a persona: pick by `rows.personaRoles`. Journeys that only read can take `no-account` personas.
-- State checks read `/api/v1/orders?email=…` (status, `showing.id`, `seats`, `tickets[].type|tier|price`, `fare`,
-  `extras`, `total`, `paid`, `exchanges`, `refund`), `/api/v1/charges?email=…` (amount, refunded), and the ledger
-  (`order` create / change / refund; `hold` hold). A refusal journey checks that the persona has no `order` write
-  with outcome `ok`.
-- An open-ended ask's acceptable set is computed from the rows (e.g. `ticketsLooseWishes`), and the template says
-  why exactly those.
-- Seeded orders are numbered `OR-60001…`; orders made in a run are `OR-70001…`.
+The 25 journeys are `tools/intent-corpus/cuj2/sites/tickets.mjs` (the module, listed in `sites/index.mjs`) and its
+templates in `tools/intent-corpus/cuj2/sites/tickets/`: `answers.mjs` (look-up, find-fit, price), `buying.mjs`
+(transact, ask-first, recover), `choosing.mjs` (choose), `orders.mjs` (change, undo, say-no, the ask-first about an
+exchange), `account.mjs`, `conversations.mjs`, and `kit.mjs` (the rows indexed, the calls, the checks).
+
+- Every key is the rules' over a fresh workspace's rows: `ctx.hold(showingId, request, { personaId, exchangeOrderId })`
+  is exactly what `hold_seats` computes; `T.ticketsRefundDecision` is what `refund_order` gives back.
+- A new order is found by `where: { placedAt: CUJ2_NOW }`: every order made in a run is placed at the scenario's
+  clock, no seeded order is. A seeded order is read by its own path (`/api/v1/orders/<id>`).
+- In a conversation every row check reads the end state (the rows are read once, after the last step), so an early
+  step checks what stays true (the fare, its first payment, the exchanges on the order) and places itself by the
+  ledger entry of its own write. A row check with `entity` stands on the entity's last write unless `at: "first"`:
+  give it to a step only when that write is the step's own.
+- Each journey claims the showings it reads or writes (`claimShowings`), and no journey but the recovery written
+  for it goes near a showing with a declared fault (`ctx.quiet`).
+- Fourteen journeys carry the wrong path a careless run takes as `forbidden`: the two say-no ones (three adult
+  tickets for a party with a child; a new order when the change is refused) and twelve others (a party split in
+  standard, the wrong night, a new order instead of an exchange, two adult and two child tickets instead of the
+  family bundle, another card, a card in date removed). Pass 3 of the proof shows each one fails, both for that path
+  and for a run that does nothing.
+- Proven with `tools/intent-integrity.mjs --scenario cuj-v2 --only tickets` against a local stack: all 25 pass,
+  the 14 fail for their wrong paths and for doing nothing (28 runs), 6 `oneOf` alternatives each reached, the
+  guards bite, the expected calls alone do each state step. Pass 7 (through the pages' WebMCP bridge) passes the site over until the module has a
+  `pageFor` (the path of the page each call is made from): the page builder adds it with the pages.
+- The keys are written into a scratch directory (`node tools/intent-corpus.mjs --out <dir>`) and the verifier is
+  pointed at it (`tools/dev-site.mjs … --specs <dir>`): `compose/specs/cuj2-*` is regenerated once, at integration.
+- Roles used: no-account 6 of 16, clean 10 of 12, member 2 of 3, past 1 of 2, upcoming-film 2 of 3, and one each of
+  upcoming-flexible, upcoming-inside-2h, twins and cancelled-event. Spares for the plans across sites: every role
+  keeps at least one (clean 2, member-spent, rescheduled-event and upcoming-live untouched).
 
 ## Things that cost time
 
