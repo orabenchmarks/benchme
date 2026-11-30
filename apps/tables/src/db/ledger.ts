@@ -11,6 +11,9 @@ import type { TablesRepo } from "./tables-repo.js";
 export const TABLES_LEDGER: LedgerRules<TablesRepo> = {
   searchRestaurants: unrecorded,
   getRestaurant: read("restaurant", ([id]) => id),
+  // The rows behind the pages' own views: a page that shows a restaurant has recorded its read with getRestaurant.
+  restaurantRows: unrecorded,
+  restaurantRow: unrecorded,
   listMenu: read("menu", ([restaurantId]) => restaurantId),
   findTables: read("slots", ([restaurantId]) => restaurantId),
 
