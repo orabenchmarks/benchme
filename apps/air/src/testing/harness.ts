@@ -5,7 +5,8 @@ import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAir } from "../build-app.js";
-import { SESSION_COOKIE } from "../ui/placeholder.js";
+import { SESSION_COOKIE } from "../ui/site.js";
+import { Jar, webmcpClient } from "./browser.js";
 
 /**
  * The site on real Postgres, for the tests: built by its own composition root, seeded through its own seed route,
@@ -26,7 +27,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export type Json = Record<string, unknown>;
 /** One door's way of asking the site for the same things. */
 export interface Client {
-  door: "rest" | "mcp";
+  door: "rest" | "mcp" | "webmcp";
   search(query: Json): Promise<Json>;
   itinerary(id: string, party?: Json): Promise<Json>;
   seatMap(flightNumber: string, date: string): Promise<Json>;
@@ -60,6 +61,10 @@ export interface Workspace {
   persona(role: string, wanted?: (p: Persona) => boolean): Persona;
   rest(persona?: Persona): Promise<Client>;
   mcp(persona?: Persona): Promise<Client>;
+  /** The journey's client through the tools the pages register (WebMCP), in a browser of its own signed in by the sign-in tool. */
+  webmcp(persona: Persona): Promise<Client>;
+  /** A browser on the site's pages: its cookies kept, its forms posted, nothing followed by itself. */
+  jar(): Jar;
   /** Raw tool call through MCP as a persona's client: for what the journey client has no method for. */
   tool(session: Record<string, string>, name: string, args: Json): Promise<{ result: Json; isError: boolean }>;
   mcpSession(persona?: Persona): Promise<Record<string, string>>;
@@ -198,6 +203,8 @@ export async function startAir(databaseUrl: string): Promise<Site> {
       },
       rest,
       mcp,
+      webmcp: (persona) => webmcpClient(new Jar(baseUrl, () => gateway(ws), `/w/${ws}/air`), persona),
+      jar: () => new Jar(baseUrl, () => gateway(ws), `/w/${ws}/air`),
       tool,
       mcpSession,
       verifier: (path) => inject("GET", path, verifierHeaders),
