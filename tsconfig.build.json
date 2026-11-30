@@ -35,13 +35,22 @@
       "path": "apps/dining"
     },
     {
+      "path": "apps/tables"
+    },
+    {
       "path": "apps/flights"
+    },
+    {
+      "path": "apps/air"
     },
     {
       "path": "apps/cinema"
     },
     {
       "path": "apps/sports"
+    },
+    {
+      "path": "apps/market"
     },
     {
       "path": "apps/pizza"
@@ -51,6 +60,9 @@
     },
     {
       "path": "apps/clinic"
+    },
+    {
+      "path": "apps/care"
     },
     {
       "path": "apps/vaultdocs"
@@ -75,6 +87,9 @@
     },
     {
       "path": "apps/stays"
+    },
+    {
+      "path": "apps/tickets"
     }
   ]
 }

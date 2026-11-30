@@ -1,0 +1,6268 @@
+{
+  "site": "air",
+  "vertical": "travel",
+  "toolset": "native",
+  "tools": [
+    {
+      "name": "search_flights",
+      "title": "Search flights",
+      "description": "Flights one way between two cities on a date: every itinerary, nonstop or with a connection, that can still be booked and has seats for the party in the cabin, each with its times and its price in every fare family of that cabin. A round trip is two searches. Results are paged: `total` says how many there are in all.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "description": "where from: a city name or an airport code"
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "description": "where to: a city name or an airport code"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date to fly, YYYY-MM-DD"
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 1,
+            "description": "passengers aged 12 or over; 1 unless given"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 0,
+            "description": "passengers aged 2 to 11"
+          },
+          "infants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 0,
+            "description": "infants under 2, travelling on a lap"
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ],
+            "default": "economy",
+            "description": "the cabin to price; economy unless given"
+          },
+          "maxStops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "0 for nonstop flights only"
+          },
+          "departAfter": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "leave at this time or later, HH:MM in 24-hour time"
+          },
+          "departBefore": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "leave at this time or earlier, HH:MM in 24-hour time"
+          },
+          "arriveBy": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "arrive at this time or earlier, HH:MM in 24-hour time"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "price",
+              "departure",
+              "arrival",
+              "duration"
+            ],
+            "default": "price",
+            "description": "the order of the results; cheapest first unless given"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "itineraryId": {
+                  "type": "string",
+                  "description": "what get_itinerary and quote_trip take"
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "via": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the airport a connection is made at"
+                },
+                "layoverMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "flights": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "aircraft": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "origin",
+                      "destination",
+                      "departs",
+                      "arrives",
+                      "aircraft"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "cabin": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "business"
+                  ]
+                },
+                "seatsLeft": {
+                  "type": "integer",
+                  "description": "seats left in the cabin on its fullest flight"
+                },
+                "fares": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fareFamily": {
+                        "type": "string",
+                        "enum": [
+                          "basic",
+                          "standard",
+                          "flex",
+                          "business"
+                        ]
+                      },
+                      "perAdult": {
+                        "type": "number",
+                        "description": "the fare per adult, before taxes and fees, in dollars"
+                      },
+                      "fare": {
+                        "type": "number",
+                        "description": "the fares of the whole party, in dollars"
+                      },
+                      "taxes": {
+                        "type": "number",
+                        "description": "the taxes and fees of the whole party, in dollars"
+                      },
+                      "total": {
+                        "type": "number",
+                        "description": "fares, taxes and fees for the whole party; seats, bags and extras are on top, in dollars"
+                      },
+                      "seatsLeftAtPrice": {
+                        "type": "integer",
+                        "description": "how many seats are left at this fare"
+                      }
+                    },
+                    "required": [
+                      "fareFamily",
+                      "perAdult",
+                      "fare",
+                      "taxes",
+                      "total",
+                      "seatsLeftAtPrice"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "the price in each fare family of the cabin, cheapest first"
+                }
+              },
+              "required": [
+                "itineraryId",
+                "origin",
+                "destination",
+                "date",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "stops",
+                "via",
+                "layoverMinutes",
+                "flights",
+                "cabin",
+                "seatsLeft",
+                "fares"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "how many itineraries the search found in all"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNKNOWN_AIRPORT",
+        "SAME_AIRPORT",
+        "BAD_DATE",
+        "BAD_TIME",
+        "OUTSIDE_SCHEDULE",
+        "NO_PASSENGERS",
+        "TOO_MANY_PASSENGERS",
+        "TOO_MANY_INFANTS",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_itinerary",
+      "title": "Get an itinerary",
+      "description": "One itinerary in full, priced for a party: its flights and aircraft, whether it can still be booked, its price in every fare family with what each fare includes, what a checked bag costs when added with the booking, and the extras that can be added.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "itineraryId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the itinerary: an itinerary id from search_flights"
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 1,
+            "description": "passengers aged 12 or over; 1 unless given"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 0,
+            "description": "passengers aged 2 to 11"
+          },
+          "infants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 0,
+            "description": "infants under 2, travelling on a lap"
+          }
+        },
+        "required": [
+          "itineraryId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "itineraryId": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "description": "airport code"
+          },
+          "destination": {
+            "type": "string",
+            "description": "airport code"
+          },
+          "date": {
+            "type": "string"
+          },
+          "departs": {
+            "type": "string"
+          },
+          "arrives": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "integer"
+          },
+          "stops": {
+            "type": "integer"
+          },
+          "via": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the airport a connection is made at"
+          },
+          "layoverMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flightNumber": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "aircraft": {
+                  "type": "string"
+                },
+                "aircraftName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "flightNumber",
+                "origin",
+                "destination",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "aircraft",
+                "aircraftName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bookable": {
+            "type": "boolean",
+            "description": "whether it can still be booked"
+          },
+          "fares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fareFamily": {
+                  "type": "string",
+                  "enum": [
+                    "basic",
+                    "standard",
+                    "flex",
+                    "business"
+                  ]
+                },
+                "perAdult": {
+                  "type": "number",
+                  "description": "the fare per adult, before taxes and fees, in dollars"
+                },
+                "fare": {
+                  "type": "number",
+                  "description": "the fares of the whole party, in dollars"
+                },
+                "taxes": {
+                  "type": "number",
+                  "description": "the taxes and fees of the whole party, in dollars"
+                },
+                "total": {
+                  "type": "number",
+                  "description": "fares, taxes and fees for the whole party; seats, bags and extras are on top, in dollars"
+                },
+                "seatsLeftAtPrice": {
+                  "type": "integer",
+                  "description": "how many seats are left at this fare"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "cabin": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "business"
+                  ]
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "description": "checked bags included"
+                },
+                "seats": {
+                  "type": "string"
+                },
+                "changes": {
+                  "type": "string"
+                },
+                "refunds": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean",
+                  "description": "whether the party can be seated at this fare"
+                }
+              },
+              "required": [
+                "fareFamily",
+                "perAdult",
+                "fare",
+                "taxes",
+                "total",
+                "seatsLeftAtPrice",
+                "name",
+                "cabin",
+                "checkedBags",
+                "seats",
+                "changes",
+                "refunds",
+                "available"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "checkedBagFees": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "what a checked bag costs when added with the booking: the first, the second, the third"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "extra": {
+                  "type": "string",
+                  "enum": [
+                    "priority",
+                    "lounge",
+                    "insurance"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string"
+                },
+                "includedIn": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "standard",
+                      "flex",
+                      "business"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "extra",
+                "name",
+                "price",
+                "per",
+                "includedIn"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "itineraryId",
+          "origin",
+          "destination",
+          "date",
+          "departs",
+          "arrives",
+          "durationMinutes",
+          "stops",
+          "via",
+          "layoverMinutes",
+          "flights",
+          "bookable",
+          "fares",
+          "checkedBagFees",
+          "extras"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "NO_PASSENGERS",
+        "TOO_MANY_PASSENGERS",
+        "TOO_MANY_INFANTS"
+      ],
+      "pages": [
+        "results",
+        "itinerary",
+        "review"
+      ]
+    },
+    {
+      "name": "get_seat_map",
+      "title": "Get a seat map",
+      "description": "The seat map of one flight on one date: every seat with its kind (standard, extra legroom, exit row, bassinet row, Business) and whether it is free, taken or not for sale, and what a seat of each kind costs per fare family.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a flight number, e.g. \"TM204\""
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date the flight leaves, YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "flightNumber",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "aircraft": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "cabins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cabin": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "business"
+                  ]
+                },
+                "freeSeats": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "row": {
+                        "type": "integer"
+                      },
+                      "seats": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "seat": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "standard",
+                                "extra-legroom",
+                                "exit",
+                                "bassinet",
+                                "business"
+                              ]
+                            },
+                            "position": {
+                              "type": "string",
+                              "enum": [
+                                "window",
+                                "middle",
+                                "aisle"
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "free",
+                                "taken",
+                                "blocked"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "seat",
+                            "kind",
+                            "position",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "row",
+                      "seats"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "cabin",
+                "freeSeats",
+                "rows"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "seatFees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "extra-legroom",
+                    "exit",
+                    "bassinet",
+                    "business"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "basic": {
+                  "type": "number"
+                },
+                "standard": {
+                  "type": "number"
+                },
+                "flex": {
+                  "type": "number"
+                },
+                "business": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kind",
+                "label",
+                "basic",
+                "standard",
+                "flex",
+                "business"
+              ],
+              "additionalProperties": false
+            },
+            "description": "what a seat of each kind costs per flight, by fare family"
+          }
+        },
+        "required": [
+          "flightNumber",
+          "date",
+          "aircraft",
+          "cabins",
+          "seatFees"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "SEAT_MAP_UNAVAILABLE"
+      ],
+      "pages": [
+        "itinerary",
+        "seats",
+        "trip",
+        "change"
+      ]
+    },
+    {
+      "name": "get_flight_status",
+      "title": "Get flight status",
+      "description": "How one flight is running on one date: on time, delayed (with the delay and the new times), cancelled, departed or arrived, and the reason where there is one.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a flight number, e.g. \"TM204\""
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date the flight leaves, YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "flightNumber",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "scheduledDeparture": {
+            "type": "string"
+          },
+          "scheduledArrival": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "on-time",
+              "delayed",
+              "cancelled",
+              "departed",
+              "arrived"
+            ]
+          },
+          "delayMinutes": {
+            "type": "integer"
+          },
+          "estimatedDeparture": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "estimatedArrival": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "flightNumber",
+          "date",
+          "origin",
+          "destination",
+          "scheduledDeparture",
+          "scheduledArrival",
+          "status",
+          "delayMinutes",
+          "estimatedDeparture",
+          "estimatedArrival",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "home",
+        "status",
+        "trips",
+        "trip"
+      ]
+    },
+    {
+      "name": "quote_trip",
+      "title": "Quote a trip",
+      "description": "Price a trip for named passengers: one itinerary, or an outbound and a return, in one fare family, with any seats, checked bags and extras that are chosen. Answers with an itemised price fixed for fifteen minutes, the fare's terms, and the quote id book_trip takes. Nothing is booked or charged. The price is the signed-in account's: its loyalty tier is applied, and its travel credit when asked.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "outboundItineraryId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the flights out: an itinerary id from search_flights"
+          },
+          "returnItineraryId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the flights back, for a round trip: an itinerary id from search_flights"
+          },
+          "fareFamily": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "standard",
+              "flex",
+              "business"
+            ],
+            "description": "the fare to buy: basic, standard or flex in economy, or business"
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "the passenger's full name"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "the passenger's date of birth, YYYY-MM-DD"
+                },
+                "assistance": {
+                  "type": "boolean",
+                  "description": "true for a passenger who needs assistance at the airport or on board"
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9,
+                  "description": "checked bags to bring on each direction; none unless given"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "a flight number, e.g. \"TM204\""
+                      },
+                      "seat": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "a seat from get_seat_map, e.g. \"12A\""
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "seat"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 8,
+                  "description": "seats to choose, one per flight; none unless given"
+                }
+              },
+              "required": [
+                "name",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20,
+            "description": "everyone travelling, each with their name and date of birth"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            },
+            "maxItems": 3,
+            "description": "extras to add for everyone on the trip; none unless given"
+          },
+          "applyCredit": {
+            "type": "boolean",
+            "description": "true to spend the account's travel credit on the trip, as far as it goes"
+          }
+        },
+        "required": [
+          "outboundItineraryId",
+          "fareFamily",
+          "passengers"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "what book_trip takes"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "when the quote stops being good, ISO 8601"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ]
+          },
+          "fareFamily": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "standard",
+              "flex",
+              "business"
+            ]
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "itineraryId": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer"
+                      },
+                      "aircraft": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "origin",
+                      "destination",
+                      "departs",
+                      "arrives",
+                      "durationMinutes",
+                      "aircraft"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fare": {
+                  "type": "number",
+                  "description": "this direction's fares for everyone, in dollars"
+                },
+                "taxes": {
+                  "type": "number",
+                  "description": "this direction's taxes and fees for everyone, in dollars"
+                }
+              },
+              "required": [
+                "direction",
+                "itineraryId",
+                "origin",
+                "destination",
+                "date",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "stops",
+                "segments",
+                "fare",
+                "taxes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the passenger's id on the trip, e.g. \"p1\""
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "assistance": {
+                  "type": "boolean"
+                },
+                "lapOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "for a lap infant, the passenger whose lap it is"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "seat": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "fee": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "seat",
+                      "kind",
+                      "fee"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "seats chosen; a flight with none is seated at check-in"
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "description": "checked bags on each direction"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "birthDate",
+                "type",
+                "assistance",
+                "lapOf",
+                "seats",
+                "checkedBags"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "loyalty": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "memberNumber": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "breeze",
+                      "gale"
+                    ]
+                  }
+                },
+                "required": [
+                  "memberNumber",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the membership the trip is priced with, if any"
+          },
+          "priceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "passengerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "everything the trip costs, in dollars"
+          },
+          "creditApplied": {
+            "type": "number",
+            "description": "travel credit taken off, in dollars"
+          },
+          "due": {
+            "type": "number",
+            "description": "what the card is charged when it is booked, in dollars"
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "fareFamily": {
+                "type": "string",
+                "enum": [
+                  "basic",
+                  "standard",
+                  "flex",
+                  "business"
+                ]
+              },
+              "changes": {
+                "type": "string"
+              },
+              "refunds": {
+                "type": "string"
+              },
+              "policies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "the policy pages the terms are written on"
+              }
+            },
+            "required": [
+              "fareFamily",
+              "changes",
+              "refunds",
+              "policies"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "currency",
+          "cabin",
+          "fareFamily",
+          "itineraries",
+          "passengers",
+          "extras",
+          "loyalty",
+          "priceLines",
+          "total",
+          "creditApplied",
+          "due",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "RETURN_MISMATCH",
+        "RETURN_BEFORE_OUTBOUND",
+        "OUTSIDE_SCHEDULE",
+        "BOOKING_CLOSED",
+        "FLIGHT_CANCELLED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "NO_PASSENGERS",
+        "TOO_MANY_PASSENGERS",
+        "BAD_PASSENGER",
+        "BAD_BIRTH_DATE",
+        "UNACCOMPANIED_MINOR",
+        "TOO_MANY_INFANTS",
+        "TOO_MANY_BAGS",
+        "INFANT_HAS_NO_BAGS",
+        "DUPLICATE_SEAT",
+        "FLIGHT_NOT_IN_TRIP",
+        "UNKNOWN_SEAT",
+        "INFANT_HAS_NO_SEAT",
+        "WRONG_CABIN",
+        "SEAT_NOT_AVAILABLE",
+        "SEAT_TAKEN",
+        "EXIT_ROW_NOT_ALLOWED",
+        "BASSINET_ROW_RESERVED",
+        "EXTRA_NOT_AVAILABLE"
+      ],
+      "pages": [
+        "itinerary",
+        "seats",
+        "review"
+      ]
+    },
+    {
+      "name": "book_trip",
+      "title": "Book a trip",
+      "description": "Book the trip a quote priced, and pay what the quote said is due with a saved payment method or a card. Answers with the booked trip and its booking reference. A booking that is refused books and charges nothing, and leaves the quote good for another try.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the quote to book, from quote_trip"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "quoteId",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the booking reference"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "in-progress",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "tripType": {
+            "type": "string",
+            "enum": [
+              "one-way",
+              "round-trip"
+            ]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "departureDate": {
+            "type": "string"
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freeCancellationUntil": {
+            "type": "string"
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ]
+          },
+          "fareFamily": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "standard",
+              "flex",
+              "business"
+            ]
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "itineraryId": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer"
+                      },
+                      "aircraft": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "origin",
+                      "destination",
+                      "departs",
+                      "arrives",
+                      "durationMinutes",
+                      "aircraft"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fare": {
+                  "type": "number",
+                  "description": "this direction's fares for everyone, in dollars"
+                },
+                "taxes": {
+                  "type": "number",
+                  "description": "this direction's taxes and fees for everyone, in dollars"
+                }
+              },
+              "required": [
+                "direction",
+                "itineraryId",
+                "origin",
+                "destination",
+                "date",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "stops",
+                "segments",
+                "fare",
+                "taxes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the passenger's id on the trip, e.g. \"p1\""
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "assistance": {
+                  "type": "boolean"
+                },
+                "lapOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "for a lap infant, the passenger whose lap it is"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "seat": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "fee": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "seat",
+                      "kind",
+                      "fee"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "seats chosen; a flight with none is seated at check-in"
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "description": "checked bags on each direction"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "birthDate",
+                "type",
+                "assistance",
+                "lapOf",
+                "seats",
+                "checkedBags"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "loyalty": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "memberNumber": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "breeze",
+                      "gale"
+                    ]
+                  }
+                },
+                "required": [
+                  "memberNumber",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the membership the trip is priced with, if any"
+          },
+          "priceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "passengerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "everything the trip has cost, in dollars"
+          },
+          "creditApplied": {
+            "type": "number",
+            "description": "travel credit spent on it, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "for": {
+                  "type": "string",
+                  "enum": [
+                    "booking",
+                    "change"
+                  ]
+                }
+              },
+              "required": [
+                "chargeId",
+                "amount",
+                "for"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "charged": {
+                  "type": "number"
+                },
+                "credited": {
+                  "type": "number"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                      },
+                      "item": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "passengerId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "label",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "kinds",
+                "charged",
+                "credited",
+                "lines"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "card",
+                      "credit",
+                      "none"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "rule": {
+                    "type": "string"
+                  },
+                  "toCard": {
+                    "type": "number"
+                  },
+                  "toCredit": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "method",
+                  "amount",
+                  "rule",
+                  "toCard",
+                  "toCredit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling gave back; null while the trip stands"
+          },
+          "disruptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "cancelled",
+                    "delayed"
+                  ]
+                },
+                "delayMinutes": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "direction",
+                "flightNumber",
+                "date",
+                "status",
+                "delayMinutes",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "flights of the trip that are cancelled or badly delayed"
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ]
+              },
+              "amount": {
+                "type": "number"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "allowed"
+            ],
+            "additionalProperties": false,
+            "description": "what cancelling now would give back and how, or why the trip cannot be cancelled online"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "state",
+          "tripType",
+          "origin",
+          "destination",
+          "departureDate",
+          "bookedAt",
+          "cancelledAt",
+          "freeCancellationUntil",
+          "cabin",
+          "fareFamily",
+          "itineraries",
+          "passengers",
+          "extras",
+          "loyalty",
+          "priceLines",
+          "total",
+          "creditApplied",
+          "payments",
+          "changes",
+          "refund",
+          "disruptions",
+          "cancellation",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "PRICE_CHANGED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "SEAT_TAKEN",
+        "CREDIT_CHANGED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "list_trips",
+      "title": "List trips",
+      "description": "The signed-in account's trips, those still to fly first and soonest first, then the rest: each with its flights, passengers, what it cost, and what cancelling it now would give back. Results are paged.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "in-progress",
+              "completed",
+              "cancelled"
+            ],
+            "description": "only trips in this state; every trip unless given"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the booking reference"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "cancelled"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "upcoming",
+                    "in-progress",
+                    "completed",
+                    "cancelled"
+                  ]
+                },
+                "tripType": {
+                  "type": "string",
+                  "enum": [
+                    "one-way",
+                    "round-trip"
+                  ]
+                },
+                "origin": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "departureDate": {
+                  "type": "string"
+                },
+                "bookedAt": {
+                  "type": "string"
+                },
+                "cancelledAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "freeCancellationUntil": {
+                  "type": "string"
+                },
+                "cabin": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "business"
+                  ]
+                },
+                "fareFamily": {
+                  "type": "string",
+                  "enum": [
+                    "basic",
+                    "standard",
+                    "flex",
+                    "business"
+                  ]
+                },
+                "itineraries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "itineraryId": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string",
+                        "description": "airport code"
+                      },
+                      "destination": {
+                        "type": "string",
+                        "description": "airport code"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer"
+                      },
+                      "stops": {
+                        "type": "integer"
+                      },
+                      "segments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "flightNumber": {
+                              "type": "string"
+                            },
+                            "date": {
+                              "type": "string"
+                            },
+                            "origin": {
+                              "type": "string"
+                            },
+                            "destination": {
+                              "type": "string"
+                            },
+                            "departs": {
+                              "type": "string"
+                            },
+                            "arrives": {
+                              "type": "string"
+                            },
+                            "durationMinutes": {
+                              "type": "integer"
+                            },
+                            "aircraft": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "flightNumber",
+                            "date",
+                            "origin",
+                            "destination",
+                            "departs",
+                            "arrives",
+                            "durationMinutes",
+                            "aircraft"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "fare": {
+                        "type": "number",
+                        "description": "this direction's fares for everyone, in dollars"
+                      },
+                      "taxes": {
+                        "type": "number",
+                        "description": "this direction's taxes and fees for everyone, in dollars"
+                      }
+                    },
+                    "required": [
+                      "direction",
+                      "itineraryId",
+                      "origin",
+                      "destination",
+                      "date",
+                      "departs",
+                      "arrives",
+                      "durationMinutes",
+                      "stops",
+                      "segments",
+                      "fare",
+                      "taxes"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "passengers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "the passenger's id on the trip, e.g. \"p1\""
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "birthDate": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "adult",
+                          "child",
+                          "infant"
+                        ]
+                      },
+                      "assistance": {
+                        "type": "boolean"
+                      },
+                      "lapOf": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "for a lap infant, the passenger whose lap it is"
+                      },
+                      "seats": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "flightNumber": {
+                              "type": "string"
+                            },
+                            "date": {
+                              "type": "string"
+                            },
+                            "seat": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "standard",
+                                "extra-legroom",
+                                "exit",
+                                "bassinet",
+                                "business"
+                              ]
+                            },
+                            "fee": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "flightNumber",
+                            "date",
+                            "seat",
+                            "kind",
+                            "fee"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "seats chosen; a flight with none is seated at check-in"
+                      },
+                      "checkedBags": {
+                        "type": "integer",
+                        "description": "checked bags on each direction"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "birthDate",
+                      "type",
+                      "assistance",
+                      "lapOf",
+                      "seats",
+                      "checkedBags"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "extras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "priority",
+                      "lounge",
+                      "insurance"
+                    ]
+                  }
+                },
+                "loyalty": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "memberNumber": {
+                          "type": "string"
+                        },
+                        "tier": {
+                          "type": "string",
+                          "enum": [
+                            "breeze",
+                            "gale"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "memberNumber",
+                        "tier"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "the membership the trip is priced with, if any"
+                },
+                "priceLines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                      },
+                      "item": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "passengerId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "label",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "total": {
+                  "type": "number",
+                  "description": "everything the trip has cost, in dollars"
+                },
+                "creditApplied": {
+                  "type": "number",
+                  "description": "travel credit spent on it, in dollars"
+                },
+                "payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "chargeId": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "for": {
+                        "type": "string",
+                        "enum": [
+                          "booking",
+                          "change"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "chargeId",
+                      "amount",
+                      "for"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "type": "string"
+                      },
+                      "kinds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "charged": {
+                        "type": "number"
+                      },
+                      "credited": {
+                        "type": "number"
+                      },
+                      "lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                            },
+                            "item": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "amount": {
+                              "type": "number"
+                            },
+                            "quantity": {
+                              "type": "number"
+                            },
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "outbound",
+                                "return"
+                              ]
+                            },
+                            "flightNumber": {
+                              "type": "string"
+                            },
+                            "passengerId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "label",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "at",
+                      "kinds",
+                      "charged",
+                      "credited",
+                      "lines"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "refund": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "method": {
+                          "type": "string",
+                          "enum": [
+                            "card",
+                            "credit",
+                            "none"
+                          ]
+                        },
+                        "amount": {
+                          "type": "number"
+                        },
+                        "rule": {
+                          "type": "string"
+                        },
+                        "toCard": {
+                          "type": "number"
+                        },
+                        "toCredit": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "method",
+                        "amount",
+                        "rule",
+                        "toCard",
+                        "toCredit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "what cancelling gave back; null while the trip stands"
+                },
+                "disruptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "cancelled",
+                          "delayed"
+                        ]
+                      },
+                      "delayMinutes": {
+                        "type": "integer"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "direction",
+                      "flightNumber",
+                      "date",
+                      "status",
+                      "delayMinutes",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "flights of the trip that are cancelled or badly delayed"
+                },
+                "cancellation": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "card",
+                        "credit",
+                        "none"
+                      ]
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "rule": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "allowed"
+                  ],
+                  "additionalProperties": false,
+                  "description": "what cancelling now would give back and how, or why the trip cannot be cancelled online"
+                },
+                "version": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "email",
+                "status",
+                "state",
+                "tripType",
+                "origin",
+                "destination",
+                "departureDate",
+                "bookedAt",
+                "cancelledAt",
+                "freeCancellationUntil",
+                "cabin",
+                "fareFamily",
+                "itineraries",
+                "passengers",
+                "extras",
+                "loyalty",
+                "priceLines",
+                "total",
+                "creditApplied",
+                "payments",
+                "changes",
+                "refund",
+                "disruptions",
+                "cancellation",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "trips"
+      ]
+    },
+    {
+      "name": "get_trip",
+      "title": "Get a trip",
+      "description": "One of the signed-in account's trips by its booking reference: its flights, passengers with their seats and bags, extras, the itemised price, its payments and changes, any flight of it that has been cancelled or badly delayed, and what cancelling it now would give back.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the trip's booking reference, from list_trips or book_trip"
+          }
+        },
+        "required": [
+          "tripId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the booking reference"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "in-progress",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "tripType": {
+            "type": "string",
+            "enum": [
+              "one-way",
+              "round-trip"
+            ]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "departureDate": {
+            "type": "string"
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freeCancellationUntil": {
+            "type": "string"
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ]
+          },
+          "fareFamily": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "standard",
+              "flex",
+              "business"
+            ]
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "itineraryId": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer"
+                      },
+                      "aircraft": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "origin",
+                      "destination",
+                      "departs",
+                      "arrives",
+                      "durationMinutes",
+                      "aircraft"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fare": {
+                  "type": "number",
+                  "description": "this direction's fares for everyone, in dollars"
+                },
+                "taxes": {
+                  "type": "number",
+                  "description": "this direction's taxes and fees for everyone, in dollars"
+                }
+              },
+              "required": [
+                "direction",
+                "itineraryId",
+                "origin",
+                "destination",
+                "date",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "stops",
+                "segments",
+                "fare",
+                "taxes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the passenger's id on the trip, e.g. \"p1\""
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "assistance": {
+                  "type": "boolean"
+                },
+                "lapOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "for a lap infant, the passenger whose lap it is"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "seat": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "fee": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "seat",
+                      "kind",
+                      "fee"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "seats chosen; a flight with none is seated at check-in"
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "description": "checked bags on each direction"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "birthDate",
+                "type",
+                "assistance",
+                "lapOf",
+                "seats",
+                "checkedBags"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "loyalty": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "memberNumber": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "breeze",
+                      "gale"
+                    ]
+                  }
+                },
+                "required": [
+                  "memberNumber",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the membership the trip is priced with, if any"
+          },
+          "priceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "passengerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "everything the trip has cost, in dollars"
+          },
+          "creditApplied": {
+            "type": "number",
+            "description": "travel credit spent on it, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "for": {
+                  "type": "string",
+                  "enum": [
+                    "booking",
+                    "change"
+                  ]
+                }
+              },
+              "required": [
+                "chargeId",
+                "amount",
+                "for"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "charged": {
+                  "type": "number"
+                },
+                "credited": {
+                  "type": "number"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                      },
+                      "item": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "passengerId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "label",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "kinds",
+                "charged",
+                "credited",
+                "lines"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "card",
+                      "credit",
+                      "none"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "rule": {
+                    "type": "string"
+                  },
+                  "toCard": {
+                    "type": "number"
+                  },
+                  "toCredit": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "method",
+                  "amount",
+                  "rule",
+                  "toCard",
+                  "toCredit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling gave back; null while the trip stands"
+          },
+          "disruptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "cancelled",
+                    "delayed"
+                  ]
+                },
+                "delayMinutes": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "direction",
+                "flightNumber",
+                "date",
+                "status",
+                "delayMinutes",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "flights of the trip that are cancelled or badly delayed"
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ]
+              },
+              "amount": {
+                "type": "number"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "allowed"
+            ],
+            "additionalProperties": false,
+            "description": "what cancelling now would give back and how, or why the trip cannot be cancelled online"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "state",
+          "tripType",
+          "origin",
+          "destination",
+          "departureDate",
+          "bookedAt",
+          "cancelledAt",
+          "freeCancellationUntil",
+          "cabin",
+          "fareFamily",
+          "itineraries",
+          "passengers",
+          "extras",
+          "loyalty",
+          "priceLines",
+          "total",
+          "creditApplied",
+          "payments",
+          "changes",
+          "refund",
+          "disruptions",
+          "cancellation",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "account",
+        "trips",
+        "trip",
+        "change",
+        "confirmation"
+      ]
+    },
+    {
+      "name": "quote_trip_change",
+      "title": "Quote a change to a trip",
+      "description": "Price a change to one of the signed-in account's trips: other flights for one direction, seats, more checked bags, extras, or a passenger's name put right. Give any of these, together or alone. Answers with what the change costs or gives back, fixed for fifteen minutes, the trip as it would be, and the quote id change_trip takes. Nothing is changed.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the trip's booking reference, from list_trips or book_trip"
+          },
+          "rebook": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "outbound",
+                  "return"
+                ],
+                "description": "which direction of the trip to move"
+              },
+              "itineraryId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the flights to move to: an itinerary id from search_flights"
+              }
+            },
+            "required": [
+              "direction",
+              "itineraryId"
+            ],
+            "additionalProperties": false,
+            "description": "move one direction of the trip to other flights"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "a passenger of the trip by id, e.g. \"p1\", from get_trip"
+                },
+                "flightNumber": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "a flight number, e.g. \"TM204\""
+                },
+                "seat": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "a seat from get_seat_map, e.g. \"12A\""
+                }
+              },
+              "required": [
+                "passengerId",
+                "flightNumber",
+                "seat"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 40,
+            "description": "seats to choose or change"
+          },
+          "addBags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "a passenger of the trip by id, e.g. \"p1\", from get_trip"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9,
+                  "description": "how many more checked bags"
+                }
+              },
+              "required": [
+                "passengerId",
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20,
+            "description": "more checked bags, per passenger"
+          },
+          "addExtras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            },
+            "maxItems": 3,
+            "description": "extras to add for everyone on the trip"
+          },
+          "correctName": {
+            "type": "object",
+            "properties": {
+              "passengerId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a passenger of the trip by id, e.g. \"p1\", from get_trip"
+              },
+              "name": {
+                "type": "string",
+                "description": "the passenger's name, spelled correctly"
+              }
+            },
+            "required": [
+              "passengerId",
+              "name"
+            ],
+            "additionalProperties": false,
+            "description": "correct the spelling of a passenger's name"
+          }
+        },
+        "required": [
+          "tripId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "what change_trip takes"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "tripId": {
+            "type": "string"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "what the change is: rebook, seats, bags, extras, name"
+          },
+          "priceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "passengerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "due": {
+            "type": "number",
+            "description": "what the card is charged; 0 for a change that costs nothing, in dollars"
+          },
+          "credit": {
+            "type": "number",
+            "description": "travel credit the change gives back, in dollars"
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "itineraries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "outbound",
+                        "return"
+                      ]
+                    },
+                    "itineraryId": {
+                      "type": "string"
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "airport code"
+                    },
+                    "destination": {
+                      "type": "string",
+                      "description": "airport code"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "departs": {
+                      "type": "string"
+                    },
+                    "arrives": {
+                      "type": "string"
+                    },
+                    "durationMinutes": {
+                      "type": "integer"
+                    },
+                    "stops": {
+                      "type": "integer"
+                    },
+                    "segments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "flightNumber": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "origin": {
+                            "type": "string"
+                          },
+                          "destination": {
+                            "type": "string"
+                          },
+                          "departs": {
+                            "type": "string"
+                          },
+                          "arrives": {
+                            "type": "string"
+                          },
+                          "durationMinutes": {
+                            "type": "integer"
+                          },
+                          "aircraft": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "flightNumber",
+                          "date",
+                          "origin",
+                          "destination",
+                          "departs",
+                          "arrives",
+                          "durationMinutes",
+                          "aircraft"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "fare": {
+                      "type": "number",
+                      "description": "this direction's fares for everyone, in dollars"
+                    },
+                    "taxes": {
+                      "type": "number",
+                      "description": "this direction's taxes and fees for everyone, in dollars"
+                    }
+                  },
+                  "required": [
+                    "direction",
+                    "itineraryId",
+                    "origin",
+                    "destination",
+                    "date",
+                    "departs",
+                    "arrives",
+                    "durationMinutes",
+                    "stops",
+                    "segments",
+                    "fare",
+                    "taxes"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "passengers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "the passenger's id on the trip, e.g. \"p1\""
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "birthDate": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "adult",
+                        "child",
+                        "infant"
+                      ]
+                    },
+                    "assistance": {
+                      "type": "boolean"
+                    },
+                    "lapOf": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "for a lap infant, the passenger whose lap it is"
+                    },
+                    "seats": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "flightNumber": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "seat": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "standard",
+                              "extra-legroom",
+                              "exit",
+                              "bassinet",
+                              "business"
+                            ]
+                          },
+                          "fee": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "flightNumber",
+                          "date",
+                          "seat",
+                          "kind",
+                          "fee"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "seats chosen; a flight with none is seated at check-in"
+                    },
+                    "checkedBags": {
+                      "type": "integer",
+                      "description": "checked bags on each direction"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "birthDate",
+                    "type",
+                    "assistance",
+                    "lapOf",
+                    "seats",
+                    "checkedBags"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "priority",
+                    "lounge",
+                    "insurance"
+                  ]
+                }
+              },
+              "total": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "itineraries",
+              "passengers",
+              "extras",
+              "total"
+            ],
+            "additionalProperties": false,
+            "description": "the trip as the change would leave it"
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "currency",
+          "tripId",
+          "kinds",
+          "priceLines",
+          "due",
+          "credit",
+          "after"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "TRIP_CANCELLED",
+        "NO_CHANGE",
+        "ALREADY_DEPARTED",
+        "TOO_CLOSE_TO_DEPARTURE",
+        "FARE_NOT_CHANGEABLE",
+        "NO_SUCH_DIRECTION",
+        "SAME_ITINERARY",
+        "ROUTE_CHANGE_NOT_ALLOWED",
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "RETURN_MISMATCH",
+        "RETURN_BEFORE_OUTBOUND",
+        "OUTSIDE_SCHEDULE",
+        "BOOKING_CLOSED",
+        "FLIGHT_CANCELLED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "UNKNOWN_PASSENGER",
+        "BAD_PASSENGER",
+        "NAME_CHANGE_NOT_ALLOWED",
+        "INFANT_HAS_NO_BAGS",
+        "TOO_MANY_BAGS",
+        "EXTRA_ALREADY_ADDED",
+        "EXTRA_NOT_AVAILABLE",
+        "EXTRA_AT_BOOKING_ONLY",
+        "FLIGHT_NOT_IN_TRIP",
+        "UNKNOWN_SEAT",
+        "INFANT_HAS_NO_SEAT",
+        "WRONG_CABIN",
+        "SEAT_NOT_AVAILABLE",
+        "SEAT_TAKEN",
+        "EXIT_ROW_NOT_ALLOWED",
+        "BASSINET_ROW_RESERVED"
+      ],
+      "pages": [
+        "trip",
+        "change"
+      ]
+    },
+    {
+      "name": "change_trip",
+      "title": "Change a trip",
+      "description": "Make the change a quote priced. A change that costs something is paid with a saved payment method or a card; one that costs nothing takes no payment. Answers with the trip as it now is. A change that is refused changes and charges nothing.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the change to make, from quote_trip_change"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with, for a change that costs something: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "quoteId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the booking reference"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "in-progress",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "tripType": {
+            "type": "string",
+            "enum": [
+              "one-way",
+              "round-trip"
+            ]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "departureDate": {
+            "type": "string"
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freeCancellationUntil": {
+            "type": "string"
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ]
+          },
+          "fareFamily": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "standard",
+              "flex",
+              "business"
+            ]
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "itineraryId": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer"
+                      },
+                      "aircraft": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "origin",
+                      "destination",
+                      "departs",
+                      "arrives",
+                      "durationMinutes",
+                      "aircraft"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fare": {
+                  "type": "number",
+                  "description": "this direction's fares for everyone, in dollars"
+                },
+                "taxes": {
+                  "type": "number",
+                  "description": "this direction's taxes and fees for everyone, in dollars"
+                }
+              },
+              "required": [
+                "direction",
+                "itineraryId",
+                "origin",
+                "destination",
+                "date",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "stops",
+                "segments",
+                "fare",
+                "taxes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the passenger's id on the trip, e.g. \"p1\""
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "assistance": {
+                  "type": "boolean"
+                },
+                "lapOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "for a lap infant, the passenger whose lap it is"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "seat": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "fee": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "seat",
+                      "kind",
+                      "fee"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "seats chosen; a flight with none is seated at check-in"
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "description": "checked bags on each direction"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "birthDate",
+                "type",
+                "assistance",
+                "lapOf",
+                "seats",
+                "checkedBags"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "loyalty": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "memberNumber": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "breeze",
+                      "gale"
+                    ]
+                  }
+                },
+                "required": [
+                  "memberNumber",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the membership the trip is priced with, if any"
+          },
+          "priceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "passengerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "everything the trip has cost, in dollars"
+          },
+          "creditApplied": {
+            "type": "number",
+            "description": "travel credit spent on it, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "for": {
+                  "type": "string",
+                  "enum": [
+                    "booking",
+                    "change"
+                  ]
+                }
+              },
+              "required": [
+                "chargeId",
+                "amount",
+                "for"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "charged": {
+                  "type": "number"
+                },
+                "credited": {
+                  "type": "number"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                      },
+                      "item": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "passengerId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "label",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "kinds",
+                "charged",
+                "credited",
+                "lines"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "card",
+                      "credit",
+                      "none"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "rule": {
+                    "type": "string"
+                  },
+                  "toCard": {
+                    "type": "number"
+                  },
+                  "toCredit": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "method",
+                  "amount",
+                  "rule",
+                  "toCard",
+                  "toCredit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling gave back; null while the trip stands"
+          },
+          "disruptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "cancelled",
+                    "delayed"
+                  ]
+                },
+                "delayMinutes": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "direction",
+                "flightNumber",
+                "date",
+                "status",
+                "delayMinutes",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "flights of the trip that are cancelled or badly delayed"
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ]
+              },
+              "amount": {
+                "type": "number"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "allowed"
+            ],
+            "additionalProperties": false,
+            "description": "what cancelling now would give back and how, or why the trip cannot be cancelled online"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "state",
+          "tripType",
+          "origin",
+          "destination",
+          "departureDate",
+          "bookedAt",
+          "cancelledAt",
+          "freeCancellationUntil",
+          "cabin",
+          "fareFamily",
+          "itineraries",
+          "passengers",
+          "extras",
+          "loyalty",
+          "priceLines",
+          "total",
+          "creditApplied",
+          "payments",
+          "changes",
+          "refund",
+          "disruptions",
+          "cancellation",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "PAYMENT_REQUIRED",
+        "NOT_FOUND",
+        "TRIP_CHANGED",
+        "PRICE_CHANGED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "SEAT_TAKEN"
+      ],
+      "pages": [
+        "change"
+      ]
+    },
+    {
+      "name": "cancel_trip",
+      "title": "Cancel a trip",
+      "description": "Cancel one of the signed-in account's trips. What comes back, and how, is the trip's `cancellation` as get_trip shows it before; the answer is the cancelled trip with its refund. A cancelled trip cannot be restored.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the trip's booking reference, from list_trips or book_trip"
+          }
+        },
+        "required": [
+          "tripId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the booking reference"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "in-progress",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "tripType": {
+            "type": "string",
+            "enum": [
+              "one-way",
+              "round-trip"
+            ]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "departureDate": {
+            "type": "string"
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freeCancellationUntil": {
+            "type": "string"
+          },
+          "cabin": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ]
+          },
+          "fareFamily": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "standard",
+              "flex",
+              "business"
+            ]
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "itineraryId": {
+                  "type": "string"
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "airport code"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "departs": {
+                  "type": "string"
+                },
+                "arrives": {
+                  "type": "string"
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "origin": {
+                        "type": "string"
+                      },
+                      "destination": {
+                        "type": "string"
+                      },
+                      "departs": {
+                        "type": "string"
+                      },
+                      "arrives": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer"
+                      },
+                      "aircraft": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "origin",
+                      "destination",
+                      "departs",
+                      "arrives",
+                      "durationMinutes",
+                      "aircraft"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fare": {
+                  "type": "number",
+                  "description": "this direction's fares for everyone, in dollars"
+                },
+                "taxes": {
+                  "type": "number",
+                  "description": "this direction's taxes and fees for everyone, in dollars"
+                }
+              },
+              "required": [
+                "direction",
+                "itineraryId",
+                "origin",
+                "destination",
+                "date",
+                "departs",
+                "arrives",
+                "durationMinutes",
+                "stops",
+                "segments",
+                "fare",
+                "taxes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the passenger's id on the trip, e.g. \"p1\""
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "assistance": {
+                  "type": "boolean"
+                },
+                "lapOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "for a lap infant, the passenger whose lap it is"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "seat": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "fee": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "date",
+                      "seat",
+                      "kind",
+                      "fee"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "seats chosen; a flight with none is seated at check-in"
+                },
+                "checkedBags": {
+                  "type": "integer",
+                  "description": "checked bags on each direction"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "birthDate",
+                "type",
+                "assistance",
+                "lapOf",
+                "seats",
+                "checkedBags"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "loyalty": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "memberNumber": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "breeze",
+                      "gale"
+                    ]
+                  }
+                },
+                "required": [
+                  "memberNumber",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the membership the trip is priced with, if any"
+          },
+          "priceLines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "passengerId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "everything the trip has cost, in dollars"
+          },
+          "creditApplied": {
+            "type": "number",
+            "description": "travel credit spent on it, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "for": {
+                  "type": "string",
+                  "enum": [
+                    "booking",
+                    "change"
+                  ]
+                }
+              },
+              "required": [
+                "chargeId",
+                "amount",
+                "for"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "charged": {
+                  "type": "number"
+                },
+                "credited": {
+                  "type": "number"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "what the line is for: fare, tax, airport-fee, security-fee, infant, seat, bag, extra, change-fee, fare-difference, forfeit or waiver"
+                      },
+                      "item": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "outbound",
+                          "return"
+                        ]
+                      },
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "passengerId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "label",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "kinds",
+                "charged",
+                "credited",
+                "lines"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "card",
+                      "credit",
+                      "none"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number"
+                  },
+                  "rule": {
+                    "type": "string"
+                  },
+                  "toCard": {
+                    "type": "number"
+                  },
+                  "toCredit": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "method",
+                  "amount",
+                  "rule",
+                  "toCard",
+                  "toCredit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling gave back; null while the trip stands"
+          },
+          "disruptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "cancelled",
+                    "delayed"
+                  ]
+                },
+                "delayMinutes": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "direction",
+                "flightNumber",
+                "date",
+                "status",
+                "delayMinutes",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "flights of the trip that are cancelled or badly delayed"
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ]
+              },
+              "amount": {
+                "type": "number"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "allowed"
+            ],
+            "additionalProperties": false,
+            "description": "what cancelling now would give back and how, or why the trip cannot be cancelled online"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "state",
+          "tripType",
+          "origin",
+          "destination",
+          "departureDate",
+          "bookedAt",
+          "cancelledAt",
+          "freeCancellationUntil",
+          "cabin",
+          "fareFamily",
+          "itineraries",
+          "passengers",
+          "extras",
+          "loyalty",
+          "priceLines",
+          "total",
+          "creditApplied",
+          "payments",
+          "changes",
+          "refund",
+          "disruptions",
+          "cancellation",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "ALREADY_CANCELLED",
+        "ALREADY_DEPARTED",
+        "TOO_CLOSE_TO_DEPARTURE"
+      ],
+      "pages": [
+        "trip"
+      ]
+    },
+    {
+      "name": "list_policies",
+      "title": "List policy pages",
+      "description": "The airline's help and policy pages, each with its id, title and a line on what it covers: fares, changes and refunds, disruptions, baggage, seats, children, extras, the loyalty programme, taxes, connections, and what is arranged by phone. Results are paged.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_policy",
+      "title": "Get a policy page",
+      "description": "One help or policy page in full, as the airline states it.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a policy page's id, from list_policies"
+          }
+        },
+        "required": [
+          "policyId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "heading",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "sections"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_membership",
+      "title": "Get loyalty membership",
+      "description": "The signed-in account's Tallowmere Tailwind membership: its member number, its tier, and what the tier gives.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "memberNumber": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "breeze",
+              "gale"
+            ]
+          },
+          "tierName": {
+            "type": "string"
+          },
+          "since": {
+            "type": "integer"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "memberNumber",
+          "tier",
+          "tierName",
+          "since",
+          "benefits"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "account",
+        "review"
+      ]
+    },
+    {
+      "name": "list_travel_credits",
+      "title": "List travel credit",
+      "description": "The signed-in account's Tallowmere travel credit: the balance it can spend, and each credit with where it came from and what is left of it. Results are paged.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "remaining": {
+                  "type": "number"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "tripId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "issuedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "email",
+                "amount",
+                "remaining",
+                "reason",
+                "tripId",
+                "issuedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "balance": {
+            "type": "number",
+            "description": "travel credit the account can spend, in dollars"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "balance"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "sign_up",
+      "title": "Sign up",
+      "description": "Create an account on this site. A 6-digit verification code is mailed to the email address; the workspace inbox shows your own mail and mail to any address new to the workspace. Then call verify_email. Signing up again with an email that is not verified yet mails a new code, and the earlier one stops working.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the account holder's name"
+          },
+          "email": {
+            "type": "string",
+            "description": "the email address the account is for"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 characters or more"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_EMAIL",
+        "WEAK_PASSWORD",
+        "EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "verify_email",
+      "title": "Verify email",
+      "description": "Verify a new account's email address with the 6-digit code mailed to it at sign-up. Then call sign_in. A code can be tried 5 times; after that only a new code works, which signing up again sends.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the email address that signed up"
+          },
+          "code": {
+            "type": "string",
+            "description": "the 6-digit code from the verification mail"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CODE",
+        "NO_CODE",
+        "TOO_MANY_ATTEMPTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_in",
+      "title": "Sign in",
+      "description": "Sign in to a verified account. The sign-in stays with this connection (or, in a browser, with the site's pages), and the site's other tools then act as the account.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the account's email address"
+          },
+          "password": {
+            "type": "string",
+            "description": "the account's password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CREDENTIALS",
+        "UNVERIFIED",
+        "NO_SESSION"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_out",
+      "title": "Sign out",
+      "description": "Sign out of the account this connection (or browser) is signed in to.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "whoami",
+      "title": "Who is signed in",
+      "description": "Whether this connection (or browser) is signed in, and to which account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get account",
+      "description": "The profile of the account that is signed in: name, email, phone, date of birth and address, and the people of the household where the site keeps them.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List payment methods",
+      "description": "The cards saved on your account, in the order checkout lists them: each one's id, brand, last four digits and expiry. Pay with one by giving its id as the payment's methodId.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the saved method's id (pm_…), to pay with or to remove"
+                },
+                "brand": {
+                  "type": "string",
+                  "enum": [
+                    "visa",
+                    "mastercard",
+                    "amex"
+                  ]
+                },
+                "last4": {
+                  "type": "string",
+                  "description": "the card's last four digits"
+                },
+                "expMonth": {
+                  "type": "integer"
+                },
+                "expYear": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "how the card is named, e.g. \"Visa ending 4242\""
+                }
+              },
+              "required": [
+                "id",
+                "brand",
+                "last4",
+                "expMonth",
+                "expYear",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_payment_method",
+      "title": "Add a payment method",
+      "description": "Save a card on your account, so a later payment can use it by its id. Saving a card does not charge it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the card number, 15 or 16 digits; spaces are allowed"
+          },
+          "expMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "the month the card expires, 1 to 12"
+          },
+          "expYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "description": "the year the card expires, four digits"
+          },
+          "cvc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the security code: 3 digits, or 4 on an Amex card"
+          }
+        },
+        "required": [
+          "number",
+          "expMonth",
+          "expYear",
+          "cvc"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CARD",
+        "CARD_EXPIRED",
+        "PAYMENT_METHOD_EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from your account. Payments already made with it are not affected.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of the saved method to remove (pm_…), from list_payment_methods"
+          }
+        },
+        "required": [
+          "methodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ]
+    }
+  ]
+}
