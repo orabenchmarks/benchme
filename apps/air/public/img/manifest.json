@@ -48,35 +48,11 @@
     "provider": "wikimedia"
   },
   {
-    "file": "gate-01",
-    "source": "https://commons.wikimedia.org/wiki/File:Airport_in_the_evening_(Unsplash).jpg",
-    "creator": "Ashim D’Silva randomlies",
-    "license": "cc0",
-    "title": "Airport in the evening (Unsplash)",
-    "provider": "wikimedia"
-  },
-  {
     "file": "hero-01",
     "source": "https://commons.wikimedia.org/wiki/File:Lake_St_Clair_(Unsplash).jpg",
     "creator": "Simon Rae simonrae",
     "license": "cc0",
     "title": "Lake St Clair (Unsplash)",
-    "provider": "wikimedia"
-  },
-  {
-    "file": "pool-01",
-    "source": "https://commons.wikimedia.org/wiki/File:Round_infinity_pool_(Unsplash).jpg",
-    "creator": "Cosmic Timetraveler atw",
-    "license": "cc0",
-    "title": "Round infinity pool (Unsplash)",
-    "provider": "wikimedia"
-  },
-  {
-    "file": "sky-01",
-    "source": "https://commons.wikimedia.org/wiki/File:Passenger_airplane_(Unsplash).jpg",
-    "creator": "Jordan Sanchez jordaneil",
-    "license": "cc0",
-    "title": "Passenger airplane (Unsplash)",
     "provider": "wikimedia"
   },
   {

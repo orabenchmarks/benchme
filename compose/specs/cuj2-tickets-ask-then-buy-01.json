@@ -1,0 +1,134 @@
+{
+  "id": "cuj2-tickets-ask-then-buy-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 44.73,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=mireille.ekwueme%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-01042"
+              },
+              "fare": "standard",
+              "ticketsTotal": 24.23,
+              "bookingFee": 4.5,
+              "extrasTotal": 16,
+              "total": 44.73,
+              "tickets": {
+                "type": "student"
+              },
+              "extras": {
+                "code": "combo-duo"
+              }
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "mireille.ekwueme@inbox.example"
+            }
+          },
+          {
+            "name": "bought: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=mireille.ekwueme%40inbox.example",
+            "expect": {
+              "amount": 44.73,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p038c1"
+              }
+            },
+            "where": {
+              "memo": "The Understudy of Ostrand, 2027-03-03 12:25"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "mireille.ekwueme@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ],
+                "actor": "mireille.ekwueme@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "mireille.ekwueme@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

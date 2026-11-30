@@ -83,12 +83,15 @@ const KIND_WORDS: Readonly<Record<string, string>> = { rebook: "other flights", 
 /** The change, priced and held: what it costs or gives back, the trip as it would be, and how to pay. */
 export function changeConfirmPage(ctx: PageCtx, d: ChangeConfirmData): Html {
   const q = d.quote;
+  // The direction the change moves, if it moves one: where to look for another flight when this one is gone.
+  const moved = q.after.itineraries.find((it) => !d.trip.itineraries.some((x) => x.itineraryId === it.itineraryId));
   const lines = breakdown(q.priceLines, d.places);
   const net = Math.round((q.due - q.credit) * 100) / 100;
   const price = lines.length ? priceBreakdown({ lines, total: { label: net < 0 ? "Comes back to you" : "To pay for this change", amount: net } }) : `<p class="tm-big-free">${icon("check", "icon")}<span>This change costs nothing.</span></p>`;
   const pay = q.due > 0 ? panel({ title: "Pay with", body: paymentChoices(d.methods, d.chosen) }) : "";
   const after = q.after;
-  const main = `${errorNotice("The change was not made", d.error, "changes-and-refunds", "Changes and refunds", ctx)}
+  const again = d.error && moved ? `<p class="tm-notice-actions">${button({ label: "Choose another flight", href: tripHref(ctx, d.trip.id, `/change?direction=${moved.direction}&date=${moved.date}`), size: "sm" })}</p>` : "";
+  const main = `${d.error ? notice({ tone: "error", title: "The change was not made", body: `<p>${esc(d.error)}</p><p>Nothing was charged and the trip is as it was.</p>${again}` }) : ""}
 ${panel({ title: "The change", intro: `You are asking for ${q.kinds.map((k) => KIND_WORDS[k] ?? k).join(", ")}.`, body: `${price}${q.credit > 0 ? `<p class="tm-muted">${esc(usd(q.credit))} comes back as Tallowmere travel credit, to spend on another booking.</p>` : ""}` })}
 ${panel({ title: "Your trip after the change", body: `<div class="tm-legs">${after.itineraries.map((it) => flightCard(it, d.places, { aircraft: d.aircraft })).join("")}</div><ul class="tm-pt tm-pt--plain">${after.passengers.map((p) => `<li class="tm-pt__row"><span class="tm-pt__who"><strong>${esc(p.name)}</strong><span>${esc(TYPE_NAME[p.type])}</span></span><span class="tm-pt__seats">${esc(p.type === "infant" ? "On a lap" : p.seats.length ? p.seats.map((s) => `${s.seat} on ${s.flightNumber}`).join(", ") : "Seats at check-in")}</span><span class="tm-pt__bags">${icon("bag", "icon icon--xs")}${esc(p.type === "infant" ? "None" : `${p.checkedBags} checked`)}</span></li>`).join("")}</ul><p class="tm-muted">Trip total after the change: <strong>${esc(usd(after.total))}</strong></p>` })}
 <form class="tm-pay" method="post" action="${esc(tripHref(ctx, d.trip.id, "/change/confirm"))}"><input type="hidden" name="quote" value="${esc(q.quoteId)}">${pay}

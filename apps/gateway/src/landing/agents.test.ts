@@ -1,16 +1,17 @@
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { AGENT_MARKS, type AgentMark, type AgentMarkKey } from "./agent-marks.js";
-import { AGENT_HARNESSES, AGENT_MODEL_FAMILIES, AGENT_OPEN_FAMILIES, AGENTS_CSS, OPTICAL_SCALE, agentMark, agentsStrip, drawnBox } from "./agents.js";
+import { AGENT_HARNESSES, AGENT_MODEL_FAMILIES, AGENT_OPEN_FAMILIES, AGENTS_CSS, MARK_COLOURS, OPTICAL_SCALE, agentMark, agentsRoster, agentsStrip, drawnBox, markColourStyle } from "./agents.js";
 import { landingPage } from "./page.js";
 import { LANDING_CSS } from "./style.js";
 import { unesc, viewsFor } from "./testing.js";
 
 /** ora's mark registry, where the marks were copied from: in ora's own repository, when it is on this machine. */
-const REGISTRY = "/workspaces/oramono/packages/node/harness-marks/src/marks";
+const ORA_ROOT = "/workspaces/oramono";
+const REGISTRY = join(ORA_ROOT, "packages/node/harness-marks/src/marks");
 const KEYS = Object.keys(AGENT_MARKS) as AgentMarkKey[];
 const mark = (key: AgentMarkKey): AgentMark => AGENT_MARKS[key];
 
@@ -71,16 +72,16 @@ describe("the marks of the agents strip", () => {
     }
   });
 
-  it("are a public page's drawings: under a licence the registry has verified, filled in the colour of the text, loading nothing", () => {
+  it("are a public page's drawings: under a licence the registry has verified, filled in their maker's colour, loading nothing", () => {
     for (const key of KEYS) {
       const m = mark(key);
       expect([key, ["CC0-1.0", "MIT", "Apache-2.0"].includes(m.license)]).toEqual([key, true]);
       const svg = agentMark(key);
-      expect([key, svg.match(/\s(fill|stroke|color|style|class)="[^"]*"/g)]).toEqual([key, [' class="agent-mark"', ' fill="currentColor"']]);
+      expect([key, svg.match(/\s(fill|stroke|color|style|class)="[^"]*"/g)]).toEqual([key, [' class="agent-mark"', ' fill="currentColor"', ` style="${markColourStyle(key)}"`]]);
       expect([key, svg.match(/<path\b/g)?.length]).toEqual([key, m.paths.length]);
       for (const p of m.paths) expect([key, svg.includes(` d="${p.d}"`)]).toEqual([key, true]);
       expect(svg).not.toMatch(/href=|url\(|<image\b|<use\b|<text\b|<title\b/);
-      expect(svg).toMatch(/^<svg class="agent-mark" viewBox="[^"]+" width="[\d.]+" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path /);
+      expect(svg).toMatch(/^<svg class="agent-mark" viewBox="[^"]+" width="[\d.]+" height="20" fill="currentColor" style="--mk:#[0-9A-F]{6};--mk-d:#[0-9A-F]{6}" aria-hidden="true" focusable="false"><path /);
     }
   });
 
@@ -97,6 +98,32 @@ describe("the marks of the agents strip", () => {
     }
     expect(Object.values(OPTICAL_SCALE).every((s) => s > 0.8 && s < 1)).toBe(true);
   });
+
+  it("are each in its maker's own colour: the registry's full-colour artwork where it has one, else the maker's hue in ora's catalog (checked where ora's repository is on this machine)", () => {
+    expect(Object.keys(MARK_COLOURS).sort()).toEqual([...KEYS].sort());
+    for (const key of KEYS) {
+      const c = MARK_COLOURS[key];
+      expect([key, /^#[0-9A-F]{6}$/.test(c.light), /^#[0-9A-F]{6}$/.test(c.dark), Boolean(c.art) !== Boolean(c.hue)]).toEqual([key, true, true, true]);
+    }
+    const marks = join(ORA_ROOT, "packages/node/harness-marks/src/marks");
+    const hues = join(ORA_ROOT, "packages/node/harness-catalog/src/brand-hues.ts");
+    if (!existsSync(marks) || !existsSync(hues)) return;
+    const triplet = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(" ");
+    const hueSource = readFileSync(hues, "utf8");
+    for (const key of KEYS) {
+      const c = MARK_COLOURS[key];
+      if (c.art) {
+        const art = readFileSync(join(marks, c.art), "utf8").toUpperCase();
+        for (const hex of new Set([c.light, c.dark])) expect([key, c.art, hex, art.includes(`"${hex}"`)]).toEqual([key, c.art, hex, true]);
+      } else {
+        const line = hueSource.slice(hueSource.indexOf(`  ${c.hue}:`), hueSource.indexOf("\n  }", hueSource.indexOf(`  ${c.hue}:`)) + 4);
+        const both = line.match(/both\(\["([\d ]+)"/)?.[1];
+        const light = both ?? line.match(/light: \["([\d ]+)"/)?.[1];
+        const dark = both ?? line.match(/dark: \["([\d ]+)"/)?.[1];
+        expect([key, c.hue, triplet(c.light), triplet(c.dark)]).toEqual([key, c.hue, light, dark]);
+      }
+    }
+  });
 });
 
 describe("the strip of who can be tested", () => {
@@ -104,13 +131,14 @@ describe("the strip of who can be tested", () => {
   const text = textOf(strip);
 
   it("is a section labelled by its heading, with a labelled list of harnesses and one of model families: each item its mark, hidden, and its name as text", () => {
-    expect(strip).toMatch(/^<section class="agents" aria-labelledby="agents-h"><div class="wrap">\n<h2 id="agents-h">Run it with any agent<\/h2>/);
+    expect(strip).toMatch(/^<section class="agents" aria-labelledby="agents-h"><div class="wrap">\n<div class="agents-head"><h2 id="agents-h"><span class="agents-dot" aria-hidden="true"><\/span>Run it with any agent<\/h2>/);
+    expect(agentsStrip).toBe(agentsRoster);
     expect(strip).toContain('<h3 id="agents-harnesses">Harnesses</h3><ul aria-labelledby="agents-harnesses">');
     expect(strip).toContain('<h3 id="agents-models">Model families</h3><ul aria-labelledby="agents-models">');
     for (const [label, expected] of [["agents-harnesses", AGENT_HARNESSES], ["agents-models", AGENT_MODEL_FAMILIES]] as const) {
       const { names, items } = listOf(strip, label);
       expect(names).toEqual(expected.map((a) => a.name));
-      items.forEach((item, i) => expect([label, i, item]).toEqual([label, i, `${agentMark((expected[i] as (typeof expected)[number]).mark)}${(expected[i] as (typeof expected)[number]).name}`]));
+      items.forEach((item, i) => expect([label, i, item]).toEqual([label, i, `${agentMark((expected[i] as (typeof expected)[number]).mark)}<span>${(expected[i] as (typeof expected)[number]).name}</span>`]));
     }
     expect(AGENT_HARNESSES.slice(0, 5).map((a) => a.name)).toEqual(["Claude Code", "Codex", "Gemini CLI", "OpenClaw", "Hermes"]);
     expect(AGENT_MODEL_FAMILIES.slice(0, 3).map((a) => a.name)).toEqual(["Claude", "GPT", "Gemini"]);

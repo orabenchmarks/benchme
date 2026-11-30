@@ -1,0 +1,23 @@
+{
+  "id": "cuj2-tickets-film-facts-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "rating": "PG",
+      "minutes": 136,
+      "language": "Italian"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "ulla.calloway@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

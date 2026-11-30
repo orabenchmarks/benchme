@@ -1,0 +1,24 @@
+{
+  "id": "cuj2-tickets-captioned-once-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "date": "2027-03-18",
+      "time": "15:05",
+      "cinema": "Orrowen Thornfield"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "tamsin.hartigan@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

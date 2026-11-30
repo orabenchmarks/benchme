@@ -22,6 +22,11 @@ export type Priced = Pick<air.TripDraft, "fareFamily" | "itineraries" | "passeng
 
 const DIRECTION: Readonly<Record<air.Direction, string>> = { outbound: "Out", return: "Back" };
 
+/** On a phone the summary sits under the step: this line at the top says the total, and leads down to it. */
+export function mobileTotal(p: Pick<Priced, "total" | "due" | "creditApplied">): Html {
+  return `<a class="tm-mtotal" href="#trip-summary"><span>${p.creditApplied > 0 ? "To pay" : "Trip total"}</span><strong>${esc(usd(p.creditApplied > 0 ? p.due : p.total))}</strong><span class="tm-mtotal__more">Price details ${icon("chevron-down", "icon icon--xs")}</span></a>`;
+}
+
 /** One direction, small: its day, its times and places, its flights. */
 export function railLeg(it: air.TripItinerary, places: Places): Html {
   return `<div class="tm-rail-leg"><p class="tm-rail-leg__head"><span>${esc(DIRECTION[it.direction])} · ${esc(day(it.date))}</span><span>${it.segments.map((s) => `<span class="tm-flightno">${esc(s.flightNumber)}</span>`).join(" ")}</span></p>${routeBar(it, places, { size: "sm" })}</div>`;
@@ -41,6 +46,6 @@ export function tripRail(ctx: PageCtx, places: Places, p: Priced, o: { named: bo
   const due = p.creditApplied > 0 ? { due: { label: `To pay after ${usd(p.creditApplied)} travel credit`, amount: p.due } } : {};
   const price = priceBreakdown({ lines, total: { label: "Total", amount: p.total }, ...due, footnote: "US dollars. Taxes and airport fees are included above." });
   const held = p.expiresAt ? `<p class="tm-rail-hold">${icon("clock", "icon icon--sm")}<span>This price is held until ${esc(moment(p.expiresAt).slice(-5))} UTC.</span></p>` : "";
-  return `<aside class="summary tm-rail" aria-label="Your trip"><h2 class="summary__title">${esc(o.title ?? "Your trip")}</h2><div class="tm-rail-route">${p.itineraries.map((it) => railLeg(it, places)).join("")}</div>
+  return `<aside class="summary tm-rail" id="trip-summary" aria-label="Your trip"><h2 class="summary__title">${esc(o.title ?? "Your trip")}</h2><div class="tm-rail-route">${p.itineraries.map((it) => railLeg(it, places)).join("")}</div>
 <p class="tm-rail-fare"><span class="badge badge--accent">${esc(FARE_NAME[p.fareFamily])}</span></p>${people}<div class="summary__body">${price}</div>${held || o.footer ? `<div class="summary__footer">${held}${o.footer ?? ""}</div>` : ""}</aside>`;
 }

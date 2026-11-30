@@ -93,8 +93,11 @@ describe.skipIf(!DB)("Calvenor Health, account by account (real Postgres)", () =
     // With one in force, the same kind of visit is estimated and booked.
     const persona = ws.inRole("referral-on-file").find((p) => ws.view.referralsOf(p, null).some((r) => r.specialty === "cardiology"))!;
     const client = await ws.client(persona);
+    const from = await ws.ledgerEnd();
     const [referral] = (await client.call("list_referrals")).items!;
     expect(referral).toMatchObject({ specialty: "cardiology", inForce: true, patientName: persona.name });
+    // Looking at one's referrals is on record, by account: it is where a tool says one has run out.
+    expect((await ws.ledger(from)).map((e) => brief(e))).toEqual([`read referrals read ok by ${persona.email} via mcp`]);
     const cardiologist = ws.view.inCity(persona.homeCity, "cardiology").find((c) => c.acceptingNewPatients)!;
     const slot = (await client.call("list_appointment_slots", { clinicianId: cardiologist.id, appointmentType: "new-patient", visitType: "in-person" })).items![0]!;
     const estimate = await client.call("estimate_visit_cost", { clinicianId: cardiologist.id, date: slot.date, time: slot.time, appointmentType: "new-patient", visitType: "in-person" });
@@ -131,6 +134,8 @@ describe.skipIf(!DB)("Calvenor Health, account by account (real Postgres)", () =
       expect(refusal).toMatchObject({ error: (p.refill as { code: string }).code, message: expect.stringContaining((p.refill as { instead: string }).instead), retryable: false });
     }
     expect((await ws.seen(`/api/v1/refills?email=${early!.email}`)).body.items).toEqual([]);
+    // Looking at one's prescriptions is on record, by account: it is where a tool says a refill cannot be asked for.
+    expect((await ws.ledger(from)).filter((e) => e.entity.type === "prescriptions").map((e) => brief(e))).toEqual([`read prescriptions read ok by ${early!.email} via mcp`]);
     // Another account's prescription is no prescription of theirs.
     expect(await other.call("request_refill", { prescriptionId: listed[1]!.id, pharmacyId: inside.id })).toMatchObject({ error: "NOT_FOUND" });
   });

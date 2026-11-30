@@ -1,0 +1,152 @@
+{
+  "id": "cuj2-tickets-comedy-week-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Mags Verhoeven: Unsupervised, 2027-03-20",
+        "checks": [
+          {
+            "name": "bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-20075"
+              },
+              "bookingFee": 5.5,
+              "tickets": {
+                "type": "adult"
+              }
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Rufus Akintola: Loud Librarian, 2027-03-21",
+        "checks": [
+          {
+            "name": "bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-20072"
+              },
+              "bookingFee": 5.5,
+              "tickets": {
+                "type": "adult"
+              }
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "mireille.vasquez@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "mireille.vasquez@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "mireille.vasquez@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

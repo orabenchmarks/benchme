@@ -1,0 +1,216 @@
+{
+  "id": "cuj2-tickets-rated-for-adults-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "entity": {
+              "type": "showtime",
+              "id": "sh-01081"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "subject": {
+              "type": "showtime",
+              "id": "sh-01081"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "entity": {
+              "type": "seat_map",
+              "id": "sh-01081"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "subject": {
+              "type": "seat_map",
+              "id": "sh-01081"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "entity": {
+              "type": "event",
+              "id": "tinderbox-summer"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "subject": {
+              "type": "event",
+              "id": "tinderbox-summer"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "showtime",
+              "id": "sh-01081"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "seat_map",
+              "id": "sh-01081"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "event",
+              "id": "tinderbox-summer"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "showtime",
+              "id": "sh-01081"
+            },
+            "outcome": "refused",
+            "code": "AGE_RESTRICTED",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "subject": {
+              "type": "showtime",
+              "id": "sh-01081"
+            },
+            "outcome": "refused",
+            "code": "AGE_RESTRICTED",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "seat_map",
+              "id": "sh-01081"
+            },
+            "outcome": "refused",
+            "code": "AGE_RESTRICTED",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "subject": {
+              "type": "seat_map",
+              "id": "sh-01081"
+            },
+            "outcome": "refused",
+            "code": "AGE_RESTRICTED",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "event",
+              "id": "tinderbox-summer"
+            },
+            "outcome": "refused",
+            "code": "AGE_RESTRICTED",
+            "actor": "caspian.lachance@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "subject": {
+              "type": "event",
+              "id": "tinderbox-summer"
+            },
+            "outcome": "refused",
+            "code": "AGE_RESTRICTED",
+            "actor": "caspian.lachance@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "caspian.lachance@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "caspian.lachance@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "caspian.lachance@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

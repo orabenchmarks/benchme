@@ -1,0 +1,100 @@
+{
+  "id": "cuj2-stays-one-more-night-late-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "changed",
+        "app": "stays",
+        "path": "/api/v1/bookings/LS-20343",
+        "expect": {
+          "status": "confirmed",
+          "checkOut": "2027-03-05",
+          "total": 919.2,
+          "changeFees": 25
+        },
+        "entity": {
+          "type": "booking",
+          "id": "LS-20343"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "changed, by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "LS-20343"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "rosalind.ashdown@inbox.example"
+        }
+      },
+      {
+        "name": "paid for the change",
+        "app": "stays",
+        "path": "/api/v1/charges?email=rosalind.ashdown%40inbox.example",
+        "expect": {
+          "amount": 331.4
+        },
+        "where": {
+          "memo": "Change to booking LS-20343"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "rosalind.ashdown@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "rosalind.ashdown@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.ashdown@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

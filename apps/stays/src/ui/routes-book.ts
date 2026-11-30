@@ -22,6 +22,16 @@ export function paymentOf(form: Record<string, string | string[] | undefined>): 
   return card.success ? { card: card.data } : null;
 }
 
+/**
+ * What a payment form lacks when "another card" was chosen and its fields do not read as a card, in plain words. The
+ * fields are sent whichever card was chosen and are read only for "another card": a saved card is never refused for
+ * them.
+ */
+export function cardProblem(form: Record<string, string | string[] | undefined>): string {
+  const typed = ["number", "expMonth", "expYear", "cvc"].some((k) => (one(form[k]) ?? "").trim() !== "");
+  return typed ? "Check the card details: the number, the expiry month and year, and the security code." : "Type the card's number, its expiry month and year and its security code, or choose one of your saved cards.";
+}
+
 /** The booking flow's pages: review your stay → payment → confirmation. Every step is a form post; scripts only refresh the price as extras are ticked. */
 export function registerBookingFlow(app: FastifyInstance, ui: Ui): void {
   const { stays, payments } = ui.d;
@@ -109,7 +119,7 @@ export function registerBookingFlow(app: FastifyInstance, ui: Ui): void {
     const user = await ui.user(req);
     if (!user) return reply.redirect(ui.at(req, `/login?next=${encodeURIComponent(`/book/pay?quote=${quoteId}`)}`), 303);
     const payment = paymentOf(form);
-    if (!payment) return pay(req, reply, quoteId, "Check the card details: the number, the expiry month and year, and the security code.", "new", 422);
+    if (!payment) return pay(req, reply, quoteId, cardProblem(form), "new", 422);
     try {
       const booking = await stays.bookStay(req.workspaceId, user.email, quoteId, payment);
       return reply.redirect(ui.at(req, `/bookings/${encodeURIComponent(booking.id)}/confirmed`), 303);

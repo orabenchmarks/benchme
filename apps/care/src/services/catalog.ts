@@ -1,4 +1,4 @@
-import { careRules, type CareAppointmentType, type CareAppointmentTypeId, type CareClinic, type CareClinician, type CarePharmacy, type CarePlan, type CareTopic, type CareVisitType } from "@benchme/scenarios";
+import { careRules, type CareAppointmentType, type CareAppointmentTypeId, type CareClinic, type CareClinician, type CareClock, type CarePharmacy, type CarePlan, type CarePolicy, type CareRows, type CareTopic, type CareVisitType } from "@benchme/scenarios";
 import { DomainError } from "@benchme/site-kit";
 import type { SiteDoc } from "../db/catalog-store.js";
 import { notFound, type CareWorld } from "./world.js";
@@ -22,6 +22,8 @@ export type ProviderDetail = CareClinician & {
 };
 
 export type SlotView = careRules.CareSlot & { clinicName: string | null };
+/** What the site says of itself on its pages: its clock, the numbers of its policy, the cities video visits are joined from. */
+export type SiteFacts = { clock: CareClock; policy: CarePolicy; region: string[]; appointmentTypes: CareAppointmentType[]; selfPay: CareRows["selfPay"] };
 export type SlotQuery = { appointmentType: CareAppointmentTypeId; visitType?: CareVisitType | undefined; from?: string | undefined; to?: string | undefined };
 
 /** The catalogue as every door reads it: finding clinicians, clinics and pharmacies, a clinician's free slots, the plans, the help pages. */
@@ -39,6 +41,8 @@ export interface CareCatalog {
   topics(ws: string): Promise<Pick<CareTopic, "id" | "title" | "summary">[]>;
   getTopic(ws: string, id: string): Promise<CareTopic | null>;
   appointmentTypes(ws: string): Promise<CareAppointmentType[]>;
+  /** The site's clock, policy numbers and region, as its pages state them. */
+  about(ws: string): Promise<SiteFacts>;
 }
 
 const startOf = (slot: careRules.CareSlot | null) => (slot ? { date: slot.date, time: slot.time } : null);
@@ -143,5 +147,10 @@ export class CatalogService implements CareCatalog {
 
   async appointmentTypes(ws: string): Promise<CareAppointmentType[]> {
     return (await this.world.site(ws)).appointmentTypes;
+  }
+
+  async about(ws: string): Promise<SiteFacts> {
+    const { clock, policy, region, appointmentTypes, selfPay } = await this.world.site(ws);
+    return { clock, policy, region, appointmentTypes, selfPay };
   }
 }

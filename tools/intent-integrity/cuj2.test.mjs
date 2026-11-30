@@ -67,8 +67,9 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     assert.deepEqual(sound.surprises, []);
     assert.equal(sound.code, 0);
     const checked = Object.fromEntries(sound.passes.map((l) => [/^pass (\d)/.exec(l)[1], Number(/: (\d+) checked, all as expected$/.exec(l)?.[1])]));
-    // 8 journeys; 1 say-no; 2 alternatives of each of two oneOfs (a booking's, an answer's); both guards on the one site; 5 state steps with calls; 1 journey through the pages.
-    assert.deepEqual(checked, { 1: 8, 2: 8, 3: 1, 4: 4, 5: 2, 6: 5, 7: 1 });
+    // 8 journeys; 1 say-no; 2 alternatives of each of two oneOfs (a booking's, an answer's); both guards on the one site; 5 state steps with calls;
+    // and through the pages every journey they can carry: the 5 a signed-in persona makes, positive and checked by state.
+    assert.deepEqual(checked, { 1: 8, 2: 8, 3: 1, 4: 4, 5: 2, 6: 5, 7: 5 });
     assert.match(sound.said.at(-1), /all 8 cuj-v2 journeys bite: 3 easy, 5 medium, 0 hard, 0 very hard/);
   });
 

@@ -1,0 +1,21 @@
+{
+  "id": "cuj2-care-sunday-pharmacy-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": false
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "viggo.drummond@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

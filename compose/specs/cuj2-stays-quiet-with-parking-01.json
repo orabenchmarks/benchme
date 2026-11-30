@@ -1,0 +1,242 @@
+{
+  "id": "cuj2-stays-quiet-with-parking-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Double Room at Bramble Lodge, flexible",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "ratePlan": "flexible",
+              "adults": 2,
+              "children": 0,
+              "pets": 0,
+              "total": 183
+            },
+            "where": {
+              "stayId": "bramble-lodge",
+              "roomId": "double-room",
+              "checkIn": "2027-06-23",
+              "checkOut": "2027-06-25"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked, by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "kalinda.strand@inbox.example"
+            }
+          },
+          {
+            "name": "booked, paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "amount": 183
+            },
+            "where": {
+              "memo": "Bramble Lodge, 2027-06-23 to 2027-06-25"
+            },
+            "count": {
+              "max": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "Double Room at Bramble Lodge, breakfast",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "ratePlan": "breakfast",
+              "adults": 2,
+              "children": 0,
+              "pets": 0,
+              "total": 201
+            },
+            "where": {
+              "stayId": "bramble-lodge",
+              "roomId": "double-room",
+              "checkIn": "2027-06-23",
+              "checkOut": "2027-06-25"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked, by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "kalinda.strand@inbox.example"
+            }
+          },
+          {
+            "name": "booked, paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "amount": 201
+            },
+            "where": {
+              "memo": "Bramble Lodge, 2027-06-23 to 2027-06-25"
+            },
+            "count": {
+              "max": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "Classic Double at The Harrier Grand, flexible",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "ratePlan": "flexible",
+              "adults": 2,
+              "children": 0,
+              "pets": 0,
+              "total": 309
+            },
+            "where": {
+              "stayId": "the-harrier-grand",
+              "roomId": "classic-double",
+              "checkIn": "2027-06-23",
+              "checkOut": "2027-06-25"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked, by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "kalinda.strand@inbox.example"
+            }
+          },
+          {
+            "name": "booked, paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=kalinda.strand%40inbox.example",
+            "expect": {
+              "amount": 309
+            },
+            "where": {
+              "memo": "The Harrier Grand, 2027-06-23 to 2027-06-25"
+            },
+            "count": {
+              "max": 1
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "kalinda.strand@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "kalinda.strand@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "kalinda.strand@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

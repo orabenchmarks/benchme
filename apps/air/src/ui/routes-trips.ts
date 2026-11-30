@@ -1,5 +1,5 @@
 import { CUJ2_NOW, air } from "@benchme/scenarios";
-import { PAGE_SIZE, notice, pageOf, query, type Html, type PageCtx } from "@benchme/site-ui";
+import { PAGE_SIZE, button, esc, href, notice, pageOf, query, type Html, type PageCtx } from "@benchme/site-ui";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ChangePreview } from "../domain/ports.js";
 import { BAD_CARD, paymentOf } from "./payment.js";
@@ -46,10 +46,10 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
   });
 
   /** The account's trip, read (and recorded), or null after answering that it is not there. */
-  async function own(req: FastifyRequest<Id>, reply: FastifyReply): Promise<{ ctx: PageCtx & { user: { email: string; name: string } }; trip: air.TripView; places: Places } | null> {
+  async function own(req: FastifyRequest<Id>, reply: FastifyReply, id: string = req.params.id): Promise<{ ctx: PageCtx & { user: { email: string; name: string } }; trip: air.TripView; places: Places } | null> {
     const ctx = await ui.member(req, reply);
     if (!ctx) return null;
-    const trip = await trips.getTrip(req.workspaceId, ctx.user.email, req.params.id);
+    const trip = await trips.getTrip(req.workspaceId, ctx.user.email, id);
     if (!trip) {
       await ui.send(req, reply, { ctx, title: "Not found", kind: PAGES.help, status: 404, main: notFoundPage(ctx, "That trip") });
       return null;
@@ -216,8 +216,8 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
     return bags(req, reply, o, why, status);
   });
 
-  async function confirm(req: FastifyRequest<Id>, reply: FastifyReply, quoteId: string, error?: string, chosen?: string, status = 200) {
-    const o = await own(req, reply);
+  async function confirm(req: FastifyRequest<Id>, reply: FastifyReply, quoteId: string, error?: string, chosen?: string, status = 200, tripId: string = req.params.id) {
+    const o = await own(req, reply, tripId);
     if (!o) return reply;
     const ws = req.workspaceId;
     const quote = await attempt(() => trips.peekChange(ws, o.ctx.user.email, quoteId));
@@ -227,6 +227,17 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
   }
 
   app.get<Id>("/trips/:id/change/confirm", (req, reply) => confirm(req, reply, one(queryOf(req).quote) ?? ""));
+
+  // A change priced, found by its quote alone: the confirmation page of the trip it is for. What a link to "the
+  // change you were quoted" opens, and the page an agent holding only a quote's id makes the change from.
+  app.get<Id>("/trips/change", async (req, reply) => {
+    const ctx = await ui.member(req, reply);
+    if (!ctx) return reply;
+    const quoteId = one(queryOf(req).quote) ?? "";
+    const quote = await attempt(() => trips.peekChange(req.workspaceId, ctx.user.email, quoteId));
+    if (!quote.ok) return ui.send(req, reply, { ctx, title: "Change no longer held", kind: PAGES.change, status: quote.error.status, main: notHeldChange(ctx, sentence(quote.error.message)) });
+    return confirm(req, reply, quoteId, undefined, undefined, 200, quote.value.tripId);
+  });
 
   app.post<Id>("/trips/:id/change/confirm", async (req, reply) => {
     const f = formOf(req);
@@ -259,4 +270,9 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
     if (!o) return reply;
     return ui.send(req, reply, { ctx: o.ctx, title: "Cancel your trip", kind: PAGES.trip, status: done.error.status, main: cancelPage(o.ctx, { trip: o.trip, places: o.places, aircraft: await aircraft(req.workspaceId), error: sentence(done.error.message) }) });
   });
+}
+
+/** A change's price that is no longer held, said plainly, with the way to the trips. */
+function notHeldChange(ctx: PageCtx, why: string): Html {
+  return `<div class="container tm-page-head tm-notheld"><p class="eyebrow">Change a trip</p><h1>That change is no longer held</h1>${notice({ tone: "warn", body: `<p>${esc(why)}</p><p>Nothing was changed. Ask for the change again from the trip to see today's price.</p>` })}<p class="tm-step-actions">${button({ label: "My trips", href: href(ctx.prefix, "/trips") })}</p></div>`;
 }

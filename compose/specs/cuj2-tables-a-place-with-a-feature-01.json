@@ -1,0 +1,150 @@
+{
+  "id": "cuj2-tables-a-place-with-a-feature-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Wainwright Chophouse",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=anselm.pemberton%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "time": "19:30",
+              "partySize": 2,
+              "deposit": 0,
+              "prepaid": 0,
+              "area": "dining-room"
+            },
+            "where": {
+              "restaurantId": "r-tsl-03",
+              "date": "2027-03-12"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.pemberton@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "The Harbour Grill",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=anselm.pemberton%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "time": "19:30",
+              "partySize": 2,
+              "deposit": 0,
+              "prepaid": 0,
+              "area": "dining-room"
+            },
+            "where": {
+              "restaurantId": "r-tsl-04",
+              "date": "2027-03-12"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.pemberton@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "anselm.pemberton@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "anselm.pemberton@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "anselm.pemberton@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

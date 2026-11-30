@@ -1,4 +1,5 @@
 import type { CareClinic, CareClinician, CareClock, CarePharmacy, CarePolicy, CareService, CareSpecialty, CareVisitType, CareWeekday } from "../types.js";
+import { minutesOf } from "../clock.js";
 import { nextAvailable, type CareOccupied, type CareSlot } from "./slots.js";
 
 /**
@@ -8,6 +9,11 @@ import { nextAvailable, type CareOccupied, type CareSlot } from "./slots.js";
 
 export const CARE_PROVIDER_SORTS = ["name", "earliest"] as const;
 export type CareProviderSort = (typeof CARE_PROVIDER_SORTS)[number];
+
+/** The parts of a day a person looks for a session in: before noon, noon to five, from five on. */
+export const CARE_DAY_PARTS = ["morning", "afternoon", "evening"] as const;
+export type CareDayPart = (typeof CARE_DAY_PARTS)[number];
+const DAY_PART_SPANS: Readonly<Record<CareDayPart, readonly [from: number, to: number]>> = { morning: [0, 12 * 60], afternoon: [12 * 60, 17 * 60], evening: [17 * 60, 24 * 60] };
 
 export interface CareProviderQuery {
   city?: string;
@@ -28,6 +34,10 @@ export interface CareProviderQuery {
   name?: string;
   /** Only clinicians with a free slot on or before this date. */
   availableBy?: string;
+  /** Only clinicians who hold a session on this weekday (and, with `partOfDay` or `visitType`, one that is also that). */
+  weekday?: CareWeekday;
+  /** Only clinicians who hold a session that reaches into this part of the day. */
+  partOfDay?: CareDayPart;
   sort?: CareProviderSort;
 }
 
@@ -43,6 +53,13 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 type Filter = (c: CareClinician, q: CareProviderQuery, clinics: ReadonlyMap<string, CareClinic>) => boolean;
 const clinicsOf = (c: CareClinician, clinics: ReadonlyMap<string, CareClinic>): CareClinic[] => [...new Set(c.sessions.flatMap((s) => (s.clinicId ? [s.clinicId] : [])))].flatMap((id) => clinics.get(id) ?? []);
 
+/** Whether one session of the clinician's week is on the weekday asked for, in the part of the day asked for and held the way asked for: whichever of the three the query names. */
+const hasSession: Filter = (c, q) =>
+  c.sessions.some((s) => {
+    const span = q.partOfDay ? DAY_PART_SPANS[q.partOfDay] : null;
+    return (!q.weekday || s.weekday === q.weekday) && (!span || (minutesOf(s.start) < span[1] && minutesOf(s.end) > span[0])) && (!q.visitType || s.visitType === q.visitType);
+  });
+
 const PROVIDER_FILTERS: { readonly [K in keyof CareProviderQuery]?: Filter } = {
   city: (c, q) => same(c.city, q.city as string),
   neighbourhood: (c, q, clinics) => clinicsOf(c, clinics).some((clinic) => same(clinic.neighbourhood, q.neighbourhood as string)),
@@ -55,6 +72,8 @@ const PROVIDER_FILTERS: { readonly [K in keyof CareProviderQuery]?: Filter } = {
   noReferral: (c, q) => !q.noReferral || !c.referralRequired,
   seesAge: (c, q) => (q.seesAge as number) >= c.sees.minAge && (c.sees.maxAge === null || (q.seesAge as number) <= c.sees.maxAge),
   name: (c, q) => c.name.toLowerCase().includes((q.name as string).trim().toLowerCase()),
+  weekday: hasSession,
+  partOfDay: hasSession,
 };
 
 /** Whether a clinician meets every filter of the query that is about the clinician alone (not their diary). */

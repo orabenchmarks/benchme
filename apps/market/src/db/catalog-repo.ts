@@ -1,5 +1,5 @@
 import type { Pool } from "@benchme/core";
-import { marketAvailability, marketProductView, marketSearch, type MarketAvailability, type MarketCollection, type MarketPolicy, type MarketProductSummary, type MarketProductView, type MarketReview, type MarketSearchQuery, type MarketStore, type MarketVariant } from "@benchme/scenarios";
+import { marketAvailability, marketProductView, marketSearch, type MarketAvailability, type MarketCollection, type MarketPolicy, type MarketProduct, type MarketProductSummary, type MarketProductView, type MarketReview, type MarketSearchQuery, type MarketStore, type MarketVariant } from "@benchme/scenarios";
 import { loadCatalog, loadVariants } from "./store.js";
 
 export type VariantView = MarketVariant & { availability: MarketAvailability };
@@ -8,6 +8,7 @@ export type ReviewView = Omit<MarketReview, "flaw">;
 export type ReviewsView = { productId: string; name: string; rating: number; reviewCount: number; ratingCounts: { stars: number; count: number }[]; reviews: ReviewView[] };
 export type PolicySummary = Pick<MarketPolicy, "topic" | "title" | "summary">;
 export type StoreView = MarketStore & { collections: MarketCollection[] };
+export type Shelf = { products: MarketProduct[]; variants: VariantView[] };
 
 /**
  * The catalogue and the store's help pages: what anyone may read, signed in or not. The search and a product's page
@@ -23,6 +24,12 @@ export interface CatalogRepo {
   getVariant(ws: string, id: string): Promise<VariantView | null>;
   /** A product's rating and the reviews its page shows, newest first; null for no such product. */
   listReviews(ws: string, idOrSlug: string): Promise<ReviewsView | null>;
+  /**
+   * The whole shelf, as the rules read it: every product and every variant with what it has on hand. For a page that
+   * shows many products at once (the cards of a list, a basket's lines, what goes with what): nothing is recorded,
+   * as for a search. One product opened is `getProduct`.
+   */
+  shelf(ws: string): Promise<Shelf>;
   listPolicies(ws: string): Promise<PolicySummary[]>;
   getPolicy(ws: string, topic: string): Promise<MarketPolicy | null>;
 }
@@ -60,6 +67,11 @@ export class PgCatalogRepo implements CatalogRepo {
     if (!product) return null;
     const r = await this.pool.query<{ data: ReviewView }>("SELECT data FROM market.reviews WHERE workspace_id = $1 AND product_id = $2 ORDER BY position", [ws, product.id]);
     return { productId: product.id, name: product.name, rating: product.rating, reviewCount: product.reviewCount, ratingCounts: product.ratingCounts.map((count, i) => ({ stars: i + 1, count })), reviews: r.rows.map((row) => row.data) };
+  }
+
+  async shelf(ws: string): Promise<Shelf> {
+    const catalog = await loadCatalog(this.pool, ws);
+    return { products: catalog.products, variants: catalog.variants.map((v) => ({ ...v, availability: marketAvailability(v) })) };
   }
 
   async listPolicies(ws: string): Promise<PolicySummary[]> {

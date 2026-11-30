@@ -56,13 +56,13 @@ function legCard(leg: air.ItineraryDetail, direction: air.Direction, places: Pla
 
 const SCARCE = 4;
 
-function fareChoice(f: FareTotal, checked: boolean, party: air.PartyCounts, featured: boolean): Html {
+function fareChoice(f: FareTotal, checked: boolean, party: air.PartyCounts, featured: boolean, onSale: boolean): Html {
   const row = (name: string, text: string, yes: boolean) => `<li class="${yes ? "is-yes" : "is-no"}">${icon(yes ? "check" : "minus", "icon icon--sm")}<span><strong>${esc(name)}</strong>${esc(text)}</span></li>`;
   const people = party.adults + party.children + party.infants;
   const scarce = f.available && f.seatsLeftAtPrice > 0 && f.seatsLeftAtPrice <= SCARCE;
   return `<label class="tm-choice${f.available ? "" : " tm-choice--off"}" data-fare="${esc(f.family)}">${featured ? `<span class="tm-choice__flag">Most chosen</span>` : ""}<input${attrs({ type: "radio", name: "fare", value: f.family, checked, disabled: !f.available, required: true })}>
 <span class="tm-choice__name">${esc(f.name)}<span class="tm-choice__tick">${icon("check", "icon icon--xs")}</span></span>
-<span class="tm-choice__price">${f.available ? `${price(f.total)}<span class="tm-choice__per">${esc(people > 1 ? `for ${partyLine(party)}` : "for 1 adult")}, taxes and fees included</span>${scarce ? `<span class="tm-choice__scarce">${esc(`${f.seatsLeftAtPrice} left at this price`)}</span>` : ""}` : `<span class="tm-choice__per">Not enough seats left at this fare</span>`}</span>
+<span class="tm-choice__price">${f.available ? `${price(f.total)}<span class="tm-choice__per">${esc(people > 1 ? `for ${partyLine(party)}` : "for 1 adult")}, taxes and fees included</span>${scarce ? `<span class="tm-choice__scarce">${esc(`${f.seatsLeftAtPrice} left at this price`)}</span>` : ""}` : `<span class="tm-choice__per">${onSale ? "Not enough seats left at this fare" : "No longer on sale"}</span>`}</span>
 <ul class="tm-fare__list">${row("Checked bags", f.words.checkedBags === 0 ? "None included" : `${f.words.checkedBags} included`, f.words.checkedBags > 0)}${row("Seats", f.words.seats, f.family !== "basic")}${row("Changes", f.words.changes, f.family !== "basic")}${row("Refunds", f.words.refunds, f.family === "flex" || f.family === "business")}</ul></label>`;
 }
 
@@ -89,7 +89,7 @@ export function farePage(ctx: PageCtx, d: FareData): Html {
   const main = `${d.problem ? notice({ tone: "error", title: "That fare could not be chosen", body: `<p>${esc(d.problem)}</p>` }) : ""}${unbookable ? notice({ tone: "warn", title: "This flight can no longer be booked", body: `<p>Booking closes an hour before departure, and a cancelled flight is not sold. <a class="link" href="${esc(d.back)}">Choose another flight</a></p>` }) : ""}
 <div class="tm-legs">${out ? legCard(out, "outbound", d.places) : ""}${back ? legCard(back, "return", d.places) : ""}</div>
 <form method="get" action="${esc(href(ctx.prefix, "/book/passengers"))}" class="tm-fareform">${hidden}
-${panel({ title: "Choose your fare", intro: `Prices for ${partyLine(d.party)}${back ? ", there and back" : ""}, with taxes and fees. One fare for the whole trip.`, body: `<div class="tm-choose" style="--n:${Math.max(1, totals.length)}">${totals.map((t) => fareChoice(t, t.family === pick, d.party, totals.length > 1 && t.family === "standard")).join("")}</div>` })}
+${panel({ title: "Choose your fare", intro: `Prices for ${partyLine(d.party)}${back ? ", there and back" : ""}, with taxes and fees. One fare for the whole trip.`, body: `<div class="tm-choose" style="--n:${Math.max(1, totals.length)}">${totals.map((t) => fareChoice(t, t.family === pick, d.party, totals.length > 1 && t.family === "standard", !unbookable)).join("")}</div>` })}
 ${panel({ title: "Good to know", body: rules })}
 <div class="tm-step-actions"><button class="btn btn--lg tm-btn-sun" type="submit"${open.length ? "" : " disabled"}><span>Continue to passengers</span>${icon("arrow-right", "icon icon--sm")}</button><a class="link" href="${esc(d.back)}">Back to the flights</a></div></form>`;
   const cheapest = open.length ? Math.min(...open.map((t) => t.total)) : 0;

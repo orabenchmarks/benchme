@@ -1,0 +1,89 @@
+{
+  "id": "cuj2-stays-move-a-day-later-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "changed",
+        "app": "stays",
+        "path": "/api/v1/bookings/LS-42180",
+        "expect": {
+          "status": "confirmed",
+          "checkIn": "2027-03-26",
+          "checkOut": "2027-03-30",
+          "total": 1732
+        },
+        "entity": {
+          "type": "booking",
+          "id": "LS-42180"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "changed, by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "LS-42180"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "hollis.jorgensen@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "hollis.jorgensen@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "hollis.jorgensen@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "hollis.jorgensen@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

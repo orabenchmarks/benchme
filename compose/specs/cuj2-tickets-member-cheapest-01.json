@@ -1,0 +1,25 @@
+{
+  "id": "cuj2-tickets-member-cheapest-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "time": "20:05",
+      "total": {
+        "value": 18,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "viggo.drummond@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}

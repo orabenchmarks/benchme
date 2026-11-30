@@ -1,0 +1,123 @@
+{
+  "id": "cuj2-market-too-much-after-all-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 93.72,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "the rest is still there",
+            "app": "market",
+            "path": "/api/v1/cart?email=soren.dalgaard%40inbox.example",
+            "expect": {
+              "qty": 1
+            },
+            "where": {
+              "variantId": "HA-SP-BEACON-BLACK"
+            },
+            "entity": {
+              "type": "cart",
+              "id": "soren.dalgaard@inbox.example"
+            }
+          },
+          {
+            "kind": "absent",
+            "name": "taken out",
+            "app": "market",
+            "path": "/api/v1/cart?email=soren.dalgaard%40inbox.example",
+            "where": {
+              "variantId": "HA-AC-AIRLINE-STD"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "taken out by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "soren.dalgaard@inbox.example"
+              },
+              "subject": {
+                "type": "variant",
+                "id": "HA-AC-AIRLINE-STD"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "soren.dalgaard@inbox.example"
+            }
+          },
+          {
+            "kind": "absent",
+            "name": "nothing ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=soren.dalgaard%40inbox.example",
+            "where": {
+              "placedOn": "2027-03-01"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "actor": "soren.dalgaard@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ],
+                "actor": "soren.dalgaard@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "soren.dalgaard@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

@@ -5,7 +5,7 @@ import type { Terms, TripQuote } from "../../domain/ports.js";
 import { hiddenFields, type Draft } from "../draft.js";
 import { paymentChoices } from "../payment.js";
 import { EXTRA_ICON, FARE_NAME, TYPE_NAME, dayYear, moment, usd, type Places } from "../parts.js";
-import { bookSteps, railLeg, stepHref, tripRail, type Priced } from "./flow.js";
+import { bookSteps, mobileTotal, railLeg, stepHref, tripRail, type Priced } from "./flow.js";
 
 export interface ReviewData {
   places: Places;
@@ -46,7 +46,7 @@ export function reviewPage(ctx: PageCtx, r: ReviewData): Html {
   const next = ctx.user
     ? `<div class="tm-step-actions">${button({ label: "Continue to payment", size: "lg", icon: "lock", attrs: { formmethod: "post", class: "btn btn--primary btn--lg tm-btn-sun" } })}<a class="link" href="${esc(stepHref(ctx, "Extras", d))}">Back to extras</a></div>`
     : `<div class="tm-step-actions">${button({ label: "Sign in to continue", size: "lg", href: href(ctx.prefix, `/login?next=${encodeURIComponent(ctx.path)}`) })}<a class="link" href="${esc(href(ctx.prefix, `/signup?next=${encodeURIComponent(ctx.path)}`))}">Create an account</a></div><p class="tm-muted">A trip is kept on an account, where you can change or cancel it.</p>`;
-  const main = `${r.error ? notice({ tone: "error", title: "That could not be priced", body: `<p>${esc(r.error)}</p>` }) : ""}<form class="tm-review" method="get" action="${esc(href(ctx.prefix, "/book/review"))}" data-ui="live-filter">${keep}
+  const main = `${mobileTotal(r.preview)}${r.error ? notice({ tone: "error", title: "That could not be priced", body: `<p>${esc(r.error)}</p>` }) : ""}<form class="tm-review" method="get" action="${esc(href(ctx.prefix, "/book/review"))}" data-ui="live-filter">${keep}
 ${panel({ title: "Flights", aside: `<a class="link" href="${esc(stepHref(ctx, "Fare", d))}">Change fare</a>`, body: `<div class="tm-review-legs">${p.itineraries.map((it) => railLeg(it, r.places)).join("")}</div><p><span class="badge badge--accent">${esc(FARE_NAME[p.fareFamily])}</span></p>` })}
 ${panel({ title: "Passengers", aside: `<a class="link" href="${esc(stepHref(ctx, "Passengers", d))}">Edit</a>`, body: `${people(p, r.places)}${extras}` })}
 ${panel({ title: "Before you book", body: termsList(ctx, p.terms) })}
@@ -62,8 +62,16 @@ export interface PayData {
   /** Where the review of this trip is, to go back to. */
   back: string;
   error?: string | undefined;
+  /** What the refusal means for the next try: another card, a fresh price, or the same again. */
+  errorKind?: "card" | "price" | "retry" | undefined;
   chosen?: string | undefined;
 }
+
+const AFTER: Readonly<Record<NonNullable<PayData["errorKind"]>, { title: string; text: string }>> = {
+  card: { title: "The payment did not go through", text: "Nothing was charged and nothing was booked. Choose another card and try again: the price is still held." },
+  price: { title: "The flight changed before it was booked", text: "Nothing was charged and nothing was booked. This price can no longer be had: price the trip again, or choose another flight." },
+  retry: { title: "The booking did not go through", text: "Nothing was charged and nothing was booked. Try again: the price is still held." },
+};
 
 /** Step 6: what is about to be paid, and with what. */
 export function payPage(ctx: PageCtx, x: PayData): Html {
@@ -72,7 +80,7 @@ export function payPage(ctx: PageCtx, x: PayData): Html {
   const pay = due > 0
     ? panel({ title: "Pay with", intro: "The card is charged when you book.", body: paymentChoices(x.methods, x.chosen) })
     : panel({ title: "Nothing to pay by card", body: `<p>Your travel credit covers the whole trip.</p><input type="hidden" name="method" value="${esc(x.methods[0]?.id ?? "new")}">` });
-  const main = `${x.error ? notice({ tone: "error", title: "The payment did not go through", body: `<p>${esc(x.error)}</p><p>Nothing was charged and nothing was booked. Choose another card and try again: the price is still held.</p>` }) : ""}
+  const main = `${mobileTotal(q)}${x.error ? notice({ tone: "error", title: AFTER[x.errorKind ?? "card"].title, body: `<p>${esc(x.error)}</p><p>${esc(AFTER[x.errorKind ?? "card"].text)}</p>${x.errorKind === "price" ? `<p class="tm-notice-actions">${button({ label: "Price it again", href: href(ctx.prefix, x.back), size: "sm" })}${button({ label: "Search flights", href: href(ctx.prefix, "/"), size: "sm", variant: "secondary" })}</p>` : ""}` }) : ""}
 <form class="tm-pay" method="post" action="${esc(href(ctx.prefix, "/book/pay"))}"><input type="hidden" name="quote" value="${esc(q.quoteId)}"><input type="hidden" name="back" value="${esc(x.back)}">
 ${pay}
 <div class="tm-step-actions">${button({ label: due > 0 ? `Pay ${usd(due)} and book` : "Book", size: "lg", icon: "lock", attrs: { class: "btn btn--primary btn--lg tm-btn-sun" } })}${secureLine("Card details travel over an encrypted connection and are not kept unless you save the card.")}</div>

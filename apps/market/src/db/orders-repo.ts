@@ -48,6 +48,12 @@ export type OrderChangeQuoteView = {
   estimatedDelivery: string;
 };
 
+/** A change's quote as the shopper is shown it, from what it fixed: the same view when it is made and when it is read again. */
+function changeView(quote: { id: string; expiresAt: string }, q: ChangeQuotePayload): OrderChangeQuoteView {
+  const p = q.pricing;
+  return { quoteId: quote.id, expiresAt: quote.expiresAt, orderId: q.orderId, items: p.lines, address: q.address, shippingMethod: q.shippingMethod, shippingLabel: MARKET_SHIPPING_LABELS[q.shippingMethod], subtotal: p.subtotal, discount: p.discount, shipping: p.shipping, tax: p.tax, currentTotal: q.baseTotal, newTotal: p.total, difference: q.difference, paymentRequired: q.difference > 0, estimatedDelivery: p.shippingOption.estimatedDelivery };
+}
+
 /**
  * An account's orders: reading them, cancelling one, changing one. Each takes the account's email first, which a
  * door takes from the session and from nowhere else; another account's order reads as none. A cancellation or a
@@ -59,6 +65,8 @@ export interface OrdersRepo {
   /** processing → cancelled, refunded in full, its stock back on the shelf; any other status is refused. */
   cancelOrder(ws: string, email: string, id: string): Promise<MarketOrder>;
   quoteOrderChange(ws: string, email: string, id: string, change: MarketOrderChange): Promise<OrderChangeQuoteView>;
+  /** A change's quote as it was given, for the page that asks for it to be confirmed. Not used up; refused as making the change would be when it is used, out of date or not this account's. */
+  peekOrderChange(ws: string, email: string, quoteId: string): Promise<OrderChangeQuoteView>;
   /** Makes the quoted change. A change that costs more needs a payment; one that costs less gives the difference back. */
   changeOrder(ws: string, email: string, quoteId: string, payment: ChargeWith | null): Promise<MarketOrder>;
 }
@@ -128,7 +136,12 @@ export class PgOrdersRepo implements OrdersRepo {
     const { pricing, difference, shippingMethod } = quoted;
     const payload: ChangeQuotePayload = { orderId: order.id, baseTotal: order.total, change, address, shippingMethod, pricing, difference };
     const quote = await this.quotes.create({ ws, email: owner, kind: CHANGE_QUOTE, payload, total: Math.max(difference, 0) });
-    return { quoteId: quote.id, expiresAt: quote.expiresAt, orderId: order.id, items: pricing.lines, address, shippingMethod, shippingLabel: MARKET_SHIPPING_LABELS[shippingMethod], subtotal: pricing.subtotal, discount: pricing.discount, shipping: pricing.shipping, tax: pricing.tax, currentTotal: order.total, newTotal: pricing.total, difference, paymentRequired: difference > 0, estimatedDelivery: pricing.shippingOption.estimatedDelivery };
+    return changeView(quote, payload);
+  }
+
+  async peekOrderChange(ws: string, email: string, quoteId: string): Promise<OrderChangeQuoteView> {
+    const quote = await this.quotes.peek<ChangeQuotePayload>(ws, normalize(email), quoteId, CHANGE_QUOTE);
+    return changeView(quote, quote.payload);
   }
 
   changeOrder(ws: string, email: string, quoteId: string, payment: ChargeWith | null): Promise<MarketOrder> {

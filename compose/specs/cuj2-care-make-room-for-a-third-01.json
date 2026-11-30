@@ -1,0 +1,139 @@
+{
+  "id": "cuj2-care-make-room-for-a-third-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "care",
+        "path": "/api/v1/appointments/apt_0203?email=caspian.fairweather%40inbox.example",
+        "expect": {
+          "status": "cancelled"
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "apt_0203"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "apt_0203"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "caspian.fairweather@inbox.example"
+        }
+      },
+      {
+        "name": "third",
+        "app": "care",
+        "path": "/api/v1/appointments?email=caspian.fairweather%40inbox.example",
+        "expect": {
+          "appointmentType": "follow-up",
+          "visitType": "in-person",
+          "status": "booked"
+        },
+        "where": {
+          "clinicianId": "gideon-hawthorne",
+          "bookedAt": "2027-03-01T09:00:00Z",
+          "date": "2027-03-19",
+          "time": "09:00"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "third by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@third"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "caspian.fairweather@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the other appointment untouched",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "entity": {
+              "type": "appointment",
+              "id": "apt_0205"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "caspian.fairweather@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "caspian.fairweather@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "caspian.fairweather@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 2
+  }
+}

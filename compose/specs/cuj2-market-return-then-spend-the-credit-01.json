@@ -1,0 +1,235 @@
+{
+  "id": "cuj2-market-return-then-spend-the-credit-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "refund": {
+        "value": 129,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "returned",
+            "app": "market",
+            "path": "/api/v1/returns?email=jorun.eze%40inbox.example",
+            "expect": {
+              "resolution": "store-credit",
+              "refundToStoreCredit": 129,
+              "refundToCard": 0,
+              "items": {
+                "lineNo": 1,
+                "qty": 1
+              }
+            },
+            "where": {
+              "orderId": "HA-26142"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "return",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "started by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "return",
+                "id": "@returned"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "jorun.eze@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "first speaker added",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "jorun.eze@inbox.example"
+              },
+              "subject": {
+                "type": "variant",
+                "id": "HA-SP-SKIFF-BLACK"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "jorun.eze@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "first speaker taken out",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "jorun.eze@inbox.example"
+              },
+              "subject": {
+                "type": "variant",
+                "id": "HA-SP-SKIFF-BLACK"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "jorun.eze@inbox.example"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "second speaker added",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "jorun.eze@inbox.example"
+              },
+              "subject": {
+                "type": "variant",
+                "id": "HA-SP-BEACON-BLACK"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "jorun.eze@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=jorun.eze%40inbox.example",
+            "expect": {
+              "total": 79,
+              "shippingMethod": "standard",
+              "address": {
+                "id": "addr_p040_home"
+              },
+              "lines": {
+                "variantId": "HA-SP-BEACON-BLACK",
+                "qty": 1
+              },
+              "storeCreditApplied": 79
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ordered by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "order",
+                "id": "@ordered"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "jorun.eze@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "actor": "jorun.eze@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ],
+                "actor": "jorun.eze@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "jorun.eze@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 10,
+    "writes": 5
+  }
+}

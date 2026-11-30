@@ -1,0 +1,120 @@
+{
+  "id": "cuj2-tickets-named-showing-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=odalys.winterbourne%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "showing": {
+            "id": "sh-11384"
+          },
+          "fare": "standard",
+          "ticketsTotal": 29,
+          "bookingFee": 3,
+          "extrasTotal": 0,
+          "total": 32,
+          "tickets": {
+            "type": "adult",
+            "tier": "standard"
+          }
+        },
+        "where": {
+          "placedAt": "2027-03-01T09:00:00Z"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "odalys.winterbourne@inbox.example"
+        }
+      },
+      {
+        "name": "bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=odalys.winterbourne%40inbox.example",
+        "expect": {
+          "amount": 32,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p006c2"
+          }
+        },
+        "where": {
+          "memo": "Kestrel Nine, 2027-03-20 20:55"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "odalys.winterbourne@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "odalys.winterbourne@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "odalys.winterbourne@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}
