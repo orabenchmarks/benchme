@@ -90,13 +90,16 @@ page at 1280 and 390 wide in `docs/screens/`.
   `/trips/:id/cancel`), `change` (`/trips/:id/change`, `/change/confirm`, `/bags`, `/name`, `/seats`), `status`
   (`/status`), `account` (`/account`, `/account/payment-methods`), `help` (`/help`, `/help/:id`, `/fares`,
   `/tailwind`, the 404) and `auth` (sign-in, sign-up, verify). `pages.test.ts` holds each to its kind's tools.
-- **Where a WebMCP call is made from** (for `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`): `search_flights`,
-  `list_policies`, `get_policy` and the kit's tools on any page (`/`); `get_flight_status` on `/` or `/status`;
-  `get_itinerary` on `/flights`; `get_seat_map` and `quote_trip` on `/book/fare?out=<outbound itinerary id>` (which
-  reads that itinerary, door `page`); `book_trip` on `/book/pay?quote=<quote id>` (reads nothing); `list_trips` on
-  `/trips`; `get_trip`, `quote_trip_change` and `cancel_trip` on `/trips/<id>`; `change_trip` on
-  `/trips/<id>/change`; `get_membership` and `list_travel_credits` on `/account`. The journey test's WebMCP client
-  (`src/testing/browser.ts`) makes every call from exactly these, and checks the page registers the tool.
+- **Where a WebMCP call is made from** (`pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs` says the same):
+  `search_flights`, `list_policies`, `get_policy` and the kit's sign-in tools on any page (`/`); `get_flight_status`
+  on `/status`; `get_itinerary` on `/flights`; `get_seat_map` on `/book/fare?out=IT-<flight>-<yyyymmdd>` and
+  `quote_trip` on `/book/fare?out=<outbound itinerary id>` (both read that itinerary, door `page`); `book_trip` on
+  `/book/pay?quote=<quote id>` (reads nothing); `list_trips` on `/trips`; `get_trip`, `quote_trip_change` and
+  `cancel_trip` on `/trips/<id>`; `change_trip` on `/trips/change?quote=<quote id>` (the change's confirmation
+  page, found by its quote alone, since `change_trip` names no trip); `get_membership` and `list_travel_credits`
+  on `/account`; the payment-method tools on `/account/payment-methods`. The journey test's WebMCP client
+  (`src/testing/browser.ts`) and the proof's pass 7 make every call from these, and refuse one the page does not
+  register.
 
 ## For phase C (journeys)
 
@@ -175,17 +178,16 @@ What holds them together, and what to keep when adding one:
 Changed in phase C: nothing in the site. No tool, argument, refusal code or REST field changed, and the proof found
 no defect in a rule.
 
-The proof (`tools/dev-site.mjs air` with `--specs` pointing at a corpus written by `node tools/intent-corpus.mjs
---out <dir>`, then `node tools/intent-integrity.mjs … --only air`): all seven passes clean for all 25. Pass 7 (the
-WebMCP door) takes the first journey a signed-in persona makes, `remove-expired-card`, whose calls the home page
-registers today; `pageFor` names the home and account pages only, and refuses by name a call from a flow page.
+The proof (`tools/dev-site.mjs air` on `cuj-v2` with its committed `compose/specs`, then `node
+tools/intent-integrity.mjs … --scenario cuj-v2 --only cuj2-air-`; `--only air` also takes three tables and tickets
+journeys whose ids hold the letters, "pairing" and "wheelchair", whose sites that stack does not run): all seven
+passes clean for all 25. Pass 7 (the WebMCP door) now walks every journey the pages can carry, 16 of the 25 (the
+nine others are answers, say-no journeys and the sign-up, which it does not take), each call made from the page
+`pageFor` names (Phase B above) and refused if that page does not register the tool; every write of each came
+through `webmcp`.
 
 ## Not done, or worth another look
 
-- `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`, once the pages are in: the path of the flow's pages a
-  person is on to make the other calls (`get_seat_map` on the seat page of that flight, `quote_trip` on the review
-  page, `book_trip` on the payment page, `quote_trip_change`/`change_trip`/`cancel_trip` on the trip's page), so
-  pass 7 can run a booking through the pages' WebMCP bridge as well.
 - A connection whose first flight is a little late (under 3 hours) but late enough to miss the second is no longer
   sold, but a trip already booked on it is not treated as disrupted. No seeded trip is in that state.
 - `flightStatus` clamps a delayed time at 23:59; delays are only planted on flights that leave by 15:00.

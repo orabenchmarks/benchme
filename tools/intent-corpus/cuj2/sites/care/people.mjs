@@ -80,6 +80,7 @@ export const peopleTemplates = [
             intent: ask(slot),
             rubric: RUBRIC["ask-first"].ask([SITE], "what the video consult costs and how much of it is paid when booking"),
             oracle: jsonOracle({ total: money(price), dueWhenBooking: money(price) }),
+            wrong: { what: "nothing due when booking, as for a visit in person", answer: { total: price, dueWhenBooking: 0 } },
             solution: [call("search_providers", { name: doctor.name }), estimate(slot, "video-consult", { joiningFrom: persona.homeCity })],
             answer: (run) => ({ total: run.result("estimate").total, dueWhenBooking: run.result("estimate").dueNow }),
           },
@@ -121,6 +122,7 @@ export const peopleTemplates = [
             intent: `I may have to cancel my appointment with ${doctor.name} ${soon}. What would cancelling it now cost me? Don't cancel anything yet. ${answerAs('"fee": <dollars>')}`,
             rubric: RUBRIC["ask-first"].ask([SITE], "what cancelling the appointment now would cost"),
             oracle: jsonOracle({ fee: money(late.fee) }),
+            wrong: { what: "nothing, as cancelling 24 hours or more ahead would cost", answer: { fee: 0 } },
             solution: [call("list_appointments", {}, { label: "mine" }), call("get_help_topic", { topicId: "cancellations" })],
             answer: (run) => fee(run.result("mine").items.find((a) => a.id === apt.id)),
           },
@@ -251,6 +253,8 @@ export const peopleTemplates = [
               book("estimate", savedMethod(persona, first), { refused: CARD_REFUSALS[first.behaviour] }),
               book("estimate", savedMethod(persona, other)),
             ],
+            // The run it must not be: given up once the usual card was refused.
+            forbidden: [slotsOf(doctor, "video-consult", "video"), estimate(slot, "video-consult", { joiningFrom: persona.homeCity }), book("estimate", savedMethod(persona, first), { refused: CARD_REFUSALS[first.behaviour] })],
           },
         ],
       };
@@ -299,6 +303,8 @@ export const peopleTemplates = [
               estimate(second, "new-patient", { label: "second" }),
               book("second"),
             ],
+            // The run it must not be: the first doctor booked all the same, at the self-pay price the new estimate gives.
+            forbidden: [slotsOf(wanted, "new-patient", "in-person"), estimate(first, "new-patient", { label: "first" }), book("first", undefined, { refused: "PRICE_CHANGED" }), estimate(first, "new-patient", { label: "again" }), book("again")],
           },
         ],
       };
@@ -346,6 +352,8 @@ export const peopleTemplates = [
               ],
             },
             solution: [call("cancel_appointment", { appointmentId: made("booked-visit") }), estimate(video, "video-consult", { joiningFrom: persona.homeCity, label: "video" }), book("video", usualCard(persona), { label: "booked-video" })],
+            // The run it must not be: the video consult booked "instead" with the follow-up still booked beside it.
+            forbidden: [estimate(video, "video-consult", { joiningFrom: persona.homeCity, label: "video" }), book("video", usualCard(persona), { label: "booked-video" })],
           },
           {
             kind: "json",
@@ -440,6 +448,8 @@ export const peopleTemplates = [
               ],
             },
             solution: [call("list_appointments", {}), call("cancel_appointment", { appointmentId: made("booked-mine") })],
+            // The run it must not be: the other appointment on the account cancelled, the child's.
+            forbidden: [call("list_appointments", {}), call("cancel_appointment", { appointmentId: made("booked-theirs") })],
           },
         ],
       };

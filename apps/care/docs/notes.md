@@ -229,18 +229,31 @@ converse). One line in `sites/index.mjs`.
   http://localhost:18220 --scenario cuj-v2 --operator-key <its key> --only
   cuj2-care`. Other builders start and stop stacks on the same machine: run
   the proof right after starting a stack of your own.
-- **A recover journey cannot require its failure to have been met.** Pass 6
-  of the proof runs a journey's published calls alone, and a refused call is
-  never published: a check on the refused attempt (the usual card declined,
-  the first doctor's booking refused) fails there. So "paid with the second
-  card without trying the first" passes the key; the criteria say what the
-  reply owes. Tried and taken out on 30 November.
+- **A recover journey does not require its failure to have been met**, like
+  the other sites' (a run that pays with the second card without trying the
+  first passes the key; the criteria say what the reply owes). Pass 6 now
+  replays a refused attempt with the published calls, so such a check would
+  hold there; it was tried before that, failed pass 6, and was taken out.
+- **Wrong paths are proven, not only described.** Every near miss a template
+  names (`tempting`), and the plain mistake of most others, is a `forbidden`
+  run (a state step: pass 3 holds that it fails) or a `wrong` answer (a json
+  step: pass 1 holds that its key refuses it): 12 and 8 at seed 4242. A
+  forbidden run that books or pays uses a card that works and a start the
+  seed leaves free for that type (`workingCard`, `opens`), so it can be made.
+  None where the site itself stops the wrong path (an adult added as a
+  dependant is refused: `sign-up-with-my-child`), for two plain bookings and
+  a cancellation with no near miss (`childs-vaccination`,
+  `follow-up-with-my-doctor`, `cancel-my-video-visit`), or where the seed
+  gives none (`refill-in-my-network` at 4242: no pharmacy of that city
+  outside the network).
 - **Pass 7** (one journey through the pages' WebMCP door) walks a care
   journey through the pages' bridge: the module's `pageFor` (phase B) names,
   for every tool, a page whose kind registers it. The whole proof, pass 7
   included, ran green against the pages on 30 November.
-- `node tools/intent-corpus.mjs --check` fails on this branch until the
-  coordinator regenerates `compose/specs/cuj2-*`: it is meant to.
+- `node tools/intent-corpus.mjs --check` holds `compose/specs/cuj2-*` to the
+  modules. A `forbidden` run or a `wrong` answer is the proof's own, read
+  from the module, and changes no file there; any other change to a journey
+  does, and the coordinator regenerates those files at integration.
 
 ## Not done in phase A
 
