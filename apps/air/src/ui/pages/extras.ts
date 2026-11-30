@@ -2,7 +2,7 @@ import type { air } from "@benchme/scenarios";
 import { attrs, esc, flowLayout, href, icon, notice, panel, type Html, type PageCtx } from "@benchme/site-ui";
 import { EXTRAS, hiddenFields, slotKind, slotLabel, type Draft } from "../draft.js";
 import { EXTRA_ICON, usd, type Places } from "../parts.js";
-import { bookSteps, stepHref, tripRail, type Priced } from "./flow.js";
+import { bookSteps, mobileTotal, stepHref, tripRail, type Priced } from "./flow.js";
 
 /** What an option adds to the trip's price, as the rules priced it: an amount, included in the fare, or why it cannot be had. */
 export type OptionPrice = { amount: number; quantity?: number | undefined } | { refused: string };
@@ -59,7 +59,7 @@ export function extrasPage(ctx: PageCtx, x: ExtrasData): Html {
     intro: "Optional, and for everyone on the booking. Nothing is added unless you tick it.",
     body: `<div class="tm-extras">${EXTRAS.map((id) => `<div class="tm-extra-row">${icon(EXTRA_ICON[id], "icon tm-extra-row__icon")}${extraCheck(id, x.extras[id], d.extras.includes(id))}</div>`).join("")}</div>`,
   });
-  const main = `${x.error ? notice({ tone: "error", title: "That could not be added", body: `<p>${esc(x.error)}</p>` }) : ""}<form method="get" action="${esc(href(ctx.prefix, "/book/review"))}" class="tm-extrasform">${keep}${bags}${extras}
+  const main = `${mobileTotal(x.preview)}${x.error ? notice({ tone: "error", title: "That could not be added", body: `<p>${esc(x.error)}</p>` }) : ""}<form method="get" action="${esc(href(ctx.prefix, "/book/review"))}" class="tm-extrasform">${keep}${bags}${extras}
 <div class="tm-step-actions"><button class="btn btn--lg tm-btn-sun" type="submit"><span>Review the trip</span>${icon("arrow-right", "icon icon--sm")}</button><a class="link" href="${esc(stepHref(ctx, "Seats", d))}">Back to seats</a></div></form>`;
   return `<div class="tm-flow">${flowLayout({ stepper: bookSteps(ctx, "Extras", d), title: "Bags and extras", intro: "Add what you will need now, while it costs less.", main, rail: tripRail(ctx, x.places, x.preview, { named: true }) })}</div>`;
 }

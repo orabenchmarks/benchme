@@ -173,3 +173,8 @@
 .tm-credits__left span { color: var(--muted); font-family: var(--font-body); font-size: 0.78rem; font-weight: 400; }
 .tm-token code { display: block; overflow-wrap: anywhere; padding: 10px 12px; border-radius: var(--radius); background: var(--tint); font-family: var(--font-mono); font-size: 0.85rem; }
 .tm-token { margin-bottom: 12px; }
+
+/* A single column never grows past the screen for something that scrolls inside it (a strip of days, a row of tabs). */
+.tm-change, .tm-change__main, .tm-trip__main, .tm-trip__side, .tm-done__main, .tm-account, .tm-legs, .tm-seats-region, .skin-air .account__main { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 999px) { .tm-trip, .tm-done__grid, .tm-change__grid, .tm-seats, .skin-air .account { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 979px) { .skin-air .flow__grid { grid-template-columns: minmax(0, 1fr); } }
