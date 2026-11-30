@@ -277,6 +277,29 @@ pages: readonly string[];              // page kinds that register it through We
 output?: z.ZodRawShape;                // the result's shape, when it is an object
 ```
 
+The metadata lives on the tool (`packages/site-kit/src/tool-registry.ts`):
+
+- `new ToolRegistry<Ctx>({ vertical })` stamps the site's vertical on every
+  tool registered without one, the kit's own (sign-in, account, payments)
+  included. `missingToolMetadata(tool)` lists the required fields a tool
+  lacks; the catalog tool fails on any.
+- `registry.forPage(kind)` is the tools a page of that kind registers: those
+  whose `pages` name the kind or `"*"`. `webmcpBridge(req, tools, kind)` emits
+  the bridge for exactly those; without a kind it emits every tool, as the
+  older sites' pages do. MCP always offers the whole set.
+- `registry.describe(name, meta)` adds metadata to a tool a helper registered
+  bare.
+- A tool that carries a title, hints, an effect or errors is *described*, and
+  is served differently through MCP: `tools/list` carries its `title` and
+  `annotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`,
+  `openWorldHint: false`); an argument it does not declare is refused, not
+  dropped; its refusal is `{ error, message, retryable }`. `retryable` is the
+  fourth argument of `DomainError` (default `false`); `refusalBody(refusal)`
+  gives the same body for a REST route. A tool with none of these is served
+  byte for byte as before.
+- `output` is published in the catalog only. MCP lists no `outputSchema`, so
+  a result stays the text content every client already reads.
+
 - Names: `verb_noun`, `[a-z0-9_]`, at most 40 characters, verbs from the
   design's table.
 - Inputs: zod, strict (`additionalProperties: false`), every field described,
