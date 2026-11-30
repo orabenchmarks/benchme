@@ -1,0 +1,20 @@
+import type { RowsOf } from "./registry.js";
+
+export { SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type SiteGenerator } from "./registry.js";
+
+/**
+ * The cuj-v2 sites that generate rows. A site is added here and nowhere else:
+ * its own file exports its generator (`sites2/<site>/generate.ts`, see
+ * `siteGenerator`), and ONE entry in this list (with its import) puts its
+ * rows in the scenario, typed, under its site id:
+ *
+ *     import { staysSite } from "./stays/generate.js";
+ *     export const SITE_GENERATORS = [staysSite] as const;
+ *
+ * Empty until the first site lands: the scenario generates its world and its
+ * personas all the same.
+ */
+export const SITE_GENERATORS = [] as const;
+
+/** The rows of every registered site, by site id: `{ stays: StaysRows, … }`, read off the list. */
+export type Sites2Rows = RowsOf<typeof SITE_GENERATORS>;

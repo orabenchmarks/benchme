@@ -28,9 +28,26 @@ change, no file moves. Everything here is added beside them.
 | `compose/specs/cuj2-*.json` | generated corpus, public tasks, per-task keys, evals suite | generated |
 
 Shared wiring (`compose.yaml`, `charts/benchme`, the image workflow, the
-README's tables, `packages/scenarios/src/apps.ts`, `package-lock.json`) is
-edited once, at integration. A site's builder lists what its app needs there
-in `apps/<site>/WIRING.md` instead of editing those files.
+README's tables, `package-lock.json`) is edited once, at integration. A site's
+builder lists what its app needs there in `apps/<site>/WIRING.md` instead of
+editing those files.
+
+The six site keys are already in the app catalog
+(`packages/scenarios/src/apps.ts`), each with its brand name, every door, and
+`unlisted: true`: the app belongs to the scenarios that name it. The gateway
+keeps an app out of other scenarios' workspaces by its own `UNLISTED_APPS`,
+so at integration each site goes into the gateway's `APP_TARGETS`,
+`SEEDED_APPS`, `MCP_APPS`, `WEBMCP_APPS` **and `UNLISTED_APPS`**, in
+`compose.yaml` and in the chart; `packages/scenarios/src/apps.test.ts` fails
+for a deployment file that serves one and leaves it listed. Until a site's
+app is in the repository its key is on `NOT_BUILT_YET` in
+`packages/scenarios/src/docs.test.ts`; the commit that adds `apps/<site>`
+takes it off, and the app's pages must then carry the catalog's name.
+
+Two tests name the sites that keep a ledger and the apps with sign-ups
+(`packages/site-kit/src/ledger/migrations.test.ts`,
+`packages/site-kit/src/accounts-schema.test.ts`): a new site adds its key to
+both lists.
 
 ## The world
 
@@ -39,10 +56,52 @@ in `apps/<site>/WIRING.md` instead of editing those files.
 - `CUJ2_TODAY = "2027-03-01"` (a Monday). Site rules that depend on "now"
   (a cancellation window, "starts in less than 24 hours") read the scenario
   clock, never the wall clock. `CUJ2_NOW = "2027-03-01T09:00:00Z"`.
-- Six cities, each with an airport code and three or four neighbourhoods:
-  Velmora (VLM), Ostrand (OST), Quillhaven (QLH), Brenmoor (BNM), Tessalind
-  (TSL), Karrow (KRW). Every site places its things in these.
-- Currency is USD everywhere; money is a number of dollars with two decimals.
+- Six cities, each with an airport code and three or four neighbourhoods
+  (`CUJ2_CITIES`, `cityOf(nameOrCode)`). Every site places its things in
+  these, by city name and neighbourhood name, so two sites can be near each
+  other:
+
+  | City | Code | Neighbourhoods |
+  | --- | --- | --- |
+  | Velmora | VLM | Old Quay, Marrowgate, Thornfield, Lantern Row |
+  | Ostrand | OST | Harbourside, Saltmarket, Kestrel Heights |
+  | Quillhaven | QLH | Inkwell Quarter, Fenwater, Gullsreach, Millbank |
+  | Brenmoor | BNM | Heathgate, Cinder Yard, Moorside |
+  | Tessalind | TSL | Lindenwalk, Vessel Square, Copperlane, Northbank |
+  | Karrow | KRW | Stonebridge, Wren Gardens, Low Karrow |
+
+- Currency is USD everywhere; money is a number of dollars with two decimals
+  (`usd(amount)` rounds a sum to the cent).
+- `CUJ2_WORLD` is `{ today, now, currency, cities }`, the same at every seed.
+
+## The scenario and a site's rows
+
+`packages/scenarios/src/cuj-v2/index.ts` is the scenario `cujV2`
+(`key: "cuj-v2"`). `cujV2.generate(seed)` returns the rows every scenario has
+(empty for the apps it does not use), plus `world`, `personas`, and each
+registered site's rows under its site id.
+
+A site adds its rows in two places and nowhere else:
+
+```ts
+// packages/scenarios/src/sites2/stays/generate.ts
+export const staysSite = siteGenerator("stays", (seed, { world, personas }) => staysRows(seed, world, personas));
+
+// packages/scenarios/src/sites2/index.ts: one entry (and its import)
+export const SITE_GENERATORS = [staysSite] as const;
+```
+
+- The rows are then `cujV2.generate(seed).stays`, typed from the generator.
+  `ScenarioRows` carries `world?`, `personas?` and each registered site's key
+  as optional, so a site's seed hook reads
+  `scenarios.get(scenario).generate(seed)` as every app does, and seeds
+  nothing when `rows.stays` is absent.
+- A generator draws from streams of its own (`substream(seed, "stays:…")`),
+  so no site's rows move when another site lands. A site registered twice, or
+  under an id that is not one of the scenario's sites, throws at load.
+- A site exports what the app and the corpus need from
+  `packages/scenarios/src/index.ts` (its row types, its rules), as the older
+  sites do.
 
 ## Personas
 
@@ -74,6 +133,19 @@ interface PersonaCard {
 - A persona has an account on four of the six sites, so `account` journeys
   have a site to sign up on. On a site where they have one, the site seeds the
   user (verified, the persona's password) and their saved payment methods.
+  The spread is a fixed table (`cuj-v2/persona-plan.ts`), the same at every
+  seed: every site has exactly 32 personas with an account and 16 without
+  (`personasOn(personas, site)`), and any two sites share at least 19.
+- Eight personas live in each city. 24 have a household (a partner, children
+  under 16, a parent, in six shapes); nobody of a household shares a first
+  name with a persona, and no two personas share a family name.
+- Cards. `number` is digits only. Every persona has a good card. 16 personas
+  carry one card that fails (6 `declines`, 5 `insufficient`, 5 `expired`), and
+  it is `card-1`, the one a site lists first; it is the contract's test number
+  for that failure, and an `expired` card is also out of date (2026). For every
+  site and every failure, at least three of those personas have an account
+  there. A good card is never one of the four deciding numbers, and its expiry
+  is 2028 or later. Labels are unique within a persona.
 - A site's generator receives `{ world, personas }` and gives personas their
   history there (past and upcoming bookings, orders). History is drawn so that
   a journey's persona is not another journey's: the corpus tool assigns one
@@ -81,7 +153,12 @@ interface PersonaCard {
   workspace.
 - **The inbox shows a persona's own mail.** Mailboxes are private as in
   `cuj-v1`, with one exception: addresses of personas are shown, because the
-  inbox is theirs. Everyone else the rows hold stays hidden.
+  inbox is theirs. Everyone else the rows hold stays hidden. The scenario
+  declares it (`Scenario.inboxOwners`, read through `inboxOwnersOf`); the
+  inbox reads the declaration, never the scenario's key. So an address a
+  site's rows hold for anyone who is not a persona (a reviewer, a clinician)
+  gets no mail an agent can read: give such people addresses only when a
+  journey needs them hidden.
 - A journey's `context` is rendered by the corpus tool from its persona:
   the date, who they are, the sign-in for sites where they have an account,
   the cards they carry (label only when the site has it on file, full details

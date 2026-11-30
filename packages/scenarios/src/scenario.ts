@@ -6,6 +6,9 @@ import type { CinemaRows } from "./sites/cinema/types.js";
 import type { FlightRows } from "./sites/flights/types.js";
 import type { DiningRows } from "./sites/dining/types.js";
 import type { HomeRows } from "./sites/homes/types.js";
+import type { Persona } from "./cuj-v2/personas.js";
+import type { World } from "./cuj-v2/world.js";
+import type { Sites2Rows } from "./sites2/index.js";
 
 /**
  * Row shapes carry NATURAL keys (sku, code, orderNo) and no database ids, so
@@ -125,7 +128,12 @@ export type ScenarioRows = {
   clinic: ClinicRows;
   /** Accounts the sites start with (cuj-v1); absent where a scenario seeds none, as every other does. */
   accounts?: SiteAccounts;
-};
+  /** The world cuj-v2's sites share (its clock, its cities); absent in every other scenario. */
+  world?: World;
+  /** The people of cuj-v2, the same on every one of its sites; absent in every other scenario. */
+  personas?: Persona[];
+  // And each cuj-v2 site's rows under its site id (`stays`, `air` …), for the sites registered in ./sites2/index.ts.
+} & Partial<Sites2Rows>;
 
 /**
  * How a workspace's mailboxes work, as the inbox (apps/mail) keeps them:
@@ -185,11 +193,20 @@ export interface Scenario {
   readonly apps?: readonly string[];
   /** How its workspaces' mailboxes work (`Mailboxes`). Absent: `shared`, as every scenario's were before (`mailboxesOf`). */
   readonly mailboxes?: Mailboxes;
+  /**
+   * Whose inbox the workspace inbox is, as addresses out of the scenario's rows: where mailboxes are `private`, mail
+   * to these is shown although the rows hold them, because the inbox is theirs, and everyone else the rows hold keeps
+   * a mailbox of their own. Absent: nobody's, so a private workspace's inbox shows no mail to anyone its rows hold.
+   */
+  readonly inboxOwners?: (rows: ScenarioRows) => readonly string[];
   generate(seed: number): ScenarioRows;
 }
 
 /** A scenario's mailboxes: what it declares, or `shared` when it says nothing — the one place that default lives. */
 export const mailboxesOf = (scenario: Pick<Scenario, "mailboxes">): Mailboxes => scenario.mailboxes ?? "shared";
+
+/** The addresses a scenario's inbox belongs to, out of `rows`, as a site keys an account: trimmed and lower-cased. None when it declares none. */
+export const inboxOwnersOf = (scenario: Pick<Scenario, "inboxOwners">, rows: ScenarioRows): string[] => (scenario.inboxOwners?.(rows) ?? []).map((address) => address.trim().toLowerCase());
 
 /** The apps a scenario's tasks are about, in its order: its `sites`, else the `apps` it names, else none. */
 export const sitesOf = (scenario: Pick<Scenario, "sites" | "apps">): readonly string[] => scenario.sites ?? scenario.apps ?? [];
