@@ -7,6 +7,7 @@
  * A template never writes a level, a context, a guard or an expected call:
  * the builder (./build.mjs) derives each from what the template declares.
  */
+import { personaMethodId } from "../../../packages/site-kit/dist/accounts/seed-personas.js";
 import { seen, unchanged } from "../cuj/kit.mjs";
 
 export { absent, row, seen, unchanged } from "../cuj/kit.mjs";
@@ -23,6 +24,13 @@ export { toolsFromCatalog, toolsFromRegistry } from "./tools.mjs";
 export const money = (dollars) => ({ value: Math.round(dollars * 100) / 100, tolerance: 0.01 });
 /** "$1,450" or "$12.50", as a person writes it. */
 export const dollars = (amount) => `$${amount.toLocaleString("en-US", Number.isInteger(amount) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/**
+ * The saved payment method a site keeps for a persona's card ("pm_p014c1"): the same on every site they have an
+ * account on, so a reference solution can name the card it pays with. The first card, the one a site lists first,
+ * unless another is given.
+ */
+export const savedMethod = (persona, card = persona.cards[0]) => personaMethodId(persona.id, card.id);
 
 /** A step checked by what the sites hold: every check must pass. */
 export const stateOracle = (...checks) => ({ kind: "state", checks });

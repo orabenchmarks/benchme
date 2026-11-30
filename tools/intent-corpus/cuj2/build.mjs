@@ -247,7 +247,7 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
         keys.has(template.key) && "its key is used twice",
         !area && `${template.area} is no focus area`,
         (sites.length === 0 || sites.some((s) => !siteOf(s) || !toolsBySite.has(s))) && `its sites (${sites.join(", ") || "none"}) are sites of cuj-v2 whose module is listed`,
-        needsProblem(needs) && `it ${needsProblem(needs)}`,
+        needsProblem(needs, { sites, rows }) && `it ${needsProblem(needs, { sites, rows })}`,
         typeof template.build !== "function" && "it has no build",
         !template.about && "it does not say what it asks and how its keys are derived (`about`)",
       ].find(Boolean);
@@ -260,7 +260,7 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
       const rng = streamFor(seed, `cuj2:${module.id}:${template.key}`);
       const made = [];
       let broken = false;
-      for (const persona of shuffle(rng, pool.candidates(needs, sites, ctx))) {
+      for (const persona of shuffle(rng, pool.candidates(needs, sites, { ctx, rows }))) {
         if (made.length >= want) break;
         const raw = template.build({ persona, ctx, rng, world, sites, rows, n: made.length + 1 });
         if (!raw) continue;
@@ -291,7 +291,7 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
         }
         notes.push(`- **${id}** (${persona.id}) — ${level.level}${pointsOf(props).length ? `: ${pointsOf(props).map((x) => x.text).join(", ")}` : ""}. ${built.note ?? built.summary}`);
       }
-      if (!broken && made.length < want) say(`made ${made.length} of the ${want} it is to make: ${pool.shortage(needs, sites, ctx)}, and its build took none of the others`);
+      if (!broken && made.length < want) say(`made ${made.length} of the ${want} it is to make: ${pool.shortage(needs, sites, { ctx, rows })}, and its build took none of the others`);
       out.sections.push({ module: module.id, key: template.key, area: template.area, sites, about: template.about, notes: notes.splice(0) });
     }
   }

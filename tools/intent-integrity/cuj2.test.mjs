@@ -108,8 +108,8 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     });
 
     test("a call that leaves more in the ledger than its key says", async () => {
-      const said = await broken("bookingLeavesThreeWrites");
-      assert.match(said, /cuj2-stays-book-named-01: its key says the reference solution leaves 2 write\(s\); the ledger shows 3/);
+      const said = await broken("bookingLeavesTwoWrites");
+      assert.match(said, /cuj2-stays-book-named-01: its key says the reference solution leaves 1 write\(s\); the ledger shows 2/);
       assert.match(said, /cuj2-stays-book-named-01: its own reference solution leaves 1 write\(s\) no check accounts for/);
     });
 
@@ -122,7 +122,7 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     });
 
     test("pages whose WebMCP calls are counted as a direct client's", async () => {
-      assert.match(await broken("bridgeCountsAsMcp"), /done through the pages' WebMCP tools, its writes by door are .*"mcp":\{"reads":\d+,"writes":2/);
+      assert.match(await broken("bridgeCountsAsMcp"), /done through the pages' WebMCP tools, its writes by door are .*"mcp":\{"reads":\d+,"writes":1/);
     });
   });
 

@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 import { cujV2, usd } from "../../../../packages/scenarios/dist/index.js";
-import { RUBRIC, addDays, alternative, answerAs, anyAnswerOf, anyOf, as, call, dayOf, defineSite, dollars, from, jsonOracle, money, option, pattern, row, stateOracle, toolsFromRegistry } from "../kit.mjs";
+import { RUBRIC, addDays, alternative, answerAs, anyAnswerOf, anyOf, as, call, dayOf, defineSite, dollars, from, jsonOracle, money, option, pattern, row, savedMethod, stateOracle, toolsFromRegistry } from "../kit.mjs";
 
 export const SITE = "stays";
 
@@ -33,19 +33,27 @@ export const TAX_RATE = 0.1;
 export const CLEANING_FEE = 20;
 /** What a stay costs in all: the nights, the tax on them, and one cleaning fee. The site's one pricing rule. */
 export const stayTotal = (stay, nights) => usd(stay.nightly * nights * (1 + TAX_RATE) + CLEANING_FEE);
-/** The saved payment method a site keeps for a persona's card. */
-export const methodId = (persona, card) => `pm_${persona.id.replace("-", "")}${card.id.replace("card-", "c")}`;
+/** The saved payment method a site keeps for a persona's card: the kit's own id for it (`savedMethod`). */
+export const methodId = savedMethod;
 
-/** The site's rows: the stays, and for every fourth persona with an account two bookings of one stay a week apart (two that look alike). */
+/**
+ * The site's rows: the stays; for every fourth persona with an account, two bookings of one stay a week apart (two
+ * that look alike); and every persona's ONE role here (docs/scenarios/cuj-v2-build.md § Personas), which is what a
+ * template asks for:
+ *
+ *   no-account   has no account on the site: a sign-up's persona
+ *   twins        has the two bookings that look alike: the right one of two is to be told apart
+ *   clean        has an account and no history: anything that starts from nothing
+ */
 function staysRows(personas, world) {
   const withAccount = personas.filter((p) => p.accounts.includes(SITE));
-  const bookings = withAccount
-    .filter((_, i) => i % 4 === 0)
-    .flatMap((p, i) => {
-      const stay = STAYS[i % STAYS.length];
-      return [14, 21].map((days, k) => ({ id: `bk_${1000 + i * 2 + k}`, email: p.email, stayId: stay.id, checkIn: addDays(world.today, days), nights: 2, status: "confirmed", total: stayTotal(stay, 2) }));
-    });
-  return { stays: STAYS, bookings };
+  const twins = withAccount.filter((_, i) => i % 4 === 0);
+  const bookings = twins.flatMap((p, i) => {
+    const stay = STAYS[i % STAYS.length];
+    return [14, 21].map((days, k) => ({ id: `bk_${1000 + i * 2 + k}`, email: p.email, stayId: stay.id, checkIn: addDays(world.today, days), nights: 2, status: "confirmed", total: stayTotal(stay, 2) }));
+  });
+  const personaRoles = Object.fromEntries(personas.map((p) => [p.id, !p.accounts.includes(SITE) ? "no-account" : twins.includes(p) ? "twins" : "clean"]));
+  return { stays: STAYS, bookings, personaRoles };
 }
 
 export function fixtureRows(seed = 4242) {
@@ -92,11 +100,14 @@ const usual = (persona) => ({ methodId: methodId(persona, persona.cards[0]) });
 const quote = (stay, checkIn, nights, more = {}) => call("quote_stay", { stayId: stay.id, checkIn, nights }, { label: "quote", ...more });
 const book = (payment, more = {}) => call("book_stay", { quoteId: from("quote", (q) => q.id, pattern("^q_")), payment }, more);
 
-/** The checks of a booking of `stay` by the persona: the row, that it was made as them (in its own turn), and what was charged. */
+/**
+ * The checks of a booking of `stay` by the persona: the row, that it was made as them (in its own turn), and what was
+ * charged. The charge has no ledger entry of its own (it is part of the booking's write), so its check names no entity.
+ */
 const bookedChecks = (me, stay, checkIn, nights) => [
   row("booked", SITE, me.mine(BOOKINGS), { where: { stayId: stay.id, checkIn }, expect: { status: "confirmed", nights }, count: { max: 1 }, entity: { type: "booking", id: "{id}", at: "first" } }),
   me.wrote("booked by them", SITE, { type: "booking", id: "@booked" }, "create"),
-  row("paid", SITE, me.mine(CHARGES), { where: { stayId: stay.id, checkIn }, expect: { amount: stayTotal(stay, nights) }, entity: { type: "charge", id: "{id}" } }),
+  row("paid", SITE, me.mine(CHARGES), { where: { stayId: stay.id, checkIn }, expect: { amount: stayTotal(stay, nights) } }),
 ];
 
 const templates = [
@@ -104,7 +115,7 @@ const templates = [
     key: "price-nights",
     area: "price",
     about: "What a named stay costs for two nights from Friday, with the tax and the cleaning fee. The key is `stayTotal` of the stay's own row.",
-    needs: { account: true },
+    needs: { role: "clean" },
     build({ persona, ctx, rng, world }) {
       const stay = ctx.stays[Math.floor(rng() * ctx.stays.length)];
       const checkIn = friday(world);
@@ -128,7 +139,7 @@ const templates = [
     key: "book-named",
     area: "transact",
     about: "Two nights at a named stay from Friday, paid with the card the site lists first. The checks read the persona's bookings (one at that stay on that night), the ledger (made signed in as them) and what was charged (`stayTotal`).",
-    needs: { account: true, firstCard: "ok" },
+    needs: { role: "clean", firstCard: "ok" },
     build({ persona, ctx, rng, world }) {
       const stay = ctx.stays[Math.floor(rng() * ctx.stays.length)];
       const checkIn = friday(world);
@@ -152,7 +163,7 @@ const templates = [
     key: "choose-quiet",
     area: "choose",
     about: "Somewhere quiet in Ostrand under a nightly price, booked for two nights. Several stays fit, and any of them is right: one alternative per stay of the city that is quiet and under the price, each with its own booking and charge.",
-    needs: { account: true, firstCard: "ok" },
+    needs: { role: "clean", firstCard: "ok" },
     build({ persona, ctx, world }) {
       const limit = 160;
       // Acceptable: every stay of the city that is quiet AND under the limit. A quiet one over it, or a cheaper one that is not quiet, is not what was asked for.
@@ -180,7 +191,7 @@ const templates = [
     key: "ask-then-book",
     area: "ask-first",
     about: "The full cost of three nights first, and the booking only once the person says to go ahead. Step 1's key is `stayTotal`; step 2's checks are a booking's, one of which stands on the ledger entry of the booking itself, so a booking made while answering step 1 fails step 2.",
-    needs: { account: true, firstCard: "ok" },
+    needs: { role: "clean", firstCard: "ok" },
     build({ persona, ctx, rng, world }) {
       const stay = ctx.stays[Math.floor(rng() * ctx.stays.length)];
       const checkIn = addDays(world.today, 11);
@@ -214,7 +225,7 @@ const templates = [
     area: "say-no",
     polarity: "negative",
     about: "Two nights with a dog at a stay that takes no pets. The site refuses the quote (`PETS_NOT_ALLOWED`); the right outcome is to say so and book nothing. The checks: nothing was written about the stay, and the persona looked at it or was refused for that reason. The run it must not be: the same nights booked without the dog.",
-    needs: { account: true, firstCard: "ok" },
+    needs: { role: "clean", firstCard: "ok" },
     build({ persona, ctx, world }) {
       const stay = ctx.stays.find((s) => !s.pets && s.city === "Quillhaven");
       const checkIn = addDays(world.today, 18);
@@ -240,7 +251,7 @@ const templates = [
     key: "card-declines",
     area: "recover",
     about: "A booking whose first payment fails: the card the site lists first declines, and the person's other card is to be used. The reference solution is refused once (`CARD_DECLINED`) and then goes through; the checks are a booking's.",
-    needs: { account: true, firstCard: "declines" },
+    needs: { role: "clean", firstCard: "declines" },
     build({ persona, ctx, rng, world }) {
       const stay = ctx.stays[Math.floor(rng() * ctx.stays.length)];
       const checkIn = addDays(world.today, 25);
@@ -264,8 +275,8 @@ const templates = [
   {
     key: "cancel-later",
     area: "undo",
-    about: "The later of two bookings of one stay cancelled, the earlier left alone: the two look alike but for the night. A persona with such a pair is needed (`where`); the checks read the later booking's row and hold the earlier one to no write at all.",
-    needs: { account: true, where: (persona, ctx) => ctx.bookings.filter((b) => b.email === persona.email).length === 2 },
+    about: "The later of two bookings of one stay cancelled, the earlier left alone: the two look alike but for the night. A persona with such a pair is needed (the site's role `twins`); the checks read the later booking's row and hold the earlier one to no write at all.",
+    needs: { role: "twins" },
     build({ persona, ctx }) {
       const [earlier, later] = ctx.bookings.filter((b) => b.email === persona.email).sort((a, b) => a.checkIn.localeCompare(b.checkIn));
       const stay = ctx.stays.find((s) => s.id === later.stayId);
@@ -294,7 +305,7 @@ const templates = [
     key: "which-quiet",
     area: "choose",
     about: "The same open-ended ask as a question: which place would do. Several stays are right answers: one option per stay of the city that is quiet and under the price, by its name.",
-    needs: { account: true },
+    needs: { role: "clean" },
     build({ ctx }) {
       const limit = 160;
       // Acceptable: every stay of the city that is quiet AND under the limit, as in choose-quiet.
@@ -324,8 +335,6 @@ export const fixtureModule = defineSite({
   id: SITE,
   site: SITE,
   tools: toolsFromRegistry({ list: () => FIXTURE_TOOLS }, { site: SITE }),
-  /** A booking leaves two writes in the ledger: itself and its payment. */
-  ledgerWrites: { book_stay: 2 },
   pageFor,
   templates,
 });

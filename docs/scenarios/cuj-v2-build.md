@@ -527,8 +527,8 @@ A journey record is the design's (section 6):
 - A site's journeys are written as templates in
   `tools/intent-corpus/cuj2/sites/<site>.mjs`, against the site's rules and
   rows, never against a running site, and listed in `sites/index.mjs`. A
-  template declares its focus area, what it needs of its persona, each step's
-  prompt, criteria, checks and **reference solution** (the ordered tool calls
+  template declares its focus area, the role and whatever else it needs of its
+  persona, each step's prompt, criteria, checks and **reference solution** (the ordered tool calls
   that do the step), and the properties no call shows (requirements, a policy
   that decides, a tempting near miss).
 - The builder derives the rest: the persona; the `context`; the level; each
@@ -558,8 +558,9 @@ A journey record is the design's (section 6):
   the inbox.
 - `key.reference` is `{ calls, writes }`: the reference solution's calls on
   the journey's sites (sign-in apart), and the writes they leave in the ledger
-  (one per write call unless the module's `ledgerWrites` says otherwise). The
-  integrity proof holds `writes` to the live `signals.writes`.
+  (one per write call, a charge being part of its write, unless the module's
+  `ledgerWrites` says otherwise). The integrity proof holds `writes` to the
+  live `signals.writes`.
 - An open-ended step's oracle is `oneOf`. The acceptable set is computed from
   the rows by the template, the template says in a comment why exactly those
   are acceptable, and it gives one reference solution per alternative.
@@ -719,9 +720,10 @@ When a ledger cannot be read the answer has `"signals": { "unavailable": "…", 
 
 What this asks of a site's ledger: `create` is the action of a commit only (a
 booking, an order, a reservation, a request); filling a cart is a `change` of
-the cart; a payment is `pay`, a refund `refund`; adding a card or an address
-is an account action. A write made on the way to a commit (a payment, a cart
-line) needs a check of the journey to stand on it, or the template's `allow`.
+the cart; a charge or a refund is part of the write it pays for and has no
+entry of its own (Payments); saving a card is `add` of a `payment_method`. A
+write made on the way to a commit (a cart line) needs a check of the journey
+to stand on it, or the template's `allow`.
 
 ## Proof a piece is done
 

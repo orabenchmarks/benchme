@@ -34,7 +34,7 @@ const LEDGER = /^\/internal\/workspaces\/[^/]+\/ledger/;
 const CARD_REFUSALS = { declines: "CARD_DECLINED", insufficient: "INSUFFICIENT_FUNDS", expired: "CARD_EXPIRED" };
 
 /** The ways the site can be broken, each one rule: what a test turns on to watch the proof notice. */
-export const FAULTS = ["petsAllowed", "petsRefusedForAnotherReason", "taxFree", "bookingLeavesThreeWrites", "methodsNotLedgered", "everyPageHasEveryTool", "bridgeCountsAsMcp", "cancelsBoth"];
+export const FAULTS = ["petsAllowed", "petsRefusedForAnotherReason", "taxFree", "bookingLeavesTwoWrites", "methodsNotLedgered", "everyPageHasEveryTool", "bridgeCountsAsMcp", "cancelsBoth"];
 
 class Refusal extends Error {
   constructor(code, message) {
@@ -113,9 +113,9 @@ class FakeSite {
         const charge = { id: `ch_${this.next++}`, email, bookingId: booking.id, stayId: quote.stayId, checkIn: quote.checkIn, amount: quote.total };
         this.bookings.push(booking);
         this.charges.push(charge);
+        // The charge is part of the booking's write and has no entry of its own (docs/scenarios/cuj-v2-build.md § Payments).
         note({ ...create, entity: { type: "booking", id: booking.id } });
-        note({ kind: "write", entity: { type: "charge", id: charge.id }, subject: { type: "booking", id: booking.id }, action: "pay" });
-        if (this.faults.bookingLeavesThreeWrites) note({ kind: "write", entity: { type: "receipt", id: `rc_${this.next++}` }, subject: { type: "booking", id: booking.id }, action: "create" });
+        if (this.faults.bookingLeavesTwoWrites) note({ kind: "write", entity: { type: "receipt", id: `rc_${this.next++}` }, subject: { type: "booking", id: booking.id }, action: "create" });
         return { bookingId: booking.id, total: booking.total, chargeId: charge.id };
       },
       list_bookings: () => ({ items: this.bookings.filter((b) => b.email === actor), nextCursor: null }),

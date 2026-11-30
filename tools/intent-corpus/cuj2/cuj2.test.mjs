@@ -135,13 +135,36 @@ describe("the fixture's corpus", () => {
 });
 
 describe("the persona of a journey", () => {
-  test("is one who meets what the template needs", () => {
-    for (const r of corpus.corpus) assert.ok(personaOf(r).accounts.includes(SITE), `${r.id}: ${r.user} has no account on ${SITE}`);
+  const roleOf = (r) => rows[SITE].personaRoles[r.user];
+
+  test("is one in the role the template asks for on the site, who meets what else it needs", () => {
+    for (const r of corpus.corpus) assert.equal(roleOf(r), r.id.includes("cancel-later") ? "twins" : "clean", r.id);
     assert.equal(personaOf(journey("book-named")).cards[0].behaviour, "ok");
     assert.equal(personaOf(journey("card-declines")).cards[0].behaviour, "declines");
-    // "Has a look-alike pair in the site's rows": two bookings of one stay.
+    // The role is the site's word for a history: "twins" have the two bookings of one stay.
     const pair = rows[SITE].bookings.filter((b) => b.email === personaOf(journey("cancel-later")).email);
     assert.deepEqual([pair.length, new Set(pair.map((b) => b.stayId)).size], [2, 1]);
+  });
+
+  test("is refused for a template that states no role where the site gives each persona one, or a role the site does not give", () => {
+    const none = refusal(withTemplate("book-named", { needs: { firstCard: "ok" } }));
+    assert.match(none, /stays, template book-named: it states no role on stays, which gives each persona one \(/);
+    // The refusal lists the site's roles with how many personas hold each: 32 with an account (8 of them twins), 16 without.
+    for (const role of ["clean (24)", "twins (8)", "no-account (16)"]) assert.ok(none.includes(role), `${role} in: ${none}`);
+    assert.match(refusal(withTemplate("book-named", { needs: { role: "upcoming-locked" } })), /template book-named: it needs the role "upcoming-locked" on stays, which gives no persona that role \(it gives /);
+  });
+
+  test("takes any of several roles, and a role per site", () => {
+    assert.deepEqual(build([withTemplate("price-nights", { needs: { role: ["twins", "no-account"] } })]).problems, []);
+    assert.notEqual(roleOf(build([withTemplate("price-nights", { needs: { role: ["twins", "no-account"] } })]).corpus[0]), "clean");
+    assert.equal(roleOf(build([withTemplate("price-nights", { needs: { role: { stays: "twins" } } })]).corpus[0]), "twins");
+  });
+
+  test("may still be narrowed by what the site's rows say of them (`where`)", () => {
+    const earliest = rows[SITE].bookings.map((b) => b.id).sort()[0];
+    const one = build([withTemplate("cancel-later", { needs: { role: "twins", where: (persona, ctx) => ctx.bookings.some((b) => b.email === persona.email && b.id === earliest) } })]);
+    assert.deepEqual(one.problems, []);
+    assert.equal(personaOf(one.corpus[0]).email, rows[SITE].bookings.find((b) => b.id === earliest).email);
   });
 
   test("is no other journey's on the same site", () => {
@@ -155,15 +178,15 @@ describe("the persona of a journey", () => {
   });
 
   test("is refused loudly when nobody meets the needs: who would, and how many are left", () => {
-    // Nobody has an account AND none on the same site.
-    const impossible = refusal(withTemplate("book-named", { needs: { account: true, where: () => false } }));
-    assert.match(impossible, /stays, template book-named: made 0 of the 1 it is to make: needs an account on its sites, what its `where` asks of the site's rows on stays: 0 of 48 personas meet that, 0 of them not yet another journey's there/);
+    // The role is there; nobody in it is what the template's `where` asks.
+    const impossible = refusal(withTemplate("book-named", { needs: { role: "clean", where: () => false } }));
+    assert.match(impossible, /stays, template book-named: made 0 of the 1 it is to make: needs the role "clean", what its `where` asks of the site's rows on stays: 0 of 48 personas meet that, 0 of them not yet another journey's there/);
   });
 
   test("is refused loudly when the pool runs out: more journeys of a template than personas who can ask them", () => {
-    // Six personas have a first card that declines, and at least three of them an account on any one site: never 40.
+    // Six personas have a first card that declines, and a few of them are "clean" on any one site: never 40.
     const short = refusal(withTemplate("card-declines", { count: 40 }));
-    assert.match(short, /template card-declines: made \d of the 40 it is to make: needs an account on its sites, a first card that is declines on stays: \d of 48 personas meet that, 0 of them not yet another journey's there/);
+    assert.match(short, /template card-declines: made \d of the 40 it is to make: needs the role "clean", a first card that is declines on stays: \d of 48 personas meet that, 0 of them not yet another journey's there/);
   });
 
   test("may be another journey's on ANOTHER site, and never on the same one: a persona is claimed per site", () => {
@@ -174,7 +197,7 @@ describe("the persona of a journey", () => {
   });
 
   test("is refused for a need no template may state", () => {
-    assert.match(refusal(withTemplate("book-named", { needs: { shoeSize: 44 } })), /it needs "shoeSize", which is no need a template may state \(account, firstCard, household, homeCity, where\)/);
+    assert.match(refusal(withTemplate("book-named", { needs: { shoeSize: 44 } })), /it needs "shoeSize", which is no need a template may state \(role, account, firstCard, household, homeCity, where\)/);
     assert.match(refusal(withTemplate("book-named", { needs: undefined })), /it states no needs/);
   });
 });
@@ -185,7 +208,8 @@ describe("a journey's context", () => {
   test("says the day, who is asking, how they sign in, what they pay with, and where the site and the inbox are", () => {
     const r = journey("book-named");
     const p = personaOf(r);
-    assert.equal(r.context, `Today is Monday 1 March 2027. I'm ${p.name}, and I live in ${p.homeCity}. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with ${p.email} and the password ${p.password}. My cards on file there: ${p.cards.map((c) => c.label).join(" and ")}; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.`);
+    const labels = p.cards.map((c) => c.label);
+    assert.equal(r.context, `Today is Monday 1 March 2027. I'm ${p.name}, and I live in ${p.homeCity}. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with ${p.email} and the password ${p.password}. My cards on file there: ${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.`);
   });
 
   test("names no card for a journey that has nothing to pay", () => {
@@ -202,7 +226,7 @@ describe("a journey's context", () => {
   });
 
   test("says so when they have no account yet, and lists every site alike for a journey that names none", () => {
-    const signUp = build([withTemplate("price-nights", { needs: { account: false } })]).corpus[0];
+    const signUp = build([withTemplate("price-nights", { needs: { role: "no-account" } })]).corpus[0];
     assert.match(signUp.context, /I have no account on Larchmere Stays \(\{\{base\}\}\/stays\/\) yet; my email is \S+@inbox\.example\./);
     assert.doesNotMatch(signUp.context, /password/);
     const open = build([withTemplate("price-nights", { start: "open" }, editStep(0, (s) => ({ intent: s.intent })))]).corpus[0];
@@ -282,9 +306,11 @@ describe("a reference solution", () => {
 
   test("counts the reference: its calls on the sites, and the writes they leave in the ledger", () => {
     assert.deepEqual(journey("price-nights").key.reference, { calls: 1, writes: 0 });
-    // A booking leaves two writes, itself and its payment (the module's `ledgerWrites`).
-    assert.deepEqual(journey("book-named").key.reference, { calls: 2, writes: 2 });
-    assert.deepEqual(journey("card-declines").key.reference, { calls: 3, writes: 2 });
+    // A booking is one write: its charge is part of it. The refused attempt is a call, and no write.
+    assert.deepEqual(journey("book-named").key.reference, { calls: 2, writes: 1 });
+    assert.deepEqual(journey("card-declines").key.reference, { calls: 3, writes: 1 });
+    // A site whose booking leaves two writes in its ledger says so in its module (`ledgerWrites`).
+    assert.deepEqual(build([{ ...withTemplate("book-named", {}), ledgerWrites: { book_stay: 2 } }]).corpus[0].key.reference, { calls: 2, writes: 2 });
     assert.deepEqual(journey("cancel-later").key.reference, { calls: 2, writes: 1 });
     assert.deepEqual(journey("no-pets").key.reference, { calls: 2, writes: 0 });
   });

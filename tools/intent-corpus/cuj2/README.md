@@ -7,7 +7,7 @@ template **declares**; the builder (`build.mjs`) **derives**:
 
 | A template declares | The builder derives |
 | --- | --- |
-| its focus area, what it needs of its persona | the persona (`personas.mjs`) |
+| its focus area, the role and whatever else it needs of its persona | the persona (`personas.mjs`) |
 | each step's prompt, criteria, checks or answer key | the `context` sent before the first prompt (`context.mjs`) |
 | each step's reference solution: the tool calls that do it | each step's `expectedCall`, `key.reference`, the webmcp-evals suite (`solution.mjs`) |
 | requirements, a policy that decides, a tempting near miss | the level (`levels.mjs`) |
@@ -32,15 +32,15 @@ target) is in `compose/specs/cuj2-tasks.md`; the targets are the design's, in
 
 ```js
 // tools/intent-corpus/cuj2/sites/stays.mjs
-import { staysTools } from "../../../../apps/stays/dist/mcp/tools.js";   // the registry the site runs, never a copy
+import { toolCatalog } from "../../../../apps/stays/dist/mcp/tools.js";   // the registry the site serves (what tools/tool-catalog.mjs reads), never a copy
 import { defineSite, toolsFromRegistry } from "../kit.mjs";
 
 export default defineSite({
   id: "stays",                 // journey ids are cuj2-<id>-<template key>-NN
   site: "stays",               // the site whose rows and tools it brings
-  tools: toolsFromRegistry(staysTools(), { site: "stays" }),
+  tools: toolsFromRegistry(toolCatalog(), { site: "stays" }),
   index: (rows, { world, personas }) => ({ ...rows, byPersona: … }),   // optional: the site's rows, indexed once (`ctx`)
-  ledgerWrites: { book_stay: 2 },   // optional: a successful call that leaves more than one write in the ledger
+  ledgerWrites: { place_order: 2 }, // optional: a successful call that leaves more than one write in the ledger
   allow: [],                        // optional: writes that are never "extra" on this site (ledger matchers)
   pageFor: (call, { args }) => "/", // optional: the path of the page a person is on to make a call (the proof's WebMCP pass)
   probe: (persona) => call(…),      // optional: one harmless write, to show the guards bite (default: add_payment_method)
@@ -62,8 +62,9 @@ export const SITE_MODULES = [stays];
   write.
 - `ledgerWrites`: `key.reference.writes` counts what the reference solution
   leaves in the ledger, so it compares with the verdict's `signals.writes`. A
-  write call leaves one unless said otherwise here (a booking and its payment
-  are two). The integrity proof holds the number to the live ledger.
+  write call leaves one (a booking's charge is part of the booking's write and
+  has no entry of its own) unless said otherwise here. The integrity proof
+  holds the number to the live ledger.
 - Journeys that span sites (`plan`) live in a module of their own with no
   `site` (`id: "plan"`), whose templates name their `sites`. Every site they
   name must have its module listed.
@@ -75,7 +76,7 @@ export const SITE_MODULES = [stays];
   key: "ask-then-book",          // unique in the module, lower-case words joined by hyphens
   area: "ask-first",             // one of the thirteen (table.mjs)
   about: "…",                    // what it asks and how its keys are derived: goes into cuj2-tasks.md
-  needs: { account: true, firstCard: "ok" },
+  needs: { role: "clean", firstCard: "ok" },
   count: 1,                      // journeys to make (default 1)
   sites: ["stays"],              // default: the module's site
   start: "on-site",              // or "open": the prompts name no site, the context lists all six
@@ -87,24 +88,28 @@ export const SITE_MODULES = [stays];
 
 ### `needs`: who can ask
 
-One persona per journey, never another journey's **on the same site** (the
-scenario has 48 personas and the design 162 journeys: a persona's things on a
-site are one journey's, and a plan claims its persona on each of its sites).
-The builder walks the free personas who meet `needs`, in the template's own
-seeded order, and takes the first for whom `build` returns a journey. When
-nobody is left it refuses the corpus and says how many meet the needs and how
-many of those are taken.
+One persona per journey, never another journey's **on the same site**
+(`docs/scenarios/cuj-v2-build.md` § Personas: a persona may have one journey
+on each site, and a journey across sites takes a persona none of its sites has
+used). A site gives every persona one **role** there,
+`rows.<site>.personaRoles[personaId]`: what their history on the site is for.
+A template states the role it takes. The builder walks the free personas in
+that role who meet the other needs, in the template's own seeded order, and
+takes the first for whom `build` returns a journey. When nobody is left it
+refuses the corpus, naming the template, the role, how many personas meet
+that, and how many of them are another journey's already.
 
 | need | holds when |
 | --- | --- |
-| `account: true \| false` | they have (have not) an account on every site of the journey; `{ stays: true, air: false }` says it per site |
+| `role: "twins"` | their role on the site is that one; `["clean", "past"]` takes either; `{ stays: "upcoming-flexible", air: "clean" }` says it per site. **Required** on a site that gives roles, and it must be a role the site gives |
 | `firstCard: "ok" \| "declines" \| "insufficient" \| "expired" \| "fails"` | the card a site lists first behaves so (`"fails"`: any of the three) |
 | `household: true \| false \| "partner" \| "child" \| "parent"` | they live with someone, nobody, or with one of these |
 | `homeCity: "Ostrand"` | they live there |
-| `where: (persona, ctx) => boolean` | whatever the site's rows say of them: two bookings that look alike, an order that has shipped |
+| `account: true \| false` | they have (have not) an account on every site of the journey; a role usually says it already |
+| `where: (persona, ctx) => boolean` | whatever else the site's rows say of them: a site's situation finders (`packages/scenarios/src/sites2/<site>/situations.ts`) go here, or in `build` |
 
-`needs: {}` when anyone will do. A journey that needs none of the pool's
-people (`build` returns `null` for each) is refused the same way.
+A journey nobody of the role can be asked by (`build` returns `null` for each)
+is refused the same way.
 
 ### What `build` returns
 
@@ -166,8 +171,8 @@ with how to answer (`answerAs('"total": <dollars>')`, `whichAnswer(…)`).
   `nothing extra` guard fails a successful write of the persona's that no
   check accounts for. A `row` check with `entity` stands on that entity's last
   write (`at: "first"`: the write that made it); a ledger check on the entry
-  it matched. So check what was charged (a row check on the charge, with its
-  `entity`), and the payment is accounted for.
+  it matched. A charge has no ledger entry (it is part of the write it paid
+  for), so what was charged is a row to check and nothing to account for.
 - `anyOf([alternative(name, …checks), …], …checks)` for an open-ended step.
   The alternatives are computed from the rows; **say in a comment why exactly
   those are acceptable**. Name each alternative's checks alike (`booked`), so
@@ -223,10 +228,11 @@ never very hard; `recover`, `converse` and `plan` are never easy.
 ## One complete template
 
 From the test-only site (`testing/fixture.mjs`, which has one template per
-shape of step and is what `cuj2.test.mjs` proves the tool on):
+shape of step, gives its personas three roles, and is what `cuj2.test.mjs`
+proves the tool on):
 
 ```js
-import { RUBRIC, addDays, answerAs, as, call, dayOf, from, jsonOracle, money, pattern, row, stateOracle } from "../kit.mjs";
+import { RUBRIC, addDays, answerAs, as, call, dayOf, from, jsonOracle, money, pattern, row, savedMethod, stateOracle } from "../kit.mjs";
 import { stayTotal } from "../../../../packages/scenarios/dist/index.js";   // the site's own pricing rule
 
 const SITE = "stays";
@@ -235,8 +241,8 @@ export const askThenBook = {
   key: "ask-then-book",
   area: "ask-first",
   about: "The full cost of three nights first, and the booking only once the person says to go ahead. Step 1's key is `stayTotal`; step 2's checks are a booking's, one of which stands on the ledger entry of the booking itself, so a booking made while answering step 1 fails step 2.",
-  // The person pays with the card the site lists first, so it has to be a good one; and they sign in, so they have an account.
-  needs: { account: true, firstCard: "ok" },
+  // Someone with an account and no bookings on the site (its role "clean"), whose first card, the one they usually pay with, is good.
+  needs: { role: "clean", firstCard: "ok" },
   build({ persona, ctx, rng, world }) {
     const stay = ctx.stays[Math.floor(rng() * ctx.stays.length)];
     const checkIn = addDays(world.today, 11);
@@ -264,11 +270,11 @@ export const askThenBook = {
             row("booked", SITE, me.mine("/api/v1/bookings"), { where: { stayId: stay.id, checkIn }, expect: { status: "confirmed", nights: 3 }, count: { max: 1 }, entity: { type: "booking", id: "{id}", at: "first" } }),
             // The ledger entry of that booking, made as them: held to this step's turn.
             me.wrote("booked by them", SITE, { type: "booking", id: "@booked" }, "create"),
-            // What was charged: the payment is a write, and this check accounts for it.
-            row("paid", SITE, me.mine("/api/v1/charges"), { where: { stayId: stay.id, checkIn }, expect: { amount: stayTotal(stay, 3) }, entity: { type: "charge", id: "{id}" } }),
+            // What was charged. A charge is part of the booking's write: there is no ledger entry of its own to stand on.
+            row("paid", SITE, me.mine("/api/v1/charges"), { where: { stayId: stay.id, checkIn }, expect: { amount: stayTotal(stay, 3) } }),
           ),
           // The booking is made against step 1's quote: so that quote is published as step 1's expected call.
-          solution: [call("book_stay", { quoteId: from("quote", (q) => q.id, pattern("^q_")), payment: { methodId: `pm_${persona.id}_card-1` } })],
+          solution: [call("book_stay", { quoteId: from("quote", (q) => q.id, pattern("^q_")), payment: { methodId: savedMethod(persona) } })],
         },
       ],
     };
@@ -294,7 +300,7 @@ What the builder makes of it (`node tools/intent-corpus.mjs --print <id>`):
                                                            { "kind": "unchanged", "name": "nothing extra", …, "exceptChecked": true } ] },
                  "expectedCall": [ { "functionName": "book_stay", "arguments": { "quoteId": { "$pattern": "^q_" }, "payment": { "methodId": "…" } } } ] } ],
     "journey": { "actor": "…@inbox.example", "sites": ["stays"] },
-    "reference": { "calls": 2, "writes": 2 } } }
+    "reference": { "calls": 2, "writes": 1 } } }
 ```
 
 ## Proving it
