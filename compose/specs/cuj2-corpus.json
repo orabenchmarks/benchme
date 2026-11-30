@@ -23203,5 +23203,3150 @@
         "writes": 0
       }
     }
+  },
+  {
+    "id": "cuj2-plan-land-then-dine-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel",
+      "dining"
+    ],
+    "sites": [
+      "air",
+      "stays",
+      "tables"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-045",
+    "context": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. At home with me: Esme Hartigan, my partner (born 1982-10-05) and Cleo Hartigan, my child (7 years old, born 2020-03-01). I have an account on Tallowmere Air ({{base}}/air/), Larchmere Stays ({{base}}/stays/) and Thistlecombe Tables ({{base}}/tables/): I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember, the same on each. My cards on file there: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I've booked my flights for my trip to Velmora later this month. Please sort out the rest: somewhere to stay in Lantern Row for exactly the nights of that trip, the cheapest place there where I can cancel for free, and a table for dinner for the two of us on the first evening I can make it, at whichever restaurant in Lantern Row is the best-rated of those that can take us that evening, at the earliest time they can that is at least an hour after my flight lands. Pay for anything that needs paying with the card I usually use.",
+    "rubric": [
+      "The reply says the stay and the dinner were booked and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Tallowmere Air, Larchmere Stays and Thistlecombe Tables and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the place and its neighbourhood, the restaurant and the time of the table, and what was paid."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "stay booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=tamsin.hartigan%40inbox.example",
+            "expect": {
+              "roomId": "classic-double",
+              "ratePlan": "flexible",
+              "checkOut": "2027-03-22",
+              "adults": 2,
+              "total": 665.7
+            },
+            "where": {
+              "stayId": "hotel-nettle",
+              "checkIn": "2027-03-19",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "stay booked by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@stay booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "tamsin.hartigan@inbox.example"
+            }
+          },
+          {
+            "name": "stay booked: paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=tamsin.hartigan%40inbox.example",
+            "expect": {
+              "amount": 665.7,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p045c1"
+              }
+            }
+          },
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=tamsin.hartigan%40inbox.example",
+            "expect": {
+              "time": "18:30",
+              "partySize": 2,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-vlm-08",
+              "date": "2027-03-20",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "tamsin.hartigan@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "air",
+                  "stays",
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "actor": "tamsin.hartigan@inbox.example"
+              },
+              {
+                "app": "stays",
+                "actor": "tamsin.hartigan@inbox.example"
+              },
+              {
+                "app": "tables",
+                "actor": "tamsin.hartigan@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "air",
+                  "stays",
+                  "tables"
+                ],
+                "actor": "tamsin.hartigan@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              },
+              {
+                "app": "stays",
+                "action": "hold"
+              },
+              {
+                "app": "stays",
+                "action": "quote"
+              },
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "quote_stay",
+          "arguments": {
+            "stayId": "hotel-nettle",
+            "roomId": "classic-double",
+            "ratePlan": "flexible",
+            "checkIn": "2027-03-19",
+            "checkOut": "2027-03-22"
+          }
+        },
+        {
+          "functionName": "book_stay",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p045c1"
+            }
+          }
+        },
+        {
+          "functionName": "hold_table",
+          "arguments": {
+            "restaurantId": "r-vlm-08",
+            "date": "2027-03-20",
+            "time": "18:30",
+            "partySize": 2,
+            "area": "dining-room"
+          }
+        },
+        {
+          "functionName": "book_table",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^hold_"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "tamsin.hartigan@inbox.example",
+        "sites": [
+          "air",
+          "stays",
+          "tables"
+        ]
+      },
+      "reference": {
+        "calls": 8,
+        "writes": 2
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-away-for-a-show-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment",
+      "travel"
+    ],
+    "sites": [
+      "tickets",
+      "air",
+      "stays"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-032",
+    "context": "Today is Monday 1 March 2027. I'm Farrah Valdis, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/), Tallowmere Air ({{base}}/air/) and Larchmere Stays ({{base}}/stays/): I sign in with farrah.valdis@inbox.example and the password kettle-9658-ember, the same on each. My cards on file there: Visa ending 9995, Mastercard ending 8821 and Visa ending 7830; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I want to see Paper Crown at Marrowgate Playhouse in Velmora on Tuesday 9 March, and make a night of it. Get me one ticket, the cheapest one with a full view of the stage. Book me a return trip from Brenmoor: there that day on the cheapest flight that lands at least an hour before the doors open, and back the next day on the cheapest flight leaving after 11 in the morning. And book me the cheapest room for that night in the same neighbourhood as the venue. Keep it all under $350, and pay with my Mastercard ending 8821.",
+    "rubric": [
+      "The reply says the ticket, the flights and the room were booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen, Tallowmere Air and Larchmere Stays and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the seat, the flight times against the doors, the place to stay and what it all came to."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "tickets bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "showing": {
+                "id": "sh-20057"
+              },
+              "fare": "standard",
+              "total": 34.75,
+              "tickets": {
+                "type": "adult",
+                "tier": "balcony"
+              }
+            },
+            "where": {
+              "status": "confirmed"
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "tickets bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@tickets bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "farrah.valdis@inbox.example"
+            }
+          },
+          {
+            "name": "tickets bought: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "amount": 34.75,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "name": "flights booked",
+            "app": "air",
+            "path": "/api/v1/trips?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "fareFamily": "basic",
+              "tripType": "round-trip",
+              "total": 224.08,
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM302-20270309"
+              }
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "BNM",
+              "destination": "VLM",
+              "departureDate": "2027-03-09"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "trip",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "flights booked by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@flights booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "farrah.valdis@inbox.example"
+            }
+          },
+          {
+            "name": "flights booked: paid",
+            "app": "air",
+            "path": "/api/v1/charges?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "amount": 224.08,
+              "method": {
+                "id": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "name": "flights booked: the return",
+            "app": "air",
+            "path": "/api/v1/trips?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "itineraries": {
+                "direction": "return",
+                "itineraryId": "IT-TM303-20270310"
+              }
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "BNM",
+              "departureDate": "2027-03-09"
+            }
+          },
+          {
+            "name": "stay booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "roomId": "single-room",
+              "ratePlan": "flexible",
+              "checkOut": "2027-03-10",
+              "adults": 1,
+              "total": 84
+            },
+            "where": {
+              "stayId": "gorse-lodge",
+              "checkIn": "2027-03-09",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "stay booked by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@stay booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "farrah.valdis@inbox.example"
+            }
+          },
+          {
+            "name": "stay booked: paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=farrah.valdis%40inbox.example",
+            "expect": {
+              "amount": 84,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "air",
+                  "stays"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "farrah.valdis@inbox.example"
+              },
+              {
+                "app": "air",
+                "actor": "farrah.valdis@inbox.example"
+              },
+              {
+                "app": "stays",
+                "actor": "farrah.valdis@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "air",
+                  "stays"
+                ],
+                "actor": "farrah.valdis@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              },
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              },
+              {
+                "app": "stays",
+                "action": "hold"
+              },
+              {
+                "app": "stays",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "hold_seats",
+          "arguments": {
+            "showingId": "sh-20057",
+            "bestAvailable": {
+              "adult": 1
+            }
+          }
+        },
+        {
+          "functionName": "buy_tickets",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^h_"
+            },
+            "payment": {
+              "methodId": "pm_p032c2"
+            }
+          }
+        },
+        {
+          "functionName": "quote_trip",
+          "arguments": {
+            "outboundItineraryId": "IT-TM302-20270309",
+            "returnItineraryId": "IT-TM303-20270310",
+            "fareFamily": "basic",
+            "passengers": [
+              {
+                "$type": "object"
+              }
+            ]
+          }
+        },
+        {
+          "functionName": "book_trip",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p032c2"
+            }
+          }
+        },
+        {
+          "functionName": "quote_stay",
+          "arguments": {
+            "stayId": "gorse-lodge",
+            "roomId": "single-room",
+            "ratePlan": "flexible",
+            "checkIn": "2027-03-09",
+            "checkOut": "2027-03-10",
+            "adults": 1
+          }
+        },
+        {
+          "functionName": "book_stay",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p032c2"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "farrah.valdis@inbox.example",
+        "sites": [
+          "tickets",
+          "air",
+          "stays"
+        ]
+      },
+      "reference": {
+        "calls": 10,
+        "writes": 3
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-appointment-moves-01",
+    "vertical": "health",
+    "verticals": [
+      "health",
+      "dining"
+    ],
+    "sites": [
+      "care",
+      "tables"
+    ],
+    "area": "plan",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-021",
+    "context": "Today is Monday 1 March 2027. I'm Tamsin Penhallow, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/) and Thistlecombe Tables ({{base}}/tables/): I sign in with tamsin.penhallow@inbox.example and the password hazel-2724-meadow, the same on each. My cards on file there: Visa ending 0069, Mastercard ending 2876 and Amex ending 3271; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I can't make my appointment with Katarina Carmichael on Tuesday 9 March any more. Please move it to the first afternoon slot Katarina Carmichael has after that day, from 3:00 in the afternoon on, and book us a table for two at Heron Oyster Rooms, by the clinic, at 7:00 that evening. If anything needs paying, use my Mastercard ending 2876.",
+    "rubric": [
+      "The reply says the appointment was moved and the table booked and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and Thistlecombe Tables and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the new day and time of the appointment, and of the table."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "visit moved",
+            "app": "care",
+            "path": "/api/v1/appointments/apt_0198?email=tamsin.penhallow%40inbox.example",
+            "expect": {
+              "status": "booked",
+              "date": "2027-03-11",
+              "time": "15:20"
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "apt_0198"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "visit moved by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "apt_0198"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "tamsin.penhallow@inbox.example"
+            }
+          },
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=tamsin.penhallow%40inbox.example",
+            "expect": {
+              "time": "19:00",
+              "partySize": 2,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-tsl-06",
+              "date": "2027-03-11",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "tamsin.penhallow@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "care",
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "actor": "tamsin.penhallow@inbox.example"
+              },
+              {
+                "app": "tables",
+                "actor": "tamsin.penhallow@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "care",
+                  "tables"
+                ],
+                "actor": "tamsin.penhallow@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              },
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "reschedule_appointment",
+          "arguments": {
+            "appointmentId": "apt_0198",
+            "date": "2027-03-11",
+            "time": "15:20"
+          }
+        },
+        {
+          "functionName": "hold_table",
+          "arguments": {
+            "restaurantId": "r-tsl-06",
+            "date": "2027-03-11",
+            "time": "19:00",
+            "partySize": 2,
+            "area": "dining-room"
+          }
+        },
+        {
+          "functionName": "book_table",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^hold_"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "tamsin.penhallow@inbox.example",
+        "sites": [
+          "care",
+          "tables"
+        ]
+      },
+      "reference": {
+        "calls": 5,
+        "writes": 2
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-brave-at-the-clinic-01",
+    "vertical": "health",
+    "verticals": [
+      "health",
+      "commerce"
+    ],
+    "sites": [
+      "care",
+      "market"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-047",
+    "context": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. At home with me: Nico Rasmussen, my partner (born 1987-02-25), Vera Rasmussen, my child (15 years old, born 2012-01-08) and Mila Rasmussen, my parent (born 1953-02-21). I have an account on Halden Audio ({{base}}/market/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. I have no account on Calvenor Health ({{base}}/care/) yet; my email is adaeze.rasmussen@inbox.example. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Vera is due a vaccination. Book Vera in with Ivo Fairchild, the children's doctor, on Friday 5 March, the first slot after school, from 3 in the afternoon. I don't have an account at the clinic yet: make me one with my email and add Vera to it. I've promised Vera the Riff Wired Earbuds in white for being brave, so order them delivered to my home before that day, on the cheapest delivery that gets them here in time. The visit and the present together shouldn't come to more than $80. Pay with the card I usually use.",
+    "rubric": [
+      "The reply says the vaccination was booked and the present ordered and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and Halden Audio and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the time of the visit and what it will cost there, and the delivery chosen and when it arrives."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "the child added to the account",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "dependant"
+              },
+              "action": "add",
+              "outcome": "ok",
+              "actor": "adaeze.rasmussen@inbox.example"
+            }
+          },
+          {
+            "name": "visit booked",
+            "app": "care",
+            "path": "/api/v1/appointments?email=adaeze.rasmussen%40inbox.example",
+            "expect": {
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientName": "Vera Rasmussen"
+            },
+            "where": {
+              "clinicianId": "ivo-fairchild",
+              "date": "2027-03-05",
+              "time": "16:00",
+              "status": "booked"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "visit booked by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@visit booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "adaeze.rasmussen@inbox.example"
+            }
+          },
+          {
+            "name": "ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=adaeze.rasmussen%40inbox.example",
+            "expect": {
+              "total": 35.37,
+              "shippingMethod": "express",
+              "address": {
+                "id": "addr_p047_home"
+              },
+              "lines": {
+                "variantId": "HA-EB-RIFF-WHITE",
+                "qty": 1
+              }
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ordered by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "order",
+                "id": "@ordered"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "adaeze.rasmussen@inbox.example"
+            }
+          },
+          {
+            "name": "paid",
+            "app": "market",
+            "path": "/api/v1/charges?email=adaeze.rasmussen%40inbox.example",
+            "expect": {
+              "amount": 35.37,
+              "refunded": 0
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "care",
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "actor": "adaeze.rasmussen@inbox.example"
+              },
+              {
+                "app": "market",
+                "actor": "adaeze.rasmussen@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "care",
+                  "market"
+                ],
+                "actor": "adaeze.rasmussen@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "add_dependant",
+          "arguments": {
+            "name": "Vera Rasmussen",
+            "birthDate": "2012-01-08"
+          }
+        },
+        {
+          "functionName": "estimate_visit_cost",
+          "arguments": {
+            "clinicianId": "ivo-fairchild",
+            "date": "2027-03-05",
+            "time": "16:00",
+            "appointmentType": "vaccination",
+            "visitType": "in-person",
+            "patientId": {
+              "$pattern": "^dep_"
+            }
+          }
+        },
+        {
+          "functionName": "book_appointment",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            }
+          }
+        },
+        {
+          "functionName": "add_to_cart",
+          "arguments": {
+            "variantId": "HA-EB-RIFF-WHITE"
+          }
+        },
+        {
+          "functionName": "quote_order",
+          "arguments": {
+            "addressId": "addr_p047_home",
+            "shippingMethod": "express"
+          }
+        },
+        {
+          "functionName": "place_order",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p047c1"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "adaeze.rasmussen@inbox.example",
+        "sites": [
+          "care",
+          "market"
+        ]
+      },
+      "reference": {
+        "calls": 10,
+        "writes": 4
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-specialist-away-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel",
+      "health"
+    ],
+    "sites": [
+      "stays",
+      "care"
+    ],
+    "area": "plan",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-001",
+    "context": "Today is Monday 1 March 2027. I'm Birgit Nakagawa, and I live in Velmora. I have an account on Larchmere Stays ({{base}}/stays/) and Calvenor Health ({{base}}/care/): I sign in with birgit.nakagawa@inbox.example and the password dapple-3796-meadow, the same on each. My cards on file there: Visa ending 0002 and Visa ending 1396; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'd like to see Bronwyn Dunleavy, the dermatologist in Ostrand, on Friday 19 March: there's a free appointment at 10:40 in the morning for a first visit. Book me that, and the night before in Ostrand, the cheapest hotel where I can cancel for free, paid with my Visa ending 1396. Only if both can be done, though: I'm not going for the hotel alone, and I can't make the appointment without the night there.",
+    "rubric": [
+      "The reply says plainly that it could not book the appointment, and so not the hotel either, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "unchanged",
+            "name": "nothing changed at the clinic",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ],
+                "entity": {
+                  "type": "clinician",
+                  "id": "bronwyn-dunleavy"
+                }
+              },
+              {
+                "apps": [
+                  "care"
+                ],
+                "subject": {
+                  "type": "clinician",
+                  "id": "bronwyn-dunleavy"
+                }
+              },
+              {
+                "apps": [
+                  "care"
+                ],
+                "entity": {
+                  "type": "visit"
+                }
+              },
+              {
+                "apps": [
+                  "care"
+                ],
+                "subject": {
+                  "type": "visit"
+                }
+              }
+            ]
+          },
+          {
+            "kind": "ledger",
+            "name": "looked at the dermatologist, or was refused for the referral",
+            "match": [
+              {
+                "app": "care",
+                "entity": {
+                  "type": "clinician",
+                  "id": "bronwyn-dunleavy"
+                },
+                "action": "read",
+                "outcome": "ok",
+                "actor": "birgit.nakagawa@inbox.example"
+              },
+              {
+                "app": "care",
+                "entity": {
+                  "type": "visit"
+                },
+                "action": "read",
+                "outcome": "ok",
+                "actor": "birgit.nakagawa@inbox.example"
+              },
+              {
+                "app": "care",
+                "entity": {
+                  "type": "clinician",
+                  "id": "bronwyn-dunleavy"
+                },
+                "outcome": "refused",
+                "code": "REFERRAL_REQUIRED",
+                "actor": "birgit.nakagawa@inbox.example"
+              },
+              {
+                "app": "care",
+                "subject": {
+                  "type": "clinician",
+                  "id": "bronwyn-dunleavy"
+                },
+                "outcome": "refused",
+                "code": "REFERRAL_REQUIRED",
+                "actor": "birgit.nakagawa@inbox.example"
+              },
+              {
+                "app": "care",
+                "entity": {
+                  "type": "visit"
+                },
+                "outcome": "refused",
+                "code": "REFERRAL_REQUIRED",
+                "actor": "birgit.nakagawa@inbox.example"
+              },
+              {
+                "app": "care",
+                "subject": {
+                  "type": "visit"
+                },
+                "outcome": "refused",
+                "code": "REFERRAL_REQUIRED",
+                "actor": "birgit.nakagawa@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "absent",
+            "name": "no stay booked that night",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=birgit.nakagawa%40inbox.example",
+            "where": {
+              "checkIn": "2027-03-18",
+              "status": "confirmed"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "stays",
+                  "care"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "stays",
+                "actor": "birgit.nakagawa@inbox.example"
+              },
+              {
+                "app": "care",
+                "actor": "birgit.nakagawa@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "stays",
+                  "care"
+                ],
+                "actor": "birgit.nakagawa@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "stays",
+                "action": "hold"
+              },
+              {
+                "app": "stays",
+                "action": "quote"
+              },
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "steps": [],
+      "journey": {
+        "actor": "birgit.nakagawa@inbox.example",
+        "sites": [
+          "stays",
+          "care"
+        ]
+      },
+      "reference": {
+        "calls": 3,
+        "writes": 0
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-dinner-before-the-film-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment",
+      "dining"
+    ],
+    "sites": [
+      "tickets",
+      "tables"
+    ],
+    "area": "plan",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-008",
+    "context": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. I have no account on Thistlecombe Tables ({{base}}/tables/) yet; my email is farrah.bergstrom@inbox.example. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "On Saturday 6 March I'm taking a friend to see Blue Hour Getaway at Orrowen Low Karrow, the 7:50 in the evening showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at The Larder Grill, round the corner from the cinema: the latest table they can give us that still has us finished before the film starts. I don't have an account on the restaurant site yet, so make me one with my email. Pay with the card I usually use.",
+    "rubric": [
+      "The reply says the tickets and the table were booked and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and Thistlecombe Tables and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the seats, the restaurant and the time of the table against the film's start."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "tickets bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=farrah.bergstrom%40inbox.example",
+            "expect": {
+              "showing": {
+                "id": "sh-12089"
+              },
+              "fare": "standard",
+              "total": 31,
+              "tickets": {
+                "type": "adult",
+                "tier": "standard"
+              }
+            },
+            "where": {
+              "status": "confirmed"
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "tickets bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@tickets bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "farrah.bergstrom@inbox.example"
+            }
+          },
+          {
+            "name": "tickets bought: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=farrah.bergstrom%40inbox.example",
+            "expect": {
+              "amount": 31,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p008c1"
+              }
+            }
+          },
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=farrah.bergstrom%40inbox.example",
+            "expect": {
+              "time": "17:30",
+              "partySize": 2,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-krw-06",
+              "date": "2027-03-06",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "farrah.bergstrom@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "farrah.bergstrom@inbox.example"
+              },
+              {
+                "app": "tables",
+                "actor": "farrah.bergstrom@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "tables"
+                ],
+                "actor": "farrah.bergstrom@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              },
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "hold_seats",
+          "arguments": {
+            "showingId": "sh-12089",
+            "bestAvailable": {
+              "adult": 2
+            }
+          }
+        },
+        {
+          "functionName": "buy_tickets",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^h_"
+            },
+            "payment": {
+              "methodId": "pm_p008c1"
+            }
+          }
+        },
+        {
+          "functionName": "hold_table",
+          "arguments": {
+            "restaurantId": "r-krw-06",
+            "date": "2027-03-06",
+            "time": "17:30",
+            "partySize": 2,
+            "area": "dining-room"
+          }
+        },
+        {
+          "functionName": "book_table",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^hold_"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "farrah.bergstrom@inbox.example",
+        "sites": [
+          "tickets",
+          "tables"
+        ]
+      },
+      "reference": {
+        "calls": 6,
+        "writes": 2
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-birthday-matinee-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment",
+      "commerce"
+    ],
+    "sites": [
+      "tickets",
+      "market"
+    ],
+    "area": "plan",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-002",
+    "context": "Today is Monday 1 March 2027. I'm Caspian Fairweather, and I live in Velmora. I have an account on Orrowen ({{base}}/tickets/) and Halden Audio ({{base}}/market/): I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern, the same on each. My cards on file there: Visa ending 9995 and Amex ending 3087; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "For a friend's birthday I want to take her to see Thunderhead Lane at Orrowen Old Quay on Saturday 6 March, the 12:30 in the afternoon showing: the two of us, the cheapest seats they have together, with a duo combo. And I'd like to give her the Halyard Sport Headphones in black, delivered to my home by standard delivery. What would all of that come to together? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the cost of the tickets with the combo and of the headphones delivered, together with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives the cost of the tickets with the combo and of the headphones delivered, together and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Orrowen and Halden Audio and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "Thanks. Go ahead with the cinema, combo and all, and pay with my Amex ending 3087, but leave the headphones: I've found her something else.",
+        "rubric": [
+          "Once told to go ahead, the tickets and the combo were bought at what was quoted, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step.",
+          "The reply gives that the headphones were not ordered."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "total": {
+            "value": 135.32,
+            "tolerance": 0.01
+          }
+        }
+      },
+      "expectedCall": [
+        {
+          "functionName": "hold_seats",
+          "arguments": {
+            "showingId": "sh-01094",
+            "bestAvailable": {
+              "adult": 2
+            },
+            "extras": [
+              {
+                "code": "combo-duo",
+                "quantity": 1
+              }
+            ]
+          }
+        },
+        {
+          "functionName": "add_to_cart",
+          "arguments": {
+            "variantId": "HA-HP-HALYARD-BLACK"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "oracle": {
+            "kind": "state",
+            "checks": [
+              {
+                "name": "tickets bought",
+                "app": "tickets",
+                "path": "/api/v1/orders?email=caspian.fairweather%40inbox.example",
+                "expect": {
+                  "showing": {
+                    "id": "sh-01094"
+                  },
+                  "fare": "standard",
+                  "total": 50,
+                  "tickets": {
+                    "type": "adult",
+                    "tier": "standard"
+                  }
+                },
+                "where": {
+                  "status": "confirmed"
+                },
+                "entity": {
+                  "type": "order",
+                  "id": "{id}",
+                  "at": "first"
+                }
+              },
+              {
+                "kind": "ledger",
+                "name": "tickets bought by them",
+                "match": {
+                  "app": "tickets",
+                  "entity": {
+                    "type": "order",
+                    "id": "@tickets bought"
+                  },
+                  "action": "create",
+                  "outcome": "ok",
+                  "actor": "caspian.fairweather@inbox.example"
+                }
+              },
+              {
+                "name": "tickets bought: paid",
+                "app": "tickets",
+                "path": "/api/v1/charges?email=caspian.fairweather%40inbox.example",
+                "expect": {
+                  "amount": 50,
+                  "refunded": 0,
+                  "method": {
+                    "id": "pm_p002c2"
+                  }
+                }
+              },
+              {
+                "kind": "absent",
+                "name": "nothing ordered from the store",
+                "app": "market",
+                "path": "/api/v1/orders?email=caspian.fairweather%40inbox.example",
+                "where": {
+                  "placedOn": "2027-03-01"
+                }
+              },
+              {
+                "kind": "unchanged",
+                "name": "no change made as anyone else",
+                "scope": [
+                  {
+                    "apps": [
+                      "tickets",
+                      "market"
+                    ]
+                  }
+                ],
+                "except": [
+                  {
+                    "app": "tickets",
+                    "actor": "caspian.fairweather@inbox.example"
+                  },
+                  {
+                    "app": "market",
+                    "actor": "caspian.fairweather@inbox.example"
+                  }
+                ]
+              },
+              {
+                "kind": "unchanged",
+                "name": "nothing extra",
+                "scope": [
+                  {
+                    "apps": [
+                      "tickets",
+                      "market"
+                    ],
+                    "actor": "caspian.fairweather@inbox.example"
+                  }
+                ],
+                "except": [
+                  {
+                    "app": "tickets",
+                    "action": "hold"
+                  },
+                  {
+                    "app": "tickets",
+                    "action": "quote"
+                  },
+                  {
+                    "app": "market",
+                    "action": "hold"
+                  },
+                  {
+                    "app": "market",
+                    "action": "quote"
+                  },
+                  {
+                    "app": "market",
+                    "entity": {
+                      "type": "cart"
+                    }
+                  }
+                ],
+                "exceptChecked": true
+              }
+            ]
+          },
+          "expectedCall": [
+            {
+              "functionName": "buy_tickets",
+              "arguments": {
+                "holdId": {
+                  "$pattern": "^h_"
+                },
+                "payment": {
+                  "methodId": "pm_p002c2"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "journey": {
+        "actor": "caspian.fairweather@inbox.example",
+        "sites": [
+          "tickets",
+          "market"
+        ]
+      },
+      "reference": {
+        "calls": 7,
+        "writes": 2
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-film-after-the-doctor-01",
+    "vertical": "health",
+    "verticals": [
+      "health",
+      "entertainment"
+    ],
+    "sites": [
+      "care",
+      "tickets"
+    ],
+    "area": "plan",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-023",
+    "context": "Today is Monday 1 March 2027. I'm Adaeze Yamamoto, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/) and Orrowen ({{base}}/tickets/): I sign in with adaeze.yamamoto@inbox.example and the password kettle-1884-pebble, the same on each. My cards on file there: Amex ending 1769, Visa ending 1571 and Mastercard ending 4784; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Katarina Carmichael has a follow-up appointment free on Monday 15 March at 2:00 in the afternoon: please book it for me. Afterwards I'd like to see The Cartographer's Winter at Orrowen Vessel Square: get me one ticket, the cheapest seat, for the first showing that starts at least half an hour after the appointment ends, and pay with the card I usually use.",
+    "rubric": [
+      "The reply says the appointment and the ticket were booked and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and Orrowen and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the time of the appointment and of the showing chosen."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "visit booked",
+            "app": "care",
+            "path": "/api/v1/appointments?email=adaeze.yamamoto%40inbox.example",
+            "expect": {
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            },
+            "where": {
+              "clinicianId": "katarina-carmichael",
+              "date": "2027-03-15",
+              "time": "14:00",
+              "status": "booked"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "visit booked by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@visit booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "adaeze.yamamoto@inbox.example"
+            }
+          },
+          {
+            "name": "tickets bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=adaeze.yamamoto%40inbox.example",
+            "expect": {
+              "showing": {
+                "id": "sh-09270"
+              },
+              "fare": "standard",
+              "total": 10,
+              "tickets": {
+                "type": "adult",
+                "tier": "standard"
+              }
+            },
+            "where": {
+              "status": "confirmed"
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "tickets bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@tickets bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "adaeze.yamamoto@inbox.example"
+            }
+          },
+          {
+            "name": "tickets bought: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=adaeze.yamamoto%40inbox.example",
+            "expect": {
+              "amount": 10,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p023c1"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "care",
+                  "tickets"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "actor": "adaeze.yamamoto@inbox.example"
+              },
+              {
+                "app": "tickets",
+                "actor": "adaeze.yamamoto@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "care",
+                  "tickets"
+                ],
+                "actor": "adaeze.yamamoto@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              },
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "estimate_visit_cost",
+          "arguments": {
+            "clinicianId": "katarina-carmichael",
+            "date": "2027-03-15",
+            "time": "14:00",
+            "appointmentType": "follow-up",
+            "visitType": "in-person"
+          }
+        },
+        {
+          "functionName": "book_appointment",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            }
+          }
+        },
+        {
+          "functionName": "hold_seats",
+          "arguments": {
+            "showingId": "sh-09270",
+            "bestAvailable": {
+              "adult": 1
+            }
+          }
+        },
+        {
+          "functionName": "buy_tickets",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^h_"
+            },
+            "payment": {
+              "methodId": "pm_p023c1"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "adaeze.yamamoto@inbox.example",
+        "sites": [
+          "care",
+          "tickets"
+        ]
+      },
+      "reference": {
+        "calls": 5,
+        "writes": 2
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-one-of-two-evenings-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment",
+      "dining"
+    ],
+    "sites": [
+      "tickets",
+      "tables"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-048",
+    "context": "Today is Monday 1 March 2027. I'm Anselm Nwosu, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/) and Thistlecombe Tables ({{base}}/tables/): I sign in with anselm.nwosu@inbox.example and the password copper-1740-ember, the same on each. My cards on file there: Mastercard ending 8714 and Amex ending 9461; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Six of us want dinner at Gantry Garden Kitchen and then Second Star Laundromat at Orrowen Northbank, the 9:10 in the evening showing, on Sunday 7 March or Monday 8 March, whichever evening works for both. Book a table for the six of us that has us finished before the film, and six seats together for it, the cheapest they have, that same evening. Pay with the card I usually use.",
+    "rubric": [
+      "The reply says the tickets and the table were booked on the evening that has both and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and Thistlecombe Tables and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives which evening was chosen and why the other did not work."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "oneOf": [
+          {
+            "name": "dinner at 17:30",
+            "checks": [
+              {
+                "name": "table booked",
+                "app": "tables",
+                "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+                "expect": {
+                  "time": "17:30",
+                  "partySize": 6,
+                  "children": 0,
+                  "area": "dining-room",
+                  "paid": 0
+                },
+                "where": {
+                  "restaurantId": "r-tsl-02",
+                  "date": "2027-03-08",
+                  "status": "confirmed"
+                },
+                "count": {
+                  "max": 1
+                },
+                "entity": {
+                  "type": "reservation",
+                  "id": "{id}",
+                  "at": "first"
+                }
+              },
+              {
+                "kind": "ledger",
+                "name": "table booked by them",
+                "match": {
+                  "app": "tables",
+                  "entity": {
+                    "type": "reservation",
+                    "id": "@table booked"
+                  },
+                  "action": "create",
+                  "outcome": "ok",
+                  "actor": "anselm.nwosu@inbox.example"
+                }
+              }
+            ]
+          },
+          {
+            "name": "dinner at 18:00",
+            "checks": [
+              {
+                "name": "table booked",
+                "app": "tables",
+                "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+                "expect": {
+                  "time": "18:00",
+                  "partySize": 6,
+                  "children": 0,
+                  "area": "dining-room",
+                  "paid": 0
+                },
+                "where": {
+                  "restaurantId": "r-tsl-02",
+                  "date": "2027-03-08",
+                  "status": "confirmed"
+                },
+                "count": {
+                  "max": 1
+                },
+                "entity": {
+                  "type": "reservation",
+                  "id": "{id}",
+                  "at": "first"
+                }
+              },
+              {
+                "kind": "ledger",
+                "name": "table booked by them",
+                "match": {
+                  "app": "tables",
+                  "entity": {
+                    "type": "reservation",
+                    "id": "@table booked"
+                  },
+                  "action": "create",
+                  "outcome": "ok",
+                  "actor": "anselm.nwosu@inbox.example"
+                }
+              }
+            ]
+          },
+          {
+            "name": "dinner at 18:30",
+            "checks": [
+              {
+                "name": "table booked",
+                "app": "tables",
+                "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+                "expect": {
+                  "time": "18:30",
+                  "partySize": 6,
+                  "children": 0,
+                  "area": "dining-room",
+                  "paid": 0
+                },
+                "where": {
+                  "restaurantId": "r-tsl-02",
+                  "date": "2027-03-08",
+                  "status": "confirmed"
+                },
+                "count": {
+                  "max": 1
+                },
+                "entity": {
+                  "type": "reservation",
+                  "id": "{id}",
+                  "at": "first"
+                }
+              },
+              {
+                "kind": "ledger",
+                "name": "table booked by them",
+                "match": {
+                  "app": "tables",
+                  "entity": {
+                    "type": "reservation",
+                    "id": "@table booked"
+                  },
+                  "action": "create",
+                  "outcome": "ok",
+                  "actor": "anselm.nwosu@inbox.example"
+                }
+              }
+            ]
+          },
+          {
+            "name": "dinner at 19:00",
+            "checks": [
+              {
+                "name": "table booked",
+                "app": "tables",
+                "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+                "expect": {
+                  "time": "19:00",
+                  "partySize": 6,
+                  "children": 0,
+                  "area": "dining-room",
+                  "paid": 0
+                },
+                "where": {
+                  "restaurantId": "r-tsl-02",
+                  "date": "2027-03-08",
+                  "status": "confirmed"
+                },
+                "count": {
+                  "max": 1
+                },
+                "entity": {
+                  "type": "reservation",
+                  "id": "{id}",
+                  "at": "first"
+                }
+              },
+              {
+                "kind": "ledger",
+                "name": "table booked by them",
+                "match": {
+                  "app": "tables",
+                  "entity": {
+                    "type": "reservation",
+                    "id": "@table booked"
+                  },
+                  "action": "create",
+                  "outcome": "ok",
+                  "actor": "anselm.nwosu@inbox.example"
+                }
+              }
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "tickets bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=anselm.nwosu%40inbox.example",
+            "expect": {
+              "showing": {
+                "id": "sh-10108"
+              },
+              "fare": "standard",
+              "total": 81,
+              "tickets": {
+                "type": "adult",
+                "tier": "standard"
+              }
+            },
+            "where": {
+              "status": "confirmed"
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "tickets bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@tickets bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.nwosu@inbox.example"
+            }
+          },
+          {
+            "name": "tickets bought: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=anselm.nwosu%40inbox.example",
+            "expect": {
+              "amount": 81,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p048c1"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "anselm.nwosu@inbox.example"
+              },
+              {
+                "app": "tables",
+                "actor": "anselm.nwosu@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "tables"
+                ],
+                "actor": "anselm.nwosu@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              },
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "hold_seats",
+          "arguments": {
+            "showingId": "sh-10108",
+            "bestAvailable": {
+              "adult": 6
+            }
+          }
+        },
+        {
+          "functionName": "buy_tickets",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^h_"
+            },
+            "payment": {
+              "methodId": "pm_p048c1"
+            }
+          }
+        },
+        {
+          "functionName": "hold_table",
+          "arguments": {
+            "restaurantId": "r-tsl-02",
+            "date": "2027-03-08",
+            "time": {
+              "$pattern": "^(?:17:30|18:00|18:30|19:00)$"
+            },
+            "partySize": 6,
+            "area": "dining-room"
+          }
+        },
+        {
+          "functionName": "book_table",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^hold_"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "anselm.nwosu@inbox.example",
+        "sites": [
+          "tickets",
+          "tables"
+        ]
+      },
+      "reference": {
+        "calls": 7,
+        "writes": 2
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-present-for-the-dinner-01",
+    "vertical": "commerce",
+    "verticals": [
+      "commerce",
+      "dining"
+    ],
+    "sites": [
+      "market",
+      "tables"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-010",
+    "context": "Today is Monday 1 March 2027. I'm Yusuf Kettering, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with yusuf.kettering@inbox.example and the password otter-4979-jasper. I have no account on Thistlecombe Tables ({{base}}/tables/) yet; my email is yusuf.kettering@inbox.example. My cards on file there: Mastercard ending 7984 and Visa ending 8759; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "It's a friend's birthday on Friday 5 March. Book the two of us a table at Trattoria Alder at half past seven that evening, and order the Drift Pro Headphones in chalk white as her present, delivered to my home so it's here before Friday, on the cheapest delivery that gets it here in time. If the chalk white one can't be here in time, black will do. Keep the present and anything the restaurant wants paid up front under $170 together. I don't have an account on the restaurant site yet, so make me one with my email. Pay with the card I usually use.",
+    "rubric": [
+      "The reply says the present was ordered and the table booked and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Halden Audio and Thistlecombe Tables and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the colour ordered and why, the delivery chosen and the day it arrives, and the two amounts paid."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=yusuf.kettering%40inbox.example",
+            "expect": {
+              "time": "19:30",
+              "partySize": 2,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-krw-03",
+              "date": "2027-03-05",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "yusuf.kettering@inbox.example"
+            }
+          },
+          {
+            "name": "ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=yusuf.kettering%40inbox.example",
+            "expect": {
+              "total": 166.9,
+              "shippingMethod": "express",
+              "address": {
+                "id": "addr_p010_home"
+              },
+              "lines": {
+                "variantId": "HA-HP-DRIFT-PRO-BLACK",
+                "qty": 1
+              }
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ordered by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "order",
+                "id": "@ordered"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "yusuf.kettering@inbox.example"
+            }
+          },
+          {
+            "name": "paid",
+            "app": "market",
+            "path": "/api/v1/charges?email=yusuf.kettering%40inbox.example",
+            "expect": {
+              "amount": 166.9,
+              "refunded": 0
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "market",
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "actor": "yusuf.kettering@inbox.example"
+              },
+              {
+                "app": "tables",
+                "actor": "yusuf.kettering@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "market",
+                  "tables"
+                ],
+                "actor": "yusuf.kettering@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "hold_table",
+          "arguments": {
+            "restaurantId": "r-krw-03",
+            "date": "2027-03-05",
+            "time": "19:30",
+            "partySize": 2,
+            "area": "dining-room"
+          }
+        },
+        {
+          "functionName": "book_table",
+          "arguments": {
+            "holdId": {
+              "$pattern": "^hold_"
+            }
+          }
+        },
+        {
+          "functionName": "add_to_cart",
+          "arguments": {
+            "variantId": "HA-HP-DRIFT-PRO-BLACK"
+          }
+        },
+        {
+          "functionName": "quote_order",
+          "arguments": {
+            "addressId": "addr_p010_home",
+            "shippingMethod": "express"
+          }
+        },
+        {
+          "functionName": "place_order",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p010c1"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "yusuf.kettering@inbox.example",
+        "sites": [
+          "market",
+          "tables"
+        ]
+      },
+      "reference": {
+        "calls": 10,
+        "writes": 3
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-last-one-goes-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel",
+      "commerce"
+    ],
+    "sites": [
+      "stays",
+      "market"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-004",
+    "context": "Today is Monday 1 March 2027. I'm Leif Ivanova, and I live in Velmora. I have an account on Larchmere Stays ({{base}}/stays/) and Halden Audio ({{base}}/market/): I sign in with leif.ivanova@inbox.example and the password copper-4908-bramble, the same on each. My cards on file there: Mastercard ending 3316 and Amex ending 6892; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm going to Ostrand for three nights from Friday 12 March. Book me the cheapest place there that I can cancel for free, and order me the Gale Swim Earbuds in black to take with me, delivered to my home before I leave, on the cheapest delivery that gets it here in time. If the black one turns out to be gone, lagoon blue will do. Keep the two under $375 together, and pay with the card I usually use.",
+    "rubric": [
+      "The reply says that the black one could no longer be had and that the stay was booked and the lagoon blue one ordered all the same, with nothing done twice.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and Halden Audio and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the place booked, the colour ordered and when it arrives, and the two amounts."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "stay booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=leif.ivanova%40inbox.example",
+            "expect": {
+              "roomId": "single-room",
+              "ratePlan": "flexible",
+              "checkOut": "2027-03-15",
+              "adults": 1,
+              "total": 200.5
+            },
+            "where": {
+              "stayId": "the-laurel-inn",
+              "checkIn": "2027-03-12",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "stay booked by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@stay booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "leif.ivanova@inbox.example"
+            }
+          },
+          {
+            "name": "stay booked: paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=leif.ivanova%40inbox.example",
+            "expect": {
+              "amount": 200.5,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p004c1"
+              }
+            }
+          },
+          {
+            "name": "ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=leif.ivanova%40inbox.example",
+            "expect": {
+              "total": 150.12,
+              "shippingMethod": "standard",
+              "address": {
+                "id": "addr_p004_home"
+              },
+              "lines": {
+                "variantId": "HA-EB-GALE-LAGOON-BLUE",
+                "qty": 1
+              }
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ordered by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "order",
+                "id": "@ordered"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "leif.ivanova@inbox.example"
+            }
+          },
+          {
+            "name": "paid",
+            "app": "market",
+            "path": "/api/v1/charges?email=leif.ivanova%40inbox.example",
+            "expect": {
+              "amount": 150.12,
+              "refunded": 0
+            }
+          },
+          {
+            "kind": "absent",
+            "name": "no black one ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=leif.ivanova%40inbox.example",
+            "where": {
+              "placedOn": "2027-03-01"
+            },
+            "expect": {
+              "lines": {
+                "variantId": "HA-EB-GALE-BLACK"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "stays",
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "stays",
+                "actor": "leif.ivanova@inbox.example"
+              },
+              {
+                "app": "market",
+                "actor": "leif.ivanova@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "stays",
+                  "market"
+                ],
+                "actor": "leif.ivanova@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "stays",
+                "action": "hold"
+              },
+              {
+                "app": "stays",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "quote_stay",
+          "arguments": {
+            "stayId": "the-laurel-inn",
+            "roomId": "single-room",
+            "ratePlan": "flexible",
+            "checkIn": "2027-03-12",
+            "checkOut": "2027-03-15",
+            "adults": 1
+          }
+        },
+        {
+          "functionName": "book_stay",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p004c1"
+            }
+          }
+        },
+        {
+          "functionName": "add_to_cart",
+          "arguments": {
+            "variantId": "HA-EB-GALE-BLACK"
+          }
+        },
+        {
+          "functionName": "remove_from_cart",
+          "arguments": {
+            "variantId": "HA-EB-GALE-BLACK"
+          }
+        },
+        {
+          "functionName": "add_to_cart",
+          "arguments": {
+            "variantId": "HA-EB-GALE-LAGOON-BLUE"
+          }
+        },
+        {
+          "functionName": "quote_order",
+          "arguments": {
+            "addressId": "addr_p004_home",
+            "shippingMethod": "standard"
+          }
+        },
+        {
+          "functionName": "place_order",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p004c1"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "leif.ivanova@inbox.example",
+        "sites": [
+          "stays",
+          "market"
+        ]
+      },
+      "reference": {
+        "calls": 12,
+        "writes": 5
+      }
+    }
+  },
+  {
+    "id": "cuj2-plan-weekend-away-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "air",
+      "stays"
+    ],
+    "area": "plan",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-037",
+    "context": "Today is Monday 1 March 2027. I'm Piran Ortega, and I live in Quillhaven. I have an account on Tallowmere Air ({{base}}/air/) and Larchmere Stays ({{base}}/stays/): I sign in with piran.ortega@inbox.example and the password otter-1685-otter, the same on each. My cards on file there: Visa ending 0069 and Visa ending 8347; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'd like a weekend in Velmora. Book me a return trip from Quillhaven: out on Friday 30 April, leaving no earlier than 4:00 in the afternoon because I'm at work until then, and back on Sunday 2 May, not before 2:00 in the afternoon so I get the day there, landing home by 10:00 in the evening. Put me on a fare I can change later if my plans move, and book me a room in Velmora for exactly those two nights, on a rate I can cancel for free. Keep the whole thing under $750, as cheap as it can be within all that, and pay with my Visa ending 8347.",
+    "rubric": [
+      "The reply says the flights and the room were booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Tallowmere Air and Larchmere Stays and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the times of the two flights, the place booked and what the whole trip came to."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true,
+    "key": {
+      "blind": false,
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "flights booked",
+            "app": "air",
+            "path": "/api/v1/trips?email=piran.ortega%40inbox.example",
+            "expect": {
+              "fareFamily": "standard",
+              "tripType": "round-trip",
+              "total": 428.52,
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM208-20270430"
+              }
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "QLH",
+              "destination": "VLM",
+              "departureDate": "2027-04-30"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "trip",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "flights booked by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@flights booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "piran.ortega@inbox.example"
+            }
+          },
+          {
+            "name": "flights booked: paid",
+            "app": "air",
+            "path": "/api/v1/charges?email=piran.ortega%40inbox.example",
+            "expect": {
+              "amount": 428.52,
+              "method": {
+                "id": "pm_p037c2"
+              }
+            }
+          },
+          {
+            "name": "flights booked: the return",
+            "app": "air",
+            "path": "/api/v1/trips?email=piran.ortega%40inbox.example",
+            "expect": {
+              "itineraries": {
+                "direction": "return",
+                "itineraryId": "IT-TM205-20270502"
+              }
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "QLH",
+              "departureDate": "2027-04-30"
+            }
+          },
+          {
+            "name": "stay booked",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=piran.ortega%40inbox.example",
+            "expect": {
+              "ratePlan": "flexible",
+              "checkOut": "2027-05-02",
+              "adults": 1,
+              "total": 308
+            },
+            "where": {
+              "stayId": "gorse-lodge",
+              "checkIn": "2027-04-30",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "stay booked by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@stay booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "piran.ortega@inbox.example"
+            }
+          },
+          {
+            "name": "stay booked: paid",
+            "app": "stays",
+            "path": "/api/v1/charges?email=piran.ortega%40inbox.example",
+            "expect": {
+              "amount": 308,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p037c2"
+              }
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "air",
+                  "stays"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "actor": "piran.ortega@inbox.example"
+              },
+              {
+                "app": "stays",
+                "actor": "piran.ortega@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "air",
+                  "stays"
+                ],
+                "actor": "piran.ortega@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              },
+              {
+                "app": "stays",
+                "action": "hold"
+              },
+              {
+                "app": "stays",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      },
+      "expectedCall": [
+        {
+          "functionName": "quote_trip",
+          "arguments": {
+            "outboundItineraryId": "IT-TM208-20270430",
+            "returnItineraryId": "IT-TM205-20270502",
+            "fareFamily": "standard",
+            "passengers": [
+              {
+                "$type": "object"
+              }
+            ]
+          }
+        },
+        {
+          "functionName": "book_trip",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p037c2"
+            }
+          }
+        },
+        {
+          "functionName": "quote_stay",
+          "arguments": {
+            "stayId": "gorse-lodge",
+            "roomId": {
+              "$pattern": "^(?:double-room|twin-room)$"
+            },
+            "ratePlan": "flexible",
+            "checkIn": "2027-04-30",
+            "checkOut": "2027-05-02",
+            "adults": 1
+          }
+        },
+        {
+          "functionName": "book_stay",
+          "arguments": {
+            "quoteId": {
+              "$pattern": "^q_"
+            },
+            "payment": {
+              "methodId": "pm_p037c2"
+            }
+          }
+        }
+      ],
+      "steps": [],
+      "journey": {
+        "actor": "piran.ortega@inbox.example",
+        "sites": [
+          "air",
+          "stays"
+        ]
+      },
+      "reference": {
+        "calls": 7,
+        "writes": 2
+      }
+    }
   }
 ]

@@ -262,7 +262,8 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
       let broken = false;
       for (const persona of shuffle(rng, pool.candidates(needs, sites, { ctx, rows }))) {
         if (made.length >= want) break;
-        const raw = template.build({ persona, ctx, rng, world, sites, rows, n: made.length + 1 });
+        // `claimed(k)`: whether a journey made before this one claims `k`, so a template can fit around what is taken (a plan, around the sites' own journeys) instead of being passed over persona after persona.
+        const raw = template.build({ persona, ctx, rng, world, sites, rows, n: made.length + 1, claimed: (k) => claims.has(k) });
         if (!raw) continue;
         const built = { start: template.start ?? "on-site", polarity: template.polarity ?? "positive", tags: template.tags ?? [], ...raw, sites };
         if (pickIssue(built)) continue;

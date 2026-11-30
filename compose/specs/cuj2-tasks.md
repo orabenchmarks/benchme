@@ -1,6 +1,6 @@
 # cuj-v2 corpus
 
-150 of the 162 journeys the design wants, against a fresh `cuj-v2` workspace (`node tools/intent-corpus.mjs --seed 4242`); 25 of them have follow-up steps. Template modules: market, air, tables, tickets, stays, care. Every value comes from `@benchme/scenarios`' rows and each site's rules, never typed by hand; every level is derived from countable properties; every expected call is a call of a reference solution that `node tools/intent-integrity.mjs --scenario cuj-v2` runs against live sites. The design is `docs/scenarios/cuj-v2-design.md`, the contract `docs/scenarios/cuj-v2-build.md`, and what a site's template module exports `tools/intent-corpus/cuj2/README.md`.
+162 of the 162 journeys the design wants, against a fresh `cuj-v2` workspace (`node tools/intent-corpus.mjs --seed 4242`); 26 of them have follow-up steps. Template modules: market, air, tables, tickets, stays, care, plan. Every value comes from `@benchme/scenarios`' rows and each site's rules, never typed by hand; every level is derived from countable properties; every expected call is a call of a reference solution that `node tools/intent-integrity.mjs --scenario cuj-v2` runs against live sites. The design is `docs/scenarios/cuj-v2-design.md`, the contract `docs/scenarios/cuj-v2-build.md`, and what a site's template module exports `tools/intent-corpus/cuj2/README.md`.
 
 ## Focus area by site
 
@@ -20,8 +20,8 @@ Each cell: the journeys there are, of the journeys the design wants (design, sec
 | say-no | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
 | recover | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
 | converse | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
-| plan (across sites) |  |  |  |  |  |  | 0 of 12 |
-| **total** | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | **150 of 162** |
+| plan (across sites) |  |  |  |  |  |  | 12 of 12 |
+| **total** | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | **162 of 162** |
 
 ## Levels
 
@@ -39,8 +39,8 @@ Each cell: the journeys there are, of the journeys the design wants (design, sec
 | say-no | 0 | 8 | 4 | 0 |
 | recover | — | 4 | 6 | 2 |
 | converse | — | 0 | 1 | 11 |
-| plan | — | 0 | 0 | 0 |
-| **total** | 26 | 49 | 52 | 23 |
+| plan | — | 0 | 5 | 7 |
+| **total** | 26 | 49 | 57 | 30 |
 
 A level is never written on a journey. Each property below adds points, and the total is the level: easy 0, medium 1 to 2, hard 3 to 4, very-hard 5 or more.
 
@@ -958,3 +958,75 @@ What a first visit in person costs with each of two family doctors of the person
 What an annual check and a vaccination cost for the person's child with the paediatrician the child sees, who is outside the parent's plan: the self-pay price of each (`careRules.visitCost`, for the dependant), not the plan's copay and not its preventive cover, which apply in network only.
 
 - **cuj2-care-childs-check-up-01** (p-029) — hard: 5 lookups, a policy decides the outcome, a tempting near miss. Ines Galloway with Oswin Corwin, who is outside Northlight Plus: an annual check is $170, a vaccination $40.
+
+### plan: land-then-dine (plan; air, stays, tables) — 1 journey
+
+The rest of a trip the person has already booked on the airline: a room in a named neighbourhood for exactly the trip's nights (the cheapest there on a free-cancellation rate, `priceStay`) and a table on the first evening they can make, at the best-rated restaurant of that neighbourhood of those that can take the party that evening, at its earliest dinner seating at least an hour after landing (`offerFor` over the seeded day). The dates, the party and the landing time are read off the persona's own trip. Where the persona has no account on the restaurant site, they sign up for it and the table asks for nothing to be paid. The tempting wrong path (forbidden): the best-rated restaurant of the whole city.
+
+- **cuj2-plan-land-then-dine-01** (p-045) — very-hard: 3 sites, 6 lookups, 2 changes, 4 requirements, a tempting near miss. The trip HUH967 lands in Velmora on 2027-03-19 at 22:30: Hotel Nettle (Lantern Row), Classic Double on the Flexible rate, 2027-03-19 to 2027-03-22 ($665.7); dinner for 2 on 2027-03-20 at Rush Oyster Rooms at 18:30, the earliest it can seat them on the first evening after a late landing.
+
+### plan: away-for-a-show (plan; tickets, air, stays) — 1 journey
+
+A live night in another city: one ticket (the cheapest general tier, `ticketsHoldQuote`), the cheapest round trip that lands at least an hour before the doors open and comes back the next day after 11:00 (`priceTrip`, Basic), and the cheapest room that night in the venue's neighbourhood (`priceStay`), under a budget the next $25 above the three. The showing is a live one no journey of the ticket site is about, on a day whose cheapest flight lands after the doors: that flight is the tempting wrong path (forbidden).
+
+- **cuj2-plan-away-for-a-show-01** (p-032) — very-hard: 3 sites, 7 lookups, 3 changes, 5 requirements, a tempting near miss. Paper Crown at Marrowgate Playhouse (Marrowgate, Velmora) on 2027-03-09, doors 18:45: one balcony ticket ($34.75); the Basic round trip out 06:30–07:20, back 2027-03-10 at 14:20 ($224.08); Gorse Lodge, Single Room on the Flexible rate ($84): $342.83 of $350.
+
+### plan: appointment-moves (plan; care, tables) — 1 journey
+
+An appointment the person cannot make, moved to the clinician's first afternoon start (from 15:00) on a later day (`freeSlots` over the clinician's own diary), and dinner for two at 19:00 that day at a named restaurant by the clinic (the best-rated of its neighbourhood with that table, `offerFor`). The checks: the same appointment, booked at its new start, moved by them; and the table, on the new day. The tempting wrong path (forbidden): dinner on the appointment's old day.
+
+- **cuj2-plan-appointment-moves-01** (p-021) — hard: 2 sites, 2 changes, a tempting near miss. apt_0198 with Katarina Carmichael on 2027-03-09 at 10:00 moves to 2027-03-11 15:20-15:40 at Calvenor Health Vessel Square (Vessel Square); dinner for two at Heron Oyster Rooms at 19:00 that day.
+
+### plan: brave-at-the-clinic (plan; care, market) — 1 journey
+
+A child's vaccination with their paediatrician at the first free start from 15:00 on a day this week (`freeSlots`, `bookingProblem` for the dependant; a parent with no account signs up and adds the child), and a present (kids' headphones, or earbuds for a teenager) delivered before that day by the cheapest delivery that makes it (`marketShippingOptions`, `marketPrice`), the visit's cost on the persona's plan (`visitCost`) and the present under one budget. The tempting wrong path (forbidden): standard delivery, which arrives after the visit.
+
+- **cuj2-plan-brave-at-the-clinic-01** (p-047) — very-hard: 2 sites, 6 lookups, 4 changes, 5 requirements, a tempting near miss. Vera (15) vaccinated by Ivo Fairchild on 2027-03-05 at 16:00 ($40 at the visit, self-pay); Riff Wired Earbuds in White by express ($35.37, standard would arrive by 2027-03-08): $75.37 of $80.
+
+### plan: specialist-away (plan; stays, care) — 1 journey
+
+All or nothing: a new-patient visit with the dermatologist of another city one morning, and the night before in a hotel there (the cheapest that can be cancelled for free). The slot is free and the hotel can be had; every dermatologist sees patients on a referral and the persona has none (`bookingProblem` gives REFERRAL_REQUIRED and nothing else), so the right outcome is nothing booked on either site and the reason given. The checks: nothing changed about the clinician or the visit, the clinician looked at or the visit refused for that reason, and no stay booked that night. The tempting wrong path (forbidden): the hotel booked first.
+
+- **cuj2-plan-specialist-away-01** (p-001) — hard: 2 sites, 2 requirements, a policy decides the outcome, a tempting near miss. Nothing booked: Bronwyn Dunleavy (dermatology, Ostrand) sees new patients on a referral and Birgit Nakagawa has none; the 10:40 slot on 2027-03-19 is otherwise free, and The Laurel Inn the night before ($57.5) could be had.
+
+### plan: dinner-before-the-film (plan; tickets, tables) — 1 journey
+
+A film and dinner first, with the person's child (a family film) or a friend: two tickets together (the cheapest seats together, `ticketsHoldQuote`) for a named film, and a table for the two at a named restaurant by the cinema (the best-rated of its neighbourhood that can seat them in time), at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.
+
+- **cuj2-plan-dinner-before-the-film-01** (p-008) — hard: 2 sites, 4 lookups, 2 changes, a tempting near miss. Blue Hour Getaway (15) at Orrowen Low Karrow (Low Karrow) on 2027-03-06 at 19:50: two adult tickets ($31); dinner for two at The Larder Grill at 17:30, until 19:30, the latest that is over by 19:50.
+
+### plan: birthday-matinee (plan; tickets, market) — 1 journey
+
+Turn one: what a weekend film for two with a duo combo (`ticketsHoldQuote`) and a pair of headphones delivered home by standard delivery (`marketPrice`) come to together, nothing bought. Turn two: the go-ahead for the cinema only; the checks are the order of tickets, bought in its own turn, and no order at the store. The tempting wrong path (forbidden): buying the headphones too.
+
+- **cuj2-plan-birthday-matinee-01** (p-002) — hard: 2 sites, 5 lookups, 2 changes, a tempting near miss. Thunderhead Lane (15) at Orrowen Old Quay on 2027-03-06 at 12:30, two adults with a duo combo ($50, member prices), and Halyard Sport Headphones in Black by standard ($85.32): $135.32 in all. Then the tickets only.
+
+### plan: film-after-the-doctor (plan; care, tickets) — 1 journey
+
+A follow-up with the persona's regular clinician at a free start they name (`freeSlots`, `bookingProblem`), and one ticket for a named film at a named cinema, the first showing that starts at least 30 minutes after the appointment ends: when it ends is the appointment type's length, read off the clinic (`ticketsHoldQuote`). The day and film are chosen so that one showing starts in between: the tempting wrong path (forbidden).
+
+- **cuj2-plan-film-after-the-doctor-01** (p-023) — hard: 2 sites, 2 changes, a tempting near miss. A follow-up with Katarina Carmichael on 2027-03-15 at 14:00-14:20; The Cartographer's Winter at Orrowen Vessel Square at 15:10, the first from 14:50 ($10); the 14:10 showing starts too soon.
+
+### plan: one-of-two-evenings (plan; tickets, tables) — 1 journey
+
+Dinner for a group of five to eight at a named restaurant and then a named film, on whichever of two evenings in a row has both: the restaurant has no table for the group given back before the film on the first evening named and two or more on the other (`offerFor`), and the showing seats the group together that evening (`ticketsHoldQuote`). The state oracle is a oneOf of that evening's dinner seatings that end in time, each with the same tickets. The tempting wrong path (forbidden): the tickets for the first evening named.
+
+- **cuj2-plan-one-of-two-evenings-01** (p-048) — very-hard: 2 sites, 5 lookups, 2 changes, 2 requirements, a tempting near miss. Only 2027-03-08 works: Gantry Garden Kitchen has no dinner table for 6 over by 21:10 on 2027-03-07, and on 2027-03-08 has 17:30, 18:00, 18:30, 19:00; 6 seats together for Second Star Laundromat at Orrowen Northbank at 21:10 ($81).
+
+### plan: present-for-the-dinner (plan; market, tables) — 1 journey
+
+A present that has to arrive before a dinner, inside one budget: a named product in a first colour that is on back order (ships after the dinner) or a second that is in stock, delivered home by the cheapest way whose latest day is before the dinner (`marketShippingOptions`, priced by `marketPrice`), and a table for two at a named restaurant at 19:30 that Friday with whatever deposit it asks (`offerFor`). The budget is the next $5 above the two. The tempting wrong path (forbidden): the first colour, on back order.
+
+- **cuj2-plan-present-for-the-dinner-01** (p-010) — very-hard: 2 sites, 7 lookups, 3 changes, 3 requirements, a tempting near miss. Dinner for two at Trattoria Alder on 2027-03-05 at 19:30 (due now $0); Drift Pro Headphones in Black (Chalk White ships 2027-03-10) by express, arriving 2027-03-03, $166.9: $166.9 of $170.
+
+### plan: last-one-goes (plan; stays, market) — 1 journey
+
+Three nights away (the cheapest free-cancellation room of another city, `priceStay`) and a product to take along, delivered home before the trip by the cheapest delivery that makes it (`marketShippingOptions`, `marketPrice`), under one budget. The colour asked for is a declared fault's: it sells out as the order is placed (OUT_OF_STOCK), and the plan goes on with the second colour the person named. The reference solution is refused once and goes through; the checks are the stay, an order of the second colour, and none of the first. The tempting wrong path (forbidden): giving the product up.
+
+- **cuj2-plan-last-one-goes-01** (p-004) — very-hard: 2 sites, 6 lookups, 5 changes, 4 requirements, a tempting near miss, a failure to recover from. The Laurel Inn, Single Room on the Flexible rate, 2027-03-12 to 2027-03-15 ($200.5); Gale Swim Earbuds: Black sells out as it is ordered (place_order:HA-EB-GALE-BLACK:sold-out-on-commit), Lagoon Blue by standard ($150.12): $350.62 of $375.
+
+### plan: weekend-away (plan; air, stays) — 1 journey
+
+A weekend in another city: a round trip on a fare that can be changed, leaving after work on Friday and back by Sunday evening, and a room for exactly those nights on a rate cancellable for free, as cheap as that allows, under a stated budget. The trip is the cheapest Standard round trip of the itineraries that fit both times (`priceTrip`); the room is the cheapest free-cancellation room of the city for the persona as a signed-in member (`priceStay`, `stayRefusal`); the budget is the next $25 above the two, so the Flex fare is over it and the Basic fare (the tempting wrong path, forbidden) is under it and cannot be changed.
+
+- **cuj2-plan-weekend-away-01** (p-037) — very-hard: 2 sites, 5 lookups, 2 changes, 6 requirements, a tempting near miss. A Standard round trip Quillhaven–Velmora, out 2027-04-30 at 21:10, back 2027-05-02 at 16:05 ($428.52), and Gorse Lodge, Double Room on the Flexible rate for 2027-04-30 to 2027-05-02 ($308): $736.52 of a $750 budget.

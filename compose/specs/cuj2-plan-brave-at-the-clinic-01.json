@@ -1,0 +1,183 @@
+{
+  "id": "cuj2-plan-brave-at-the-clinic-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "the child added to the account",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "dependant"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "adaeze.rasmussen@inbox.example"
+        }
+      },
+      {
+        "name": "visit booked",
+        "app": "care",
+        "path": "/api/v1/appointments?email=adaeze.rasmussen%40inbox.example",
+        "expect": {
+          "appointmentType": "vaccination",
+          "visitType": "in-person",
+          "patientName": "Vera Rasmussen"
+        },
+        "where": {
+          "clinicianId": "ivo-fairchild",
+          "date": "2027-03-05",
+          "time": "16:00",
+          "status": "booked"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "visit booked by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@visit booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "adaeze.rasmussen@inbox.example"
+        }
+      },
+      {
+        "name": "ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=adaeze.rasmussen%40inbox.example",
+        "expect": {
+          "total": 35.37,
+          "shippingMethod": "express",
+          "address": {
+            "id": "addr_p047_home"
+          },
+          "lines": {
+            "variantId": "HA-EB-RIFF-WHITE",
+            "qty": 1
+          }
+        },
+        "where": {
+          "placedOn": "2027-03-01",
+          "status": "processing"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ordered by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "@ordered"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "adaeze.rasmussen@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "market",
+        "path": "/api/v1/charges?email=adaeze.rasmussen%40inbox.example",
+        "expect": {
+          "amount": 35.37,
+          "refunded": 0
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care",
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "adaeze.rasmussen@inbox.example"
+          },
+          {
+            "app": "market",
+            "actor": "adaeze.rasmussen@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care",
+              "market"
+            ],
+            "actor": "adaeze.rasmussen@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "cart"
+            }
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "adaeze.rasmussen@inbox.example",
+    "sites": [
+      "care",
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 10,
+    "writes": 4
+  }
+}

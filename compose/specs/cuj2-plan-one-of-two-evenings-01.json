@@ -1,0 +1,303 @@
+{
+  "id": "cuj2-plan-one-of-two-evenings-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "dinner at 17:30",
+        "checks": [
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+            "expect": {
+              "time": "17:30",
+              "partySize": 6,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.nwosu@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dinner at 18:00",
+        "checks": [
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+            "expect": {
+              "time": "18:00",
+              "partySize": 6,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.nwosu@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dinner at 18:30",
+        "checks": [
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+            "expect": {
+              "time": "18:30",
+              "partySize": 6,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.nwosu@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dinner at 19:00",
+        "checks": [
+          {
+            "name": "table booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=anselm.nwosu%40inbox.example",
+            "expect": {
+              "time": "19:00",
+              "partySize": 6,
+              "children": 0,
+              "area": "dining-room",
+              "paid": 0
+            },
+            "where": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "status": "confirmed"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "table booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@table booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "anselm.nwosu@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "name": "tickets bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=anselm.nwosu%40inbox.example",
+        "expect": {
+          "showing": {
+            "id": "sh-10108"
+          },
+          "fare": "standard",
+          "total": 81,
+          "tickets": {
+            "type": "adult",
+            "tier": "standard"
+          }
+        },
+        "where": {
+          "status": "confirmed"
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "tickets bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@tickets bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "anselm.nwosu@inbox.example"
+        }
+      },
+      {
+        "name": "tickets bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=anselm.nwosu%40inbox.example",
+        "expect": {
+          "amount": 81,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p048c1"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets",
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "anselm.nwosu@inbox.example"
+          },
+          {
+            "app": "tables",
+            "actor": "anselm.nwosu@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets",
+              "tables"
+            ],
+            "actor": "anselm.nwosu@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          },
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "anselm.nwosu@inbox.example",
+    "sites": [
+      "tickets",
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 2
+  }
+}

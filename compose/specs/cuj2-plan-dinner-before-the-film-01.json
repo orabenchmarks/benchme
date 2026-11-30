@@ -1,0 +1,164 @@
+{
+  "id": "cuj2-plan-dinner-before-the-film-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "tickets bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=farrah.bergstrom%40inbox.example",
+        "expect": {
+          "showing": {
+            "id": "sh-12089"
+          },
+          "fare": "standard",
+          "total": 31,
+          "tickets": {
+            "type": "adult",
+            "tier": "standard"
+          }
+        },
+        "where": {
+          "status": "confirmed"
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "tickets bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@tickets bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "farrah.bergstrom@inbox.example"
+        }
+      },
+      {
+        "name": "tickets bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=farrah.bergstrom%40inbox.example",
+        "expect": {
+          "amount": 31,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p008c1"
+          }
+        }
+      },
+      {
+        "name": "table booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=farrah.bergstrom%40inbox.example",
+        "expect": {
+          "time": "17:30",
+          "partySize": 2,
+          "children": 0,
+          "area": "dining-room",
+          "paid": 0
+        },
+        "where": {
+          "restaurantId": "r-krw-06",
+          "date": "2027-03-06",
+          "status": "confirmed"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "table booked by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@table booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "farrah.bergstrom@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets",
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "farrah.bergstrom@inbox.example"
+          },
+          {
+            "app": "tables",
+            "actor": "farrah.bergstrom@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets",
+              "tables"
+            ],
+            "actor": "farrah.bergstrom@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          },
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "farrah.bergstrom@inbox.example",
+    "sites": [
+      "tickets",
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 2
+  }
+}

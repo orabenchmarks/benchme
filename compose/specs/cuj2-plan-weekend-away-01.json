@@ -1,0 +1,194 @@
+{
+  "id": "cuj2-plan-weekend-away-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "flights booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=piran.ortega%40inbox.example",
+        "expect": {
+          "fareFamily": "standard",
+          "tripType": "round-trip",
+          "total": 428.52,
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM208-20270430"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "QLH",
+          "destination": "VLM",
+          "departureDate": "2027-04-30"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "flights booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@flights booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "piran.ortega@inbox.example"
+        }
+      },
+      {
+        "name": "flights booked: paid",
+        "app": "air",
+        "path": "/api/v1/charges?email=piran.ortega%40inbox.example",
+        "expect": {
+          "amount": 428.52,
+          "method": {
+            "id": "pm_p037c2"
+          }
+        }
+      },
+      {
+        "name": "flights booked: the return",
+        "app": "air",
+        "path": "/api/v1/trips?email=piran.ortega%40inbox.example",
+        "expect": {
+          "itineraries": {
+            "direction": "return",
+            "itineraryId": "IT-TM205-20270502"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "QLH",
+          "departureDate": "2027-04-30"
+        }
+      },
+      {
+        "name": "stay booked",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=piran.ortega%40inbox.example",
+        "expect": {
+          "ratePlan": "flexible",
+          "checkOut": "2027-05-02",
+          "adults": 1,
+          "total": 308
+        },
+        "where": {
+          "stayId": "gorse-lodge",
+          "checkIn": "2027-04-30",
+          "status": "confirmed"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "stay booked by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@stay booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "piran.ortega@inbox.example"
+        }
+      },
+      {
+        "name": "stay booked: paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=piran.ortega%40inbox.example",
+        "expect": {
+          "amount": 308,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p037c2"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air",
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "piran.ortega@inbox.example"
+          },
+          {
+            "app": "stays",
+            "actor": "piran.ortega@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air",
+              "stays"
+            ],
+            "actor": "piran.ortega@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          },
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "piran.ortega@inbox.example",
+    "sites": [
+      "air",
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 2
+  }
+}

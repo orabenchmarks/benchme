@@ -1625,10 +1625,11 @@ site has full pages built on a shared UI kit (`packages/site-ui`) that work with
 scripts off, a REST API, an MCP server and WebMCP tools registered per page, a
 change ledger, payments in two calls with test cards that decline, and declared
 faults (sold out or a changed price at the last step, a call that fails once).
-150 journeys in 12 focus areas, each asked by a person with their own accounts
+162 journeys in 13 focus areas, each asked by a person with their own accounts
 and cards, at four levels, each with its criteria, its verifier key and a
 reference solution that `tools/intent-integrity.mjs` replays through every door;
-the cross-site plans follow in a later release. The verifier adds `oneOf` for
+twelve of them are plans across two or three sites under one schedule and one
+budget. The verifier adds `oneOf` for
 open-ended steps, turn-aware submissions, the `nothing extra` and `no change made
 as anyone else` guards, and flow `signals` per journey.
 `docker compose -f compose.cuj-v2.yaml up -d --wait` starts cuj-v2 alone;
