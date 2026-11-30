@@ -96,6 +96,45 @@ under namespaces: `tablesRules`, `tablesSituations`, `TablesTypes`, plus
   run to a second page of results, every menu to a second page, every weekend
   day with lunch to a second page of seating times.
 
+## The pages as built (phase B)
+
+The site on the UI kit: `src/skin.ts` (cream, oxblood and brass; Playfair
+Display over Manrope; a header of its own with a search box and a row of the
+six cities), `public/css/tables.css` (classes `tt-`), `public/js/tables.js` (a
+held table's countdown), and `src/ui/` (one file a page in `ui/pages/`, the
+routes in `routes-browse.ts`, `routes-book.ts`, `routes-account.ts`).
+
+| Path | Page | Kind |
+| --- | --- | --- |
+| `/` | home: search, the next table of a diner signed in, the cities, cuisines, the collections, a piece from the guide | `home` |
+| `/restaurants?…` (`where=` from the search bar redirects to `city=`/`neighbourhood=`) | results: cards with free times, the rail (party's children, neighbourhood, cuisine, price, diets, seating, features, rating), sort, pages | `results` |
+| `/collections/{open-tonight,tasting-menus,groups,terraces}` | a collection of the guide | `results` |
+| `/restaurants/:id?date=&time=&partySize=&children=&area=&menuId=&suits=` | a restaurant and its booking box; posts `…/hold`, `…/waitlist`, `…/private-dining` | `restaurant` |
+| `/hold/:holdId` → `/hold/:holdId/pay` → `POST /hold/:holdId/book` | the held table, then the payment when it takes money | `review`, `payment` |
+| `/reservations/:id/confirmed`, `/reservations/:id`, `…/change` (posts `…/change/hold`), `…/cancel`, `POST …/details` | confirmation, a reservation, its change and cancel | `reservation` |
+| `/reservations/:id/change/review?hold=` (posts `/reservations/:id/change`) | the new table beside the old, and the money | `review` |
+| `/reservations`, `/reservations/waitlist` (posts `/waitlist/:id/leave`), `/account`, `/account/payment-methods` | the account | `account` |
+| `/help`, `/help/:topic`, any other path (404) | help in plain words, from the rules' values | `help` (site-wide tools only) |
+| `/login`, `/signup`, `/verify` | the kit's, in the skin | `auth` (site-wide tools only) |
+
+- The rows behind the pages' own views (the structured policy stated in plain
+  words, the areas, the set menus of a city) come from `restaurantRows` and
+  `restaurantRow`, unrecorded; a page that shows one restaurant records its
+  read with `getRestaurant` as the other doors do.
+- Photographs: `public/img` (CC0, `manifest.json`; `captions.json` gives each
+  its alt text; the six cities are stays'). `ui/photos.ts` gives a restaurant
+  its cuisine's plates turned by its place among that cuisine, then its rooms;
+  a `PhotoPicker` per page takes each picture once.
+- `tools/screens.mjs` walks the flow in a browser (`--no-js` for scripts off)
+  and writes `docs/screens/`. `src/pages.test.ts` holds each page to its
+  kind's tools; `src/journey.test.ts` runs the errand through all four doors.
+- For the proof's pass 7, the page that registers each tool: `/` (search,
+  find), `/restaurants/:id` (get_restaurant, list_menu, find_tables,
+  hold_table, join_waitlist, request_private_dining), `/hold/:holdId`
+  (get_hold, book_table), `/reservations/:id` (get_reservation, hold_table
+  for a change, change_reservation, cancel_reservation), `/reservations/waitlist`
+  (list_waitlist_entries, cancel_waitlist_entry, list_private_dining_requests).
+
 ## For phase C (journeys)
 
 - Start from `apps/tables/docs/situations.md` and the finders; never hard-code
@@ -148,7 +187,6 @@ under namespaces: `tablesRules`, `tablesSituations`, `TablesTypes`, plus
 
 ## Not done, or thin
 
-- Pages (phase B) and WebMCP beyond the bridge on the placeholder pages.
-- No reviews, no photographs yet.
+- No reviews: a restaurant's page shows its rating and how many rated it, and no review texts.
 - Nothing ever offers a waitlisted party a table.
 - A restaurant's time zone is the world's one zone.
