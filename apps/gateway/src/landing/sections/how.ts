@@ -32,10 +32,19 @@ const workspaceArt = (v: LandingView): string => {
 </div>`;
 };
 
+/**
+ * The verdict the picture shows: one of the current benchmark's own journeys (its public list holds it; a test keeps
+ * it there), and what its check reads in the final state, in words its prompt already says.
+ */
+export const VERDICT_EXAMPLE = {
+  task: "cuj2-stays-book-a-named-room-01",
+  checks: ["The Cosy Double is booked", "Two nights from 16 June", "Nothing else changed"],
+} as const;
+
 const verdictArt = (verifier: boolean): string => `<div class="verdict">
-<div class="verdict-head"><span class="mono">${verifier ? "verify" : "check"} · cuj2-stays-book</span><span class="pass">Pass</span></div>
-<ul><li>The booking is there</li><li>For the right guests and dates</li><li>Nothing else changed</li></ul>
-<p class="verdict-foot mono">${verifier ? "signed receipt" : "final state and answer"}</p>
+<div class="verdict-head"><span class="mono">${VERDICT_EXAMPLE.task}</span><span class="pass">Pass</span></div>
+<ul>${VERDICT_EXAMPLE.checks.map((c) => `<li>${c}</li>`).join("")}</ul>
+<p class="verdict-foot mono">${verifier ? "the verifier's signed receipt" : "final state and answer"}</p>
 </div>`;
 
 export function howSection(v: LandingView): string {
@@ -91,7 +100,8 @@ export const HOW_CSS = `
 .mini-inbox i{width:14px;height:10px;border:1.5px solid var(--ink-3);border-radius:2px;flex:none}
 .mini-inbox b{margin-left:auto;font:500 10.5px/1 var(--mono);color:var(--ink);background:var(--bg-2);border-radius:999px;padding:3px 7px}
 .verdict{width:100%;max-width:300px;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
-.verdict-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--ink-3)}
+.verdict-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:10.5px;color:var(--ink-3)}
+.verdict-head .mono{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .verdict .pass{font:600 11px/1 var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:5px 9px}
 .verdict ul{list-style:none;margin:0;padding:10px 14px}
 .verdict li{position:relative;font:500 12.5px/1.3 var(--font);color:var(--ink);padding:5px 0 5px 23px}

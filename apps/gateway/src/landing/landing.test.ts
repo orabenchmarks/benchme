@@ -10,6 +10,7 @@ import { FONT_FILES, loadPageFiles } from "./page-files.js";
 import { scenarioPage } from "./scenario-page.js";
 import { ACCOUNT_TOOLS, EXAMPLE_SITE, STAY_PAGE_TOOLS } from "./sections/doors.js";
 import { HEADLINE, LEDE } from "./sections/hero.js";
+import { VERDICT_EXAMPLE } from "./sections/how.js";
 import { FEATURED_CARDS } from "./sections/scenarios.js";
 import { SITE_LINES } from "./sites.js";
 import { LANDING_CSS } from "./style.js";
@@ -148,6 +149,13 @@ describe("how it works", () => {
     // The pictures are the example's own: its request, its workspace's sites, a verdict.
     expect(how).toContain(`<span class="w">${EXAMPLE_ID}</span>`);
     for (const site of views.landing.sites) expect(how).toContain(`<span>${esc(site.name)}</span>`);
+  });
+
+  it("pictures a verdict on one of the current benchmark's own journeys, in words its prompt already says", () => {
+    const list = JSON.parse(readFileSync(join(ROOT, "compose/specs/cuj2-tasks.json"), "utf8")) as { id: string; intent: string }[];
+    const task = list.find((t) => t.id === VERDICT_EXAMPLE.task);
+    expect(task?.intent).toMatch(/Cosy Double[\s\S]*two nights from Wednesday 16 June/);
+    expect(how).toContain(`<span class="mono">${VERDICT_EXAMPLE.task}</span><span class="pass">Pass</span>`);
   });
 
   it("says the outcome is checked without naming a verifier where the deployment has none", () => {
