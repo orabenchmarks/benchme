@@ -158,12 +158,21 @@ export interface LongList {
   count: number;
 }
 
+/** Days and routes where a search for one adult in economy lists more than a page of twelve: every itinerary a search answers with, a fault's flight included. */
 export function longResultLists(rows: AirRows, span: Span = {}): LongList[] {
   const sales = salesOf(rows.trips);
-  function* found(): Generator<LongList> {
-    for (const day of marketDays(rows, span, sales)) if (day.offers.length > 12) yield { origin: day.origin, destination: day.destination, date: day.date, count: day.offers.length };
+  const out: LongList[] = [];
+  for (let d = span.from ?? 2; d <= (span.to ?? 30) && out.length < (span.limit ?? 30); d++) {
+    const date = addDays(rows.clock.today, d);
+    for (const a of rows.airports) {
+      for (const b of rows.airports) {
+        if (a.code === b.code) continue;
+        const count = itinerariesOn(rows, a.code, b.code, date).filter((it) => offerOf(rows, it, "economy", ONE, sales) !== null).length;
+        if (count > 12) out.push({ origin: a.code, destination: b.code, date, count });
+      }
+    }
   }
-  return take(found(), span.limit ?? 30);
+  return out;
 }
 
 /** One way of taking a trip: the flights, the fare family, and what it comes to with what the traveller needs. */
