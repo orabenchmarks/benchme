@@ -1,11 +1,14 @@
 /** The frame every page of the site shares: the bar, the shell around a page's body, and the terminal card. */
-import { ICON_LINKS, MAKER_META } from "./brand.js";
+import { ICON_LINKS, MAKER_META, makerLink } from "./brand.js";
 import { SOURCE_URL } from "./cards.js";
 import { esc } from "./html.js";
 import { LANDING_SCRIPT } from "./script.js";
 import { LANDING_CSS } from "./style.js";
 
-/** The bar: the brand, and where to go (from the front page, its own sections; from another page, the front page's). */
+/**
+ * The bar: the brand, and where to go (from the front page, its own sections; from another page, the front page's).
+ * The brand reads "benchme, by ora": the name, which leads home, and its maker's wordmark, which leads to the maker.
+ */
 export function bar(registry: boolean, home: boolean): string {
   const links = [
     `<li class="opt"><a href="${home ? "" : "/"}#how">How it works</a></li>`,
@@ -13,12 +16,12 @@ export function bar(registry: boolean, home: boolean): string {
     ...(registry ? [`<li><a href="/registry">Registry</a></li>`] : []),
     `<li class="opt"><a href="${SOURCE_URL}">GitHub</a></li>`,
   ].join("");
-  return `<header class="bar"><div class="wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>benchme</a><nav aria-label="Site"><ul>${links}</ul></nav></div></header>`;
+  return `<header class="bar"><div class="wrap"><div class="brand"><a class="brand-name" href="/">benchme</a> ${makerLink("brand-by", `<span class="by">by</span> `)}</div><nav aria-label="Site"><ul>${links}</ul></nav></div></header>`;
 }
 
 /**
  * The shell every page of the site shares: one stylesheet, one script, kept out of search indexes; its icons, served
- * by the gateway itself; and who makes benchme, in the head.
+ * by the gateway itself; and who makes benchme, in the head and in one line of the footer.
  */
 export function shell(title: string, body: string): string {
   return `<!doctype html>
@@ -28,7 +31,7 @@ ${MAKER_META}${ICON_LINKS}
 <style>${LANDING_CSS}</style></head>
 <body>
 ${body}
-<footer class="foot"><div class="wrap"><p>benchme is open source (MIT): <a href="${SOURCE_URL}">github.com/orabenchmarks/benchme</a>.</p><p>Same seed, same data: every workspace starts from the rows its seed derives.</p></div></footer>
+<footer class="foot"><div class="wrap"><p class="made">benchme is made by ${makerLink("made-by")}</p><p>benchme is open source (MIT): <a href="${SOURCE_URL}">github.com/orabenchmarks/benchme</a>.</p><p>Same seed, same data: every workspace starts from the rows its seed derives.</p></div></footer>
 <p id="said" class="sr" aria-live="polite"></p>
 <script>${LANDING_SCRIPT}</script>
 </body></html>`;

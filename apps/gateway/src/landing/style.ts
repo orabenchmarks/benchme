@@ -36,11 +36,18 @@ kbd{font:600 12px/1 var(--mono);border:1px solid var(--line);border-bottom-width
 /* the bar */
 .bar{border-bottom:1px solid var(--line);background:var(--surface)}
 .bar .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
-.brand{font:800 19px/1 var(--font);letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:9px}
-.brand-mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--a0),var(--a2));display:inline-block}
+.brand{display:inline-flex;align-items:baseline;gap:11px}
+.brand-name{font:800 19px/1 var(--font);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand-name:hover{color:var(--ink)}
+.brand-by{display:inline-flex;align-items:baseline;gap:6px;font:500 13px/1 var(--font);color:var(--ink-3);text-decoration:none}
+.brand-by:hover{color:var(--ink)}
+/* ora's wordmark: its letters are all x-height, so it sits on the baseline at about the x-height of the name beside it */
+.ora-wordmark{display:inline-block;height:.8em;width:auto;flex:none;vertical-align:baseline}
+.brand-by .ora-wordmark{height:13px;color:var(--ink)}
 .bar nav{margin-left:auto}.bar ul{display:flex;gap:18px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 .bar nav a{color:var(--ink-2);text-decoration:none;font-size:15px}.bar nav a:hover{color:var(--ink)}
 @media (max-width:560px){.bar .opt{display:none}.bar ul{gap:14px}}
+@media (max-width:380px){.bar .wrap{gap:12px;padding-block:8px}.bar ul{gap:12px}.bar nav a{font-size:14px}.brand{gap:9px}}
 /* the first screen */
 .hero{padding-block:52px 36px}
 .hero-head{max-width:940px}
@@ -140,8 +147,12 @@ h2{font:800 30px/1.15 var(--font);letter-spacing:-.02em;margin:0 0 10px;text-wra
 details.rubric{border-top:1px solid var(--line);padding-top:10px}
 details.rubric summary{cursor:pointer;font:600 13px/1.4 var(--font);color:var(--accent);width:fit-content}
 details.rubric ul{margin:8px 0 0;padding-left:20px;color:var(--ink-2);font-size:14px}
-footer.foot{border-top:1px solid var(--line);margin-top:40px;padding-block:28px 44px;color:var(--ink-3);font-size:14px}
-footer.foot .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+footer.foot{border-top:1px solid var(--line);margin-top:40px;padding-block:40px 56px;color:var(--ink-3);font-size:14px}
+footer.foot .wrap{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:space-between}
+footer.foot p{margin:0}
+footer.foot .made{flex-basis:100%}
+.made-by{display:inline-block;margin-left:.2em;color:var(--ink);text-decoration:none}
+.made-by .ora-wordmark{height:11px}
 /* the picture */
 .v-ws{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
 .v-ws-back{fill:var(--bg-2);opacity:.9}
