@@ -15,7 +15,7 @@ const views = viewsFor();
 const pages = [
   ["the front page", landingPage(views.landing)] as const,
   ...[...views.scenarios].map(([key, v]) => [key, scenarioPage(v)] as const),
-  ["no such scenario", unknownScenarioPage("no-such-v9", true)] as const,
+  ["no such scenario", unknownScenarioPage("no-such-v9", { registry: true, leaderboards: null })] as const,
 ];
 /** The parts of a page that are benchme's own frame: its head, its bar and its footer. */
 const part = (page: string, open: string, close: string) => page.slice(page.indexOf(open), page.indexOf(close, page.indexOf(open)) + close.length);
