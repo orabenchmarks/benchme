@@ -120,7 +120,8 @@ const TOPIC_ICON: Readonly<Record<string, string>> = { shipping: "truck", return
 export function helpIndexPage(ctx: PageCtx, policies: readonly PolicySummary[], store: StoreView): Html {
   const card = (p: { topic: string; title: string; summary: string }) => `<li><a class="hd-helpcard" href="${esc(helpHref(ctx, p.topic))}">${icon(TOPIC_ICON[p.topic] ?? "info")}<span class="hd-helpcard__title">${esc(p.title)}</span><span class="hd-helpcard__text">${esc(p.summary)}</span><span class="hd-helpcard__go">Read${ARROW}</span></a></li>`;
   return `<div class="container hd-helpindex"><header class="hd-helpindex__head">${eyebrow("Help centre")}<h1 class="hd-helpindex__title">How can we help?</h1><p class="hd-helpindex__intro">Every rule we work to, with the numbers: what shipping costs, what can come back and by when, how a refund is worked out.</p></header>
-<ul class="hd-helpcards">${policies.map(card).join("")}${OWN.map(card).join("")}</ul>
+<h2 class="hd-helpindex__group">Ordering, delivery and returns</h2><ul class="hd-helpcards">${policies.map(card).join("")}</ul>
+<h2 class="hd-helpindex__group">About the shop</h2><ul class="hd-helpcards hd-helpcards--small">${OWN.map(card).join("")}</ul>
 <aside class="hd-helpindex__contact"><div><h2>Still stuck?</h2><p>Call ${esc(store.supportPhone)}, Monday to Friday, 8 am to 6 pm. Or start from your order: most answers are on it.</p></div><div class="hd-helpindex__actions">${button({ label: "Your orders", href: href(ctx.prefix, "/orders"), variant: "light" })}${button({ label: "Contact us", href: helpHref(ctx, "contact"), variant: "ghost" })}</div></aside></div>`;
 }
 

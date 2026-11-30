@@ -181,7 +181,7 @@
 }
 
 /* ---------- home: collections */
-.hd-cats { padding-bottom: 28px; }
+.skin-market .hd-cats { padding-bottom: 28px; }
 .hd-cats__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hd-cats__list > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 900px) { .hd-cats__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } .hd-cats__list > li:last-child:nth-child(odd) { grid-column: auto; } }
@@ -199,8 +199,8 @@
 .hd-cat__go { display: none; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bg); transition: background-color 0.2s, color 0.2s; }
 .hd-cat:hover .hd-cat__go { background: var(--accent); color: var(--accent-fg); }
 @media (min-width: 600px) { .hd-cat__name { font-size: 1.1875rem; } .hd-cat__go { display: grid; } }
-.hd-best { padding-top: 28px; }
-@media (min-width: 900px) { .hd-cats { padding-bottom: 40px; } .hd-best { padding-top: 40px; } }
+.skin-market .hd-best { padding-top: 28px; }
+@media (min-width: 900px) { .skin-market .hd-cats { padding-bottom: 40px; } .skin-market .hd-best { padding-top: 40px; } }
 
 /* ---------- home: the flagship, the sale, the bench, reviews, newsletter */
 .hd-spotlight { background: var(--well); }
@@ -334,7 +334,9 @@
 .hd-pdp .gallery__cell:first-child { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 1 / 0.92; border-radius: var(--r-xl); }
 .hd-pdp .gallery__cell img { mix-blend-mode: multiply; }
 .hd-pdp .gallery__cell--hidden { display: none !important; }
-.hd-pdp .gallery--2 .gallery__cell:nth-child(2) { grid-row: auto; }
+/* The kit's mosaic places its second and third cells across rows: here they are thumbnails, one column each. */
+.hd-pdp .gallery > .gallery__cell:nth-child(n) { grid-column: auto; grid-row: auto; }
+.hd-pdp .gallery > .gallery__cell:first-child { grid-column: 1 / -1; }
 .hd-pdp .gallery__cell--detail-1 img, .hd-pdp .gallery__cell--detail-1:hover img { transform: scale(1.9); transform-origin: 38% 42%; }
 .hd-pdp .gallery__cell--detail-2 img, .hd-pdp .gallery__cell--detail-2:hover img { transform: scale(1.6); transform-origin: 72% 66%; }
 .hd-buybox { display: flex; flex-direction: column; min-width: 0; }
@@ -492,9 +494,15 @@
 .hd-page > .notice { margin-bottom: 20px; }
 
 /* the basket */
+/* The lines, then (on a phone) what they come to and the way to the checkout, then what goes with them. */
 .hd-basket { display: grid; gap: 28px; }
-@media (min-width: 980px) { .hd-basket { grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; } .hd-basket__summary { position: sticky; top: calc(var(--header-h) + 20px); } }
-.hd-basket__main { display: grid; gap: 32px; min-width: 0; }
+.hd-basket > * { min-width: 0; }
+@media (min-width: 980px) {
+  .hd-basket { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "lines summary" "upsell summary"; gap: 32px 48px; align-items: start; }
+  .hd-cart { grid-area: lines; }
+  .hd-basket > .hd-upsell { grid-area: upsell; }
+  .hd-basket__summary { grid-area: summary; position: sticky; top: calc(var(--header-h) + 20px); }
+}
 .hd-cart { border-top: 2px solid var(--fg); }
 .hd-cart__line { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-areas: "media text total" "media qty remove"; gap: 10px 18px; padding: 20px 0; border-bottom: 1px solid var(--border); }
 @media (min-width: 640px) { .hd-cart__line { grid-template-columns: 112px minmax(0, 1fr) auto 110px; grid-template-areas: "media text qty total" "media text remove remove"; align-items: start; } }
@@ -767,6 +775,9 @@ a.hd-line__name:hover { color: var(--accent); }
 .hd-helpcards { display: grid; gap: 12px; }
 @media (min-width: 640px) { .hd-helpcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .hd-helpcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hd-helpindex__group { margin: 8px 0 14px; color: var(--muted); font: 600 0.75rem/1.2 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; }
+.hd-helpcards + .hd-helpindex__group { margin-top: 32px; }
+@media (min-width: 1000px) { .hd-helpcards--small { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .hd-helpcard { display: grid; align-content: start; gap: 8px; height: 100%; padding: 22px; border-radius: var(--r-xl); background: var(--well); color: inherit; text-decoration: none; transition: background-color 0.2s; }
 .hd-helpcard:hover { background: var(--well-2); }
 .hd-helpcard > .icon { color: var(--accent); }

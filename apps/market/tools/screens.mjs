@@ -59,7 +59,7 @@ async function newPage() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: !noJs });
   const page = await context.newPage();
   // The page that is not there is asked for on purpose: its 404 is the answer wanted, not a complaint.
-  page.on("console", (m) => (m.type() === "error" && !m.location().url.includes("/nowhere") ? problems.add(`console: ${m.text()}`) : null));
+  page.on("console", (m) => (m.type() === "error" && !page.url().includes("/nowhere") ? problems.add(`console: ${m.text()}`) : null));
   page.on("pageerror", (e) => problems.add(`page error: ${e.message}`));
   page.on("requestfailed", (r) => problems.add(`request failed: ${r.url()}`));
   page.on("request", (r) => (new URL(r.url()).origin !== new URL(base).origin && !r.url().startsWith("data:") ? problems.add(`left the stack: ${r.url()}`) : null));
@@ -80,6 +80,14 @@ async function shot(page, name, { reload = true } = {}) {
     }
     await page.mouse.wheel(0, -60000);
     await page.waitForLoadState("networkidle");
+    // A full-page picture shows the whole page at once: every photograph must have arrived, not only the ones scrolled past.
+    if (!noJs) {
+      await page.evaluate(async () => {
+        const imgs = [...document.images];
+        for (const img of imgs) img.loading = "eager";
+        await Promise.all(imgs.map((img) => (img.complete && img.naturalWidth > 0 ? null : new Promise((done) => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); setTimeout(done, 3000); }))));
+      });
+    }
     await page.waitForTimeout(150);
     const sideways = noJs ? 0 : await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 72 });
@@ -154,8 +162,9 @@ try {
   await shot(page, "checkout-address");
   await click(page, page.locator('button:has-text("Continue to shipping")'));
   expectAt(page, /\/checkout\/shipping/, "the address step did not go on to shipping");
-  await page.locator('input[name="shipping"][value="express"]').check();
   await shot(page, "checkout-shipping");
+  // Chosen after the picture: a page opened afresh at each width keeps no choice made on it.
+  await page.locator('input[name="shipping"][value="express"]').check();
   await click(page, page.locator('.hd-step button[type="submit"]:has-text("Continue")'));
   expectAt(page, /\/checkout\/gift-card/, "the shipping step did not go on to the gift card");
   await shot(page, "checkout-gift-card");
@@ -175,8 +184,8 @@ try {
   await go(page, `/orders/${orderId}`);
   await shot(page, "order");
   await go(page, `/orders/${orderId}/change`);
-  await page.locator('input[name="shipping"][value="next-day"]').check();
   await shot(page, "order-change");
+  await page.locator('input[name="shipping"][value="next-day"]').check();
   await click(page, page.locator('button:has-text("See what the change costs")'));
   expectAt(page, /\/change\/confirm\?quote=/, "the change form did not price the change");
   await shot(page, "order-change-confirm");
@@ -204,9 +213,9 @@ try {
   await returner.goto(new URL(delivered, base).href, { waitUntil: "networkidle" });
   await shot(returner, "order-delivered");
   await click(returner, returner.locator('a:has-text("Start a return")'));
+  await shot(returner, "return-form");
   await returner.locator('select[name^="qty_"]').first().selectOption("1");
   await returner.locator('select[name^="condition_"]').first().selectOption("unopened");
-  await shot(returner, "return-form");
   await click(returner, returner.locator('button:has-text("Start the return")'));
   expectAt(returner, /\/returns\/RT-\d+/, "the return was not started");
   await shot(returner, "return");

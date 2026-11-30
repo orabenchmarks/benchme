@@ -111,10 +111,10 @@ export function basketPage(ctx: PageCtx, d: BasketData): Html {
   const lines = [{ label: `Subtotal (${plural(c.itemCount, "item")})`, amount: c.subtotal }, ...(c.promo && c.discount > 0 ? [{ label: `Promo code ${c.promo.code}`, amount: -c.discount, kind: "discount" as const }] : [])];
   return `<div class="container hd-page" data-basket-count="${c.itemCount}" data-subtotal="${c.subtotal.toFixed(2)}" data-discount="${c.discount.toFixed(2)}"><header class="hd-page__head"><h1 class="hd-page__title">Your basket</h1><p class="hd-page__intro">${esc(plural(c.itemCount, "item"))}</p></header>
 ${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "The basket was not changed", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
-<div class="hd-basket"><div class="hd-basket__main"><ul class="hd-cart">${c.items.map((i) => line(ctx, i, d.shelf)).join("")}</ul>${upsell(ctx, d)}</div>
+<div class="hd-basket"><ul class="hd-cart">${c.items.map((i) => line(ctx, i, d.shelf)).join("")}</ul>
 <aside class="summary hd-basket__summary" aria-label="Order summary"><h2 class="summary__title">Summary</h2>${promo(ctx, d)}
 ${totals({ lines, total: { label: "Items", amount: c.itemsTotal }, footnote: "Shipping and sales tax are worked out at checkout, for where the order is going." })}
 <p class="hd-basket__ship${c.freeStandardShipping ? " hd-basket__ship--free" : ""}">${shippingNote}</p>
 ${button({ label: "Checkout", href: href(ctx.prefix, "/checkout"), size: "lg", block: true, icon: "lock" })}${secureLine("Secure checkout. Nothing is charged until you place the order.")}
-<p class="hd-basket__more"><a href="${esc(collectionHref(ctx, "all"))}">Keep shopping</a></p></aside></div></div>`;
+<p class="hd-basket__more"><a href="${esc(collectionHref(ctx, "all"))}">Keep shopping</a></p></aside>${upsell(ctx, d)}</div></div>`;
 }
