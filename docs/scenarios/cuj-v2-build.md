@@ -101,9 +101,10 @@ export const SITE_GENERATORS = [staysSite] as const;
 - A generator draws from streams of its own (`substream(seed, "stays:…")`),
   so no site's rows move when another site lands. A site registered twice, or
   under an id that is not one of the scenario's sites, throws at load.
-- A site exports what the app and the corpus need from
-  `packages/scenarios/src/index.ts` (its row types, its rules), as the older
-  sites do.
+- A site exports what the app and the corpus need (its row types, its rules)
+  with one line in the same file, `export * from "./stays/index.js";`, which
+  the package's own exports pick up. `sites2/index.ts` is the only file a
+  site's builder edits in the package outside the site's own directory.
 
 ## Personas
 

@@ -13,6 +13,15 @@ export { SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type Site
  *
  * Empty until the first site lands: the scenario generates its world and its
  * personas all the same.
+ *
+ * What a site's app and the corpus need of it (its row types, its rules) is
+ * exported from here too, one line per site, and reaches the package's own
+ * exports from here:
+ *
+ *     export * from "./stays/index.js";
+ *
+ * So a site's builder edits this file and no other outside the site's own
+ * directory.
  */
 export const SITE_GENERATORS = [] as const;
 

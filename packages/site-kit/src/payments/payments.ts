@@ -45,8 +45,8 @@ const amountOf = (amount: number): number => {
 /**
  * Money, for a site's own rules: `charge` inside the write that sells something, `refund` inside the one that takes
  * it back. Neither is a door of its own, and neither is ledgered here: the site's write is what the ledger records,
- * and a refused charge refuses that write (its reason code is the charge's). Built on the site's own pool, a charge is
- * committed with the booking it paid for, or not at all.
+ * and a refused charge refuses that write (its reason code is the charge's). Built on the pool the site's repositories
+ * use (`transactions(pool).pool`), a charge is committed with the booking it paid for, or not at all.
  *
  * What a card does is decided by its number and its expiry (`CardOutcomes`), never by who pays or how much.
  */
