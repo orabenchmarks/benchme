@@ -628,6 +628,7 @@ a.cv-week__step:hover { background: var(--mint); border-color: var(--mint-3); }
 .cv-auth-aside li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); }
 .cv-auth-aside li .icon { flex: none; margin-top: 3px; color: var(--accent); stroke-width: 2.4; }
 .skin-care .auth__title { font-weight: 800; letter-spacing: -0.03em; }
+.skin-care .auth:not(.auth--split) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .skin-care .not-found__title { font-weight: 800; letter-spacing: -0.03em; }
 
 /* ---------- a phone */
