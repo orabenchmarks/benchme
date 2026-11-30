@@ -185,11 +185,11 @@
             var other = form.querySelector('input[name="seat"][value="' + partner + '"]');
             if (other) other.checked = t.checked;
           }
-          // More seats than tickets: one more adult ticket, which the buyer can change above.
+          // More seats than tickets: adult tickets for the rest, which the buyer can change above.
           var c = counts();
           var wanted = TYPES.reduce(function (n, k) { return n + c[k]; }, 0);
           var seats = picked().length;
-          if (!cfg.exchange && wanted > 0 && seats > wanted) {
+          if (seats > wanted && (!cfg.exchange || wanted === 0)) {
             var adult = input("adult");
             if (adult) adult.value = (parseInt(adult.value, 10) || 0) + (seats - wanted);
           }
