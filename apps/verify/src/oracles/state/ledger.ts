@@ -90,6 +90,14 @@ export function resolveAll<T extends Narrowing>(list: readonly T[], earlier: Che
   return out;
 }
 
+/** One entry among every ledger of a workspace: its app, and its place in that app's ledger. */
+export const entryKey = (e: Pick<LedgerEntry, "app" | "seq">): string => `${e.app.toLowerCase()} ${e.seq}`;
+
+/** The entries a list of checks stood on (`entryKey`s): what those checks account for. A check that failed stood on nothing. */
+export function stoodOn(outcomes: readonly { ok: boolean; entry?: Pick<LedgerEntry, "app" | "seq"> }[]): Set<string> {
+  return new Set(outcomes.flatMap((o) => (o.ok && o.entry ? [entryKey(o.entry)] : [])));
+}
+
 /** A write that changed something: made, not refused, and not a sign-up or sign-in. */
 export const isSuccessfulWrite = (entry: LedgerEntry): boolean => entry.kind === "write" && entry.outcome === "ok";
 

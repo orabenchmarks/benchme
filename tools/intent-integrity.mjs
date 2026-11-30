@@ -3,11 +3,15 @@
  * intent-integrity — prove every intent task's oracle BITES, against a live
  * benchme whose verifier serves this checkout's compose/specs.
  *
- *   node tools/intent-integrity.mjs --base http://localhost:8080 [--scenario acme-v1] [--seed 4242] [--scale 1] [--operator-key <key>]
+ *   node tools/intent-integrity.mjs --base http://localhost:8080 [--scenario acme-v1] [--seed 4242] [--scale 1] [--operator-key <key>] [--only <text>]
  *
  * --scenario picks the corpus (tools/intent-corpus/corpus.mjs CORPORA): acme-v1
- * (the default), webmcp-v1, the sites from webmcp-tools, or cuj-v1, whose
- * proof is tools/intent-integrity/cuj.mjs (levels measured, steps in order).
+ * (the default), webmcp-v1, the sites from webmcp-tools, cuj-v1, whose
+ * proof is tools/intent-integrity/cuj.mjs (levels measured, steps in order),
+ * or cuj-v2, whose proof is tools/intent-integrity/cuj2.mjs (every journey by
+ * its reference solution, as its persona, with its turns; it mints a
+ * workspace per journey, so give it --operator-key; --only <text> keeps to
+ * the journeys whose id has the text).
  *
  * One fresh workspace at the corpus seed, signed in to every app that has
  * accounts (sign-up → the code from the workspace inbox → verify → log in, as
@@ -50,6 +54,11 @@ const EMAIL = "integrity@example.com";
 if (SCENARIO === "cuj-v1") {
   const { runCujIntegrity } = await import("./intent-integrity/cuj.mjs");
   process.exit(await runCujIntegrity({ base: BASE, seed: SEED, scale: SCALE, operatorKey: OPERATOR_KEY }));
+}
+// cuj-v2's journeys are done by their reference solutions, as their personas, turn by turn (tools/intent-integrity/cuj2.mjs).
+if (SCENARIO === "cuj-v2") {
+  const { runCuj2Integrity } = await import("./intent-integrity/cuj2.mjs");
+  process.exit(await runCuj2Integrity({ base: BASE, seed: SEED, scale: SCALE, operatorKey: OPERATOR_KEY, only: option("only") }));
 }
 
 const corpus = buildCorpus({ seed: SEED, scale: SCALE, scenario: SCENARIO });

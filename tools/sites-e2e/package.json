@@ -1,0 +1,12 @@
+{
+  "name": "sites-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Real-browser checks of the cuj-v2 sites built on the UI kit, against a running stack (not an npm workspace: run npm install here).",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1"
+  }
+}

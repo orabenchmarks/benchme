@@ -1,0 +1,4411 @@
+{
+  "site": "stays",
+  "vertical": "travel",
+  "toolset": "native",
+  "tools": [
+    {
+      "name": "search_stays",
+      "title": "Search stays",
+      "description": "Places to stay that answer a search, each with its lowest-priced room and rate. With check-in and check-out dates the prices are for that stay and only places with a room free every night are listed; without dates, base rates.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the city to stay in, by name"
+          },
+          "checkIn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day the stay begins; give it with checkOut for prices and availability, YYYY-MM-DD"
+          },
+          "checkOut": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day the stay ends, YYYY-MM-DD"
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 2,
+            "description": "how many adults (12 and over)"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "how many children (under 12)"
+          },
+          "pets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "how many pets come"
+          },
+          "neighbourhoods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 20,
+            "description": "only these neighbourhoods of the city"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hotel",
+                "boutique",
+                "apartment",
+                "guesthouse"
+              ]
+            },
+            "maxItems": 20,
+            "description": "only these kinds of place"
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "wifi",
+                "parking",
+                "pool",
+                "spa",
+                "gym",
+                "restaurant",
+                "bar",
+                "air-conditioning",
+                "kitchen",
+                "laundry",
+                "garden",
+                "terrace",
+                "lift",
+                "ev-charging"
+              ]
+            },
+            "maxItems": 20,
+            "description": "only places with every one of these"
+          },
+          "minScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "review score at least this, out of 10"
+          },
+          "minStars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "star class at least this"
+          },
+          "priceMin": {
+            "type": "number",
+            "minimum": 0,
+            "description": "room rate per night at least this, in dollars"
+          },
+          "priceMax": {
+            "type": "number",
+            "minimum": 0,
+            "description": "room rate per night at most this, in dollars"
+          },
+          "freeCancellation": {
+            "type": "boolean",
+            "description": "only rates that can still be cancelled for everything back"
+          },
+          "stepFree": {
+            "type": "boolean",
+            "description": "only rooms reached without steps"
+          },
+          "breakfast": {
+            "type": "boolean",
+            "description": "only rates with breakfast included"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "price-low",
+              "price-high",
+              "rating",
+              "centre"
+            ],
+            "default": "recommended",
+            "description": "how the list is ordered"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stayId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hotel",
+                    "boutique",
+                    "apartment",
+                    "guesthouse"
+                  ]
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "stars": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "reviewScore": {
+                  "type": "number",
+                  "description": "out of 10"
+                },
+                "reviewCount": {
+                  "type": "number"
+                },
+                "amenities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "wifi",
+                      "parking",
+                      "pool",
+                      "spa",
+                      "gym",
+                      "restaurant",
+                      "bar",
+                      "air-conditioning",
+                      "kitchen",
+                      "laundry",
+                      "garden",
+                      "terrace",
+                      "lift",
+                      "ev-charging"
+                    ]
+                  }
+                },
+                "setting": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "distanceToCentreKm": {
+                  "type": "number"
+                },
+                "memberDiscountPct": {
+                  "type": "number"
+                },
+                "from": {
+                  "type": "object",
+                  "properties": {
+                    "roomId": {
+                      "type": "string"
+                    },
+                    "roomName": {
+                      "type": "string"
+                    },
+                    "ratePlan": {
+                      "type": "string",
+                      "enum": [
+                        "flexible",
+                        "non-refundable",
+                        "breakfast"
+                      ]
+                    },
+                    "nightly": {
+                      "type": "number",
+                      "description": "the room rate per night"
+                    },
+                    "total": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "everything for the stay; null without dates"
+                    },
+                    "freeCancellation": {
+                      "type": "boolean"
+                    },
+                    "breakfastIncluded": {
+                      "type": "boolean"
+                    },
+                    "left": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "rooms of this type left for the dates; null without dates"
+                    }
+                  },
+                  "required": [
+                    "roomId",
+                    "roomName",
+                    "ratePlan",
+                    "nightly",
+                    "total",
+                    "freeCancellation",
+                    "breakfastIncluded",
+                    "left"
+                  ],
+                  "additionalProperties": false,
+                  "description": "the lowest-priced room and rate that answer the search"
+                }
+              },
+              "required": [
+                "stayId",
+                "name",
+                "kind",
+                "city",
+                "neighbourhood",
+                "stars",
+                "reviewScore",
+                "reviewCount",
+                "amenities",
+                "setting",
+                "distanceToCentreKm",
+                "memberDiscountPct",
+                "from"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_stay",
+      "title": "Get a stay",
+      "description": "One place to stay: what it is and where, its amenities, policies, fees and extras, and its room types with the rate plans each is sold on. With dates, each rate's price for that stay and how many rooms are left.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "stayId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the place, by its id from search_stays"
+          },
+          "checkIn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day the stay would begin; give it with checkOut for prices and availability, YYYY-MM-DD"
+          },
+          "checkOut": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day the stay would end, YYYY-MM-DD"
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 2,
+            "description": "how many adults (12 and over)"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "how many children (under 12)"
+          },
+          "pets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "how many pets come"
+          }
+        },
+        "required": [
+          "stayId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hotel",
+              "boutique",
+              "apartment",
+              "guesthouse"
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "stars": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "setting": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "wifi",
+                "parking",
+                "pool",
+                "spa",
+                "gym",
+                "restaurant",
+                "bar",
+                "air-conditioning",
+                "kitchen",
+                "laundry",
+                "garden",
+                "terrace",
+                "lift",
+                "ev-charging"
+              ]
+            }
+          },
+          "distanceToCentreKm": {
+            "type": "number"
+          },
+          "checkInFrom": {
+            "type": "string"
+          },
+          "checkOutUntil": {
+            "type": "string"
+          },
+          "stepFreeEntrance": {
+            "type": "boolean"
+          },
+          "minNights": {
+            "type": "number"
+          },
+          "memberDiscountPct": {
+            "type": "number"
+          },
+          "lateChangeFee": {
+            "type": "number"
+          },
+          "children": {
+            "type": "object",
+            "properties": {
+              "welcome": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "welcome"
+            ],
+            "additionalProperties": false
+          },
+          "pets": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "feePerStay": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "allowed",
+              "feePerStay",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "fees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "amount",
+                "per"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "breakfast",
+                    "parking",
+                    "late-checkout",
+                    "airport-transfer"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "detail",
+                "price",
+                "per"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reviewScore": {
+            "type": "number"
+          },
+          "reviewCount": {
+            "type": "number"
+          },
+          "reviewWord": {
+            "type": "string"
+          },
+          "cityTaxPerAdultPerNight": {
+            "type": "number"
+          },
+          "ask": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "checkIn": {
+                    "type": "string"
+                  },
+                  "checkOut": {
+                    "type": "string"
+                  },
+                  "adults": {
+                    "type": "number"
+                  },
+                  "children": {
+                    "type": "number"
+                  },
+                  "pets": {
+                    "type": "number"
+                  },
+                  "nights": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "checkIn",
+                  "checkOut",
+                  "adults",
+                  "children",
+                  "pets",
+                  "nights"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "roomId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sleeps": {
+                  "type": "number"
+                },
+                "maxAdults": {
+                  "type": "number"
+                },
+                "beds": {
+                  "type": "string"
+                },
+                "sizeSqm": {
+                  "type": "number"
+                },
+                "stepFree": {
+                  "type": "boolean"
+                },
+                "view": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fits": {
+                  "type": "boolean"
+                },
+                "fitNote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "left": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "rates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ratePlan": {
+                        "type": "string",
+                        "enum": [
+                          "flexible",
+                          "non-refundable",
+                          "breakfast"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "breakfastIncluded": {
+                        "type": "boolean"
+                      },
+                      "cancellation": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "free-until",
+                              "half-until",
+                              "non-refundable"
+                            ]
+                          },
+                          "days": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "terms": {
+                        "type": "string"
+                      },
+                      "freeCancellationUntil": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "nightly": {
+                        "type": "number"
+                      },
+                      "total": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "price": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "nights": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "date": {
+                                      "type": "string"
+                                    },
+                                    "rate": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "date",
+                                    "rate"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "the room rate of each night, on the rate plan"
+                              },
+                              "roomSubtotal": {
+                                "type": "number"
+                              },
+                              "memberDiscount": {
+                                "type": "number"
+                              },
+                              "promoDiscount": {
+                                "type": "number"
+                              },
+                              "promoCode": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "extras": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "amount": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "label",
+                                    "amount"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "extrasTotal": {
+                                "type": "number"
+                              },
+                              "cityTax": {
+                                "type": "number"
+                              },
+                              "fees": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "amount": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "label",
+                                    "amount"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "feesTotal": {
+                                "type": "number"
+                              },
+                              "total": {
+                                "type": "number",
+                                "description": "everything for the stay, in dollars"
+                              }
+                            },
+                            "required": [
+                              "nights",
+                              "roomSubtotal",
+                              "memberDiscount",
+                              "promoDiscount",
+                              "promoCode",
+                              "extras",
+                              "extrasTotal",
+                              "cityTax",
+                              "fees",
+                              "feesTotal",
+                              "total"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ratePlan",
+                      "name",
+                      "breakfastIncluded",
+                      "cancellation",
+                      "terms",
+                      "freeCancellationUntil",
+                      "nightly",
+                      "total",
+                      "price"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "roomId",
+                "name",
+                "sleeps",
+                "maxAdults",
+                "beds",
+                "sizeSqm",
+                "stepFree",
+                "view",
+                "fits",
+                "fitNote",
+                "left",
+                "rates"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "city",
+          "neighbourhood",
+          "address",
+          "stars",
+          "summary",
+          "description",
+          "highlights",
+          "setting",
+          "amenities",
+          "distanceToCentreKm",
+          "checkInFrom",
+          "checkOutUntil",
+          "stepFreeEntrance",
+          "minNights",
+          "memberDiscountPct",
+          "lateChangeFee",
+          "children",
+          "pets",
+          "fees",
+          "extras",
+          "reviewScore",
+          "reviewCount",
+          "reviewWord",
+          "cityTaxPerAdultPerNight",
+          "ask",
+          "event",
+          "rooms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "BAD_DATES"
+      ],
+      "pages": [
+        "results",
+        "stay",
+        "review"
+      ]
+    },
+    {
+      "name": "list_stay_reviews",
+      "title": "List a stay's reviews",
+      "description": "What guests wrote about one place to stay, most recent first unless sorted otherwise. Its review score is the mean of these ratings.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "stayId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the place, by its id"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recent",
+              "highest",
+              "lowest"
+            ],
+            "default": "recent",
+            "description": "the order of the list"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "stayId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "stayId": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "trip": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "out of 10"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "stayId",
+                "author",
+                "trip",
+                "rating",
+                "title",
+                "body",
+                "date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "stay"
+      ]
+    },
+    {
+      "name": "quote_stay",
+      "title": "Quote a stay",
+      "description": "The full price of one stay, itemised and fixed for fifteen minutes: the room rate night by night, discounts, extras, taxes and fees, with the cancellation terms. Answers with a quote id for book_stay. Nothing is booked or charged.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "stayId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the place to stay, by its id from search_stays"
+          },
+          "roomId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the room type, by its id from get_stay"
+          },
+          "ratePlan": {
+            "type": "string",
+            "enum": [
+              "flexible",
+              "non-refundable",
+              "breakfast"
+            ],
+            "description": "the rate plan, one the room is sold on (get_stay lists them)"
+          },
+          "checkIn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day the stay begins, YYYY-MM-DD"
+          },
+          "checkOut": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the day the stay ends, YYYY-MM-DD"
+          },
+          "adults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 2,
+            "description": "how many adults (12 and over)"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "how many children (under 12)"
+          },
+          "pets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0,
+            "description": "how many pets come"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            },
+            "maxItems": 8,
+            "default": [],
+            "description": "extras to add, of the ones the place offers; none unless asked for"
+          },
+          "promoCode": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "a promo code to apply"
+          },
+          "guestName": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "the name the booking is in, when it is not the account holder's"
+          }
+        },
+        "required": [
+          "stayId",
+          "roomId",
+          "ratePlan",
+          "checkIn",
+          "checkOut"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "give this to book_stay"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "stayId": {
+            "type": "string"
+          },
+          "stayName": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "ratePlan": {
+            "type": "string",
+            "enum": [
+              "flexible",
+              "non-refundable",
+              "breakfast"
+            ]
+          },
+          "ratePlanName": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "number"
+          },
+          "adults": {
+            "type": "number"
+          },
+          "children": {
+            "type": "number"
+          },
+          "pets": {
+            "type": "number"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            }
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "nights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "the room rate of each night, on the rate plan"
+              },
+              "roomSubtotal": {
+                "type": "number"
+              },
+              "memberDiscount": {
+                "type": "number"
+              },
+              "promoDiscount": {
+                "type": "number"
+              },
+              "promoCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extrasTotal": {
+                "type": "number"
+              },
+              "cityTax": {
+                "type": "number"
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feesTotal": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number",
+                "description": "everything for the stay, in dollars"
+              }
+            },
+            "required": [
+              "nights",
+              "roomSubtotal",
+              "memberDiscount",
+              "promoDiscount",
+              "promoCode",
+              "extras",
+              "extrasTotal",
+              "cityTax",
+              "fees",
+              "feesTotal",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "terms": {
+            "type": "string"
+          },
+          "freeCancellationUntil": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extrasOffered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "breakfast",
+                    "parking",
+                    "late-checkout",
+                    "airport-transfer"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "detail",
+                "price",
+                "per"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "stayId",
+          "stayName",
+          "roomId",
+          "roomName",
+          "ratePlan",
+          "ratePlanName",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "adults",
+          "children",
+          "pets",
+          "extras",
+          "price",
+          "total",
+          "terms",
+          "freeCancellationUntil",
+          "extrasOffered"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "UNKNOWN_STAY",
+        "UNKNOWN_ROOM",
+        "UNKNOWN_RATE_PLAN",
+        "MIN_STAY",
+        "BAD_PARTY",
+        "TOO_MANY_GUESTS",
+        "CHILDREN_NOT_ALLOWED",
+        "PETS_NOT_ALLOWED",
+        "TOO_MANY_PETS",
+        "SOLD_OUT",
+        "EXTRA_NOT_OFFERED",
+        "PROMO_UNKNOWN",
+        "PROMO_EXPIRED",
+        "PROMO_NOT_APPLICABLE"
+      ],
+      "pages": [
+        "stay",
+        "review"
+      ]
+    },
+    {
+      "name": "book_stay",
+      "title": "Book a stay",
+      "description": "Book the stay a quote priced and pay for it with a saved payment method or a card. The price charged is the quote's.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the quote to book, from quote_stay"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "quoteId",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the confirmation code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "stayId": {
+            "type": "string"
+          },
+          "stayName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "ratePlan": {
+            "type": "string",
+            "enum": [
+              "flexible",
+              "non-refundable",
+              "breakfast"
+            ]
+          },
+          "ratePlanName": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "number"
+          },
+          "adults": {
+            "type": "number"
+          },
+          "children": {
+            "type": "number"
+          },
+          "pets": {
+            "type": "number"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "nights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "the room rate of each night, on the rate plan"
+              },
+              "roomSubtotal": {
+                "type": "number"
+              },
+              "memberDiscount": {
+                "type": "number"
+              },
+              "promoDiscount": {
+                "type": "number"
+              },
+              "promoCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extrasTotal": {
+                "type": "number"
+              },
+              "cityTax": {
+                "type": "number"
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feesTotal": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number",
+                "description": "everything for the stay, in dollars"
+              }
+            },
+            "required": [
+              "nights",
+              "roomSubtotal",
+              "memberDiscount",
+              "promoDiscount",
+              "promoCode",
+              "extras",
+              "extrasTotal",
+              "cityTax",
+              "fees",
+              "feesTotal",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "changeFees": {
+            "type": "number"
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "paidWith": {
+            "type": "string"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "free-until",
+                      "half-until",
+                      "non-refundable"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "terms": {
+                "type": "string"
+              },
+              "deadline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "refundNow": {
+                "type": "number"
+              },
+              "keptNow": {
+                "type": "number"
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "first-night",
+                  "half",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "rule",
+              "terms",
+              "deadline",
+              "canCancel",
+              "refundNow",
+              "keptNow",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "canChange": {
+            "type": "boolean"
+          },
+          "changeFeeNow": {
+            "type": "number"
+          },
+          "checkInFrom": {
+            "type": "string"
+          },
+          "checkOutUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "email",
+          "guestName",
+          "stayId",
+          "stayName",
+          "city",
+          "neighbourhood",
+          "roomId",
+          "roomName",
+          "ratePlan",
+          "ratePlanName",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "adults",
+          "children",
+          "pets",
+          "extras",
+          "promoCode",
+          "member",
+          "price",
+          "total",
+          "changeFees",
+          "refunded",
+          "paidWith",
+          "chargeIds",
+          "createdAt",
+          "changedAt",
+          "cancelledAt",
+          "cancellation",
+          "canChange",
+          "changeFeeNow",
+          "checkInFrom",
+          "checkOutUntil"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "SOLD_OUT",
+        "PRICE_CHANGED",
+        "TRY_AGAIN",
+        "PAST_DATE"
+      ],
+      "pages": [
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "list_bookings",
+      "title": "List bookings",
+      "description": "Your bookings on this site: those still to come first, soonest first, then past and cancelled ones.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "all",
+              "upcoming",
+              "past",
+              "cancelled"
+            ],
+            "default": "all",
+            "description": "which bookings: upcoming is confirmed stays still to come"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the confirmation code"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "cancelled",
+                    "completed"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "guestName": {
+                  "type": "string"
+                },
+                "stayId": {
+                  "type": "string"
+                },
+                "stayName": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "roomId": {
+                  "type": "string"
+                },
+                "roomName": {
+                  "type": "string"
+                },
+                "ratePlan": {
+                  "type": "string",
+                  "enum": [
+                    "flexible",
+                    "non-refundable",
+                    "breakfast"
+                  ]
+                },
+                "ratePlanName": {
+                  "type": "string"
+                },
+                "checkIn": {
+                  "type": "string"
+                },
+                "checkOut": {
+                  "type": "string"
+                },
+                "nights": {
+                  "type": "number"
+                },
+                "adults": {
+                  "type": "number"
+                },
+                "children": {
+                  "type": "number"
+                },
+                "pets": {
+                  "type": "number"
+                },
+                "extras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "breakfast",
+                      "parking",
+                      "late-checkout",
+                      "airport-transfer"
+                    ]
+                  }
+                },
+                "promoCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "member": {
+                  "type": "boolean"
+                },
+                "price": {
+                  "type": "object",
+                  "properties": {
+                    "nights": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "rate": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "rate"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "the room rate of each night, on the rate plan"
+                    },
+                    "roomSubtotal": {
+                      "type": "number"
+                    },
+                    "memberDiscount": {
+                      "type": "number"
+                    },
+                    "promoDiscount": {
+                      "type": "number"
+                    },
+                    "promoCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extras": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "amount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "extrasTotal": {
+                      "type": "number"
+                    },
+                    "cityTax": {
+                      "type": "number"
+                    },
+                    "fees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "amount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "feesTotal": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number",
+                      "description": "everything for the stay, in dollars"
+                    }
+                  },
+                  "required": [
+                    "nights",
+                    "roomSubtotal",
+                    "memberDiscount",
+                    "promoDiscount",
+                    "promoCode",
+                    "extras",
+                    "extrasTotal",
+                    "cityTax",
+                    "fees",
+                    "feesTotal",
+                    "total"
+                  ],
+                  "additionalProperties": false
+                },
+                "total": {
+                  "type": "number"
+                },
+                "changeFees": {
+                  "type": "number"
+                },
+                "refunded": {
+                  "type": "number"
+                },
+                "paidWith": {
+                  "type": "string"
+                },
+                "chargeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "changedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cancelledAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cancellation": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "free-until",
+                            "half-until",
+                            "non-refundable"
+                          ]
+                        },
+                        "days": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "terms": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "canCancel": {
+                      "type": "boolean"
+                    },
+                    "refundNow": {
+                      "type": "number"
+                    },
+                    "keptNow": {
+                      "type": "number"
+                    },
+                    "tier": {
+                      "type": "string",
+                      "enum": [
+                        "full",
+                        "first-night",
+                        "half",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "terms",
+                    "deadline",
+                    "canCancel",
+                    "refundNow",
+                    "keptNow",
+                    "tier"
+                  ],
+                  "additionalProperties": false
+                },
+                "canChange": {
+                  "type": "boolean"
+                },
+                "changeFeeNow": {
+                  "type": "number"
+                },
+                "checkInFrom": {
+                  "type": "string"
+                },
+                "checkOutUntil": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "email",
+                "guestName",
+                "stayId",
+                "stayName",
+                "city",
+                "neighbourhood",
+                "roomId",
+                "roomName",
+                "ratePlan",
+                "ratePlanName",
+                "checkIn",
+                "checkOut",
+                "nights",
+                "adults",
+                "children",
+                "pets",
+                "extras",
+                "promoCode",
+                "member",
+                "price",
+                "total",
+                "changeFees",
+                "refunded",
+                "paidWith",
+                "chargeIds",
+                "createdAt",
+                "changedAt",
+                "cancelledAt",
+                "cancellation",
+                "canChange",
+                "changeFeeNow",
+                "checkInFrom",
+                "checkOutUntil"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "bookings",
+        "booking",
+        "confirmation",
+        "account"
+      ]
+    },
+    {
+      "name": "get_booking",
+      "title": "Get a booking",
+      "description": "One of your bookings by its confirmation code: the stay, the price paid, its cancellation terms, and what cancelling or changing it would come to today.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the booking's confirmation code"
+          }
+        },
+        "required": [
+          "bookingId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the confirmation code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "stayId": {
+            "type": "string"
+          },
+          "stayName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "ratePlan": {
+            "type": "string",
+            "enum": [
+              "flexible",
+              "non-refundable",
+              "breakfast"
+            ]
+          },
+          "ratePlanName": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "number"
+          },
+          "adults": {
+            "type": "number"
+          },
+          "children": {
+            "type": "number"
+          },
+          "pets": {
+            "type": "number"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "nights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "the room rate of each night, on the rate plan"
+              },
+              "roomSubtotal": {
+                "type": "number"
+              },
+              "memberDiscount": {
+                "type": "number"
+              },
+              "promoDiscount": {
+                "type": "number"
+              },
+              "promoCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extrasTotal": {
+                "type": "number"
+              },
+              "cityTax": {
+                "type": "number"
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feesTotal": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number",
+                "description": "everything for the stay, in dollars"
+              }
+            },
+            "required": [
+              "nights",
+              "roomSubtotal",
+              "memberDiscount",
+              "promoDiscount",
+              "promoCode",
+              "extras",
+              "extrasTotal",
+              "cityTax",
+              "fees",
+              "feesTotal",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "changeFees": {
+            "type": "number"
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "paidWith": {
+            "type": "string"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "free-until",
+                      "half-until",
+                      "non-refundable"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "terms": {
+                "type": "string"
+              },
+              "deadline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "refundNow": {
+                "type": "number"
+              },
+              "keptNow": {
+                "type": "number"
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "first-night",
+                  "half",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "rule",
+              "terms",
+              "deadline",
+              "canCancel",
+              "refundNow",
+              "keptNow",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "canChange": {
+            "type": "boolean"
+          },
+          "changeFeeNow": {
+            "type": "number"
+          },
+          "checkInFrom": {
+            "type": "string"
+          },
+          "checkOutUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "email",
+          "guestName",
+          "stayId",
+          "stayName",
+          "city",
+          "neighbourhood",
+          "roomId",
+          "roomName",
+          "ratePlan",
+          "ratePlanName",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "adults",
+          "children",
+          "pets",
+          "extras",
+          "promoCode",
+          "member",
+          "price",
+          "total",
+          "changeFees",
+          "refunded",
+          "paidWith",
+          "chargeIds",
+          "createdAt",
+          "changedAt",
+          "cancelledAt",
+          "cancellation",
+          "canChange",
+          "changeFeeNow",
+          "checkInFrom",
+          "checkOutUntil"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "bookings",
+        "booking",
+        "confirmation",
+        "account"
+      ]
+    },
+    {
+      "name": "quote_booking_change",
+      "title": "Quote a booking change",
+      "description": "What moving one of your bookings to new dates or another room of the same place would cost: the new price, the difference from what was paid, any change fee, and what is due or refunded. Fixed for fifteen minutes; answers with a quote id for change_booking. Nothing is changed.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the booking's confirmation code"
+          },
+          "checkIn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the new day the stay begins; left out, it stays as it is, YYYY-MM-DD"
+          },
+          "checkOut": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the new day the stay ends; left out, it stays as it is, YYYY-MM-DD"
+          },
+          "roomId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "another room type of the same place, by its id; left out, the room stays as it is"
+          }
+        },
+        "required": [
+          "bookingId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "give this to change_booking"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "bookingId": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "number"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "nights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "the room rate of each night, on the rate plan"
+              },
+              "roomSubtotal": {
+                "type": "number"
+              },
+              "memberDiscount": {
+                "type": "number"
+              },
+              "promoDiscount": {
+                "type": "number"
+              },
+              "promoCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extrasTotal": {
+                "type": "number"
+              },
+              "cityTax": {
+                "type": "number"
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feesTotal": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number",
+                "description": "everything for the stay, in dollars"
+              }
+            },
+            "required": [
+              "nights",
+              "roomSubtotal",
+              "memberDiscount",
+              "promoDiscount",
+              "promoCode",
+              "extras",
+              "extrasTotal",
+              "cityTax",
+              "fees",
+              "feesTotal",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "newTotal": {
+            "type": "number"
+          },
+          "currentTotal": {
+            "type": "number"
+          },
+          "difference": {
+            "type": "number",
+            "description": "the new total less the current one"
+          },
+          "changeFee": {
+            "type": "number"
+          },
+          "amountDue": {
+            "type": "number",
+            "description": "charged when positive, refunded when negative"
+          },
+          "promoDropped": {
+            "type": "boolean"
+          },
+          "terms": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "bookingId",
+          "roomId",
+          "roomName",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "price",
+          "newTotal",
+          "currentTotal",
+          "difference",
+          "changeFee",
+          "amountDue",
+          "promoDropped",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_CHANGEABLE",
+        "CHANGE_NOT_ALLOWED",
+        "STAY_STARTED",
+        "NO_CHANGE",
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "UNKNOWN_STAY",
+        "UNKNOWN_ROOM",
+        "UNKNOWN_RATE_PLAN",
+        "MIN_STAY",
+        "BAD_PARTY",
+        "TOO_MANY_GUESTS",
+        "CHILDREN_NOT_ALLOWED",
+        "PETS_NOT_ALLOWED",
+        "TOO_MANY_PETS",
+        "SOLD_OUT"
+      ],
+      "pages": [
+        "booking"
+      ]
+    },
+    {
+      "name": "change_booking",
+      "title": "Change a booking",
+      "description": "Make the change a change quote priced. When the quote says money is due, it is charged to the payment given; when it says money is owed back, it is refunded to the card the booking was paid with.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the booking's confirmation code"
+          },
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the change quote, from quote_booking_change"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with, needed only when the quote says an amount is due: { methodId } for a saved method, or { card }"
+          }
+        },
+        "required": [
+          "bookingId",
+          "quoteId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the confirmation code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "stayId": {
+            "type": "string"
+          },
+          "stayName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "ratePlan": {
+            "type": "string",
+            "enum": [
+              "flexible",
+              "non-refundable",
+              "breakfast"
+            ]
+          },
+          "ratePlanName": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "number"
+          },
+          "adults": {
+            "type": "number"
+          },
+          "children": {
+            "type": "number"
+          },
+          "pets": {
+            "type": "number"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "nights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "the room rate of each night, on the rate plan"
+              },
+              "roomSubtotal": {
+                "type": "number"
+              },
+              "memberDiscount": {
+                "type": "number"
+              },
+              "promoDiscount": {
+                "type": "number"
+              },
+              "promoCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extrasTotal": {
+                "type": "number"
+              },
+              "cityTax": {
+                "type": "number"
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feesTotal": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number",
+                "description": "everything for the stay, in dollars"
+              }
+            },
+            "required": [
+              "nights",
+              "roomSubtotal",
+              "memberDiscount",
+              "promoDiscount",
+              "promoCode",
+              "extras",
+              "extrasTotal",
+              "cityTax",
+              "fees",
+              "feesTotal",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "changeFees": {
+            "type": "number"
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "paidWith": {
+            "type": "string"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "free-until",
+                      "half-until",
+                      "non-refundable"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "terms": {
+                "type": "string"
+              },
+              "deadline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "refundNow": {
+                "type": "number"
+              },
+              "keptNow": {
+                "type": "number"
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "first-night",
+                  "half",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "rule",
+              "terms",
+              "deadline",
+              "canCancel",
+              "refundNow",
+              "keptNow",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "canChange": {
+            "type": "boolean"
+          },
+          "changeFeeNow": {
+            "type": "number"
+          },
+          "checkInFrom": {
+            "type": "string"
+          },
+          "checkOutUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "email",
+          "guestName",
+          "stayId",
+          "stayName",
+          "city",
+          "neighbourhood",
+          "roomId",
+          "roomName",
+          "ratePlan",
+          "ratePlanName",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "adults",
+          "children",
+          "pets",
+          "extras",
+          "promoCode",
+          "member",
+          "price",
+          "total",
+          "changeFees",
+          "refunded",
+          "paidWith",
+          "chargeIds",
+          "createdAt",
+          "changedAt",
+          "cancelledAt",
+          "cancellation",
+          "canChange",
+          "changeFeeNow",
+          "checkInFrom",
+          "checkOutUntil"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "PAYMENT_REQUIRED",
+        "SOLD_OUT",
+        "TRY_AGAIN",
+        "STAY_STARTED"
+      ],
+      "pages": [
+        "booking"
+      ]
+    },
+    {
+      "name": "cancel_booking",
+      "title": "Cancel a booking",
+      "description": "Cancel one of your bookings. What is refunded is decided by the booking's cancellation terms on the day it is cancelled; get_booking says what that is today. A cancelled booking cannot be restored.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the booking's confirmation code"
+          }
+        },
+        "required": [
+          "bookingId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the confirmation code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "stayId": {
+            "type": "string"
+          },
+          "stayName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "ratePlan": {
+            "type": "string",
+            "enum": [
+              "flexible",
+              "non-refundable",
+              "breakfast"
+            ]
+          },
+          "ratePlanName": {
+            "type": "string"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "number"
+          },
+          "adults": {
+            "type": "number"
+          },
+          "children": {
+            "type": "number"
+          },
+          "pets": {
+            "type": "number"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            }
+          },
+          "promoCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "nights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "rate"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "the room rate of each night, on the rate plan"
+              },
+              "roomSubtotal": {
+                "type": "number"
+              },
+              "memberDiscount": {
+                "type": "number"
+              },
+              "promoDiscount": {
+                "type": "number"
+              },
+              "promoCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "extras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "extrasTotal": {
+                "type": "number"
+              },
+              "cityTax": {
+                "type": "number"
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feesTotal": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number",
+                "description": "everything for the stay, in dollars"
+              }
+            },
+            "required": [
+              "nights",
+              "roomSubtotal",
+              "memberDiscount",
+              "promoDiscount",
+              "promoCode",
+              "extras",
+              "extrasTotal",
+              "cityTax",
+              "fees",
+              "feesTotal",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "changeFees": {
+            "type": "number"
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "paidWith": {
+            "type": "string"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "free-until",
+                      "half-until",
+                      "non-refundable"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "terms": {
+                "type": "string"
+              },
+              "deadline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "refundNow": {
+                "type": "number"
+              },
+              "keptNow": {
+                "type": "number"
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "first-night",
+                  "half",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "rule",
+              "terms",
+              "deadline",
+              "canCancel",
+              "refundNow",
+              "keptNow",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "canChange": {
+            "type": "boolean"
+          },
+          "changeFeeNow": {
+            "type": "number"
+          },
+          "checkInFrom": {
+            "type": "string"
+          },
+          "checkOutUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "email",
+          "guestName",
+          "stayId",
+          "stayName",
+          "city",
+          "neighbourhood",
+          "roomId",
+          "roomName",
+          "ratePlan",
+          "ratePlanName",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "adults",
+          "children",
+          "pets",
+          "extras",
+          "promoCode",
+          "member",
+          "price",
+          "total",
+          "changeFees",
+          "refunded",
+          "paidWith",
+          "chargeIds",
+          "createdAt",
+          "changedAt",
+          "cancelledAt",
+          "cancellation",
+          "canChange",
+          "changeFeeNow",
+          "checkInFrom",
+          "checkOutUntil"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "ALREADY_CANCELLED",
+        "STAY_STARTED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "booking"
+      ]
+    },
+    {
+      "name": "sign_up",
+      "title": "Sign up",
+      "description": "Create an account on this site. A 6-digit verification code is mailed to the email address; the workspace inbox shows your own mail and mail to any address new to the workspace. Then call verify_email. Signing up again with an email that is not verified yet mails a new code, and the earlier one stops working.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the account holder's name"
+          },
+          "email": {
+            "type": "string",
+            "description": "the email address the account is for"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 characters or more"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_EMAIL",
+        "WEAK_PASSWORD",
+        "EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "verify_email",
+      "title": "Verify email",
+      "description": "Verify a new account's email address with the 6-digit code mailed to it at sign-up. Then call sign_in. A code can be tried 5 times; after that only a new code works, which signing up again sends.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the email address that signed up"
+          },
+          "code": {
+            "type": "string",
+            "description": "the 6-digit code from the verification mail"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CODE",
+        "NO_CODE",
+        "TOO_MANY_ATTEMPTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_in",
+      "title": "Sign in",
+      "description": "Sign in to a verified account. The sign-in stays with this connection (or, in a browser, with the site's pages), and the site's other tools then act as the account.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the account's email address"
+          },
+          "password": {
+            "type": "string",
+            "description": "the account's password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CREDENTIALS",
+        "UNVERIFIED",
+        "NO_SESSION"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_out",
+      "title": "Sign out",
+      "description": "Sign out of the account this connection (or browser) is signed in to.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "whoami",
+      "title": "Who is signed in",
+      "description": "Whether this connection (or browser) is signed in, and to which account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get account",
+      "description": "The profile of the account that is signed in: name, email, phone, date of birth and address, and the people of the household where the site keeps them.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List payment methods",
+      "description": "The cards saved on your account, in the order checkout lists them: each one's id, brand, last four digits and expiry. Pay with one by giving its id as the payment's methodId.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the saved method's id (pm_…), to pay with or to remove"
+                },
+                "brand": {
+                  "type": "string",
+                  "enum": [
+                    "visa",
+                    "mastercard",
+                    "amex"
+                  ]
+                },
+                "last4": {
+                  "type": "string",
+                  "description": "the card's last four digits"
+                },
+                "expMonth": {
+                  "type": "integer"
+                },
+                "expYear": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "how the card is named, e.g. \"Visa ending 4242\""
+                }
+              },
+              "required": [
+                "id",
+                "brand",
+                "last4",
+                "expMonth",
+                "expYear",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_payment_method",
+      "title": "Add a payment method",
+      "description": "Save a card on your account, so a later payment can use it by its id. Saving a card does not charge it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the card number, 15 or 16 digits; spaces are allowed"
+          },
+          "expMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "the month the card expires, 1 to 12"
+          },
+          "expYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "description": "the year the card expires, four digits"
+          },
+          "cvc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the security code: 3 digits, or 4 on an Amex card"
+          }
+        },
+        "required": [
+          "number",
+          "expMonth",
+          "expYear",
+          "cvc"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CARD",
+        "CARD_EXPIRED",
+        "PAYMENT_METHOD_EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from your account. Payments already made with it are not affected.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of the saved method to remove (pm_…), from list_payment_methods"
+          }
+        },
+        "required": [
+          "methodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ]
+    }
+  ]
+}

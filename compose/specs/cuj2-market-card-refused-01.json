@@ -1,0 +1,118 @@
+{
+  "id": "cuj2-market-card-refused-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=idris.tennyson%40inbox.example",
+        "expect": {
+          "total": 95.45,
+          "shippingMethod": "standard",
+          "address": {
+            "id": "addr_p019_home"
+          },
+          "lines": {
+            "variantId": "HA-HP-FELL-AIR-GRAPHITE",
+            "qty": 1
+          },
+          "paymentMethodId": "pm_p019c2"
+        },
+        "where": {
+          "placedOn": "2027-03-01",
+          "status": "processing"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ordered by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "@ordered"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "idris.tennyson@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "market",
+        "path": "/api/v1/charges?email=idris.tennyson%40inbox.example",
+        "expect": {
+          "amount": 95.45,
+          "refunded": 0
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "idris.tennyson@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "idris.tennyson@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "cart"
+            }
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.tennyson@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 2
+  }
+}

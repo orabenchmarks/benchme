@@ -1,0 +1,90 @@
+[
+  { "file": "hero-01", "query": "intitle:Unsplash intitle:wine", "pick": 25, "source": "commons", "edge": 1920 },
+  { "file": "hero-02", "query": "intitle:Unsplash intitle:wine", "pick": 11, "source": "commons", "edge": 1920 },
+
+  { "file": "dish-italian-01", "query": "intitle:Unsplash intitle:kitchen", "pick": 8, "source": "commons" },
+  { "file": "dish-italian-02", "query": "intitle:Unsplash intitle:restaurant", "pick": 21, "source": "commons" },
+  { "file": "dish-italian-03", "query": "intitle:Unsplash intitle:kitchen", "pick": 10, "source": "commons" },
+
+  { "file": "dish-french-01", "query": "intitle:Unsplash intitle:salad", "pick": 4, "source": "commons" },
+  { "file": "dish-french-02", "query": "intitle:Unsplash intitle:dessert", "pick": 0, "source": "commons" },
+  { "file": "dish-french-03", "query": "intitle:Unsplash intitle:seafood", "pick": 0, "source": "commons" },
+
+  { "file": "dish-japanese-01", "query": "sushi haswbstatement:P275=Q6938433", "pick": 9, "source": "commons" },
+  { "file": "dish-japanese-02", "query": "sushi haswbstatement:P275=Q6938433", "pick": 12, "source": "commons" },
+  { "file": "dish-japanese-03", "query": "sushi haswbstatement:P275=Q6938433", "pick": 38, "source": "commons" },
+
+  { "file": "dish-indian-01", "query": "curry haswbstatement:P275=Q6938433", "pick": 16, "source": "commons" },
+  { "file": "dish-indian-02", "query": "thali haswbstatement:P275=Q6938433", "pick": 31, "source": "commons" },
+  { "file": "dish-indian-03", "query": "thali haswbstatement:P275=Q6938433", "pick": 7, "source": "commons" },
+
+  { "file": "dish-mexican-01", "query": "tacos haswbstatement:P275=Q6938433", "pick": 45, "source": "commons" },
+  { "file": "dish-mexican-02", "query": "tacos haswbstatement:P275=Q6938433", "pick": 28, "source": "commons" },
+  { "file": "dish-mexican-03", "query": "tacos haswbstatement:P275=Q6938433", "pick": 30, "source": "commons" },
+
+  { "file": "dish-greek-01", "query": "greek salad haswbstatement:P275=Q6938433", "pick": 4, "source": "commons" },
+  { "file": "dish-greek-02", "query": "souvlaki haswbstatement:P275=Q6938433", "pick": 2, "source": "commons" },
+  { "file": "dish-greek-03", "query": "greek salad haswbstatement:P275=Q6938433", "pick": 9, "source": "commons" },
+
+  { "file": "dish-thai-01", "query": "curry haswbstatement:P275=Q6938433", "pick": 3, "source": "commons" },
+  { "file": "dish-thai-02", "query": "curry haswbstatement:P275=Q6938433", "pick": 29, "source": "commons" },
+  { "file": "dish-thai-03", "query": "curry haswbstatement:P275=Q6938433", "pick": 21, "source": "commons" },
+
+  { "file": "dish-lebanese-01", "query": "hummus haswbstatement:P275=Q6938433", "pick": 36, "source": "commons" },
+  { "file": "dish-lebanese-02", "query": "hummus haswbstatement:P275=Q6938433", "pick": 6, "source": "commons" },
+  { "file": "dish-lebanese-03", "query": "hummus haswbstatement:P275=Q6938433", "pick": 4, "source": "commons" },
+
+  { "file": "dish-seafood-01", "query": "intitle:Unsplash intitle:seafood", "pick": 1, "source": "commons" },
+  { "file": "dish-seafood-02", "query": "oysters haswbstatement:P275=Q6938433", "pick": 10, "source": "commons" },
+  { "file": "dish-seafood-03", "query": "oysters haswbstatement:P275=Q6938433", "pick": 12, "source": "commons" },
+
+  { "file": "dish-steakhouse-01", "query": "intitle:Unsplash intitle:steak", "pick": 3, "source": "commons" },
+  { "file": "dish-steakhouse-02", "query": "intitle:Unsplash intitle:steak", "pick": 1, "source": "commons" },
+  { "file": "dish-steakhouse-03", "query": "intitle:Unsplash intitle:steak", "pick": 0, "source": "commons" },
+
+  { "file": "dish-spanish-01", "query": "paella haswbstatement:P275=Q6938433", "pick": 8, "source": "commons" },
+  { "file": "dish-spanish-02", "query": "paella haswbstatement:P275=Q6938433", "pick": 10, "source": "commons" },
+  { "file": "dish-spanish-03", "query": "paella haswbstatement:P275=Q6938433", "pick": 46, "source": "commons" },
+
+  { "file": "dish-plant-based-01", "query": "intitle:Unsplash intitle:salad", "pick": 7, "source": "commons" },
+  { "file": "dish-plant-based-02", "query": "curry haswbstatement:P275=Q6938433", "pick": 10, "source": "commons" },
+  { "file": "dish-plant-based-03", "query": "intitle:Unsplash intitle:breakfast", "pick": 5, "source": "commons" },
+
+  { "file": "dish-any-01", "query": "intitle:Unsplash intitle:cafe", "pick": 37, "source": "commons" },
+  { "file": "dish-any-02", "query": "intitle:Unsplash intitle:cafe", "pick": 46, "source": "commons" },
+  { "file": "dish-any-03", "query": "intitle:Unsplash intitle:dessert", "pick": 2, "source": "commons" },
+  { "file": "dish-any-04", "query": "intitle:Unsplash intitle:dessert", "pick": 3, "source": "commons" },
+  { "file": "dish-any-05", "query": "intitle:Unsplash intitle:breakfast", "pick": 22, "source": "commons" },
+  { "file": "dish-any-06", "query": "intitle:Unsplash intitle:cafe", "pick": 34, "source": "commons" },
+
+  { "file": "room-01", "query": "intitle:Unsplash intitle:dining", "pick": 2, "source": "commons" },
+  { "file": "room-02", "query": "intitle:Unsplash intitle:cafe", "pick": 20, "source": "commons" },
+  { "file": "room-03", "query": "intitle:Unsplash intitle:tables", "pick": 10, "source": "commons" },
+  { "file": "room-04", "query": "intitle:Unsplash intitle:dinner", "pick": 14, "source": "commons" },
+  { "file": "room-05", "query": "intitle:Unsplash intitle:restaurant", "pick": 11, "source": "commons" },
+  { "file": "room-06", "query": "intitle:Unsplash intitle:table", "pick": 23, "source": "commons" },
+  { "file": "room-07", "query": "intitle:Unsplash intitle:wine", "pick": 2, "source": "commons" },
+  { "file": "room-08", "query": "intitle:Unsplash intitle:wine", "pick": 26, "source": "commons" },
+  { "file": "room-09", "query": "intitle:Unsplash intitle:cafe", "pick": 18, "source": "commons" },
+
+  { "file": "terrace-01", "query": "intitle:Unsplash intitle:dinner", "pick": 2, "source": "commons" },
+  { "file": "terrace-02", "query": "intitle:Unsplash intitle:table", "pick": 28, "source": "commons" },
+  { "file": "terrace-03", "query": "souvlaki haswbstatement:P275=Q6938433", "pick": 7, "source": "commons" },
+  { "file": "terrace-04", "query": "intitle:Unsplash intitle:restaurant", "pick": 17, "source": "commons" },
+  { "file": "terrace-05", "query": "intitle:Unsplash intitle:restaurant", "pick": 10, "source": "commons" },
+
+  { "file": "counter-01", "query": "intitle:Unsplash intitle:chef", "pick": 0, "source": "commons" },
+  { "file": "counter-02", "query": "intitle:Unsplash intitle:chef", "pick": 1, "source": "commons" },
+  { "file": "counter-03", "query": "intitle:Unsplash intitle:food", "pick": 23, "source": "commons" },
+  { "file": "counter-04", "query": "sushi haswbstatement:P275=Q6938433", "pick": 45, "source": "commons" },
+
+  { "file": "bar-01", "query": "intitle:Unsplash intitle:bar", "pick": 24, "source": "commons" },
+  { "file": "bar-02", "query": "intitle:Unsplash intitle:cocktail", "pick": 0, "source": "commons" },
+  { "file": "bar-03", "query": "intitle:Unsplash intitle:cocktail", "pick": 6, "source": "commons" },
+  { "file": "bar-04", "query": "intitle:Unsplash intitle:wine", "pick": 25, "source": "commons" },
+
+  { "file": "editorial-01", "query": "intitle:Unsplash intitle:chef", "pick": 2, "source": "commons" },
+  { "file": "editorial-02", "query": "intitle:Unsplash intitle:food", "pick": 10, "source": "commons" },
+  { "file": "editorial-03", "query": "intitle:Unsplash intitle:garden", "pick": 22, "source": "commons" },
+  { "file": "editorial-04", "query": "intitle:Unsplash intitle:dinner", "pick": 3, "source": "commons" }
+]

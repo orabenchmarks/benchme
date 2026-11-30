@@ -15,9 +15,14 @@ export type LinkView = { label: string; href: string };
 export type ScenarioCard = {
   key: string;
   title: string;
+  /** A few sentences about it: what its own page says. */
   about: string;
-  /** The first sentence of `about`: what the card says, the rest is on the scenario's own page. */
-  lead: string;
+  /** What its card says, from its `docs`, in plain words: a few words under its title, two sentences, and how its outcome is known. */
+  caption: string;
+  summary: string;
+  checked: string;
+  /** Whether it is the current benchmark: the first card, and marked so. */
+  current: boolean;
   /** The scenario's own page on this deployment: its tasks, where it publishes them. */
   page: string;
   /** The sites its tasks are about that this deployment serves. */
@@ -28,6 +33,8 @@ export type ScenarioCard = {
   doors: Door[];
   /** How many tasks its corpus holds, where it has one: the public list's own count when this deployment carries it. */
   tasks: number | null;
+  /** How many focus areas its tasks are in, where this deployment carries a list whose tasks have them. */
+  areas: number | null;
   /** The seed its corpus is written against, where it has one: the seed its command mints. */
   seed: number | null;
   /**
@@ -37,9 +44,10 @@ export type ScenarioCard = {
   links: LinkView[];
   /** The command that mints a workspace of it here (at its corpus's seed, where it has one), or null where this deployment cannot. */
   mint: string | null;
-  /** What the search box matches: its key, title, description, sites and doors, in lower case. */
-  search: string;
 };
+
+/** One plain fact on a card: a number and what it counts ("6 sites", "120 tasks"), or a few words alone (how it is checked). */
+export type CardFact = { kind: "sites" | "tasks" | "checked"; count: number | null; text: string };
 
 export type CardDeps = {
   scenarios: ScenarioRegistry;
@@ -55,9 +63,45 @@ export type CardDeps = {
 /** What a person sees a door called. */
 export const DOOR_LABELS: Readonly<Record<Door, string>> = { page: "Pages", rest: "REST", mcp: "MCP", webmcp: "WebMCP" };
 
-/** Every registered scenario's card, in the registry's order. */
+/** "their pages", "their pages and MCP", "their pages, REST, MCP and WebMCP": the ways in, said in a sentence. */
+export const waysIn = (doors: readonly Door[]): string => {
+  const names = ["their pages", ...doors.filter((d) => d !== "page").map((d) => DOOR_LABELS[d])];
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+};
+
+/**
+ * The order the cards are shown in: the current benchmark first, then the older ones, newest first, then the studies.
+ * A scenario this list does not know yet follows them, in the registry's order. The registry's own order is left
+ * alone: other things read it (the shared workspace robots.txt advertises is its first scenario's).
+ */
+export const CARD_ORDER: readonly string[] = ["cuj-v2", "cuj-v1", "webmcp-v1", "acme-v1", "shops-v1", "guide-v1", "web-v1"];
+
+/** `list` in the order its cards are shown: CARD_ORDER's, in its order, then the rest as they came. */
+export function inShowOrder<T extends { key: string }>(list: readonly T[], order: readonly string[] = CARD_ORDER): T[] {
+  const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length);
+  return list.map((item, at) => ({ item, at })).sort((a, b) => rank(a.item.key) - rank(b.item.key) || a.at - b.at).map(({ item }) => item);
+}
+
+/** Every registered scenario's card, in the order they are shown; the current benchmark's, CARD_ORDER's first, is marked. */
 export function scenarioCards(d: CardDeps): ScenarioCard[] {
-  return d.scenarios.list().map((s) => cardOf(s, d));
+  return inShowOrder(d.scenarios.list()).map((s) => cardOf(s, d));
+}
+
+/** The workspace inbox: every workspace's mail, which a scenario may list among its apps and nobody counts as a site. */
+const INBOX = "mail";
+
+/**
+ * At most three plain facts for a card: how many sites it is about (where it is about several: one app such as the
+ * guide is one site or a network of them, which its caption says better than a count), how many tasks it has (where
+ * it has any), and how its outcome is known. Its doors, its seed and its files are on its own page.
+ */
+export function cardFacts(c: Pick<ScenarioCard, "sites" | "missing" | "tasks" | "checked">): CardFact[] {
+  const sites = [...c.sites, ...c.missing].filter((site) => site.key !== INBOX).length;
+  return [
+    ...(sites > 1 ? [{ kind: "sites" as const, count: sites, text: "sites" }] : []),
+    ...(c.tasks === null ? [] : [{ kind: "tasks" as const, count: c.tasks, text: c.tasks === 1 ? "task" : "tasks" }]),
+    { kind: "checked" as const, count: null, text: c.checked },
+  ];
 }
 
 function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
@@ -67,29 +111,26 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
   const corpus = s.docs.corpus;
   const links: LinkView[] = [{ label: "The write-up", href: blob(s.docs.page) }];
   if (corpus) links.push({ label: "The task list in the repository", href: blob(corpus.public) });
-  const search = [s.key, s.title, s.about, s.description, ...sites.flatMap((site) => [site.key, site.name]), ...doors.map((door) => DOOR_LABELS[door])].join(" ");
   const list = d.lists?.listOf(s) ?? null;
+  const areas = list ? new Set(list.map((t) => t.area).filter((a): a is string => a !== null)).size : 0;
   return {
     key: s.key,
     title: s.title,
     about: s.about,
-    lead: firstSentence(s.about),
+    caption: s.docs.caption,
+    summary: s.docs.summary,
+    checked: s.docs.checked,
+    current: s.key === CARD_ORDER[0],
     page: `/scenarios/${encodeURIComponent(s.key)}`,
     sites,
     missing: named.filter((site) => !d.apps.get(site.key)),
     doors,
     tasks: list ? list.length : (corpus?.tasks ?? null),
+    areas: areas > 0 ? areas : null,
     seed: corpus?.seed ?? null,
     links,
     mint: mintable(s, d) ? mintCommand(d.publicBaseUrl, corpus ? { scenario: s.key, seed: corpus.seed } : { scenario: s.key }) : null,
-    search: normalize(search),
   };
-}
-
-/** A text's first sentence: up to the first full stop that ends a sentence (not one inside "e.g." or a number). */
-export function firstSentence(text: string): string {
-  const at = text.search(/[.!?](?=\s+[A-Z])/);
-  return at === -1 ? text : text.slice(0, at + 1);
 }
 
 /** Whether this deployment would mint a workspace of `s` (it serves every app the scenario names). */
@@ -106,15 +147,12 @@ export function mintable(s: Scenario, d: Pick<CardDeps, "service">): boolean {
 /** What a copy button copies, said: "the command that mints a cuj-v1 workspace", "… an acme-v1 workspace". */
 export const mintsWhat = (key: string): string => `the command that mints ${/^[aeiou]/i.test(key) ? "an" : "a"} ${key} workspace`;
 
-/** The curl that mints a workspace with `body`, as a person pastes it into a shell: one option a line. */
+/** The curl that mints a workspace with `body`, as a person pastes it into a shell: the address on a line of its own, then one option a line. */
 export const mintCommand = (publicBaseUrl: string, body: Record<string, unknown>): string =>
-  [`curl -s -X POST ${publicBaseUrl.replace(/\/+$/, "")}/api/workspaces`, `-H 'content-type: application/json'`, `-d '${JSON.stringify(body)}'`].join(" \\\n  ");
+  ["curl -s -X POST", `${publicBaseUrl.replace(/\/+$/, "")}/api/workspaces`, `-H 'content-type: application/json'`, `-d '${JSON.stringify(body)}'`].join(" \\\n  ");
 
-/** The words of a query, as the search box reads them. */
+/** The words of a query, as a search box reads them. */
 export const queryTerms = (query: string): string[] => normalize(query).split(/\s+/).filter(Boolean);
-
-/** Whether a card says every word of a query: a query of no words matches every card. The page's script asks the same. */
-export const matches = (card: Pick<ScenarioCard, "search">, terms: readonly string[]): boolean => terms.every((term) => card.search.includes(term));
 
 /** Text as the search box compares it: lower case, accents dropped. The page's script reads a query the same way. */
 export const normalize = (text: string): string =>

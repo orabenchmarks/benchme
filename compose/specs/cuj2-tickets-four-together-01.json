@@ -1,0 +1,120 @@
+{
+  "id": "cuj2-tickets-four-together-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=idris.quimby%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "showing": {
+            "id": "sh-06217"
+          },
+          "fare": "standard",
+          "ticketsTotal": 62,
+          "bookingFee": 6,
+          "extrasTotal": 0,
+          "total": 68,
+          "tickets": {
+            "type": "adult",
+            "tier": "premium"
+          }
+        },
+        "where": {
+          "placedAt": "2027-03-01T09:00:00Z"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "idris.quimby@inbox.example"
+        }
+      },
+      {
+        "name": "bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=idris.quimby%40inbox.example",
+        "expect": {
+          "amount": 68,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p043c1"
+          }
+        },
+        "where": {
+          "memo": "Gravel Hymns, 2027-03-15 19:05"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "idris.quimby@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "idris.quimby@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.quimby@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

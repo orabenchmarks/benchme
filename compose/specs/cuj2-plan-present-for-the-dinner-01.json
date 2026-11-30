@@ -1,0 +1,171 @@
+{
+  "id": "cuj2-plan-present-for-the-dinner-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "table booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=yusuf.kettering%40inbox.example",
+        "expect": {
+          "time": "19:30",
+          "partySize": 2,
+          "children": 0,
+          "area": "dining-room",
+          "paid": 0
+        },
+        "where": {
+          "restaurantId": "r-krw-03",
+          "date": "2027-03-05",
+          "status": "confirmed"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "table booked by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@table booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "yusuf.kettering@inbox.example"
+        }
+      },
+      {
+        "name": "ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=yusuf.kettering%40inbox.example",
+        "expect": {
+          "total": 166.9,
+          "shippingMethod": "express",
+          "address": {
+            "id": "addr_p010_home"
+          },
+          "lines": {
+            "variantId": "HA-HP-DRIFT-PRO-BLACK",
+            "qty": 1
+          }
+        },
+        "where": {
+          "placedOn": "2027-03-01",
+          "status": "processing"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ordered by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "@ordered"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "yusuf.kettering@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "market",
+        "path": "/api/v1/charges?email=yusuf.kettering%40inbox.example",
+        "expect": {
+          "amount": 166.9,
+          "refunded": 0
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market",
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "yusuf.kettering@inbox.example"
+          },
+          {
+            "app": "tables",
+            "actor": "yusuf.kettering@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market",
+              "tables"
+            ],
+            "actor": "yusuf.kettering@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          },
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "cart"
+            }
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "yusuf.kettering@inbox.example",
+    "sites": [
+      "market",
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 10,
+    "writes": 3
+  }
+}

@@ -12,11 +12,13 @@ describe("cuj-v1", () => {
     expect(cujV1.apps).toEqual([...SITE_APPS, "mail"]);
   });
 
-  // Its people's mail goes to their own mailboxes, so a journey cannot sign up as one of them; every other scenario keeps one shared inbox.
-  it("keeps its people's mailboxes private, the only scenario that does", () => {
+  // Its people's mail goes to their own mailboxes, so a journey cannot sign up as one of them; the scenarios before it keep one shared inbox.
+  it("keeps its people's mailboxes private, as only the journey scenarios do, and shows nobody's mail of theirs", () => {
     expect(cujV1.mailboxes).toBe("private");
-    expect(scenarios.list().map((s) => [s.key, mailboxesOf(s)])).toEqual(scenarios.list().map((s) => [s.key, s.key === "cuj-v1" ? "private" : "shared"]));
+    expect(scenarios.list().map((s) => [s.key, mailboxesOf(s)])).toEqual(scenarios.list().map((s) => [s.key, ["cuj-v1", "cuj-v2"].includes(s.key) ? "private" : "shared"]));
     expect(mailboxesOf({})).toBe("shared");
+    // No one of its rows owns the inbox: every address they hold stays out of it.
+    expect(cujV1.inboxOwners).toBeUndefined();
   });
 
   it("has webmcp-v1's rows at the same seed, row for row, and adds only accounts", () => {

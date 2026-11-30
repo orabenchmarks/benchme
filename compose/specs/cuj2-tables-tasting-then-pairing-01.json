@@ -1,0 +1,163 @@
+{
+  "id": "cuj2-tables-tasting-then-pairing-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 168.75,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "time": "18:00",
+              "partySize": 2,
+              "menuId": "r-vlm-02-m1"
+            },
+            "where": {
+              "restaurantId": "r-vlm-02",
+              "date": "2027-03-11"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            }
+          },
+          {
+            "name": "booked and paid",
+            "app": "tables",
+            "path": "/api/v1/charges?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "amount": 168.75,
+              "method": {
+                "id": "pm_p014c1"
+              }
+            },
+            "where": {
+              "memo": "Prepaid menu at Beit Saltpan, 2027-03-11 18:00, party of 2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "with the pairing",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "pairing": true,
+              "prepaid": 258.75,
+              "paid": 258.75
+            },
+            "where": {
+              "restaurantId": "r-vlm-02",
+              "date": "2027-03-11"
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "pairing added by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "actor": "mireille.vasquez@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ],
+                "actor": "mireille.vasquez@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "mireille.vasquez@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 2
+  }
+}

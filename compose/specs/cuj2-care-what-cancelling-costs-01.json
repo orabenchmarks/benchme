@@ -1,0 +1,116 @@
+{
+  "id": "cuj2-care-what-cancelling-costs-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "fee": {
+        "value": 30,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "cancelled",
+            "app": "care",
+            "path": "/api/v1/appointments/apt_0196?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "status": "cancelled",
+              "fee": {
+                "kind": "late-cancellation",
+                "amount": 30
+              }
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "apt_0196"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "cancelled by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "apt_0196"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "yusuf.jaramillo@inbox.example"
+            }
+          },
+          {
+            "name": "fee charged",
+            "app": "care",
+            "path": "/api/v1/charges?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "amount": 30,
+              "method": {
+                "id": "pm_p034c1"
+              }
+            },
+            "where": {
+              "memo": "Late cancellation fee, appointment of 2027-03-02"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "actor": "yusuf.jaramillo@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ],
+                "actor": "yusuf.jaramillo@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "yusuf.jaramillo@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

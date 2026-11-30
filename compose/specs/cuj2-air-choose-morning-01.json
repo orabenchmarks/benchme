@@ -1,0 +1,178 @@
+{
+  "id": "cuj2-air-choose-morning-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "the 08:10 flight",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "air",
+            "path": "/api/v1/trips?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "fareFamily": "basic",
+              "tripType": "one-way",
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM403-20270515"
+              },
+              "total": 177.36
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "VLM",
+              "destination": "TSL",
+              "departureDate": "2027-05-15"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "trip",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "yusuf.jaramillo@inbox.example"
+            }
+          },
+          {
+            "name": "booked: paid",
+            "app": "air",
+            "path": "/api/v1/charges?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "amount": 177.36,
+              "method": {
+                "id": "pm_p034c1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "the 09:45 flight",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "air",
+            "path": "/api/v1/trips?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "fareFamily": "basic",
+              "tripType": "one-way",
+              "itineraries": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM405-20270515"
+              },
+              "total": 150.36
+            },
+            "where": {
+              "status": "confirmed",
+              "origin": "VLM",
+              "destination": "TSL",
+              "departureDate": "2027-05-15"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "trip",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "yusuf.jaramillo@inbox.example"
+            }
+          },
+          {
+            "name": "booked: paid",
+            "app": "air",
+            "path": "/api/v1/charges?email=yusuf.jaramillo%40inbox.example",
+            "expect": {
+              "amount": 150.36,
+              "method": {
+                "id": "pm_p034c1"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "yusuf.jaramillo@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "yusuf.jaramillo@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "yusuf.jaramillo@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

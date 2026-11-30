@@ -4,6 +4,11 @@ import type { ScenarioRegistry } from "@benchme/scenarios";
 import { AppRegistry } from "./app-registry.js";
 import type { RateLimiter } from "./rate-limit.js";
 import type { ITaskLists } from "./landing/task-lists.js";
+import { loadPageFiles, type PageFiles } from "./landing/page-files.js";
+import { useClientBundle } from "./landing/visual.js";
+import { assetPath, loadClientAssets, registerAssets, type ClientAssets } from "./routes/assets.js";
+import { loadBrandIcons, registerBrand, type ServedIcon } from "./routes/brand.js";
+import { registerPageFiles } from "./routes/page-files.js";
 import { registerPortal } from "./routes/portal.js";
 import { registerProxy } from "./routes/proxy.js";
 import { registerRobots } from "./routes/robots.js";
@@ -33,6 +38,14 @@ export type BuildDeps = {
   doors?: DoorSet;
   /** The public task lists the scenario pages show (PUBLIC_TASKS_DIR); default none, and the pages say so. */
   lists?: ITaskLists;
+  /** The icons of the gateway's own pages; default the files in apps/gateway/brand. */
+  icons?: readonly ServedIcon[];
+  /** The front page's client bundle; default what the build left in apps/gateway/dist/client (none: the page's pictures stay still). */
+  client?: ClientAssets;
+  /** The typefaces and site pictures of the gateway's own pages; default the repository's (landing/page-files.ts). */
+  pageFiles?: PageFiles;
+  /** Where the pages' "Leaderboards" link goes (BENCHME_LEADERBOARDS_URL); null or absent, no such link. */
+  leaderboardsUrl?: string | null;
   logLevel?: string;
 };
 
@@ -74,7 +87,22 @@ export async function buildGateway(d: BuildDeps): Promise<{ app: FastifyInstance
   });
   app.addContentTypeParser("*", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
   registerWorkspaceRoutes(app, { service, limiter: d.limiter, operatorKey: d.operatorKey });
-  registerPortal(app, { apps: d.apps, scenarios: d.scenarios, service, publicBaseUrl: d.publicBaseUrl, doors: service.defaultDoors, lists: d.lists ?? NO_LISTS });
+  registerBrand(app, d.icons ?? loadBrandIcons());
+  const client = d.client ?? loadClientAssets();
+  registerAssets(app, client);
+  useClientBundle(client.hero ? { src: assetPath(client.hero), integrity: client.hero.integrity } : null);
+  const pageFiles = d.pageFiles ?? loadPageFiles();
+  registerPageFiles(app, pageFiles.files);
+  registerPortal(app, {
+    apps: d.apps,
+    scenarios: d.scenarios,
+    service,
+    publicBaseUrl: d.publicBaseUrl,
+    doors: service.defaultDoors,
+    lists: d.lists ?? NO_LISTS,
+    pictures: pageFiles.pictures,
+    leaderboardsUrl: d.leaderboardsUrl ?? null,
+  });
   // Registered before the /w/ proxy's catch-all so /robots.txt is never
   // swallowed by the "/w/:id/:app/*" route.
   registerRobots(app, { apps: d.apps, scenarios: d.scenarios, publicBaseUrl: d.publicBaseUrl, sharedSeed: d.sharedSeed });

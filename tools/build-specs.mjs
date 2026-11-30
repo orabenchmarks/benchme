@@ -4,7 +4,7 @@
  *
  *   node tools/build-specs.mjs --hidden ../benchme-hidden --out specs.values.yaml
  *        [--image-prefix k3d-ora-registry:5000/benchme]   # dev: rewrite ghcr.io/orabenchmarks/<name>:<tag> → <prefix>/<name>:<tag>
- *        [--configmap <name> [--namespace <ns>]]           # GitOps: emit a ConfigMap manifest (keys <taskId>.json) for
+ *        [--configmap <name> [--namespace <ns>]]           # GitOps: emit the ConfigMap manifests (keys <taskId>.json) for
  *                                                          # `verify.existingSpecsConfigMap` instead of a values file
  *        [--public compose/specs]                          # also carry the PUBLIC corpora's answer keys, so the cluster's
  *                                                          # verifier grades the intent tasks (acme-v1's and webmcp-v1's) too
@@ -16,13 +16,26 @@
  * output is a values file for the chart (`verify.specs`), never committed.
  *
  * `docker compose` mounts compose/specs into its verifier; a cluster's verifier
- * reads ONE ConfigMap, and without --public that is the hidden tasks alone, so
+ * reads its ConfigMaps, and without --public they hold the hidden tasks alone, so
  * every intent task answers 404 UNKNOWN_TASK there. --public adds every
  * `<taskId>.json` of that directory whose oracle needs no runner (`json`,
  * `state`): the intent corpora's answer keys and the json smoke. The corpora's
  * public lists beside them (intent-tasks.json, webmcp-corpus.json, …) are not
  * specs and are passed over; a `patch` spec there is compose's own smoke (a
  * busybox runner) and is left out, by name, in what the tool prints.
+ *
+ * With --configmap the specs travel in TWO ConfigMaps, in one file: `<name>`
+ * holds the hidden tasks and every corpus but cuj-v2's, and `<name>-cuj-v2`
+ * cuj-v2's journeys (their keys are `cuj2-*`), written even when it holds none.
+ * The chart mounts both into the verifier's one directory (`verify.yaml`
+ * renders the same two from `verify.specs`): cuj-v2's corpus grows as its
+ * sites' journeys land and has a ConfigMap's 1 MiB to itself, while the frozen
+ * corpora's stays as it is. Each ConfigMap is held to the budget on its own,
+ * and refused by its name.
+ *
+ * Apply them with `kubectl apply --server-side`: a client-side apply also
+ * stores each ConfigMap whole in its `last-applied-configuration` annotation,
+ * which may not pass 256 KiB, and these are as big as that or will be.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -38,6 +51,14 @@ const publicDir = args.public;
 const PUBLIC_KINDS = new Set(["json", "state"]);
 /** A ConfigMap holds 1 MiB in all; leave room for its keys and metadata. */
 const CONFIGMAP_BUDGET_BYTES = 1_000_000;
+/**
+ * The ConfigMaps the specs travel in, by the suffix each adds to --configmap's name: every spec is in exactly one.
+ * The chart renders and mounts the same set (`verify.yaml`, `apps.yaml`), so a part is added in both places.
+ */
+const PARTS = [
+  { suffix: "", holds: (id) => !id.startsWith("cuj2-") },
+  { suffix: "-cuj-v2", holds: (id) => id.startsWith("cuj2-") },
+];
 
 function walk(dir) {
   const files = [];
@@ -108,23 +129,34 @@ if (publicDir) {
     else specs[id] = spec;
   }
 }
-if (configMapName) {
-  const bytes = Object.entries(specs).reduce((n, [id, spec]) => n + Buffer.byteLength(`${id}.json`) + Buffer.byteLength(JSON.stringify(spec)), 0);
-  if (bytes > CONFIGMAP_BUDGET_BYTES) problems.push(`the specs are ${bytes} bytes: more than one ConfigMap holds (${CONFIGMAP_BUDGET_BYTES})`);
-}
+const parts = configMapName
+  ? PARTS.map((part) => {
+      const entries = Object.entries(specs).filter(([id]) => part.holds(id));
+      const bytes = entries.reduce((n, [id, spec]) => n + Buffer.byteLength(`${id}.json`) + Buffer.byteLength(JSON.stringify(spec)), 0);
+      return { name: `${configMapName}${part.suffix}`, entries, bytes };
+    })
+  : [];
+for (const part of parts) if (part.bytes > CONFIGMAP_BUDGET_BYTES) problems.push(`${part.name}: its specs are ${part.bytes} bytes, more than one ConfigMap holds (${CONFIGMAP_BUDGET_BYTES})`);
 if (problems.length) {
   console.error("build-specs refused:\n  " + problems.join("\n  "));
   process.exit(1);
 }
 // Minimal YAML emitter (JSON is valid YAML): either the chart's `verify.specs`
 // values map, or — for GitOps deployments, where values can never carry the
-// hidden specs — a ConfigMap manifest to apply out-of-band and name in
-// `verify.existingSpecsConfigMap` (keys `<taskId>.json`, exactly what the
-// chart's own ConfigMap renders).
+// hidden specs — the ConfigMap manifests to apply out-of-band, the first named
+// in `verify.existingSpecsConfigMap` (keys `<taskId>.json`, exactly what the
+// chart's own ConfigMaps render).
+const configMap = ({ name, entries }) => [
+  "apiVersion: v1",
+  "kind: ConfigMap",
+  "metadata:",
+  `  name: ${name}`,
+  ...(configMapNamespace ? [`  namespace: ${configMapNamespace}`] : []),
+  ...(entries.length ? ["data:", ...entries.map(([id, spec]) => `  ${id}.json: ${JSON.stringify(JSON.stringify(spec))}`)] : ["data: {}"]),
+];
 const yaml = configMapName
-  ? ["apiVersion: v1", "kind: ConfigMap", "metadata:", `  name: ${configMapName}`, ...(configMapNamespace ? [`  namespace: ${configMapNamespace}`] : []), "data:"]
-  : ["benchme:", "  verify:", "    specs:"];
-for (const [id, spec] of Object.entries(specs)) yaml.push(configMapName ? `  ${id}.json: ${JSON.stringify(JSON.stringify(spec))}` : `      ${id}: ${JSON.stringify(spec)}`);
+  ? parts.flatMap((part, i) => [...(i ? ["---"] : []), ...configMap(part)])
+  : ["benchme:", "  verify:", "    specs:", ...Object.entries(specs).map(([id, spec]) => `      ${id}: ${JSON.stringify(spec)}`)];
 writeFileSync(out, yaml.join("\n") + "\n");
 console.log(
   JSON.stringify({
@@ -134,5 +166,6 @@ console.log(
     ...(leftOut.length ? { leftOut } : {}),
     out,
     format: configMapName ? "configmap" : "values",
+    ...(configMapName ? { configMaps: parts.map((p) => ({ name: p.name, specs: p.entries.length, bytes: p.bytes })) } : {}),
   }),
 );

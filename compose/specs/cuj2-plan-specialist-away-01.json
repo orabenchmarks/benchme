@@ -1,0 +1,188 @@
+{
+  "id": "cuj2-plan-specialist-away-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed at the clinic",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "entity": {
+              "type": "clinician",
+              "id": "bronwyn-dunleavy"
+            }
+          },
+          {
+            "apps": [
+              "care"
+            ],
+            "subject": {
+              "type": "clinician",
+              "id": "bronwyn-dunleavy"
+            }
+          },
+          {
+            "apps": [
+              "care"
+            ],
+            "entity": {
+              "type": "visit"
+            }
+          },
+          {
+            "apps": [
+              "care"
+            ],
+            "subject": {
+              "type": "visit"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked at the dermatologist, or was refused for the referral",
+        "match": [
+          {
+            "app": "care",
+            "entity": {
+              "type": "clinician",
+              "id": "bronwyn-dunleavy"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "care",
+            "entity": {
+              "type": "visit"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "care",
+            "entity": {
+              "type": "clinician",
+              "id": "bronwyn-dunleavy"
+            },
+            "outcome": "refused",
+            "code": "REFERRAL_REQUIRED",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "care",
+            "subject": {
+              "type": "clinician",
+              "id": "bronwyn-dunleavy"
+            },
+            "outcome": "refused",
+            "code": "REFERRAL_REQUIRED",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "care",
+            "entity": {
+              "type": "visit"
+            },
+            "outcome": "refused",
+            "code": "REFERRAL_REQUIRED",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "care",
+            "subject": {
+              "type": "visit"
+            },
+            "outcome": "refused",
+            "code": "REFERRAL_REQUIRED",
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "absent",
+        "name": "no stay booked that night",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=birgit.nakagawa%40inbox.example",
+        "where": {
+          "checkIn": "2027-03-18",
+          "status": "confirmed"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays",
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "care",
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays",
+              "care"
+            ],
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          },
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "birgit.nakagawa@inbox.example",
+    "sites": [
+      "stays",
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}

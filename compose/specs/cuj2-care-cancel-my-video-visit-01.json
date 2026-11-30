@@ -1,0 +1,95 @@
+{
+  "id": "cuj2-care-cancel-my-video-visit-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "care",
+        "path": "/api/v1/appointments/apt_0199?email=wren.imamura%40inbox.example",
+        "expect": {
+          "status": "cancelled",
+          "refunded": 25
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "apt_0199"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "apt_0199"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "wren.imamura@inbox.example"
+        }
+      },
+      {
+        "name": "refunded",
+        "app": "care",
+        "path": "/api/v1/charges/ch_seed_001?email=wren.imamura%40inbox.example",
+        "expect": {
+          "refunded": 25
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "wren.imamura@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "wren.imamura@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "wren.imamura@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

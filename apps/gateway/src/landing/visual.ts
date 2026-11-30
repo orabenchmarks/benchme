@@ -1,73 +1,105 @@
 /**
- * The front page's picture of what benchme does: your agent goes through the gateway into a workspace of its own, a
- * set of web apps that are its alone, while another agent goes through the same gateway into another workspace,
- * stacked behind, that yours never sees. Inline SVG drawn against the page's colour tokens (classes `v-…` in
- * style.ts), so it follows the theme and stays crisp at any width. It names only the doors it is given, which are the
- * ones this deployment serves. One moving thing, the request travelling along its path, and only where motion is
- * welcome; at rest the picture is complete.
+ * The hero's live figure: workspaces as lit clusters of their sites, each in its own brand colours, and the agents'
+ * marks flying in to their doors along arcs (in their makers' colours), acting on the sites, the ledger ticking a row
+ * per action and the verdict landing; several agents in several workspaces at once, none reaching into another's.
+ *
+ * Here, on the server: the poster (the same picture, still, as SVG: what shows with scripts off, under a browser that
+ * hands out no canvas, and until the first frame is drawn), the canvases the client draws on, the scene's data, and
+ * the client bundle the gateway serves (apps/gateway/client, built by scripts/build-client.mjs). The canvases are
+ * decoration: aria-hidden, no number, no claim; the figure says what it shows in words.
  */
+import { DOORS, type Door } from "@benchme/core";
+import { appInfo, cujV2 } from "@benchme/scenarios";
 import { esc } from "./html.js";
+import { heroScene, sceneJson, scenePoster } from "./hero-scene.js";
 
 export type VisualApp = { key: string; name: string };
 
 /** The example workspace's id: the shape every id has (`ws_` and twelve hex digits), and none a deployment mints on purpose. */
 export const EXAMPLE_ID = "ws_3f9c2a71b0d4";
 
-/** The workspace the picture shows as the reader's: the example's id and seed, so the picture and the example agree. */
+/** The workspace the figure shows as the reader's: the example's id and seed. */
 export type VisualWorkspace = { id: string; seed: number | null };
 
-const WIN_W = 134;
-const WIN_H = 100;
-const COLS = [316, 462];
-const ROWS = [124, 238, 352];
-const SHOWN = COLS.length * ROWS.length;
+/** The client bundle as the page names it: its address on this gateway, and its integrity. */
+export type ClientBundle = { readonly src: string; readonly integrity: string };
 
-/** One app window: a title bar with its address in the workspace, a header in the app's colour with its name, a page. */
-function windowAt(app: VisualApp, i: number, x: number, y: number): string {
-  const name = app.name;
-  // A long name is fitted to the header rather than cut: the header is 114 wide, a 10px bold glyph about 6.
-  const fit = name.length > 17 ? ` textLength="104" lengthAdjust="spacingAndGlyphs"` : "";
-  const lines = [0, 1, 2].map((n) => `<rect class="v-line" x="${x + 10}" y="${y + 52 + n * 11}" width="${[100, 74, 88][n]}" height="5" rx="2.5"/>`).join("");
-  return `<g class="v-window">
-<rect class="v-win" x="${x}" y="${y}" width="${WIN_W}" height="${WIN_H}" rx="9"/>
-<circle class="v-dot" cx="${x + 11}" cy="${y + 11}" r="2.6"/><circle class="v-dot" cx="${x + 19}" cy="${y + 11}" r="2.6"/><circle class="v-dot" cx="${x + 27}" cy="${y + 11}" r="2.6"/>
-<text class="v-path" x="${x + 36}" y="${y + 14.5}">/${esc(app.key)}</text>
-<rect class="v-app-head v-app-${i % 6}" x="${x + 10}" y="${y + 23}" width="${WIN_W - 20}" height="20" rx="5"/>
-<text class="v-app-name" x="${x + 15}" y="${y + 37}"${fit}>${esc(name)}</text>
-${lines}
-<rect class="v-btn v-app-${i % 6}" x="${x + WIN_W - 44}" y="${y + WIN_H - 20}" width="34" height="11" rx="5.5"/>
-</g>`;
+let bundle: ClientBundle | null = null;
+
+/**
+ * The bundle this gateway serves, set once as it starts (build-app.ts, from the build's manifest). None: the figure is
+ * its poster alone, which is the whole picture still.
+ */
+export function useClientBundle(next: ClientBundle | null): void {
+  bundle = next;
+}
+export const clientBundle = (): ClientBundle | null => bundle;
+
+/** The page's names of the doors, back to the doors (the figure is given the names). */
+const DOOR_OF_NAME: Readonly<Record<string, Door>> = { Pages: "page", REST: "rest", MCP: "mcp", WebMCP: "webmcp" };
+
+/** The figure said in words, naming only the doors it is given. */
+export function heroStageLabel(doorNames: readonly string[]): string {
+  const ways = doorNames.length ? `, through ${doorNames.length > 1 ? `${doorNames.slice(0, -1).join(", ")} and ${doorNames.at(-1)}` : doorNames[0]}` : "";
+  return `Agents arrive at workspaces of their own${ways}. Each acts on its own workspace's sites, every action lands as a row of its ledger, and a verdict lands when the run is checked. No agent reaches into another's workspace.`;
 }
 
-export function workspaceVisual(apps: readonly VisualApp[], doors: readonly string[], ws: VisualWorkspace): string {
-  const shown = apps.slice(0, SHOWN);
-  const more = apps.length - shown.length;
-  const windows = shown.map((a, i) => windowAt(a, i, COLS[i % COLS.length] as number, ROWS[Math.floor(i / COLS.length)] as number)).join("\n");
-  const doorTags = doors
-    .map((d, i) => `<g class="v-door"><rect x="166" y="${330 + i * 30}" width="104" height="24" rx="12"/><text x="218" y="${346 + i * 30}" text-anchor="middle">${esc(d)}</text></g>`)
-    .join("");
-  const label =
-    `Your agent goes through the gateway into its own workspace, ${ws.id}, a copy of ${shown.map((a) => a.name).join(", ")}${more > 0 ? ` and ${more} more` : ""}` +
-    `${doors.length ? `, through ${doors.join(", ")}` : ""}. Another agent goes through the same gateway into another workspace, which yours never sees.`;
-  return `<svg class="visual" viewBox="0 0 640 520" role="img" aria-label="${esc(label)}">
-<defs><marker id="v-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="v-arrow-head"/></marker></defs>
-<rect class="v-ws v-ws-back" x="340" y="16" width="290" height="440" rx="18"/>
-<text class="v-ws-back-label" x="356" y="34">ws_c40e… · another run</text>
-<rect class="v-ws v-ws-back" x="320" y="42" width="290" height="440" rx="18"/>
-<text class="v-ws-back-label" x="336" y="60">ws_2b91… · another run</text>
-<rect class="v-ws" x="300" y="70" width="300" height="440" rx="18"/>
-<text class="v-ws-label" x="318" y="97">${esc(ws.id.slice(0, 9))}…${ws.seed === null ? "" : ` · seed ${ws.seed}`}</text>
-<g class="v-pill"><rect x="498" y="82" width="88" height="22" rx="11"/><text x="542" y="97" text-anchor="middle">yours alone</text></g>
-${windows}
-${more > 0 ? `<text class="v-more" x="450" y="482" text-anchor="middle">+ ${more} more ${more === 1 ? "app" : "apps"}</text>` : ""}
-<g class="v-node v-node-faint"><rect x="10" y="40" width="124" height="50" rx="12"/><text x="72" y="70" text-anchor="middle">another agent</text></g>
-<path class="v-link v-link-faint" d="M134 65 C 190 65, 205 150, 210 228"/>
-<path class="v-link v-link-faint" d="M226 228 C 232 90, 270 28, 338 28" marker-end="url(#v-arrow)"/>
-<g class="v-node"><rect x="10" y="226" width="124" height="74" rx="14"/><text class="v-node-glyph" x="72" y="258" text-anchor="middle">&gt;_</text><text x="72" y="284" text-anchor="middle">Your agent</text></g>
-<g class="v-node v-gate"><rect x="166" y="230" width="104" height="66" rx="33"/><text x="218" y="259" text-anchor="middle">gateway</text><text class="v-node-sub" x="218" y="277" text-anchor="middle">/w/&lt;id&gt;/…</text></g>
-<path class="v-link" d="M134 263 L164 263" marker-end="url(#v-arrow)"/>
-<path class="v-link" d="M270 263 L298 263" marker-end="url(#v-arrow)"/>
-<path class="v-flow" d="M134 263 L298 263"/>
-${doors.length ? `<text class="v-doors-label" x="218" y="318" text-anchor="middle">through</text>${doorTags}` : ""}
-</svg>`;
+/** The current benchmark's sites and inbox, in the order its scenario names them: the workspaces the figure draws. */
+export const FIGURE_APPS: readonly VisualApp[] = (cujV2.apps ?? []).map((key) => ({ key, name: appInfo(key).name }));
+
+/**
+ * The hero's figure: its poster, its canvases, its data and the bundle that plays it. Its workspaces hold the current
+ * benchmark's sites (cuj-v2, FIGURE_APPS), else the example's; its doors are the ones open to the example here, and
+ * no other.
+ */
+export function heroStage(apps: readonly VisualApp[], doorNames: readonly string[], ws: VisualWorkspace): string {
+  const doors = DOORS.filter((d) => doorNames.some((name) => DOOR_OF_NAME[name] === d));
+  const scene = heroScene(FIGURE_APPS.length ? FIGURE_APPS : apps, doors);
+  const script = bundle ? `<script type="module" src="${esc(bundle.src)}" integrity="${esc(bundle.integrity)}"></script>` : "";
+  return `<style>${HERO_STAGE_CSS}</style><div class="hs-box"><div class="hs" data-hero-scene data-hero-state="poster" data-workspace="${esc(ws.id)}" role="img" aria-label="${esc(heroStageLabel(doorNames))}">
+<div class="hs-wash" aria-hidden="true"></div>
+${scenePoster(scene)}
+<canvas class="hs-field" data-field aria-hidden="true"></canvas>
+<canvas class="hs-dots" data-dots aria-hidden="true"></canvas>
+<canvas class="hs-far" data-far aria-hidden="true"></canvas>
+<canvas class="hs-mid" data-mid aria-hidden="true"></canvas>
+<canvas class="hs-front" data-front aria-hidden="true"></canvas>
+</div></div><script type="application/json" id="hero-scene-data">${sceneJson(scene)}</script>${script}`;
 }
+
+/**
+ * The figure's style: the page's own tokens, nothing of its own but the poster's verdict green. No box: the scene has
+ * no panel and no border, and whatever runs to its edges dissolves there through a soft mask, the way kalanu's globe
+ * dissolves at the page's edge; nothing is cut by a hard line. Its size is the globe's in kalanu's hero: on a wide
+ * screen about half the window's width and as tall (at most 720px), in the column beside the copy and never over it;
+ * there the scene reaches to the window's right edge (`--hs-bleed`, measured by the client) without moving anything
+ * around it: the box that takes the room in the page keeps its size, and the scene is laid over it. Where the page is
+ * one column the scene takes the window's full width under the copy.
+ */
+export const HERO_STAGE_CSS = `
+.hs-box{position:relative;width:100%;height:clamp(340px,92vw,560px);--hs-bleed:0px}
+@media (min-width:1024px){.hs-box{height:clamp(460px,49vw,720px)}}
+.hs{position:absolute;top:0;bottom:0;left:0;right:calc(-1 * var(--hs-bleed));isolation:isolate;--hs-inbox:color-mix(in srgb,var(--surface) 90%,var(--ink));
+-webkit-mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 86%,transparent 100%);
+-webkit-mask-composite:source-in;
+mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 86%,transparent 100%);
+mask-composite:intersect}
+.hs-wash{position:absolute;inset:0;z-index:0;background:radial-gradient(50% 46% at 45% 56%,color-mix(in srgb,var(--surface) 80%,transparent),transparent 74%)}
+.hs-wash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 15%,transparent) 1px,transparent 1.3px) 0 0/20px 20px;
+-webkit-mask-image:radial-gradient(70% 70% at 55% 52%,#000 25%,transparent 90%);mask-image:radial-gradient(70% 70% at 55% 52%,#000 25%,transparent 90%)}
+.hero-poster,.hs-field,.hs-dots,.hs-far,.hs-mid,.hs-front{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-poster{z-index:1;transition:opacity .45s ease;right:var(--hs-bleed);width:auto}
+.hs-field{z-index:2;opacity:0;transition:opacity 1s ease}
+.hs-dots{z-index:3}
+.hs[data-hero-state=live] .hs-wash::after,.hs[data-hero-state=still] .hs-wash::after{opacity:0}
+.hs-far{z-index:3;filter:blur(1.6px)}
+.hs-mid{z-index:4;filter:blur(.7px)}
+.hs-front{z-index:5}
+.hs[data-hero-field=gpu] .hs-field{opacity:1}
+@media (max-width:1023px){.hs{left:calc(50% - 50vw);right:calc(50% - 50vw)}.hero-poster{right:0}}
+.hs[data-hero-state=live] .hero-poster,.hs[data-hero-state=still] .hero-poster{opacity:0}
+.hs-ws{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:1}
+.hs-label{font:600 9.5px var(--mono);fill:var(--ink-3)}
+.hs-ok{fill:#22c55e}
+@media (prefers-reduced-motion:reduce){.hero-poster,.hs-field{transition:none}}
+`;

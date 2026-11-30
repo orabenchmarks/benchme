@@ -1,4 +1,4 @@
-import { READ_ACTION, type LedgerKind } from "./entry.js";
+import { QUOTE_ACTION, READ_ACTION, type LedgerKind } from "./entry.js";
 
 /**
  * How one method of a site's rules shows in the ledger. `id` names the entity
@@ -39,6 +39,15 @@ export const unrecorded: Unrecorded = { kind: "skip" };
 /** A read of one entity: a booking, an order, a showtime's seat map, a product. */
 export function read<A extends unknown[], T>(entity: string, id: Recorded<A, T>["id"]): LedgerRule<A, T> {
   return { kind: "read", entity, action: READ_ACTION, id };
+}
+
+/**
+ * A price fixed for someone, before anything is bought: a `read` whose action is `quote`. It changes nothing the site
+ * sells, so it is no write, and a quote the rules refuse (nothing to price, a party that does not fit) is recorded
+ * refused with the rule's code. The id is what was priced, or the quote's own, as the site finds useful.
+ */
+export function quote<A extends unknown[], T>(entity: string, id: Recorded<A, T>["id"]): LedgerRule<A, T> {
+  return { kind: "read", entity, action: QUOTE_ACTION, id };
 }
 
 /**

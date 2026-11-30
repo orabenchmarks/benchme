@@ -1,0 +1,112 @@
+# cuj-v2 alone on one machine: its six sites, the inbox, the verifier and the
+# gateway, and nothing of the other scenarios (README § cuj-v2).
+#
+#   docker compose -f compose.cuj-v2.yaml pull
+#   docker compose -f compose.cuj-v2.yaml up -d --wait        # → http://127.0.0.1:8080
+#   curl -fsS http://127.0.0.1:8080/readyz
+#   docker compose -f compose.cuj-v2.yaml down -v
+#
+# (COMPOSE_FILE=compose.cuj-v2.yaml makes the plain commands do the same.)
+#
+# Every service is compose.yaml's own (`extends`): an image, a variable or a
+# health check is defined there once, and this stack follows it. Said again
+# here is only what a stack of cuj-v2 alone has to say otherwise:
+#   - what a service waits for, where compose.yaml has it wait for the
+#     migrations of every scenario;
+#   - the gateway's apps, these nine and no others, so it mints no workspace of
+#     another scenario against sites that are not running; and its public
+#     address, http://127.0.0.1:8080, which compose/specs/cuj2-corpus.local.json
+#     names (tools/intent-corpus.mjs reads it from the default below);
+#   - the gateway starts last, once the inbox and every site are up, so no
+#     request reaches a site before the mail it sends can be delivered;
+#   - the verifier runs no code (cuj-v2 has no code tasks): no Docker socket.
+#
+# It reads compose.yaml and compose/specs beside it, and the same .env.
+# Needs Docker Compose 2.24 or later (`!override`, `!reset`).
+name: benchme-cuj-v2
+
+services:
+  postgres:
+    extends: { file: compose.yaml, service: postgres }
+  redis:
+    extends: { file: compose.yaml, service: redis }
+
+  # The gateway's core schema first; then each app's, in any order (every
+  # migration takes the database's migration lock). The sites' own already wait
+  # on migrate-gateway alone in compose.yaml.
+  migrate-gateway:
+    extends: { file: compose.yaml, service: migrate-gateway }
+  migrate-mail:
+    extends: { file: compose.yaml, service: migrate-mail }
+    depends_on: !override
+      migrate-gateway: { condition: service_completed_successfully }
+  migrate-verify:
+    extends: { file: compose.yaml, service: migrate-verify }
+  migrate-market:
+    extends: { file: compose.yaml, service: migrate-market }
+  migrate-air:
+    extends: { file: compose.yaml, service: migrate-air }
+  migrate-stays:
+    extends: { file: compose.yaml, service: migrate-stays }
+  migrate-tables:
+    extends: { file: compose.yaml, service: migrate-tables }
+  migrate-tickets:
+    extends: { file: compose.yaml, service: migrate-tickets }
+  migrate-care:
+    extends: { file: compose.yaml, service: migrate-care }
+
+  mail:
+    extends: { file: compose.yaml, service: mail }
+    depends_on: !override
+      migrate-mail: { condition: service_completed_successfully }
+
+  # Each site waits on its own migration and on the inbox (compose.yaml).
+  market:
+    extends: { file: compose.yaml, service: market }
+  air:
+    extends: { file: compose.yaml, service: air }
+  stays:
+    extends: { file: compose.yaml, service: stays }
+  tables:
+    extends: { file: compose.yaml, service: tables }
+  tickets:
+    extends: { file: compose.yaml, service: tickets }
+  care:
+    extends: { file: compose.yaml, service: care }
+
+  verify:
+    extends: { file: compose.yaml, service: verify }
+    depends_on: !override
+      migrate-verify: { condition: service_completed_successfully }
+    environment:
+      RUNNER_KIND: none
+    group_add: !reset []
+    volumes: !override
+      - ./compose/specs:/specs:ro
+
+  gateway:
+    extends: { file: compose.yaml, service: gateway }
+    depends_on: !override
+      redis: { condition: service_started }
+      mail: { condition: service_healthy }
+      verify: { condition: service_healthy }
+      market: { condition: service_healthy }
+      air: { condition: service_healthy }
+      stays: { condition: service_healthy }
+      tables: { condition: service_healthy }
+      tickets: { condition: service_healthy }
+      care: { condition: service_healthy }
+    environment:
+      PUBLIC_BASE_URL: ${BENCHME_PUBLIC_URL:-http://127.0.0.1:8080}
+      APP_TARGETS: '{"market":"http://market:3000","air":"http://air:3000","stays":"http://stays:3000","tables":"http://tables:3000","tickets":"http://tickets:3000","care":"http://care:3000","mail":"http://mail:3000","verify":"http://verify:3000"}'
+      # cuj-v2's own sites: only its workspaces advertise them.
+      UNLISTED_APPS: market,air,stays,tables,tickets,care
+      SERVICE_TARGETS: "{}"
+      SEEDED_APPS: market,air,stays,tables,tickets,care,mail,verify
+      MCP_APPS: market,air,stays,tables,tickets,care,mail
+      # None of them has an NLWeb /ask.
+      ASK_APPS: ""
+      WEBMCP_APPS: market,air,stays,tables,tickets,care,mail
+
+volumes:
+  pgdata:

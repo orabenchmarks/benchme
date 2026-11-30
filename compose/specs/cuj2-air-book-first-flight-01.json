@@ -1,0 +1,117 @@
+{
+  "id": "cuj2-air-book-first-flight-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=piran.abernathy%40inbox.example",
+        "expect": {
+          "fareFamily": "basic",
+          "tripType": "one-way",
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM202-20270421"
+          },
+          "total": 128.04,
+          "passengers": {
+            "name": "Piran Abernathy",
+            "checkedBags": 0
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "QLH",
+          "destination": "VLM",
+          "departureDate": "2027-04-21"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "piran.abernathy@inbox.example"
+        }
+      },
+      {
+        "name": "booked: paid",
+        "app": "air",
+        "path": "/api/v1/charges?email=piran.abernathy%40inbox.example",
+        "expect": {
+          "amount": 128.04,
+          "method": {
+            "id": "pm_p013c1"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "piran.abernathy@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "piran.abernathy@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "piran.abernathy@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

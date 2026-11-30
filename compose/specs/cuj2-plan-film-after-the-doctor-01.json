@@ -1,0 +1,162 @@
+{
+  "id": "cuj2-plan-film-after-the-doctor-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "visit booked",
+        "app": "care",
+        "path": "/api/v1/appointments?email=adaeze.yamamoto%40inbox.example",
+        "expect": {
+          "appointmentType": "follow-up",
+          "visitType": "in-person"
+        },
+        "where": {
+          "clinicianId": "katarina-carmichael",
+          "date": "2027-03-15",
+          "time": "14:00",
+          "status": "booked"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "visit booked by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@visit booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "adaeze.yamamoto@inbox.example"
+        }
+      },
+      {
+        "name": "tickets bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=adaeze.yamamoto%40inbox.example",
+        "expect": {
+          "showing": {
+            "id": "sh-09270"
+          },
+          "fare": "standard",
+          "total": 10,
+          "tickets": {
+            "type": "adult",
+            "tier": "standard"
+          }
+        },
+        "where": {
+          "status": "confirmed"
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "tickets bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@tickets bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "adaeze.yamamoto@inbox.example"
+        }
+      },
+      {
+        "name": "tickets bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=adaeze.yamamoto%40inbox.example",
+        "expect": {
+          "amount": 10,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p023c1"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care",
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "adaeze.yamamoto@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "actor": "adaeze.yamamoto@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care",
+              "tickets"
+            ],
+            "actor": "adaeze.yamamoto@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          },
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "adaeze.yamamoto@inbox.example",
+    "sites": [
+      "care",
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 2
+  }
+}

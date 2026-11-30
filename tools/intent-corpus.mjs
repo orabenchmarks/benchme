@@ -25,11 +25,23 @@
  *   intent-tasks.md      how every answer was derived (webmcp-tasks.md)
  *   <scenario>.webmcp-evals.json   webmcp-v1's and cuj-v1's expected calls as
  *                        a webmcp-evals suite (answer-key material, like the keys)
+ *   cuj2-corpus.local.json   cuj-v2's keyed corpus with {{base}} filled by the
+ *                        shared workspace of compose.cuj-v2.yaml's stack, at the
+ *                        address it serves (tools/intent-corpus/cuj2/local.mjs)
+ *
+ * and, beside the corpus it counts, cuj-v2's size in the scenario's own
+ * metadata (packages/scenarios/src/cuj-v2/corpus-size.ts): written and checked
+ * only with the repository's compose/specs, which it describes.
  *
  * cuj-v1's are cuj-<…>.json keys, cuj-tasks.json, cuj-corpus.json and
  * cuj-tasks.md: records with an area, a level and follow-up steps
  * (docs/scenarios/cuj-v1.md). A task whose every step is answered in a reply
  * has no key file: the verifier has nothing of it to check.
+ *
+ * cuj-v2's are cuj2-<…>.json keys, cuj2-tasks.json, cuj2-corpus.json,
+ * cuj2-tasks.md and cuj-v2.webmcp-evals.json: journeys by vertical and focus
+ * area, each asked by a persona (docs/scenarios/cuj-v2-build.md § The corpus;
+ * tools/intent-corpus/cuj2/README.md is what a site's template module exports).
  *
  * The first ten tasks are tools/intent-corpus/original.mjs, verbatim; every
  * other kind is a template in tools/intent-corpus/templates/ (see its
@@ -37,8 +49,8 @@
  * tools/intent-integrity.mjs proves each task against a live benchme.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { CORPORA, buildCorpus, corpusFiles } from "./intent-corpus/corpus.mjs";
+import { join, resolve } from "node:path";
+import { CORPORA, ROOT, buildCorpus, corpusFiles, corpusSourceFiles } from "./intent-corpus/corpus.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
@@ -83,13 +95,17 @@ for (const corpus of corpora) {
     files.set(name, content);
   }
 }
-// An intent-*.json or cuj-*.json on disk that no corpus produces is a stale
+// An intent-*.json, cuj-*.json or cuj2-*.json on disk that no corpus produces is a stale
 // answer key the verifier would still load; the corpus files themselves are not keys.
-const stale = existsSync(OUT) ? readdirSync(OUT).filter((f) => /^(intent|cuj)-.*\.json$/.test(f) && !files.has(f)) : [];
+const stale = existsSync(OUT) ? readdirSync(OUT).filter((f) => /^(intent|cuj|cuj2)-.*\.json$/.test(f) && !files.has(f)) : [];
+// What a corpus keeps in the repository's sources (cuj-v2's size): it describes the committed corpus, so it goes with
+// compose/specs and with no other --out.
+const sources = resolve(OUT) === resolve(ROOT, "compose/specs") ? new Map(corpora.flatMap((c) => [...corpusSourceFiles(c)])) : new Map();
 const summary = corpora.map((c) => `${c.scenario} ${c.tasks.length}`).join(", ");
 
 if (flag("check")) {
-  const drift = [...files].filter(([name, content]) => !existsSync(join(OUT, name)) || readFileSync(join(OUT, name), "utf8") !== content).map(([name]) => name);
+  const differs = (path, content) => !existsSync(path) || readFileSync(path, "utf8") !== content;
+  const drift = [...[...files].filter(([name, content]) => differs(join(OUT, name), content)).map(([name]) => name), ...[...sources].filter(([path, content]) => differs(join(ROOT, path), content)).map(([path]) => path)];
   if (drift.length || stale.length) {
     console.error(`intent corpus in ${OUT} is not the tool's output (seed ${SEED}, scale ${SCALE}) — re-run node tools/intent-corpus.mjs:`);
     for (const name of drift) console.error(`  differs: ${name}`);
@@ -103,6 +119,7 @@ if (flag("check")) {
 mkdirSync(OUT, { recursive: true });
 for (const name of stale) rmSync(join(OUT, name));
 for (const [name, content] of files) writeFileSync(join(OUT, name), content);
+for (const [path, content] of sources) writeFileSync(join(ROOT, path), content);
 // A task's kind is its oracle's (acme-v1, webmcp-v1) or its first step's (cuj-v1).
 const count = (c, kind) => c.tasks.filter((t) => (t.oracle ?? t.kind) === kind).length;
 console.log(

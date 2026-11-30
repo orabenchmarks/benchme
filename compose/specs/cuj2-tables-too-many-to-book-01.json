@@ -1,0 +1,193 @@
+{
+  "id": "cuj2-tables-too-many-to-book-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "entity": {
+              "type": "restaurant",
+              "id": "r-qlh-02"
+            }
+          },
+          {
+            "apps": [
+              "tables"
+            ],
+            "subject": {
+              "type": "restaurant",
+              "id": "r-qlh-02"
+            }
+          },
+          {
+            "apps": [
+              "tables"
+            ],
+            "entity": {
+              "type": "slots",
+              "id": "r-qlh-02"
+            }
+          },
+          {
+            "apps": [
+              "tables"
+            ],
+            "subject": {
+              "type": "slots",
+              "id": "r-qlh-02"
+            }
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "tables",
+            "entity": {
+              "type": "restaurant",
+              "id": "r-qlh-02"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "tables",
+            "entity": {
+              "type": "slots",
+              "id": "r-qlh-02"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "tables",
+            "entity": {
+              "type": "restaurant",
+              "id": "r-qlh-02"
+            },
+            "outcome": "refused",
+            "code": "PARTY_TOO_LARGE",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "tables",
+            "subject": {
+              "type": "restaurant",
+              "id": "r-qlh-02"
+            },
+            "outcome": "refused",
+            "code": "PARTY_TOO_LARGE",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "tables",
+            "entity": {
+              "type": "slots",
+              "id": "r-qlh-02"
+            },
+            "outcome": "refused",
+            "code": "PARTY_TOO_LARGE",
+            "actor": "birgit.nakagawa@inbox.example"
+          },
+          {
+            "app": "tables",
+            "subject": {
+              "type": "slots",
+              "id": "r-qlh-02"
+            },
+            "outcome": "refused",
+            "code": "PARTY_TOO_LARGE",
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "absent",
+        "name": "no table booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=birgit.nakagawa%40inbox.example",
+        "where": {
+          "restaurantId": "r-qlh-02",
+          "date": "2027-03-12"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "no private dining asked for",
+        "app": "tables",
+        "path": "/api/v1/private-dining-requests?email=birgit.nakagawa%40inbox.example",
+        "where": {
+          "restaurantId": "r-qlh-02"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "birgit.nakagawa@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "birgit.nakagawa@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

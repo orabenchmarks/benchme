@@ -1,0 +1,24 @@
+{
+  "id": "cuj2-tickets-family-price-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 67.52,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "tamsin.penhallow@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

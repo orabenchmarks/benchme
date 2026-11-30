@@ -50,6 +50,37 @@ describe("what a scenario says of itself", () => {
   });
 });
 
+describe("what a scenario's card says of it (its docs' caption, summary and checked)", () => {
+  /** Words a person who is no engineer should not need: a door, a seed, a file, the platform's own terms. */
+  const JARGON = /\b(MCP|WebMCP|REST|APIs?|JSON|NLWeb|corpus|ledgers?|seeds?|curl|workspaces?|oracles?|rubrics?|endpoints?|doors?)\b/i;
+  /** An agent, a model, a platform or a maker: the card names none (benchme's maker is named on its own frame alone). */
+  const NAMED = /\b(ora|Claude|Anthropic|GPT|ChatGPT|OpenAI|Codex|Gemini|Google|Copilot|Cursor|Llama|Mistral|Hermes|OpenClaw|Grok|DeepSeek|Qwen)\b/i;
+
+  it.each(all.map((s) => [s.key, s] as const))("%s: a caption of a few words, two plain sentences and how it is checked, each short enough for its card", (_key, s) => {
+    const { caption, summary, checked } = s.docs;
+    // A caption: 2 to 8 words and at most 36 characters, one line on its card at every width; no full stop.
+    const words = caption.split(/\s+/);
+    expect([caption === caption.trim(), words.length >= 2 && words.length <= 8, caption.length <= 36, /[.!?;:,]$/.test(caption)]).toEqual([true, true, true, false]);
+    // A summary: exactly two sentences (what it measures, then why that is hard), 120 to 215 characters, which the
+    // six lines its card gives it hold at the card's narrowest (apps/gateway/src/landing/style.ts, .card .summary).
+    const sentences = summary.match(/[^.!?]+[.!?](?=\s|$)/g) ?? [];
+    expect(sentences.map((x) => x.trim()).join(" ")).toBe(summary);
+    expect(sentences).toHaveLength(2);
+    expect([summary.length >= 120, summary.length <= 215]).toEqual([true, true]);
+    // How a run is checked: a few words, at most 41 characters, no full stop.
+    expect([checked.length > 10, checked.length <= 41, /[.!?]$/.test(checked)]).toEqual([true, true, false]);
+    // Plain and neutral: no jargon, no file or path, never "fictional", nobody named.
+    for (const text of [caption, summary, checked]) {
+      expect([text, JARGON.test(text), NAMED.test(text), /fictional|\.(json|md|ts)\b|\//i.test(text)]).toEqual([text, false, false, false]);
+    }
+  });
+
+  it("gives every scenario a caption and a summary of its own", () => {
+    expect(new Set(all.map((s) => s.docs.caption)).size).toBe(all.length);
+    expect(new Set(all.map((s) => s.docs.summary)).size).toBe(all.length);
+  });
+});
+
 describe("the apps' names", () => {
   /** Every .ts source file of an app, tests left out: where it names itself. */
   const sourceOf = (app: string): string => {
@@ -70,8 +101,21 @@ describe("the apps' names", () => {
   // theirs are descriptions.
   const DESCRIBED = ["data", "web", "verify"];
 
-  it.each(Object.keys(APP_INFO).filter((key) => !DESCRIBED.includes(key)))("%s: its name is the one its own pages carry", (key) => {
+  /**
+   * The cuj-v2 sites that are in the catalog before their app is in the repository (docs/scenarios/cuj-v2-build.md):
+   * a site's builder takes its key off this list with the commit that adds `apps/<site>`, and its name is then held
+   * to its pages like every other's. The test below keeps the list honest in both directions.
+   */
+  const NOT_BUILT_YET = [];
+  const built = (key: string) => existsSync(join(ROOT, "apps", SOURCE[key] ?? key, "src"));
+
+  it.each(Object.keys(APP_INFO).filter((key) => !DESCRIBED.includes(key) && !NOT_BUILT_YET.includes(key)))("%s: its name is the one its own pages carry", (key) => {
     expect(sourceOf(SOURCE[key] ?? key)).toContain(`${APP_INFO[key]!.name}`);
+  });
+
+  it("waits for no app that is built, and for none the catalog does not name", () => {
+    expect(NOT_BUILT_YET.filter((key) => built(key))).toEqual([]);
+    expect(NOT_BUILT_YET.filter((key) => !Object.hasOwn(APP_INFO, key))).toEqual([]);
   });
 
   it("gives an app it does not know its key for a name, and its pages alone", () => {

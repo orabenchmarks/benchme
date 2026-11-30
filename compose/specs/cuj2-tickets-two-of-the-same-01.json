@@ -1,0 +1,181 @@
+{
+  "id": "cuj2-tickets-two-of-the-same-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "first": "2027-03-05",
+      "second": "2027-03-10"
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "refunded",
+            "app": "tickets",
+            "path": "/api/v1/orders/OR-60041?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "status": "refunded",
+              "refund": {
+                "amount": 22.5,
+                "reason": "flex-fare"
+              }
+            },
+            "entity": {
+              "type": "order",
+              "id": "OR-60041"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "refunded by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "OR-60041"
+              },
+              "action": "refund",
+              "outcome": "ok",
+              "actor": "nadim.kovacs@inbox.example"
+            }
+          },
+          {
+            "name": "refunded: money back",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "refunded": 22.5
+            },
+            "where": {
+              "memo": "Orrowen order OR-60041"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "refunded": {
+            "value": 22.5,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "moved",
+            "app": "tickets",
+            "path": "/api/v1/orders/OR-60040?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-10077"
+              },
+              "ticketsTotal": 22.5,
+              "paid": 34.1,
+              "exchanges": {
+                "fromShowingId": "sh-10069",
+                "toShowingId": "sh-10077",
+                "fee": 5,
+                "difference": 0,
+                "free": false
+              }
+            },
+            "entity": {
+              "type": "order",
+              "id": "OR-60040"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "moved by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "OR-60040"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "nadim.kovacs@inbox.example"
+            }
+          },
+          {
+            "name": "moved: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=nadim.kovacs%40inbox.example",
+            "expect": {
+              "amount": 5,
+              "method": {
+                "id": "pm_p033c1"
+              }
+            },
+            "where": {
+              "memo": "Exchange of order OR-60040"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "nadim.kovacs@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ],
+                "actor": "nadim.kovacs@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "nadim.kovacs@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 2
+  }
+}

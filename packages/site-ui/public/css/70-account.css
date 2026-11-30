@@ -1,0 +1,32 @@
+/*
+ * The saved-cards section every site mounts on its account (site-kit's `paymentMethodsSection`): its markup is the
+ * kit's, plain and unstyled, so its look is here, once, in tokens like everything else.
+ */
+.payment-methods { display: grid; gap: 20px; }
+.payment-methods > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.payment-methods > h3 { margin-top: 12px; font-size: 1.35rem; }
+.payment-methods .notice-error, .payment-methods .notice-ok { padding: 14px 16px; border-radius: var(--radius); font-size: 0.95rem; }
+.payment-methods .notice-error { background: var(--err-soft); color: var(--err); }
+.payment-methods .notice-ok { background: var(--ok-soft); color: var(--ok); }
+.payment-methods-empty { padding: 28px; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--muted); text-align: center; }
+.payment-method-list { display: grid; gap: 10px; }
+.payment-method { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.payment-method-label { grid-column: 1; font-weight: 600; }
+.payment-method-label::before { content: ""; display: inline-block; width: 30px; height: 20px; margin-right: 12px; border-radius: 3px; background: var(--accent); vertical-align: -4px; box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--accent-fg) 22%, transparent); }
+.payment-method[data-brand="mastercard"] .payment-method-label::before { background: var(--highlight); }
+.payment-method[data-brand="amex"] .payment-method-label::before { background: var(--fg); }
+.payment-method-expiry, .payment-method-first, .payment-method-flag { grid-column: 1; color: var(--muted); font-size: 0.86rem; }
+.payment-method-first { color: var(--ok); font-weight: 500; }
+.payment-method-flag { color: var(--err); font-weight: 600; }
+.payment-method form { grid-column: 2; grid-row: 1 / span 3; }
+.payment-method-remove { min-height: 38px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-weight: 600; font-size: 0.875rem; cursor: pointer; }
+.payment-method-remove:hover { border-color: var(--fg); }
+.payment-method.is-expired { background: var(--tint); }
+.payment-method-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.payment-method-form label { display: grid; gap: 6px; font-size: 0.88rem; font-weight: 600; }
+.payment-method-form label:first-of-type { grid-column: 1 / -1; }
+.payment-method-form input { width: 100%; height: var(--control-h); padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-weight: 400; }
+.payment-method-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.payment-method-form button { grid-column: 1 / -1; justify-self: start; min-height: var(--control-h); padding: 10px 22px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-fg); font-weight: 600; cursor: pointer; }
+.payment-method-form button:hover { background: var(--accent-hover); }
+@media (max-width: 479px) { .payment-method-form { grid-template-columns: 1fr; padding: 20px 16px; } .payment-method-form label { grid-column: 1 / -1; } }

@@ -41,6 +41,8 @@ const recordSchema = z
     intent: z.string(),
     app: z.string().optional(),
     apps: z.array(z.string()).optional(),
+    /** cuj-v2's records name their sites so; the older lists, by `app` or `apps`. */
+    sites: z.array(z.string()).optional(),
     area: z.string().optional(),
     level: z.string().optional(),
     veryHard: z.boolean().optional(),
@@ -51,14 +53,14 @@ const recordSchema = z
   })
   .passthrough();
 
-/** One record of a public list, in the page's terms. The three corpora's lists differ only in what they carry. */
+/** One record of a public list, in the page's terms. The corpora's lists differ only in what they carry. */
 export function publicTaskOf(raw: unknown): PublicTask {
   const r = recordSchema.parse(raw);
   const first: PublicStep = { prompt: r.intent, check: checkOf(r.kind ?? r.oracle), rubric: strings(r.rubric) };
   const rest = (r.steps ?? []).map((s) => ({ prompt: s.intent, check: checkOf(s.kind), rubric: strings(s.rubric) }));
   return {
     id: r.id,
-    sites: r.apps ?? (r.app ? [r.app] : []),
+    sites: r.sites ?? r.apps ?? (r.app ? [r.app] : []),
     area: r.area ?? null,
     level: r.level ?? null,
     veryHard: r.veryHard === true,

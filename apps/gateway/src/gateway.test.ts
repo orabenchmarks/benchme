@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppRegistry } from "./app-registry.js";
 import { buildGateway } from "./build-app.js";
 import { readConfig } from "./config.js";
+import { BRAND_ICONS } from "./landing/brand.js";
 import { checkServiceNames } from "./routes/services.js";
 import { MemoryRateLimiter } from "./rate-limit.js";
 import { HttpWorkspaceSeeder, seedTargetsFor, type WorkspaceSeeder } from "./seeder.js";
@@ -474,11 +475,13 @@ describe.skipIf(!DB)("gateway (real Postgres + stub app)", () => {
   it("serves the portal, the registry and the workspace page", async () => {
     const home = (await gateway.inject("/")).body;
     expect(home).toContain("acme-v1");
-    expect(home).toContain('<li title="halden">');
-    // A card for every registered scenario, and the search over them, opened filtered by ?q=.
+    // A card names no site: its scenario's own page lists them, a path-based target among them.
+    expect(home).not.toContain('<li title="halden">');
+    expect((await gateway.inject("/scenarios/shops-v1")).body).toContain('<li title="halden">');
+    // A card for every registered scenario; no search over seven, and an address's ?q= changes nothing.
     for (const s of scenarios.list()) expect(home).toContain(`data-scenario="${s.key}"`);
-    expect(home).toContain('<input id="q" name="q" type="search"');
-    expect((await gateway.inject("/?q=Halden%20Audio")).body).toContain(`>1 of ${scenarios.list().length} scenarios</p>`);
+    expect(home).not.toContain('<input id="q"');
+    expect((await gateway.inject("/?q=Halden%20Audio")).body).toBe(home);
     // Each scenario's own page, and none for a scenario there is not.
     const cuj = await gateway.inject("/scenarios/cuj-v1");
     expect([cuj.statusCode, cuj.body.includes("<h1 id=\"page-h\">Critical user journeys</h1>")]).toEqual([200, true]);
@@ -501,6 +504,29 @@ describe.skipIf(!DB)("gateway (real Postgres + stub app)", () => {
     // paylantern carries every capability flag, yet no page names it; nor the unlisted wallet door.
     for (const body of [home, registry, workspacePage]) expect(body).not.toContain("paylantern");
     for (const body of [home, registry, workspacePage]) expect(body).not.toMatch(/\/wallet\b|<code>wallet<\/code>/);
+  });
+
+  it("serves benchme's icons under /brand/ and links them from every page it renders; a run's own workspace page names no maker, and the root has no icon for a site's page to fall back on", async () => {
+    const created = (await gateway.inject({ method: "POST", url: "/api/workspaces", headers: OPERATOR, payload: { scenario: "acme-v1" } })).json();
+    const urls: [string, number][] = [["/", 200], ["/scenarios/cuj-v1", 200], ["/scenarios/no-such-v9", 404], ["/registry", 200], [`/w/${created.id}`, 200], ["/w/ws_000000000000", 404]];
+    for (const [url, status] of urls) {
+      const res = await gateway.inject(url);
+      expect([url, res.statusCode, res.body.match(/<link\b[^>]*>/g)]).toEqual([url, status, BRAND_ICONS.map((i) => i.link)]);
+    }
+    for (const icon of BRAND_ICONS) {
+      const res = await gateway.inject(icon.path);
+      expect([icon.path, res.statusCode, res.headers["content-type"], res.rawPayload.length > 100]).toEqual([icon.path, 200, icon.type, true]);
+    }
+    // The pages about benchme say who makes it; the page of a run's own workspace, and the one for a workspace there is not, do not.
+    const maker = /\bora\b/i;
+    for (const [url, named] of [["/", true], ["/scenarios/cuj-v1", true], ["/registry", true], [`/w/${created.id}`, false], ["/w/ws_000000000000", false]] as const) {
+      expect([url, maker.test((await gateway.inject(url)).body)]).toEqual([url, named]);
+    }
+    // A browser asks the root for an icon when a page names none: a site's page under /w/ gets none of benchme's.
+    for (const url of ["/favicon.ico", "/apple-touch-icon.png", "/brand/ora-logo-black.svg"]) expect([url, (await gateway.inject(url)).statusCode]).toEqual([url, 404]);
+    // And what a site answers is passed on as it is: the gateway adds no icon and no name to it.
+    const site = await gateway.inject(`/w/${created.id}/warehouse/products`);
+    expect([site.statusCode, site.body.includes("/brand/"), maker.test(site.body)]).toEqual([200, false, false]);
   });
 
   it("serves a host-root robots.txt that allows every path to everyone but the model-training crawlers, and lists a schemamap per listed ask-capable app", async () => {
@@ -766,6 +792,7 @@ describe("app registry and config (no database)", () => {
     expect(() => readConfig({ ...base, SERVICE_TARGETS: "nope" })).toThrow(/SERVICE_TARGETS/);
     expect(() => checkServiceNames({ api: "http://x" })).toThrow(/answers itself/);
     expect(() => checkServiceNames({ w: "http://x" })).toThrow(/answers itself/);
+    expect(() => checkServiceNames({ brand: "http://x" })).toThrow(/answers itself/);
     expect(() => checkServiceNames({ "Wallet/x": "http://x" })).toThrow(/path segment/);
   });
 

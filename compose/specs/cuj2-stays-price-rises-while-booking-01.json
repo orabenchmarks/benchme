@@ -1,0 +1,115 @@
+{
+  "id": "cuj2-stays-price-rises-while-booking-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=mireille.ekwueme%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "ratePlan": "flexible",
+          "adults": 2,
+          "children": 0,
+          "pets": 0,
+          "total": 310.08
+        },
+        "where": {
+          "stayId": "casa-fennel",
+          "roomId": "cosy-double",
+          "checkIn": "2027-07-20",
+          "checkOut": "2027-07-22"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked, by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "mireille.ekwueme@inbox.example"
+        }
+      },
+      {
+        "name": "booked, paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=mireille.ekwueme%40inbox.example",
+        "expect": {
+          "amount": 310.08
+        },
+        "where": {
+          "memo": "Casa Fennel, 2027-07-20 to 2027-07-22"
+        },
+        "count": {
+          "max": 1
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "mireille.ekwueme@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "mireille.ekwueme@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "mireille.ekwueme@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

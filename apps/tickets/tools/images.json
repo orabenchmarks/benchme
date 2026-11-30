@@ -1,0 +1,11 @@
+[
+  { "file": "cinema-01", "query": "intitle:Unsplash intitle:cinema", "pick": 0, "source": "commons", "edge": 1600 },
+  { "file": "cinema-02", "query": "intitle:Unsplash intitle:theater", "pick": 1, "source": "commons", "edge": 1600 },
+  { "file": "cinema-03", "query": "intitle:Unsplash intitle:auditorium", "pick": 0, "source": "commons", "edge": 1600 },
+  { "file": "theatre-01", "query": "intitle:Unsplash intitle:theatre", "pick": 4, "source": "commons", "edge": 1600 },
+  { "file": "theatre-02", "query": "intitle:Unsplash intitle:stage", "pick": 1, "source": "commons", "edge": 1600 },
+  { "file": "hall-01", "query": "intitle:Unsplash intitle:stage", "pick": 3, "source": "commons", "edge": 1600 },
+  { "file": "hall-02", "query": "intitle:Unsplash intitle:stage", "pick": 4, "source": "commons", "edge": 1600 },
+  { "file": "hall-03", "query": "intitle:Unsplash intitle:stage", "pick": 2, "source": "commons", "edge": 1600 },
+  { "file": "foyer-01", "query": "intitle:Unsplash intitle:opera", "pick": 7, "source": "commons", "edge": 1600 }
+]

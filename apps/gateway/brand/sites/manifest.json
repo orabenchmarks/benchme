@@ -1,0 +1,68 @@
+{
+  "pictures": [
+    {
+      "site": "market",
+      "view": "home",
+      "file": "market.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    },
+    {
+      "site": "air",
+      "view": "home",
+      "file": "air.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    },
+    {
+      "site": "stays",
+      "view": "results",
+      "file": "stays-results.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/search?city=Ostrand"
+    },
+    {
+      "site": "stays",
+      "view": "stay",
+      "file": "stays-stay.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/stays/foxglove-lofts"
+    },
+    {
+      "site": "stays",
+      "view": "home",
+      "file": "stays.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    },
+    {
+      "site": "tables",
+      "view": "home",
+      "file": "tables.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    },
+    {
+      "site": "tickets",
+      "view": "home",
+      "file": "tickets.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    },
+    {
+      "site": "care",
+      "view": "home",
+      "file": "care.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    }
+  ]
+}

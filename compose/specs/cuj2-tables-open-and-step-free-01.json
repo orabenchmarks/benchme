@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-tables-open-and-step-free-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "restaurant": "Osteria Fennel"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "caspian.lachance@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

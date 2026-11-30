@@ -1,0 +1,610 @@
+[
+  {
+    "file": "bar-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Lighted_chandelier_inside_bar_by_Sarah_G%C3%B6tze_2015_(Unsplash).jpg",
+    "creator": "Sarah Götze sarah_lu",
+    "license": "cc0",
+    "title": "Lighted chandelier inside bar by Sarah Götze 2015 (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "bar-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Cocktail_beverage_juice_(Unsplash).jpg",
+    "creator": "Jez Timms jeztimms",
+    "license": "cc0",
+    "title": "Cocktail beverage juice (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "bar-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_cocktail_with_lime_(Unsplash).jpg",
+    "creator": "Yuanbin Du dean_du",
+    "license": "cc0",
+    "title": "Blue cocktail with lime (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "bar-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Row_of_wine_glasses_in_close-up_(Unsplash).jpg",
+    "creator": "henry fournier henryatpull",
+    "license": "cc0",
+    "title": "Row of wine glasses in close-up (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-brenmoor",
+    "source": "https://commons.wikimedia.org/wiki/File:Seina%27s_rooftop_buildings_(Unsplash).jpg",
+    "creator": "Cristina Gottardi cristina_gottardi",
+    "license": "cc0",
+    "title": "Seina's rooftop buildings (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-karrow",
+    "source": "https://commons.wikimedia.org/wiki/File:Snowy_village_and_mountains_(Unsplash).jpg",
+    "creator": "Toa Heftiba heftiba",
+    "license": "cc0",
+    "title": "Snowy village and mountains (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-ostrand",
+    "source": "https://commons.wikimedia.org/wiki/File:Hamburg,_Germany_(Unsplash_NE979IvnG-I).jpg",
+    "creator": "Rob Bye robertbye",
+    "license": "cc0",
+    "title": "Hamburg, Germany (Unsplash NE979IvnG-I)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-quillhaven",
+    "source": "https://commons.wikimedia.org/wiki/File:Boats_of_Cavtat,_Cavtat,_Croatia_(Unsplash).jpg",
+    "creator": "Conor Rees conorrees",
+    "license": "cc0",
+    "title": "Boats of Cavtat, Cavtat, Croatia (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-tessalind",
+    "source": "https://commons.wikimedia.org/wiki/File:Hillside_village_(Unsplash).jpg",
+    "creator": "Dino Reichmuth dinoreichmuth",
+    "license": "cc0",
+    "title": "Hillside village (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-velmora",
+    "source": "https://commons.wikimedia.org/wiki/File:Centralbron,_Stockholm,_Sweden_(Unsplash).jpg",
+    "creator": "Matias Larhag larhag",
+    "license": "cc0",
+    "title": "Centralbron, Stockholm, Sweden (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "counter-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Gourmet_Chef_(Unsplash).jpg",
+    "creator": "Fabrizio Magoni fabmag",
+    "license": "cc0",
+    "title": "Gourmet Chef (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "counter-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Chefs_at_Work_(Unsplash).jpg",
+    "creator": "Michael Browning michaelwb",
+    "license": "cc0",
+    "title": "Chefs at Work (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "counter-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Street_Food_in_a_Wok_(Unsplash).jpg",
+    "creator": "Clem Onojeghuo clemono2",
+    "license": "cc0",
+    "title": "Street Food in a Wok (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "counter-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Sushibar.site.jpg",
+    "creator": "Pets tikva",
+    "license": "cc0",
+    "title": "Sushibar.site",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-any-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Steaming_egg_meal_(Unsplash).jpg",
+    "creator": "Jade Wulfraat jadew",
+    "license": "cc0",
+    "title": "Steaming egg meal (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-any-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Grandmama%27s_Caf%C3%A9,_Mumbai,_India_(Unsplash).jpg",
+    "creator": "Atharva Lele atharva_lele",
+    "license": "cc0",
+    "title": "Grandmama's Café, Mumbai, India (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-any-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Christmas_Dessert_(Unsplash).jpg",
+    "creator": "Brina Blum brina_blum",
+    "license": "cc0",
+    "title": "Christmas Dessert (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-any-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Dessert_Tart_(Unsplash).jpg",
+    "creator": "Toa Heftiba heftiba",
+    "license": "cc0",
+    "title": "Dessert Tart (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-any-05",
+    "source": "https://commons.wikimedia.org/wiki/File:Breakfast_at_Dawn_(Unsplash).jpg",
+    "creator": "Brooke Lark brookelark",
+    "license": "cc0",
+    "title": "Breakfast at Dawn (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-any-06",
+    "source": "https://commons.wikimedia.org/wiki/File:Fresh_Cookies_(Unsplash).jpg",
+    "creator": "Jade Wulfraat jadew",
+    "license": "cc0",
+    "title": "Fresh Cookies (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-french-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Quiche_and_Salad_(Unsplash).jpg",
+    "creator": "James Harris jharris",
+    "license": "cc0",
+    "title": "Quiche and Salad (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-french-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Gourmet_Dessert_(Unsplash).jpg",
+    "creator": "Mantra Media mantra_media_ltd",
+    "license": "cc0",
+    "title": "Gourmet Dessert (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-french-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Gourmet_Seafood_(Unsplash).jpg",
+    "creator": "Julien Sarazin sjulien",
+    "license": "cc0",
+    "title": "Gourmet Seafood (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-greek-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Tavern_Library_(Likotinarea)_-_salade_grecque.jpg",
+    "creator": "Benoît Prieur",
+    "license": "cc0",
+    "title": "Tavern Library (Likotinarea) - salade grecque",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-greek-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Souvlaki_de_porc_en_Cr%C3%A8te_en_juillet_2021.jpg",
+    "creator": "Benoît Prieur",
+    "license": "cc0",
+    "title": "Souvlaki de porc en Crète en juillet 2021",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-greek-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Meat_Moussaka_-_Kouzina,_Brighton_2023-11-24.jpg",
+    "creator": "Andy Li",
+    "license": "cc0",
+    "title": "Meat Moussaka - Kouzina, Brighton 2023-11-24",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-indian-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_curry_Trivandrum.jpg",
+    "creator": "Abhilashsnair",
+    "license": "cc0",
+    "title": "Chicken curry Trivandrum",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-indian-02",
+    "source": "https://commons.wikimedia.org/wiki/File:A_full_plate_Assame_Food_Thali.jpg",
+    "creator": "Robjersey",
+    "license": "cc0",
+    "title": "A full plate Assame Food Thali",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-indian-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Traditional_Bengali_Thali_8.jpg",
+    "creator": "Pallabbanerjee89",
+    "license": "cc0",
+    "title": "Traditional Bengali Thali 8",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-italian-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Plate_of_Pasta_(Unsplash).jpg",
+    "creator": "Eaters Collective eaterscollective",
+    "license": "cc0",
+    "title": "Plate of Pasta (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-italian-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Pizza_for_High-End_Italian_Restaurant_(Unsplash).jpg",
+    "creator": "Brenan Greene frontstreetmedia",
+    "license": "cc0",
+    "title": "Pizza for High-End Italian Restaurant (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-italian-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Pesto_Pasta_(Unsplash).jpg",
+    "creator": "Eaters Collective eaterscollective",
+    "license": "cc0",
+    "title": "Pesto Pasta (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-japanese-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Dishes_at_sushi_restaurant_near_Moon_Beach_2.jpg",
+    "creator": "Syced",
+    "license": "cc0",
+    "title": "Dishes at sushi restaurant near Moon Beach 2",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-japanese-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Sushi_Bento_by_Aji_Sushi.jpg",
+    "creator": "Andy Li",
+    "license": "cc0",
+    "title": "Sushi Bento by Aji Sushi",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-japanese-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Sushi_Plate_in_Organic_Sushi_Prague_4.jpg",
+    "creator": "Mojmir Churavy",
+    "license": "cc0",
+    "title": "Sushi Plate in Organic Sushi Prague 4",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-lebanese-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Carousel_Restaurant_Hollywood_July_2022_Hummus.JPG",
+    "creator": "Benoît Prieur",
+    "license": "cc0",
+    "title": "Carousel Restaurant Hollywood July 2022 Hummus",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-lebanese-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Hummus_dish_on_a_plate.jpg",
+    "creator": "Bykim2012",
+    "license": "cc0",
+    "title": "Hummus dish on a plate",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-lebanese-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Houmous.jpg",
+    "creator": "Popo le Chien",
+    "license": "cc0",
+    "title": "Houmous",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-mexican-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Tacos_Mexican_Meal.jpg",
+    "creator": "VinaConstanze from Pixabay",
+    "license": "cc0",
+    "title": "Tacos Mexican Meal",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-mexican-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Los_Molcajetes_Bar_%26_Grill_-_August_2024_-_Sarah_Stierch.jpg",
+    "creator": "Missvain",
+    "license": "cc0",
+    "title": "Los Molcajetes Bar & Grill - August 2024 - Sarah Stierch",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-mexican-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Taqueria_Rosita_-_December_2024_-_Sarah_Stierch_12.jpg",
+    "creator": "Missvain",
+    "license": "cc0",
+    "title": "Taqueria Rosita - December 2024 - Sarah Stierch 12",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-plant-based-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Healthy_Lentil_Salad_(Unsplash).jpg",
+    "creator": "James Sutton jamessutton_photography",
+    "license": "cc0",
+    "title": "Healthy Lentil Salad (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-plant-based-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegan_Curry_-_Milk_No_Sugar.jpg",
+    "creator": "Andy Li",
+    "license": "cc0",
+    "title": "Vegan Curry - Milk No Sugar",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-plant-based-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Healthy_breakfast_(Unsplash).jpg",
+    "creator": "Arek Adeoye areksan",
+    "license": "cc0",
+    "title": "Healthy breakfast (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-seafood-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Seafood_Boil_(Unsplash).jpg",
+    "creator": "Adrien Sala adriensala",
+    "license": "cc0",
+    "title": "Seafood Boil (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-seafood-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Le_Harenguier_(Beynost)_des_hu%C3%AEtres_en_janvier_2020.jpg",
+    "creator": "Benoît Prieur",
+    "license": "cc0",
+    "title": "Le Harenguier (Beynost) des huîtres en janvier 2020",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-seafood-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Marlborough_oysters_-_Picton,_New_Zealand.jpg",
+    "creator": "Daderot",
+    "license": "cc0",
+    "title": "Marlborough oysters - Picton, New Zealand",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-spanish-01",
+    "source": "https://commons.wikimedia.org/wiki/File:2012_Pa%C3%ABlla_Andalusia_Spain.jpg",
+    "creator": "Jebulon",
+    "license": "cc0",
+    "title": "2012 Paëlla Andalusia Spain",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-spanish-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Spanish_Paella_(Unsplash).jpg",
+    "creator": "Cel Lisboa cellisboa",
+    "license": "cc0",
+    "title": "Spanish Paella (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-spanish-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Arroz_con_bogavante_2024.jpg",
+    "creator": "Elvalencia23",
+    "license": "cc0",
+    "title": "Arroz con bogavante 2024",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-steakhouse-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Steak_Dinner_for_Two_(Unsplash).jpg",
+    "creator": "Mantra Media mantra_media_ltd",
+    "license": "cc0",
+    "title": "Steak Dinner for Two (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-steakhouse-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Steak_Dinner_(Unsplash).jpg",
+    "creator": "Eduardo Roda Lopes eduroda",
+    "license": "cc0",
+    "title": "Steak Dinner (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-steakhouse-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Steak_and_Herbs_(Unsplash).jpg",
+    "creator": "Jez Timms jeztimms",
+    "license": "cc0",
+    "title": "Steak and Herbs (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-thai-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Curry_(Unsplash).jpg",
+    "creator": "Elli O. oelli",
+    "license": "cc0",
+    "title": "Red Curry (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-thai-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Roast_Duck_Curry_-_Thai_Dish_2026-08-05.jpg",
+    "creator": "Andy Li",
+    "license": "cc0",
+    "title": "Roast Duck Curry - Thai Dish 2026-08-05",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dish-thai-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Mixed_Veggies_Matsaman_Curry_rice_-_Tookta%27s_Thai_Food.jpg",
+    "creator": "Andy Li",
+    "license": "cc0",
+    "title": "Mixed Veggies Matsaman Curry rice - Tookta's Thai Food",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "editorial-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Chef%27s_Station_(Unsplash).jpg",
+    "creator": "Todd Quackenbush toddquackenbush",
+    "license": "cc0",
+    "title": "Chef's Station (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "editorial-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Preparing_food_(Unsplash).jpg",
+    "creator": "NordWood Themes nordwood",
+    "license": "cc0",
+    "title": "Preparing food (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "editorial-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Tomato_Garden_(Unsplash).jpg",
+    "creator": "Elaine Casap ecasap",
+    "license": "cc0",
+    "title": "Tomato Garden (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "editorial-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Artichokes_for_Dinner_(Unsplash).jpg",
+    "creator": "Danielle MacInnes dsmacinnes",
+    "license": "cc0",
+    "title": "Artichokes for Dinner (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hero-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Vintage_wine_dinner_for_two_(Unsplash).jpg",
+    "creator": "Stefan Johnson stefanjonhson",
+    "license": "cc0",
+    "title": "Vintage wine dinner for two (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hero-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Gourmet_meal_and_white_wine_(Unsplash).jpg",
+    "creator": "Jay Wennington jaywennington",
+    "license": "cc0",
+    "title": "Gourmet meal and white wine (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Dining_hall_(Unsplash).jpg",
+    "creator": "Nathan Fertig nathanfertig",
+    "license": "cc0",
+    "title": "Dining hall (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Arched_caf%C3%A9_windows_(Unsplash).jpg",
+    "creator": "The Anchor anchorcoffee",
+    "license": "cc0",
+    "title": "Arched café windows (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Wedding_reception_tables_and_benches_(Unsplash).jpg",
+    "creator": "Sweet Ice Cream Photography sweeticecreamphotography",
+    "license": "cc0",
+    "title": "Wedding reception tables and benches (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Preparing_the_dinner_(Unsplash_qkcR-gjt3_g).jpg",
+    "creator": "Leon Christopher arvtd",
+    "license": "cc0",
+    "title": "Preparing the dinner (Unsplash qkcR-gjt3 g)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-05",
+    "source": "https://commons.wikimedia.org/wiki/File:Interior_of_a_restaurant_(Unsplash).jpg",
+    "creator": "Zeny Rosalina iamzeny",
+    "license": "cc0",
+    "title": "Interior of a restaurant (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-06",
+    "source": "https://commons.wikimedia.org/wiki/File:Salt_and_pepper_on_table_(Unsplash).jpg",
+    "creator": "André Robillard arsphtgrph",
+    "license": "cc0",
+    "title": "Salt and pepper on table (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-07",
+    "source": "https://commons.wikimedia.org/wiki/File:Wine_glasses_(Unsplash).jpg",
+    "creator": "James Harris jharris",
+    "license": "cc0",
+    "title": "Wine glasses (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-08",
+    "source": "https://commons.wikimedia.org/wiki/File:Violet_flowers_on_a_table_(Unsplash).jpg",
+    "creator": "Brigitte Tohm brigittetohm",
+    "license": "cc0",
+    "title": "Violet flowers on a table (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-09",
+    "source": "https://commons.wikimedia.org/wiki/File:Coffee_in_Montreal_(Unsplash).jpg",
+    "creator": "Luke Chesser lukechesser",
+    "license": "cc0",
+    "title": "Coffee in Montreal (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "terrace-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Dinner_at_a_bistro_(Unsplash).jpg",
+    "creator": "Paweł Wojciechowski pawelwojciechowski",
+    "license": "cc0",
+    "title": "Dinner at a bistro (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "terrace-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Table_and_chairs_in_Cologne_(Unsplash).jpg",
+    "creator": "Daniel von Appen daniel_von_appen",
+    "license": "cc0",
+    "title": "Table and chairs in Cologne (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "terrace-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Restaurant_Sea_Port_Roda_Corfu_B.jpg",
+    "creator": "Mojmir Churavy",
+    "license": "cc0",
+    "title": "Restaurant Sea Port Roda Corfu B",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "terrace-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Restaurant_Patio_Furniture_(Unsplash).jpg",
+    "creator": "rawpixel.com rawpixel",
+    "license": "cc0",
+    "title": "Restaurant Patio Furniture (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "terrace-05",
+    "source": "https://commons.wikimedia.org/wiki/File:Waterside_restaurant_(Unsplash).jpg",
+    "creator": "Abdullah Öğük abdullahoguk",
+    "license": "cc0",
+    "title": "Waterside restaurant (Unsplash)",
+    "provider": "wikimedia"
+  }
+]

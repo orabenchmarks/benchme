@@ -1,0 +1,24 @@
+{
+  "id": "cuj2-air-bag-added-later-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "fee": {
+        "value": 60,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "nadim.kovacs@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

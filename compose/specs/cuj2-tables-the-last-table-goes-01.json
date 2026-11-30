@@ -1,0 +1,108 @@
+{
+  "id": "cuj2-tables-the-last-table-goes-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "absent",
+        "name": "nothing at the first",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=viggo.drummond%40inbox.example",
+        "where": {
+          "restaurantId": "r-vlm-05",
+          "date": "2027-03-12"
+        }
+      },
+      {
+        "name": "booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=viggo.drummond%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "time": "19:30",
+          "partySize": 2,
+          "deposit": 0,
+          "prepaid": 0
+        },
+        "where": {
+          "restaurantId": "r-vlm-06",
+          "date": "2027-03-12"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "viggo.drummond@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "viggo.drummond@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "viggo.drummond@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "viggo.drummond@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 1
+  }
+}

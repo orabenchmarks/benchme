@@ -1,0 +1,222 @@
+{
+  "id": "cuj2-care-mine-and-my-childs-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "mine",
+        "app": "care",
+        "path": "/api/v1/appointments?email=soren.oyelaran%40inbox.example",
+        "expect": {
+          "appointmentType": "follow-up",
+          "visitType": "in-person"
+        },
+        "where": {
+          "clinicianId": "tabitha-ellery",
+          "bookedAt": "2027-03-01T09:00:00Z",
+          "date": "2027-03-05",
+          "time": "09:20"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "mine by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@mine"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "soren.oyelaran@inbox.example"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "theirs",
+            "app": "care",
+            "path": "/api/v1/appointments?email=soren.oyelaran%40inbox.example",
+            "expect": {
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "status": "booked"
+            },
+            "where": {
+              "clinicianId": "juliet-pargeter",
+              "bookedAt": "2027-03-01T09:00:00Z",
+              "patientId": "dep_p015_1",
+              "visitType": "in-person"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "theirs by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@theirs"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "soren.oyelaran@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "theirs moved",
+            "app": "care",
+            "path": "/api/v1/appointments?email=soren.oyelaran%40inbox.example",
+            "expect": {
+              "date": "2027-03-08",
+              "time": "14:00",
+              "status": "booked"
+            },
+            "where": {
+              "clinicianId": "juliet-pargeter",
+              "patientId": "dep_p015_1",
+              "bookedAt": "2027-03-01T09:00:00Z"
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "theirs moved by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@theirs"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "soren.oyelaran@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "mine cancelled",
+            "app": "care",
+            "path": "/api/v1/appointments?email=soren.oyelaran%40inbox.example",
+            "expect": {
+              "status": "cancelled"
+            },
+            "where": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-05",
+              "time": "09:20",
+              "bookedAt": "2027-03-01T09:00:00Z"
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "mine cancelled by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@mine"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "soren.oyelaran@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "actor": "soren.oyelaran@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ],
+                "actor": "soren.oyelaran@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "soren.oyelaran@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 10,
+    "writes": 4
+  }
+}
