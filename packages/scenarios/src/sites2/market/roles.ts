@@ -34,8 +34,8 @@ export interface MarketCast {
 
 /**
  * One role per persona. The 16 without an account are `no-account`. Of the 32 with one, four whose first card
- * fails are `clean` (one of each failure where the seed has them), and the rest are dealt the plan's roles in a
- * seeded order.
+ * fails are `clean` (one of each failure) beside five whose first card works, and the rest are dealt the plan's
+ * other roles in a seeded order.
  */
 export function marketCast(seed: number, personas: readonly Persona[]): MarketCast {
   const rng = substream(seed, "market:roles");
@@ -49,8 +49,14 @@ export function marketCast(seed: number, personas: readonly Persona[]): MarketCa
 
   const byRole = Object.fromEntries([...MARKET_ROLE_PLAN.map(([role]) => [role, [] as Persona[]]), ["no-account", personas.filter((p) => !p.accounts.includes("market"))]]) as Record<MarketRole, Persona[]>;
   byRole.clean.push(...cleanFailing);
-  let next = 0;
-  for (const [role, count] of MARKET_ROLE_PLAN) while (byRole[role].length < count) byRole[role].push(rest[next++] as Persona);
+  // The other clean personas pay with a first card that works, so exactly four of the nine meet a failing one.
+  const works = (p: Persona) => p.cards[0]?.behaviour === "ok";
+  for (const [role, count] of MARKET_ROLE_PLAN) {
+    while (byRole[role].length < count) {
+      const at = role === "clean" ? rest.findIndex(works) : 0;
+      byRole[role].push(...rest.splice(Math.max(at, 0), 1));
+    }
+  }
   const roles: Record<string, MarketRole> = {};
   for (const [role, cast] of Object.entries(byRole) as [MarketRole, Persona[]][]) for (const p of cast) roles[p.id] = role;
   return { roles, byRole };

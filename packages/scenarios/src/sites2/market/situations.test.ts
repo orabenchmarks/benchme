@@ -7,7 +7,8 @@ import { marketPromoProblem } from "./promos.js";
 import { marketReturnProblem } from "./returns.js";
 import { marketFits, marketSearch } from "./search.js";
 import { marketShippingChoice } from "./shipping.js";
-import { marketBackOrders, marketCheaperMisses, marketExpressBlocked, marketFailingFirstCard, marketGiftCardParts, marketLongSearches, marketMeets, marketMisfits, marketNextDayTraps, marketOpenWishes, marketOrdersIn, marketPromoNearMisses, marketReturnCases, marketTwinOrders } from "./situations.js";
+import { marketBackOrders, marketBundleCases, marketFailingFirstCard, marketNextDayTraps, marketOrdersIn, marketReturnCases, marketTwinOrders } from "./role-situations.js";
+import { marketCheaperMisses, marketExpressBlocked, marketGiftCardParts, marketLongSearches, marketMeets, marketMisfits, marketOpenWishes, marketPromoNearMisses } from "./situations.js";
 import type { MarketRows } from "./types.js";
 
 const SEEDS = [1, 7, 4242, 99991];
@@ -137,5 +138,16 @@ describe.each(SEEDS)("what the roles give at seed %d", (seed) => {
     expect(traps.length).toBeGreaterThanOrEqual(3);
     for (const t of traps) expect([t.nextDayArrives, t.expressArrives]).toEqual(["2027-03-03", "2027-03-03"]);
     expect(marketBackOrders(rows).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("each bundle against its parts today: cheaper than its parts at their regular prices, and not always at today's", () => {
+    const cases = marketBundleCases(rows);
+    expect(cases).toHaveLength(5);
+    for (const c of cases) {
+      const bundle = product(rows, c.bundle);
+      const regular = bundle.includes.reduce((sum, i) => sum + (product(rows, i.productId).compareAtPrice ?? product(rows, i.productId).price) * i.qty, 0);
+      expect(bundle.compareAtPrice ?? bundle.price).toBeLessThan(regular);
+      expect(c.bundleIsCheaper).toBe(c.price < c.apart);
+    }
   });
 });

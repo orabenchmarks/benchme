@@ -15,7 +15,7 @@ const COLLECTIONS: MarketCollection[] = [
   { slug: "earbuds", name: "Earbuds", blurb: "True wireless and sport earbuds for commutes, workouts and long-haul flights, with the specs that matter listed on every page.", hero: imagePath("squall-sport") },
   { slug: "speakers", name: "Speakers", blurb: "Shower-proof minis, a speaker for the kitchen, and desktop and bookshelf pairs for the rooms you actually listen in.", hero: imagePath("hero-speakers") },
   { slug: "accessories", name: "Accessories", blurb: "Cases, cables, cushions and tips that keep your Halden gear going for years. Each is made for particular models.", hero: imagePath("ear-cushions") },
-  { slug: "bundles", name: "Bundles", blurb: "A product and what goes with it, in one box, for less than the parts cost apart.", hero: imagePath("breakwater-black") },
+  { slug: "bundles", name: "Bundles", blurb: "A product and what goes with it, in one box, for less than the regular prices of the parts add up to.", hero: imagePath("breakwater-black") },
 ];
 
 /**
