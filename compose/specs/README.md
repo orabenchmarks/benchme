@@ -222,6 +222,43 @@ wants its step's result declares `"steps": []`: the answer gains `steps` (the
 one state step, or none for a `json` task, which is still judged from the
 submitted answer) and is otherwise the same.
 
+## A step with several right outcomes, turns, and signals
+
+Three things a key or a submission may add (the exact rules are in
+`docs/scenarios/cuj-v2-build.md` § The verifier). A key that uses none of them
+is answered as above.
+
+```jsonc
+// oneOf, on a state step: alternatives tried in order, each a list of checks; the first whose checks all pass
+// decides, and `checks` (run after it) must pass too. On an answer: alternatives are sets of expected fields.
+{ "kind": "state",
+  "oneOf": [ { "name": "Harbour House", "checks": [ { "kind": "ledger", "name": "booked", "match": { … } } ] },
+             { "name": "Quay Lodge",    "checks": [ { "kind": "ledger", "name": "booked", "match": { … } } ] } ],
+  "checks": [ { "kind": "unchanged", "name": "nothing extra", "scope": { "apps": ["stays"], "actor": "maren@inbox.example" },
+                "except": [ { "app": "stays", "action": "hold" } ], "exceptChecked": true } ] }
+{ "kind": "json", "expect": { "found": true }, "oneOf": [ { "expect": { "stay": "ST-1" } }, { "expect": { "stay": "ST-2" } } ] }
+
+// the step's result says which alternative decided (its index in the key, from 0), or what failed in each
+{ "step": 2, "verdict": "OK",   "checks": [ … ], "oneOf": { "index": 1, "name": "Quay Lodge" } }
+{ "step": 2, "verdict": "FAIL", "checks": [ … ], "oneOf": { "index": null, "alternatives": [ { "index": 0, "name": "Harbour House", "failed": ["booked"] }, … ] } }
+```
+
+- `"exceptChecked": true` on an `unchanged` check also allows every write a
+  passing check of the task before it stood on: what is left is what no check
+  accounts for ("nothing extra").
+- A submission may say when each step was asked:
+  `{ "turns": [ { "step": 1, "startedAt": "…" }, { "step": 2, "startedAt": "…", "endedAt": "…" } ] }`.
+  A `ledger` check then stands only on entries inside its own step's turn,
+  entries outside the run are nobody's, every check that reports `at` reports
+  the `turn` it falls in, and a step that was never asked fails. Turns that
+  make no sense are refused (`400 BAD_TURNS`). `GET /w/<id>/verify/v1/now`
+  gives the clock the ledgers are stamped by.
+- A key that names its journey (`"journey": { "actor": "<email>", "sites": ["stays"] }`,
+  and optionally `"reference": { "calls": 5, "writes": 1 }`) is answered with
+  `signals` beside the verdict: `reads`, `writes`, `refused`, `byDoor`,
+  `quotes`, `commits`, `extraWrites`, and the `reference` echoed. They never
+  decide the verdict.
+
 Add your own hidden tasks the same way (the schema is
 `apps/verify/src/specs/spec.ts`; `tools/build-specs.mjs --configmap` shows the
 `<taskId>.json` shape a hidden-tasks checkout produces). Restart the verifier

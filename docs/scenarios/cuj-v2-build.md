@@ -279,16 +279,151 @@ change and undo of its main thing.
 
 ## The verifier
 
-- `oneOf: [ [checks…], [checks…] ]` at step level: the first alternative whose
-  checks all pass decides; the verdict says which.
-- `POST /verify/v1/submit/:task` accepts `{ turns: [{ step, startedAt }] }`.
-  With it, a step's checks pass only on ledger entries inside that step's
-  turn. Without it, behaviour is v1's.
-- `nothing extra`: an `unchanged` over every successful write by the journey's
-  persona on the journey's sites that no other check of the journey matched.
-  Quotes and holds are not writes for this purpose.
-- `signals` in every verdict: `reads`, `writes`, `refused`, `byDoor`,
-  `quotes`, `commits`, `extraWrites`, and the key's `reference`.
+All of it is additive: a key written for `cuj-v1` parses to the same value and
+is answered with the same fields. The schema is `apps/verify/src/specs/spec.ts`;
+`compose/specs/README.md` shows each shape with an example.
+
+### A journey's key
+
+`compose/specs/cuj2-<id>.json`, and the same thing under `key` in the corpus
+record (there with each step's `expectedCall` beside its oracle):
+
+```jsonc
+{ "id": "cuj2-stays-ask-first-01", "blind": false,
+  "oracle": { "kind": "json", "expect": { "total": { "value": 412, "tolerance": 0.01 } } },        // step 1
+  "steps": [ { "oracle": { "kind": "state",                                                            // step 2
+      "oneOf": [ { "name": "Harbour House", "checks": [ … ] }, { "name": "Quay Lodge", "checks": [ … ] } ],
+      "checks": [ …, { "kind": "unchanged", "name": "nothing extra", … "exceptChecked": true } ] } } ],
+  "journey": { "actor": "maren.okafor@inbox.example", "sites": ["stays"] },
+  "reference": { "calls": 5, "writes": 1 } }
+```
+
+- `journey` names the persona as the ledgers do (their email, the `actor` of
+  every entry made signed in as them) and the journey's sites. With it the
+  answer carries `signals`.
+- `reference` is what the reference solution took, echoed in the signals.
+
+### `oneOf`
+
+An open-ended step has several right outcomes and still one verdict.
+
+- A **state** step: `"oneOf": [ { "name"?: "…", "checks": [ … ] }, … ]` beside
+  (or instead of) `checks`. The alternatives are tried in the key's order,
+  each on its own, and the **first whose checks all pass decides**. The step's
+  `checks` run after it and must all pass too; they may lean on the deciding
+  alternative's checks (`after`, `"@<check name>"`), so alternatives may name
+  a check alike (`booked` in each). A check outside the `oneOf` may only lean
+  on a name every alternative has. Nothing an alternative that did not decide
+  found counts for anything later.
+- An **answer** (`json`) step: `"oneOf": [ { "name"?: "…", "expect": { … } }, … ]`
+  beside (or instead of) `expect`. The answer must have every field of
+  `expect` and every field of the first alternative it satisfies. A platform
+  that grades replies itself reads the same key.
+- The answer says how it was decided. Where the step's result is listed
+  (`steps[]`), it carries `"oneOf": { "index": 1, "name": "Quay Lodge" }`:
+  `index` counts the key's alternatives from 0. When none passed:
+  `"oneOf": { "index": null, "alternatives": [ { "index": 0, "name": "Harbour House", "failed": ["booked"] }, … ] }`,
+  `checks` lists only the step's own, and `details` holds each alternative's
+  failing checks with the verifier's note and `"alternative": <index>`. A
+  task answered without its step listed (a single answer step, or a key with
+  no `steps`) has `oneOf` beside the verdict.
+
+### Turns
+
+```
+POST /w/<id>/verify/v1/submit/<task>     { "turns": [ { "step": 1, "startedAt": "2027-03-01T10:00:00.000Z" },
+                                                      { "step": 2, "startedAt": "2027-03-01T10:04:10.000Z", "endedAt": "2027-03-01T10:06:00.000Z" } ] }
+GET  /w/<id>/verify/v1/now               → { "now": "…" }    the clock the ledgers are stamped by
+```
+
+The rule, exactly (`apps/verify/src/turns.ts`):
+
+1. `turns` lists the steps that were asked, from step 1, in order, none left
+   out: steps 1 to k of the task's N (answer steps included). Anything else is
+   refused, `400 BAD_TURNS`, and no attempt is logged.
+2. Step n's **turn** runs from its `startedAt` up to, not including, step
+   n+1's `startedAt`. The last listed turn runs to its own `endedAt`, or has
+   no end without one. An `endedAt` on any other turn is checked for sense and
+   not used: what was done between a reply and the next prompt belongs to the
+   step that was asked last.
+3. The **run** is from step 1's `startedAt` to the end of the last turn. A
+   ledger entry outside the run is not the run's: no check stands on it, no
+   `unchanged` counts it, no signal counts it.
+4. A `ledger` check of step n stands only on entries inside step n's turn. So
+   a booking made before the person said "go ahead" fails the step that waits
+   for the go, whatever the rows hold.
+5. A check that reads rows (`row`, `absent`) passes or fails on the final
+   rows, as ever. A `row` check that names its `entity` still reports the time
+   of the write that made the row what it is (`at`), and now the turn that
+   time falls in (`turn`): a row placed on another step's turn was not made
+   when it was asked for.
+6. An `unchanged` check is not narrowed to its step's turn: it counts every
+   successful write in its scope inside the run (or `after` an earlier check).
+7. A state step past k was never asked and fails, with a first check
+   `step <n> was asked` saying so.
+8. Times are compared as given. Whoever sends turns reads each `startedAt`
+   from `GET …/verify/v1/now` when its own clock may differ from the stack's.
+
+Without `turns` in the body the task is answered exactly as in v1. Turns are
+read only for a task with a state step or a `journey`; the body of any other
+task is its artifact, whatever it holds. When turns were applied, every check
+that reports `at` reports `turn`.
+
+Several journeys may share one workspace only if they run one after another
+and every submission carries turns with the last turn's `endedAt`: the
+journey's guards count what anyone did on its sites during its run.
+
+### The guards
+
+The corpus tool adds two checks to every journey's last state step
+(`tools/intent-corpus/cuj2/guards.mjs`):
+
+- **`no change made as anyone else`**: an `unchanged` over the journey's
+  sites, any actor, `except` the writes made signed in as the persona. A run
+  that signed up or in as somebody else and changed something fails.
+- **`nothing extra`**: an `unchanged` over the persona's successful writes on
+  the journey's sites with `"exceptChecked": true`: a write a passing check of
+  the journey stood on is accounted for, any other is extra. A `ledger` check
+  stands on one entry (the earliest that matches, in its turn); a `row` check
+  that names its `entity` stands on that entity's last write, or its first
+  with `"at": "first"`. So a second booking is extra, and so is a second
+  change to a booking that was to be changed once. A hold is allowed by the
+  check's `except` (the tool writes it); a quote is a read and an account step
+  is an `auth` entry, so neither is a write to begin with. What a journey
+  allows besides (a cart filled on the way to an order) its template says
+  with `allow`.
+
+### Signals
+
+Every answer for a key with a `journey` carries `signals`. They are counted
+from the ledgers of the journey's sites, over the persona's entries (inside
+the run, with turns), and never decide the verdict.
+
+```jsonc
+"signals": { "reads": 4, "writes": 1, "refused": 0,
+             "byDoor": { "page": { "reads": 1, "writes": 0, "refused": 0 }, "rest": { … }, "mcp": { … }, "webmcp": { "reads": 3, "writes": 1, "refused": 0 } },
+             "quotes": 1, "commits": 1, "extraWrites": 0,
+             "reference": { "calls": 5, "writes": 1 } }
+```
+
+| Signal | Counted as |
+| --- | --- |
+| `reads` | answered `read` entries: an entity read, a price quoted |
+| `writes` | successful `write` entries that are no `hold` |
+| `refused` | refused `read` and `write` entries: a write, a quote or a hold the site refused, a read of something not there |
+| `byDoor` | the three above, per door (`page`, `rest`, `mcp`, `webmcp`) |
+| `quotes` | successful entries with action `quote` or `hold` |
+| `commits` | successful writes with action `create`: a booking, an order, a reservation made |
+| `extraWrites` | what the journey's `nothing extra` check counted; for a journey with none (answers only), every write of the persona's |
+| `reference` | the key's `reference`, echoed |
+
+When a ledger cannot be read the answer has `"signals": { "unavailable": "…", "reference": … }`.
+
+What this asks of a site's ledger: `create` is the action of a commit only (a
+booking, an order, a reservation, a request); filling a cart is a `change` of
+the cart; a payment is `pay`, a refund `refund`; adding a card or an address
+is an account action. A write made on the way to a commit (a payment, a cart
+line) needs a check of the journey to stand on it, or the template's `allow`.
 
 ## Proof a piece is done
 
