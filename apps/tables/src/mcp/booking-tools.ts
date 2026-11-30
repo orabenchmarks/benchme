@@ -22,7 +22,7 @@ export function registerBookingTools(tools: ToolRegistry<ToolContext>): ToolRegi
     .register({
       name: "hold_table",
       title: "Hold a table",
-      description: "Hold one table for a few minutes while you decide: the answer fixes the table, how long it is yours on the night, what is due now, and until when cancelling is free, and says when the hold lapses. Book it with book_table. With reservationId the hold is a change of that reservation to this table, and says what the change adds, gives back or keeps; make it with change_reservation.",
+      description: "Hold one table for a few minutes while you decide: the answer fixes the table, how long it is yours on the night, what is due now, and until when cancelling is free, and says when the hold lapses. Book it with book_table. You hold one table at a time: a new hold lets the one before go. With reservationId the hold is a change of that reservation to this table, and says what the change adds, gives back or keeps; make it with change_reservation.",
       effect: "quote",
       hints: CHANGES,
       errors: [SIGN_IN, "UNKNOWN_RESTAURANT", "UNKNOWN_RESERVATION", "OTHER_RESTAURANT", ...rules.OFFER_ERRORS, ...rules.CHANGE_ERRORS],
@@ -37,7 +37,7 @@ export function registerBookingTools(tools: ToolRegistry<ToolContext>): ToolRegi
       description: "A table you are holding that can still be booked: what was fixed, what is due, and when the hold lapses.",
       effect: "read",
       hints: READS,
-      errors: [SIGN_IN, "NOT_FOUND", "HOLD_EXPIRED", "HOLD_USED"],
+      errors: [SIGN_IN, "NOT_FOUND", "HOLD_EXPIRED", "HOLD_USED", "HOLD_REPLACED"],
       pages: on("review", "payment"),
       input: { holdId: z.string().min(1).describe("the hold's id, from hold_table") },
       output: holdShape(),

@@ -1,6 +1,6 @@
 import { tablesRules as rules, type TablesTypes as T } from "@benchme/scenarios";
 import { DomainError } from "@benchme/site-kit";
-import { HOLD_KIND, dayState, happened, holdQuote, holdView, refuse, unknownRestaurant, type RepoDeps } from "./deps.js";
+import { HOLD_KIND, HOLD_REPLACED, dayState, happened, holdQuote, holdView, refuse, unknownRestaurant, type RepoDeps } from "./deps.js";
 import type { HoldPayload, HoldView, MenuFilter, ReservationFilter } from "./tables-repo.js";
 
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -44,13 +44,15 @@ export class TablesReads {
   }
 
   async getHold(ws: string, email: string, id: string): Promise<HoldView | null> {
+    let quote;
     try {
-      return holdView(await holdQuote(() => this.d.quotes.peek<HoldPayload>(ws, email, id, HOLD_KIND)));
+      quote = await holdQuote(() => this.d.quotes.peek<HoldPayload>(ws, email, id, HOLD_KIND));
     } catch (err) {
       // Someone else's hold, or none: it reads as nothing. A hold of theirs that lapsed or was booked says so.
       if (err instanceof DomainError && err.code === "HOLD_NOT_FOUND") return null;
       throw err;
     }
+    return (await this.d.store.holdStands(ws, id)) ? holdView(quote) : refuse(HOLD_REPLACED);
   }
 
   private async views(ws: string, reservations: readonly T.Reservation[]): Promise<rules.ReservationView[]> {

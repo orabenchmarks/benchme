@@ -58,9 +58,19 @@ export class TablesStore {
     );
   }
 
-  /** Lets a hold go: its table is anyone's again (or its booking's, when it was booked). */
-  async releaseHold(ws: string, id: string, now: Date): Promise<void> {
-    await this.pool.query("UPDATE tables.holds SET released_at = $3 WHERE workspace_id = $1 AND id = $2 AND released_at IS NULL", [ws, id, now]);
+  /** Lets a hold go as it is booked: true when it was still keeping its table, false when it had already been let go. */
+  async releaseHold(ws: string, id: string, now: Date): Promise<boolean> {
+    return (await this.pool.query("UPDATE tables.holds SET released_at = $3 WHERE workspace_id = $1 AND id = $2 AND released_at IS NULL", [ws, id, now])).rowCount === 1;
+  }
+
+  /** Lets go of every table an account is holding: it holds one at a time, and a new hold replaces the one before. */
+  async releaseHoldsOf(ws: string, email: string, now: Date): Promise<void> {
+    await this.pool.query("UPDATE tables.holds SET released_at = $3 WHERE workspace_id = $1 AND email = $2 AND released_at IS NULL", [ws, email, now]);
+  }
+
+  /** Whether a hold is still keeping its table: not let go, by a booking or by a newer hold. */
+  async holdStands(ws: string, id: string): Promise<boolean> {
+    return ((await this.pool.query("SELECT 1 FROM tables.holds WHERE workspace_id = $1 AND id = $2 AND released_at IS NULL", [ws, id])).rowCount ?? 0) > 0;
   }
 
   async reservation(ws: string, id: string, lock = false): Promise<T.Reservation | null> {

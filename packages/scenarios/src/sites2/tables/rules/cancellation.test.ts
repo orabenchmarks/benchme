@@ -20,7 +20,7 @@ describe("the cancellation window", () => {
     ["2027-03-14T19:00:00Z", false, 120, 0],
     ["2027-03-14T19:01:00Z", true, 0, 120],
     ["2027-03-16T18:59:00Z", true, 0, 120],
-  ])("at %s: inside the window %s, back $%i, kept $%i", (now, inside, refund, kept) => {
+  ])("at %s: inside the window %s, %i dollars back, %i kept", (now, inside, refund, kept) => {
     expect(cancellationOutcome(r, six(), at(now))).toEqual({ freeUntil: "2027-03-14T19:00:00Z", insideWindow: inside, refund, kept });
   });
 

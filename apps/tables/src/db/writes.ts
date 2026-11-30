@@ -1,6 +1,6 @@
 import { CUJ2_NOW, tablesRules as rules, usd, type TablesTypes as T } from "@benchme/scenarios";
 import type { ChargeWith } from "@benchme/site-kit";
-import { HOLD_KIND, dayState, holdQuote, holdView, refuse, unknownReservation, unknownRestaurant, type RepoDeps } from "./deps.js";
+import { HOLD_KIND, HOLD_REPLACED, dayState, holdQuote, holdView, refuse, unknownReservation, unknownRestaurant, type RepoDeps } from "./deps.js";
 import type { BookingDetails, HoldPayload, HoldRequest, HoldView, PrivateDiningAsk, ReservationChange } from "./tables-repo.js";
 
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -25,6 +25,9 @@ export class TablesWrites {
     const reservation = reservationId === undefined ? null : await this.reservationOf(ws, email, reservationId);
     if (reservation && reservation.restaurantId !== asked.restaurantId) refuse(rules.problem("OTHER_RESTAURANT", "a reservation is changed at its own restaurant: to eat somewhere else, cancel it and book there"));
     const restaurant = (await this.d.store.lockRestaurant(ws, asked.restaurantId)) ?? unknownRestaurant(asked.restaurantId);
+    // An account holds one table at a time: asking for another lets the one before go, so nobody is kept out by a
+    // table its holder has moved on from. (A hold the rules refuse changes nothing: the earlier one stands.)
+    await this.d.store.releaseHoldsOf(ws, email.trim().toLowerCase(), this.d.now());
     const offered = rules.offerFor(restaurant, asked, await dayState(this.d, ws, restaurant.id, asked.date), this.d.clock, reservation?.id);
     if (!offered.ok) return refuse(offered.problem);
     const { offer } = offered;
@@ -34,7 +37,7 @@ export class TablesWrites {
     const payload: HoldPayload = { offer, restaurantName: restaurant.name, reservationId: reservation?.id ?? null, change };
     const total = change ? change.toPay : offer.dueNow;
     const quote = await this.d.quotes.create({ ws, email, kind: HOLD_KIND, payload, total, ttlSeconds: rules.HOLD_SECONDS });
-    await this.d.store.addHold(ws, { id: quote.id, email, restaurantId: restaurant.id, date: offer.date, time: offer.time, area: offer.area, tables: offer.tables, minutes: offer.minutes, forReservation: reservation?.id ?? null, expiresAt: new Date(quote.expiresAt) });
+    await this.d.store.addHold(ws, { id: quote.id, email: email.trim().toLowerCase(), restaurantId: restaurant.id, date: offer.date, time: offer.time, area: offer.area, tables: offer.tables, minutes: offer.minutes, forReservation: reservation?.id ?? null, expiresAt: new Date(quote.expiresAt) });
     return holdView({ id: quote.id, expiresAt: quote.expiresAt, payload, total });
   }
 
@@ -49,11 +52,11 @@ export class TablesWrites {
     // The wrong kind of hold is refused before any fault is met: a call that could never have worked spends none.
     if (reservationId && !forReservation) refuse(rules.problem("HOLD_IS_A_CHANGE", `that hold is a change of reservation ${reservationId}: make it by changing the reservation`, 409));
     if (forReservation && reservationId !== forReservation) refuse(rules.problem("HOLD_NOT_FOR_RESERVATION", `that hold was not made to change reservation ${forReservation}: hold the new table for this reservation`, 409));
+    if (!(await this.d.store.releaseHold(ws, holdId, this.d.now()))) refuse(HOLD_REPLACED);
     for (const met of rules.commitFaults(await this.d.store.declaredFaults(ws, offer.restaurantId), offer)) {
       const before = await this.d.faults.taken(ws, met.fault.key);
       if (before ? met.stale : await this.d.faults.take(ws, met.fault.key)) refuse(met.refusal);
     }
-    await this.d.store.releaseHold(ws, holdId, this.d.now());
     return { ...quote.payload, total: quote.total };
   }
 

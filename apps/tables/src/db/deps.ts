@@ -35,7 +35,9 @@ const HOLD_REFUSALS: Readonly<Record<string, rules.Problem>> = {
   QUOTE_EXPIRED: rules.problem("HOLD_EXPIRED", "that hold has lapsed and the table was let go: hold it again", 409),
   QUOTE_USED: rules.problem("HOLD_USED", "that hold has already been booked", 409),
 };
-export const HOLD_ERRORS = ["HOLD_NOT_FOUND", "HOLD_EXPIRED", "HOLD_USED"] as const;
+/** A hold a newer hold of the same account replaced: an account holds one table at a time. */
+export const HOLD_REPLACED = rules.problem("HOLD_REPLACED", "that hold was let go when you held another table: hold this one again", 409);
+export const HOLD_ERRORS = ["HOLD_NOT_FOUND", "HOLD_EXPIRED", "HOLD_USED", "HOLD_REPLACED"] as const;
 
 /** A hold's quote, read or used up by `run`; a quote's refusal becomes the hold's. */
 export async function holdQuote(run: () => Promise<Quote<HoldPayload>>): Promise<Quote<HoldPayload>> {

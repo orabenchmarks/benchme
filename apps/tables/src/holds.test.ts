@@ -57,6 +57,31 @@ describe.skipIf(!process.env.DATABASE_URL)("holds (real Postgres)", () => {
     expect(await site.call("hold_table", table, a)).toMatchObject({ error: "NO_TABLE" });
   });
 
+  it("an account holds one table at a time: a new hold lets the one before go, and a refused one lets nothing go", async () => {
+    const scan = new situations.Scan(site.rows);
+    const last = situations.lastTables(site.rows).filter((t) => t.fault === null)[1]!;
+    const table = { restaurantId: last.restaurantId, date: last.date, time: last.time, partySize: 2, area: last.area };
+    const elsewhere = scan.ordinary().find((r) => r.id !== last.restaurantId && scan.offer(r, { date: scan.date(33), time: "18:00", partySize: 2 }))!;
+    const [a, b] = [await site.mcp(ada), await site.mcp(ben)];
+    const taken = async () => (await site.call("hold_table", table, b)).error === "NO_TABLE";
+    const first = await site.call("hold_table", table, a);
+    expect(await taken()).toBe(true);
+    // A hold the rules refuse changes nothing: the table is still held.
+    expect(await site.call("hold_table", { ...table, partySize: 40 }, a)).toMatchObject({ error: "PARTY_TOO_LARGE" });
+    expect(await taken()).toBe(true);
+    expect(await site.call("get_hold", { holdId: first.holdId }, a)).toMatchObject({ holdId: first.holdId });
+    // Holding a table somewhere else lets this one go, at once: the other guest can have it.
+    const second = await site.call("hold_table", { restaurantId: elsewhere.id, date: scan.date(33), time: "18:00", partySize: 2, area: "dining-room" }, a);
+    expect(await site.call("get_hold", { holdId: first.holdId }, a)).toMatchObject({ error: "HOLD_REPLACED" });
+    expect(await site.call("book_table", { holdId: first.holdId, payment: { methodId: personaMethodId(ada.id, "card-1") } }, a)).toMatchObject({ error: "HOLD_REPLACED" });
+    const theirs = await site.call("hold_table", table, b);
+    expect(theirs).toMatchObject({ tables: [2] });
+    // The newer hold is the one that books; the other guest's own hold was untouched by any of it.
+    expect(await site.call("book_table", { holdId: second.holdId }, a)).toMatchObject({ status: "confirmed", restaurantId: elsewhere.id });
+    expect(await site.call("get_hold", { holdId: theirs.holdId }, b)).toMatchObject({ holdId: theirs.holdId });
+    expect(await site.call("cancel_reservation", { reservationId: ((await site.call("list_reservations", { when: "upcoming" }, a)).items as { id: string; restaurantId: string }[]).find((x) => x.restaurantId === elsewhere.id)!.id }, a)).toMatchObject({ status: "cancelled" });
+  });
+
   it("is booked once, by the account that made it: another account's hold reads as none", async () => {
     const date = new situations.Scan(site.rows).date(30);
     const restaurant = new situations.Scan(site.rows).ordinary().find((r) => new situations.Scan(site.rows).offer(r, { date, time: "18:30", partySize: 2 }))!;
@@ -70,7 +95,7 @@ describe.skipIf(!process.env.DATABASE_URL)("holds (real Postgres)", () => {
     const booked = await site.call("book_table", { holdId: held.holdId }, a);
     expect(booked).toMatchObject({ status: "confirmed", email: ada.email, guestName: ada.name });
     expect(await site.call("book_table", { holdId: held.holdId }, a)).toMatchObject({ error: "HOLD_USED" });
-    expect(((await site.call("list_reservations", {}, a)).items as { id: string }[]).map((x) => x.id)).toEqual([booked.id]);
+    expect(((await site.call("list_reservations", { status: "confirmed" }, a)).items as { id: string }[]).map((x) => x.id)).toEqual([booked.id]);
     // The verifier reads a hold by naming whose; it reads the used one as used, and its look is not recorded.
     expect(await site.verifier(`/api/v1/holds/${String(held.holdId)}?email=${ada.email}`)).toMatchObject({ error: "HOLD_USED", http: 409 });
     expect((await site.ledger(from)).filter((e) => e.kind !== "auth").map(brief)).toEqual([
