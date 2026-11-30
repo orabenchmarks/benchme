@@ -1,4 +1,4 @@
-import { MARKET_RETURNS, MARKET_SHIPPING, marketCatalogProblems, marketMethodId, marketSearch, type MarketOrder } from "@benchme/scenarios";
+import { MARKET_RETURNS, MARKET_ROLES, MARKET_SHIPPING, cujV2, marketCatalogProblems, marketMethodId, marketSearch, type MarketOrder } from "@benchme/scenarios";
 import { KIT_TOOLS, catalogProblems, catalogText, personaMethodId, toolCatalog as kitCatalog } from "@benchme/site-kit";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -76,6 +76,29 @@ describe("the photographs", () => {
     const from = join(ROOT, "apps", "shops", "public", "img", "halden");
     expect(manifest).toEqual(JSON.parse(readFileSync(join(from, "manifest.json"), "utf8")));
     for (const m of manifest) expect(readFileSync(join(IMG, `${m.file}.jpg`)).equals(readFileSync(join(from, `${m.file}.jpg`)))).toBe(true);
+  });
+});
+
+describe("the situations page (apps/market/docs/situations.md)", () => {
+  const page = readFileSync(join(here, "..", "docs", "situations.md"), "utf8");
+  const seeded = cujV2.generate(4242);
+  const rows = seeded.market;
+
+  it("names, role by role, the personas who have that role at seed 4242", () => {
+    for (const role of MARKET_ROLES) {
+      const line = page.split("\n").find((l) => l.startsWith(`| \`${role}\` |`));
+      expect([role, line !== undefined]).toEqual([role, true]);
+      const cells = (line as string).split("|");
+      expect([role, Number(cells[2])]).toEqual([role, seeded.personas.filter((p) => rows.personaRoles[p.id] === role).length]);
+      expect([role, [...new Set((cells.at(-2) as string).match(/p-\d{3}/g))].sort()]).toEqual([role, seeded.personas.filter((p) => rows.personaRoles[p.id] === role).map((p) => p.id)]);
+    }
+  });
+
+  it("names only orders, products, variants, addresses, gift cards and codes the rows hold at that seed", () => {
+    const known = new Set([...rows.orders.map((o) => o.id), ...rows.products.map((p) => p.id), ...rows.variants.map((v) => v.id), ...rows.addresses.map((a) => a.id), ...rows.giftCards.map((g) => g.code), ...rows.promos.map((p) => p.code)]);
+    const named = page.match(/\bHA-\d{5}\b|\bHA-(?:HP|EB|SP|AC|BU)-[A-Z0-9-]*[A-Z0-9]|\baddr_p\d{3}_[a-z]+|\bHALD-[A-Z0-9]{4}-[A-Z0-9]{4}|\b(?:WELCOME10|HALDEN20|SPRING15|SHIPFREE|SOUND5|SPEAKER40|WINTER25|SUMMER30)\b/g) ?? [];
+    expect(named.length).toBeGreaterThan(100);
+    expect([...new Set(named)].filter((id) => !known.has(id))).toEqual([]);
   });
 });
 
