@@ -1,5 +1,5 @@
 import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
-import { cujV2, scenarios, ticketsIndex, type Persona, type TicketsIndex, type TicketsRole, type TicketsRows } from "@benchme/scenarios";
+import { cujV2, scenarios, ticketsHoursUntil, ticketsIndex, ticketsOccupancyOf, ticketsSeatingOf, ticketsSeatsLeft, type Persona, type TicketsIndex, type TicketsRole, type TicketsRows, type TicketsShowing } from "@benchme/scenarios";
 import { MCP_SESSION_HEADER, ledgerPath, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
@@ -82,6 +82,26 @@ export class Harness {
   /** The personas in a role, in id order. */
   inRole(role: TicketsRole): Persona[] {
     return this.personas.filter((p) => this.rows.personaRoles[p.id] === role);
+  }
+
+  private readonly given = new Set<string>();
+  /**
+   * A showing nothing else happens on: as announced, days away, with room, no declared fault and nobody's history.
+   * Each call gives one no earlier call gave, so two tests never meet at one showing.
+   */
+  quiet(kind: "film" | "live", fits: (s: TicketsShowing) => boolean = () => true): TicketsShowing {
+    const busy = new Set([...this.rows.faults.map((f) => f.showingId), ...this.rows.orders.map((o) => o.showingId)]);
+    const roomy = (s: TicketsShowing) => (kind === "film" ? s.sold.length < 40 : ticketsSeatsLeft(ticketsSeatingOf(this.index.screen(s), s, ticketsOccupancyOf(this.index, s.id))) >= 40);
+    const found = this.rows.showings.find((s) => (s.format === "live") === (kind === "live") && s.status === "scheduled" && !busy.has(s.id) && !this.given.has(s.id) && ticketsHoursUntil(s) > 72 && roomy(s) && fits(s));
+    if (!found) throw new Error(`no quiet ${kind} showing left`);
+    this.given.add(found.id);
+    return found;
+  }
+
+  /** The id a persona's card is saved under on the site: their first good card, or the card named. */
+  method(persona: Persona, cardId?: string): string {
+    const card = cardId ? persona.cards.find((c) => c.id === cardId) : persona.cards.find((c) => c.behaviour === "ok");
+    return `pm_${persona.id.replace("-", "")}${(card as { id: string }).id.replace("card-", "c")}`;
   }
 
   sql<T extends Json>(text: string, params: unknown[] = []): Promise<T[]> {
