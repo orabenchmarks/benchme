@@ -170,8 +170,16 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     return prescriptionsShown(req, reply, ctx);
   });
 
+  /** A form post by nobody: to sign in, and back to the page the form is on. */
+  const signedInFor = async (req: FastifyRequest, reply: FastifyReply, page: string): Promise<Member | null> => {
+    const ctx = await ui.ctx(req);
+    if (ctx.user) return ctx as Member;
+    reply.redirect(ui.signIn(req, page), 303);
+    return null;
+  };
+
   app.post<Id>("/prescriptions/:id/refill", async (req, reply) => {
-    const ctx = await ui.member(req, reply);
+    const ctx = await signedInFor(req, reply, "/prescriptions");
     if (!ctx) return reply;
     const pharmacyId = one(formOf(req).pharmacyId);
     if (!pharmacyId) return prescriptionsShown(req, reply, ctx, { error: { prescriptionId: req.params.id, message: "Choose the pharmacy you will collect from.", retry: false }, status: 422 });
@@ -205,7 +213,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
   });
 
   app.post("/family", async (req, reply) => {
-    const ctx = await ui.member(req, reply);
+    const ctx = await signedInFor(req, reply, "/family");
     if (!ctx) return reply;
     const f = formOf(req);
     const input = { name: one(f.name) ?? "", birthDate: one(f.birthDate) ?? "" };
@@ -219,7 +227,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
   });
 
   app.post<Id>("/family/:id/remove", async (req, reply) => {
-    const ctx = await ui.member(req, reply);
+    const ctx = await signedInFor(req, reply, "/family");
     if (!ctx) return reply;
     try {
       const removed = await patients.removeDependant(ws(req), ctx.user.email, req.params.id);
