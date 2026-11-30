@@ -23,8 +23,13 @@
  *
  * --preview is how a pick is chosen without guessing: it searches the same way, downloads every CC0 /
  * public-domain hit and writes contact sheets (20 hits a sheet, each cell labelled with its pick index,
- * the long edge of what a fetch would start from, and its license) into the cache, printing their paths.
- * For Commons the size asked for depends on `edge`, so preview with the --edge the entry will carry.
+ * its source's long edge and its license) into the cache, printing their paths.
+ *
+ * Commons serves renderings in a few standard widths and rations downloads of its originals (a burst of
+ * them earns an HTTP 429 with a ten-minute Retry-After). So an entry asks for the smallest standard
+ * width that covers its `edge` (the original only where it is narrower than that), which makes `edge`
+ * part of the request: preview with the --edge the entry will carry, and the sheet shows the very
+ * response the fetch will pick from. The sheet itself is drawn from 500 px renderings.
  *
  * Openverse's anonymous quota (20 requests a minute, 200 a day) is shared by every process and every
  * checkout on this machine, so nothing below lives in a checkout: the cache is
@@ -34,9 +39,10 @@
  * then 120 s, up to three times before the entry fails. Every request really sent to an API appends a
  * line to <cache>/<source>/requests-<YYYY-MM-DD> (UTC), each run ends by telling stderr how many
  * Openverse requests this machine has made today, and a run refuses to send more than --budget
- * (default 40) of them. Downloads come from the image hosts and do not count against the API; each is
- * kept in <cache>/downloads/, so a photo previewed is not downloaded again when it is fetched. The whole
- * cache can be deleted at any time, at the price of asking again.
+ * (default 40) of them. Downloads come from the image hosts and do not count against the API (a host
+ * that answers 429 to a burst of them is asked again after 5 s, 20 s and 60 s); each is kept in
+ * <cache>/downloads/, so a photo previewed is not downloaded again when it is fetched. The whole cache
+ * can be deleted at any time, at the price of asking again.
  *
  * Prints one line per entry (ok / failed, license, title); exits 1 if any entry failed, 2 on bad input.
  */
@@ -62,14 +68,18 @@ const TURN_MS = 4_250;
 const BACKOFF_S = [60, 120, 120];
 /** A Retry-After longer than this means the daily quota is spent: waiting is pointless. */
 const GIVE_UP_AFTER_S = 15 * 60;
+/** An image host that answers 429 to a burst of downloads is asked again after these waits; one that names a longer Retry-After is not. */
+const HOST_BACKOFF_S = [5, 20, 60];
 /** The long edge of an entry that names none, and the range one may name. */
 export const LONG_EDGE = 1200;
 const MIN_EDGE = 600;
 const MAX_EDGE = 2400;
 /** A source under two thirds of the long edge asked for (800 px for 1200) is visibly soft, and the ok line says so. */
 const SOFT_RATIO = 2 / 3;
-/** Commons renders a thumbnail at least this wide whatever the edge, so every entry up to 1600 px shares one cached response. */
-const COMMONS_MIN_WIDTH = 1600;
+/** The widths Commons renders. An entry asks for the smallest that covers its edge, so entries of one query share few cached responses. */
+const COMMONS_WIDTHS = [500, 960, 1280, 1920, 3840];
+/** What a contact sheet's cells are drawn from: under any entry's edge, so a preview never downloads what only a fetch needs. */
+const PREVIEW_EDGE = 500;
 /** Uncached Openverse requests one run may send unless --budget says otherwise: a fifth of the machine's day. */
 export const DEFAULT_BUDGET = 40;
 const OPENVERSE_DAILY_QUOTA = 200;
@@ -150,7 +160,8 @@ export function normaliseLicense(raw) {
 
 /**
  * The search request. An Openverse hit is the photo as its host has it, whatever `edge` is; Commons is
- * asked for a rendering at least `edge` wide, so there `edge` is part of the request, and of its cache key.
+ * asked for its standard rendering at least `edge` wide, so there `edge` is part of the request, and
+ * with it of the cache key (the request URL's hash).
  */
 export function searchUrl(source, query, { edge = LONG_EDGE } = {}) {
   if (source === "openverse") {
@@ -168,7 +179,7 @@ export function searchUrl(source, query, { edge = LONG_EDGE } = {}) {
     gsrlimit: "50",
     prop: "imageinfo",
     iiprop: "url|size|extmetadata",
-    iiurlwidth: String(Math.max(COMMONS_MIN_WIDTH, edge)),
+    iiurlwidth: String(COMMONS_WIDTHS.find((w) => w >= edge) ?? COMMONS_WIDTHS.at(-1)),
     iiextmetadatafilter: "LicenseShortName|Artist|ObjectName",
     format: "json",
   }).toString();
@@ -216,8 +227,8 @@ const commonsPage = z.object({
 
 /**
  * A Commons search response's hits that are CC0 or "Public domain", in search order. `url` is the
- * rendering asked for (the original where that is smaller); `longEdge`, when Commons gave the
- * original's size, is what a larger `edge` could draw on.
+ * rendering asked for (the original where that is narrower); `longEdge`, when Commons gave the
+ * original's size, is the most any `edge` could draw on.
  */
 export function commonsHits(body) {
   const pages = z.object({ query: z.object({ pages: z.record(z.unknown()) }).optional() }).parse(body).query?.pages ?? {};
@@ -391,10 +402,20 @@ export async function search(source, query, { edge = LONG_EDGE, budget = null, c
 }
 
 /** The image's bytes, straight from its host (no API quota) — or from the cache, once any run has downloaded them. */
-async function download(url, { cacheDir, fetchImpl }) {
+async function download(url, { cacheDir, fetchImpl, sleep }) {
   const file = join(cacheDir, "downloads", sha1(url));
   if (existsSync(file)) return readFileSync(file);
-  const res = await fetchImpl(url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(120_000) });
+  let res;
+  for (let attempt = 0; ; attempt++) {
+    res = await fetchImpl(url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(120_000) });
+    const retryAfter = Number(res.headers.get("retry-after")) || 0;
+    if (res.status !== 429) break;
+    if (attempt >= HOST_BACKOFF_S.length || retryAfter > HOST_BACKOFF_S.at(-1)) {
+      const when = retryAfter ? `, retry after ${Math.ceil(retryAfter / 60)} min` : "";
+      throw new Error(`the image host is rate-limiting this machine (HTTP 429${when}) — run again later, or try another pick`);
+    }
+    await sleep(Math.max(HOST_BACKOFF_S[attempt], retryAfter) * 1000);
+  }
   if (!res.ok) throw new Error(`the image host answered HTTP ${res.status} — try another pick`);
   // Flickr answers for a removed photo with a redirect to a grey placeholder.
   if (/photo_unavailable/i.test(res.url)) throw new Error("the photo was removed from its host — try another pick");
@@ -584,7 +605,7 @@ export async function fetchList({ app, set = null, only = null, budget: limit = 
       let note = "";
       if (existsSync(jpg) && readManifest(manifestPath, rel).find((m) => m.file === e.file)?.source === hit.source) note = " (unchanged)";
       else {
-        const { data, sourceLongEdge } = await toJpeg(await download(hit.url, { cacheDir, fetchImpl }), e.edge);
+        const { data, sourceLongEdge } = await toJpeg(await download(hit.url, { cacheDir, fetchImpl, sleep }), e.edge);
         writeAtomic(jpg, data);
         if (sourceLongEdge < e.edge * SOFT_RATIO) note = ` (the source is only ${sourceLongEdge} px on its long edge, soft at ${e.edge}: consider another pick)`;
       }
@@ -612,16 +633,19 @@ export async function preview({ query, source = "openverse", edge = LONG_EDGE, b
   try {
     const hits = hitsOf(source, query, await search(source, query, { edge, budget, cacheDir, fetchImpl, sleep, log }));
     if (!hits.length) throw new Error(`${source} has no CC0/public-domain hit for "${query}"`);
+    // Commons draws the sheet from small renderings, matched to the hits by landing page: the picks stay
+    // those of the response a fetch at this edge reads, and a hit the small answer lacks is drawn from its own URL.
+    const small = new Map(source === "commons" ? hitsOf(source, query, await search(source, query, { edge: PREVIEW_EDGE, cacheDir, fetchImpl, sleep, log })).map((h) => [h.source, h.url]) : []);
     // Three at a time: the hosts are not the API, but they are not ours to hammer either.
     const cells = await mapLimit(hits, 3, async (hit, i) => {
       const strong = `#${i}`;
       const tail = `${hit.license} · ${hit.provider}`;
       try {
-        const data = await download(hit.url, { cacheDir, fetchImpl });
+        const data = await download(small.get(hit.source) ?? hit.url, { cacheDir, fetchImpl, sleep });
         const { width = 0, height = 0 } = await sharp(data).metadata();
-        const got = Math.max(width, height);
-        const size = hit.longEdge > got ? `${got} of ${hit.longEdge} px` : `${got} px`;
-        return { strong, label: `${size} · ${tail}`, data, line: `${size.padEnd(16)} ${tail.padEnd(16)} ${hit.title}` };
+        // Commons says how large the original is; an Openverse hit is only as large as what its host just sent.
+        const size = `${hit.longEdge ?? Math.max(width, height)} px`;
+        return { strong, label: `${size} · ${tail}`, data, line: `${size.padEnd(8)} ${tail.padEnd(16)} ${hit.title}` };
       } catch (err) {
         return { strong, label: `unavailable · ${tail}`, line: `unavailable: ${reason(err)}` };
       }

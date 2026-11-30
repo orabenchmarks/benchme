@@ -56,7 +56,8 @@ const commonsPage = (name, index, license, more = {}) => ({
 
 /**
  * A network that knows `searches` (request URL prefix → response body, or a function of the URL) and
- * serves a w × h JPEG for every other URL. `calls` lists every URL asked for, in order.
+ * serves a w × h JPEG for every other URL, and wherever such a function answers nothing. `calls` lists
+ * every URL asked for, in order.
  */
 async function fakeNetwork(searches, { w = 1600, h = 1000 } = {}) {
   const jpeg = await sharp({ create: { width: w, height: h, channels: 3, background: "#7a8c6e" } })
@@ -67,8 +68,8 @@ async function fakeNetwork(searches, { w = 1600, h = 1000 } = {}) {
     const href = String(url);
     calls.push(href);
     const hit = Object.entries(searches).find(([prefix]) => href.startsWith(prefix));
-    if (!hit) return new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
-    const answer = typeof hit[1] === "function" ? hit[1](href) : hit[1];
+    const answer = typeof hit?.[1] === "function" ? hit[1](href) : hit?.[1];
+    if (answer === undefined) return new Response(jpeg, { headers: { "content-type": "image/jpeg" } });
     return answer instanceof Response ? answer : new Response(JSON.stringify(answer), { headers: { "content-type": "application/json" } });
   };
   return { fetchImpl, calls, api: () => calls.filter((c) => Object.keys(searches).some((prefix) => c.startsWith(prefix))) };
@@ -261,19 +262,20 @@ test("the request past the budget is refused before it is sent; what is cached s
   assert.equal(tool.requestsToday("commons", d), 1);
 });
 
-test("Commons is asked for a rendering at least as wide as the edge, and caches each width apart", async () => {
+test("Commons is asked for its smallest standard rendering that covers the edge, and caches each width apart", async () => {
   const width = (edge) => tool.searchUrl("commons", "old town", { edge }).searchParams.get("iiurlwidth");
-  assert.deepEqual([width(600), width(1200), width(1600), width(2000), width(2400)], ["1600", "1600", "1600", "2000", "2400"]);
+  assert.deepEqual([600, 960, 961, 1200, 1280, 1600, 1920, 2000, 2400].map(width), ["960", "960", "1280", "1280", "1280", "1920", "1920", "3840", "3840"]);
+  assert.equal(width(undefined), "1280", "an entry that names no edge is 1200 px");
   assert.equal(tool.searchUrl("openverse", "old town", { edge: 2000 }).href, tool.searchUrl("openverse", "old town").href, "an Openverse search does not depend on the edge");
   assert.equal(tool.searchUrl("openverse", "old town").searchParams.get("license"), "cc0,pdm");
 
   const net = await fakeNetwork({ [COMMONS]: (href) => ({ asked: new URL(href).searchParams.get("iiurlwidth") }) });
   const d = deps(net.fetchImpl);
-  assert.deepEqual(await tool.search("commons", "old town", d), { asked: "1600" });
-  assert.deepEqual(await tool.search("commons", "old town", { ...d, edge: 1600 }), { asked: "1600" });
-  assert.equal(net.calls.length, 1, "edges up to 1600 share one response");
-  assert.deepEqual(await tool.search("commons", "old town", { ...d, edge: 2000 }), { asked: "2000" });
-  assert.deepEqual(await tool.search("commons", "old town", { ...d, edge: 2000 }), { asked: "2000" });
+  assert.deepEqual(await tool.search("commons", "old town", d), { asked: "1280" });
+  assert.deepEqual(await tool.search("commons", "old town", { ...d, edge: 1000 }), { asked: "1280" });
+  assert.equal(net.calls.length, 1, "edges one rendering covers share one response");
+  assert.deepEqual(await tool.search("commons", "old town", { ...d, edge: 2000 }), { asked: "3840" });
+  assert.deepEqual(await tool.search("commons", "old town", { ...d, edge: 2000 }), { asked: "3840" });
   assert.equal(net.calls.length, 2);
 });
 
@@ -429,6 +431,67 @@ test("--preview lays every CC0 / public-domain hit out on labelled contact sheet
   const list = checkout("inn", null, [{ file: "room-01", query: "Hotel Room!", pick: 3 }]);
   assert.equal(await tool.main(["inn"], { ...d, repo: list }), 0);
   assert.equal(net.calls.length, asked + 1, "fetching a previewed pick asks the network for nothing");
+});
+
+test("an image host that answers 429 to a burst is asked again after a wait, three times at most", async () => {
+  const answers = { "https://images.example/zero.jpg": 2, "https://images.example/one.jpg": 4 };
+  const busy = (href) => (answers[href]-- > 0 ? new Response("", { status: 429 }) : undefined);
+  const net = await fakeNetwork({ [OPENVERSE]: { results: [ovResult("zero", "cc0"), ovResult("one", "cc0")] }, "https://images.example/": busy });
+  const repo = checkout("inn", null, [
+    { file: "a", query: "x" },
+    { file: "b", query: "x", pick: 1 },
+  ]);
+  const d = deps(net.fetchImpl, { repo });
+  assert.equal(await tool.main(["inn"], d), 1);
+  assert.equal(d.lines.out[0], "ok      a  cc0  Title zero", "the photo came on the third ask");
+  assert.equal(d.lines.out[1], "failed  b  the image host is rate-limiting this machine (HTTP 429) — run again later, or try another pick", "given up after three waits");
+  assert.equal(net.calls.filter((c) => c.endsWith("/zero.jpg")).length, 3);
+  assert.equal(net.calls.filter((c) => c.endsWith("/one.jpg")).length, 4);
+  assert.deepEqual(d.lines.slept.filter((ms) => [5_000, 20_000, 60_000].includes(ms)), [5_000, 20_000, 5_000, 20_000, 60_000]);
+});
+
+test("an image host whose 429 names a long Retry-After is not waited for", async () => {
+  const net = await fakeNetwork({ [OPENVERSE]: { results: [ovResult("zero", "cc0")] }, "https://images.example/": () => new Response("", { status: 429, headers: { "retry-after": "600" } }) });
+  const d = deps(net.fetchImpl, { repo: checkout("inn", null, [{ file: "a", query: "x" }]) });
+  assert.equal(await tool.main(["inn"], d), 1);
+  assert.equal(d.lines.out[0], "failed  a  the image host is rate-limiting this machine (HTTP 429, retry after 10 min) — run again later, or try another pick");
+  assert.equal(net.calls.filter((c) => c.endsWith("/zero.jpg")).length, 1);
+  assert.ok(!d.lines.slept.includes(600_000), "no ten-minute wait");
+});
+
+test("--preview of Commons shows the picks of the entry's response, drawn from small renderings", async () => {
+  // The response a fetch reads (asked at the entry's width) and the small one differ in order and in one hit.
+  const page = (name, index, width) => {
+    const p = commonsPage(name, index, "CC0");
+    p.imageinfo[0].thumburl = `https://upload.example/thumb/${width}px-${name}.jpg`;
+    return p;
+  };
+  const answers = {
+    3840: { query: { pages: { 1: page("Quay", 1, 3840), 2: page("Square", 2, 3840), 3: page("Bridge", 3, 3840) } } },
+    500: { query: { pages: { 1: page("Bridge", 1, 500), 2: page("Quay", 2, 500), 3: page("Elsewhere", 3, 500) } } },
+  };
+  const net = await fakeNetwork({ [COMMONS]: (href) => answers[new URL(href).searchParams.get("iiurlwidth")] });
+  const d = deps(net.fetchImpl);
+  assert.equal(await tool.main(["--preview", "old town", "--source", "commons", "--edge", "2000"], d), 0, d.lines.log.join("\n"));
+  assert.deepEqual(net.api().map((href) => new URL(href).searchParams.get("iiurlwidth")), ["3840", "500"]);
+  assert.deepEqual(
+    net.calls.filter((c) => c.startsWith("https://upload.example/")).sort(),
+    ["https://upload.example/thumb/3840px-Square.jpg", "https://upload.example/thumb/500px-Bridge.jpg", "https://upload.example/thumb/500px-Quay.jpg"],
+    "small renderings where the small answer has the hit, the hit's own URL where it does not",
+  );
+  const lines = d.lines.log.filter((line) => line.startsWith("  #"));
+  assert.deepEqual(
+    lines.map((line) => line.trim().split(/\s{2,}|\s(?=cc0)/)[0]),
+    ["#0", "#1", "#2"],
+  );
+  assert.match(lines[0], /#0 +4000 px +cc0 · wikimedia +Quay$/, "the picks are in the order of the response the fetch reads; the size is the original's");
+  assert.match(lines[2], /#2 +4000 px +cc0 · wikimedia +Bridge$/);
+  assert.match(d.lines.out[0], /[\\/]previews[\\/]commons-old-town-[0-9a-f]{6}-1\.jpg$/);
+
+  const list = checkout("inn", null, [{ file: "city", query: "old town", pick: 2, source: "commons", edge: 2000 }]);
+  assert.equal(await tool.main(["inn"], { ...d, repo: list }), 0);
+  assert.equal(net.api().length, 2, "the fetch reads the response the preview cached");
+  assert.equal(net.calls.at(-1), "https://upload.example/thumb/3840px-Bridge.jpg", "and downloads the rendering its edge needs");
 });
 
 test("--preview of a search without usable hits, or past the budget, exits 1", async () => {
