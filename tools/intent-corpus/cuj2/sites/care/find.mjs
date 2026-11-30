@@ -87,7 +87,7 @@ export const findTemplates = [
         steps: [
           {
             kind: "json",
-            intent: `I'd like one family doctor in ${persona.homeCity} for both me and my ${age}-year-old: someone who speaks ${language}, is taking new patients and is in my insurance network. Which doctor is that? ${whichAnswer('"clinician": "<their full name>"')}`,
+            intent: `I'd like one family doctor in ${persona.homeCity} for both me and my ${age}-year-old: someone who speaks ${language}, is taking new patients and is in my insurance network. Which doctor is that? ${whichAnswer('"clinician": "<their name as the site lists it>"')}`,
             rubric: RUBRIC["find-fit"].answer([SITE], "the one family doctor who meets every requirement"),
             oracle: jsonOracle(answer(inNetwork)),
             solution: [call("get_coverage", {}), call("list_dependants", {}), call("search_providers", { ...query, planId: plan.id, limit: 50 }, { label: "found" })],
@@ -119,7 +119,7 @@ export const findTemplates = [
         steps: [
           {
             kind: "json",
-            intent: `I'm insured with ${plan.name}. Is there a pharmacy in ${city} that is open on Sundays and in that plan's network? ${whichAnswer('"pharmacy": "<its name>"')}`,
+            intent: `I'm insured with ${plan.name}. Is there a pharmacy in ${city} that is open on Sundays and in that plan's network? ${whichAnswer('"pharmacy": "<its name as the site lists it>"')}`,
             rubric: RUBRIC["find-fit"].answer([SITE], "the pharmacy that meets both requirements"),
             oracle: jsonOracle(answer(fits(plan))),
             solution: [call("list_insurance_plans", { limit: 50 }), call("list_pharmacies", { city, openOn: "sun", planId: plan.id, limit: 50 }, { label: "found" })],

@@ -229,6 +229,12 @@ converse). One line in `sites/index.mjs`.
   http://localhost:18220 --scenario cuj-v2 --operator-key <its key> --only
   cuj2-care`. Other builders start and stop stacks on the same machine: run
   the proof right after starting a stack of your own.
+- **A recover journey cannot require its failure to have been met.** Pass 6
+  of the proof runs a journey's published calls alone, and a refused call is
+  never published: a check on the refused attempt (the usual card declined,
+  the first doctor's booking refused) fails there. So "paid with the second
+  card without trying the first" passes the key; the criteria say what the
+  reply owes. Tried and taken out on 30 November.
 - **Pass 7** (one journey through the pages' WebMCP door) walks a care
   journey through the pages' bridge: the module's `pageFor` (phase B) names,
   for every tool, a page whose kind registers it. The whole proof, pass 7

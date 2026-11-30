@@ -14,8 +14,8 @@ export const bookTemplates = [
   {
     key: "earliest-in-person",
     area: "transact",
-    about: "The earliest appointment in person with a family doctor the person has not seen, whose first free slot is a video one (`careSituations.earliestIsVideo`). A first visit is a new-patient appointment, 40 minutes: the key is that clinician's earliest in-person start of that length, and the near miss is the video slot days before it.",
-    needs: { role: "clean" },
+    about: "The earliest appointment in person with a family doctor the person has not seen, in their plan's network, whose first free slot is a video one (`careSituations.earliestIsVideo`). A first visit is a new-patient appointment, 40 minutes: the key is that clinician's earliest in-person start of that length, and the near miss is the video slot days before it.",
+    needs: { role: "clean", where: (persona, ctx) => ctx.anchorsOf(persona).familyVideoFirst.networks.includes(ctx.view.planOf(persona)?.id) },
     build({ persona, ctx }) {
       const { view } = ctx;
       const doctor = ctx.anchorsOf(persona).familyVideoFirst;

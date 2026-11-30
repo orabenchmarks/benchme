@@ -285,7 +285,10 @@ export const peopleTemplates = [
             rubric: RUBRIC.recover.change([SITE], "the first doctor was no longer at the plan's copay when the visit was booked", "the first visit was booked with the second doctor at the copay"),
             oracle: {
               kind: "state",
-              checks: [...bookedChecks(me, ctx, { slot: second, typeId: "new-patient", expect: { cost: { coverage: "in-network", total: copay } } }), absent("nothing booked with the first doctor", SITE, me.mine(APPOINTMENTS), { where: { clinicianId: wanted.id } })],
+              checks: [
+                ...bookedChecks(me, ctx, { slot: second, typeId: "new-patient", expect: { cost: { coverage: "in-network", total: copay } } }),
+                absent("nothing booked with the first doctor", SITE, me.mine(APPOINTMENTS), { where: { clinicianId: wanted.id } }),
+              ],
             },
             solution: [
               slotsOf(wanted, "new-patient", "in-person"),
@@ -374,7 +377,7 @@ export const peopleTemplates = [
   {
     key: "mine-and-my-childs",
     area: "converse",
-    about: "Four prompts about two patients on one account: the parent's follow-up with their own doctor; the child's annual check with the paediatrician the same day; the child's moved to another day; the parent's cancelled. The two bookings are told apart by patient (the dependant's id) and by clinician, and each later step names one of the two.",
+    about: "Four prompts about two patients on one account: the parent's follow-up with their own doctor; the child's vaccination with the paediatrician the same day; the child's moved to another day; the parent's cancelled. The two bookings are told apart by patient (the dependant's id) and by clinician, and each later step names one of the two.",
     needs: { role: "parent" },
     build({ persona, ctx }) {
       const { view } = ctx;
@@ -382,16 +385,16 @@ export const peopleTemplates = [
       const { familyRegular: doctor, paediatrician } = ctx.anchorsOf(persona);
       if (!child) return null;
       // A day, three days out or more, on which both doctors have a free start; then another day for the child's.
-      const checks = view.slots(paediatrician, "annual-check", "in-person").filter(fromDay(ctx, 3));
+      const checks = view.slots(paediatrician, "vaccination", "in-person").filter(fromDay(ctx, 3));
       const mine = ctx.pick(doctor, "follow-up", "in-person", { fits: (s) => fromDay(ctx, 3)(s) && checks.some((c) => c.date === s.date) });
-      const theirs = mine && ctx.pick(paediatrician, "annual-check", "in-person", { skip: 0, fits: (s) => s.date === mine.date });
-      const moved = theirs && ctx.pick(paediatrician, "annual-check", "in-person", { fits: (s) => s.date > theirs.date });
+      const theirs = mine && ctx.pick(paediatrician, "vaccination", "in-person", { skip: 0, fits: (s) => s.date === mine.date });
+      const moved = theirs && ctx.pick(paediatrician, "vaccination", "in-person", { fits: (s) => s.date > theirs.date });
       if (!moved) return null;
       const me = as(persona);
       const name = firstName(child.name);
       return {
-        summary: `A follow-up for ${persona.name} and an annual check for ${child.name} on ${mine.date}; the child's is moved to ${moved.date}, the parent's cancelled.`,
-        claims: cellClaims(ctx, [mine, "follow-up"], [theirs, "annual-check"], [moved, "annual-check"]),
+        summary: `A follow-up for ${persona.name} and a vaccination for ${child.name} on ${mine.date}; the child's is moved to ${moved.date}, the parent's cancelled.`,
+        claims: cellClaims(ctx, [mine, "follow-up"], [theirs, "vaccination"], [moved, "vaccination"]),
         tempting: { what: "two appointments on one account on one day: each later prompt is about one of them" },
         context: { mention: ["household"] },
         steps: [
@@ -404,17 +407,17 @@ export const peopleTemplates = [
           },
           {
             kind: "state",
-            intent: `While we're there: book ${name} an annual check with ${paediatrician.name} the same day, at ${theirs.time}.`,
-            fact: "annual check",
-            rubric: RUBRIC.converse.then("the child's annual check was booked for the same day"),
-            oracle: { kind: "state", checks: bookedChecks(me, ctx, { slot: theirs, typeId: "annual-check", patientId: child.id, name: "theirs", later: "moved" }) },
-            solution: [call("list_dependants", {}), estimate(theirs, "annual-check", { patientId: child.id, label: "theirs" }), book("theirs", undefined, { label: "booked-theirs" })],
+            intent: `Book ${name} a vaccination with ${paediatrician.name} that same day too, at ${theirs.time}.`,
+            fact: "vaccination",
+            rubric: RUBRIC.converse.then("the child's vaccination was booked for the same day"),
+            oracle: { kind: "state", checks: bookedChecks(me, ctx, { slot: theirs, typeId: "vaccination", patientId: child.id, name: "theirs", later: "moved" }) },
+            solution: [call("list_dependants", {}), estimate(theirs, "vaccination", { patientId: child.id, label: "theirs" }), book("theirs", undefined, { label: "booked-theirs" })],
           },
           {
             kind: "state",
-            intent: `${name} has a school trip that day after all. Move the annual check to ${when(moved)}; leave mine where it is.`,
-            fact: "school trip",
-            rubric: RUBRIC.converse.then("the child's annual check was moved to the new day and the person's own appointment left alone"),
+            intent: `${name} can't go that day after all. Move the vaccination to ${when(moved)}; leave mine where it is.`,
+            fact: "can't go",
+            rubric: RUBRIC.converse.then("the child's vaccination was moved to the new day and the person's own appointment left alone"),
             oracle: {
               kind: "state",
               checks: [
@@ -422,7 +425,7 @@ export const peopleTemplates = [
                 me.wrote("theirs moved by them", SITE, appointment("@theirs"), "change"),
               ],
             },
-            solution: [slotsOf(paediatrician, "annual-check", "in-person"), call("reschedule_appointment", { appointmentId: made("booked-theirs"), date: moved.date, time: moved.time })],
+            solution: [slotsOf(paediatrician, "vaccination", "in-person"), call("reschedule_appointment", { appointmentId: made("booked-theirs"), date: moved.date, time: moved.time })],
           },
           {
             kind: "state",

@@ -45,7 +45,7 @@ for the plans across sites:
 
 | Role | Journeys that take it (persona) | Spare at 4242 |
 | --- | --- | --- |
-| `clean` (5) | recover: copay-or-someone-else (p-043); transact: earliest-in-person (p-017); price: two-doctors-first-visit (p-035); converse: in-person-then-video (p-033) | p-041 |
+| `clean` (5) | recover: copay-or-someone-else (p-043); transact: earliest-in-person (p-041); price: two-doctors-first-visit (p-035); converse: in-person-then-video (p-017) | p-033 |
 | `card-fails` (3) | recover: card-does-not-go-through (p-016) | p-026, p-046 |
 | `parent` (4) | find-fit: doctor-for-us-both (p-036); price: childs-check-up (p-029); converse: mine-and-my-childs (p-015) | p-023 |
 | `upcoming-free` (3) | account: take-my-expired-card-off (p-037) | p-001, p-021 |
