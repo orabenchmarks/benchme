@@ -21,7 +21,7 @@ const sites = readdirSync(APPS)
 // tables). A copy that drifted would be a site whose ledger the kit cannot write or the verifier cannot read.
 describe("the sites' ledger migrations", () => {
   it("cover the nine sites", () => {
-    expect(sites.map((s) => s.app).sort()).toEqual(["cinema", "clinic", "dining", "events", "flights", "homes", "hotels", "pizza", "sports"]);
+    expect(sites.map((s) => s.app).sort()).toEqual(["care", "cinema", "clinic", "dining", "events", "flights", "homes", "hotels", "pizza", "sports"]);
   });
 
   it.each(sites)("$app: a site that keeps a ledger has every one of the kit's ledger migrations, for its own schema, in order", ({ app, files, sql }) => {

@@ -50,6 +50,9 @@
       "path": "apps/clinic"
     },
     {
+      "path": "apps/care"
+    },
+    {
       "path": "apps/vaultdocs"
     },
     {
