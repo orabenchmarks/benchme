@@ -1,6 +1,6 @@
 import { air } from "@benchme/scenarios";
 import { DomainError, paginate, type Faults } from "@benchme/site-kit";
-import type { AirCatalog, PolicySummary, SearchPage, SearchRequest, SeatMapView } from "./ports.js";
+import type { AirCatalog, LowestFare, LowestFareRequest, PolicySummary, SearchPage, SearchRequest, SeatMapView } from "./ports.js";
 import { ruled, salesOf, type Situations } from "./situation.js";
 
 /** What the airline offers, read from the workspace's rows and what the workspace has sold: searches, itineraries, seat maps, flight status and the policy pages. */
@@ -53,5 +53,34 @@ export class Catalog implements AirCatalog {
 
   async getPolicy(ws: string, id: string): Promise<air.PolicyArticle | null> {
     return (await this.situations.world(ws)).rows.articles.find((a) => a.id === id.trim().toLowerCase()) ?? null;
+  }
+
+  async lowestFares(ws: string, request: LowestFareRequest): Promise<LowestFare[]> {
+    const s = await this.situations.of(ws);
+    const sales = salesOf(s);
+    const { routes, dates, cabin, ...party } = request;
+    return routes.flatMap(({ origin, destination }) =>
+      dates.map((date): LowestFare => {
+        try {
+          const offers = air.searchFlights(s.rows, { origin, destination, date, cabin, ...party, sort: "price" }, sales);
+          return { origin, destination, date, from: offers[0]?.fares[0]?.total ?? null, itineraries: offers.length };
+        } catch (err) {
+          // A date outside the schedule, or a route the airline does not fly, has no price to show: that is all a strip needs to know.
+          if (err instanceof air.AirRefusal) return { origin, destination, date, from: null, itineraries: 0 };
+          throw err;
+        }
+      }),
+    );
+  }
+
+  async flightBoard(ws: string, request: { origin: string; destination: string; date: string }): Promise<air.FlightStatus[]> {
+    const { rows } = await this.situations.world(ws);
+    const [from, to] = [air.airportOf(rows, request.origin), air.airportOf(rows, request.destination)];
+    if (!from || !to) return [];
+    return rows.flights
+      .filter((f) => f.origin === from.code && f.destination === to.code)
+      .map((f) => air.flightStatus(rows, f.flightNumber, request.date))
+      .filter((s): s is air.FlightStatus => s !== null)
+      .sort((a, b) => a.scheduledDeparture.localeCompare(b.scheduledDeparture));
   }
 }

@@ -5,7 +5,7 @@ import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAir } from "../build-app.js";
-import { SESSION_COOKIE } from "../ui/placeholder.js";
+import { SESSION_COOKIE } from "../ui/site.js";
 
 /**
  * The site on real Postgres, for the tests: built by its own composition root, seeded through its own seed route,

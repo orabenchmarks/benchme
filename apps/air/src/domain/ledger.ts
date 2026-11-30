@@ -20,6 +20,8 @@ export const CATALOG_LEDGER: LedgerRules<AirCatalog> = {
   getSeatMap: read("seat_map", ([flightNumber, date]) => departure(flightNumber, date)),
   getFlightStatus: read("flight", ([flightNumber, date]) => departure(flightNumber, date)),
   getPolicy: read("policy", ([id]) => id.trim().toLowerCase()),
+  lowestFares: unrecorded,
+  flightBoard: unrecorded,
 };
 
 /**
@@ -37,4 +39,9 @@ export const TRIPS_LEDGER: LedgerRules<AirTrips> = {
   cancelTrip: write("trip", "cancel", ([, id]) => upper(id)),
   getMembership: read("membership", ([email]) => email),
   listCredits: unrecorded,
+  // What a page shows on the way to a quote or a commit: nothing is held or changed, and the quote that follows is what is kept.
+  previewTrip: unrecorded,
+  peekQuote: unrecorded,
+  previewChanges: unrecorded,
+  peekChange: unrecorded,
 };
