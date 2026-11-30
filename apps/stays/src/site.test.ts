@@ -1,4 +1,5 @@
-import { CUJ2_TODAY, STAYS_HORIZON_DAYS, STAYS_MAX_NIGHTS, addDays, priceStay, staysBookingTerms, staysFaultedIds, staysRoleBookings, type Persona, type StaysBooking, type StaysRole } from "@benchme/scenarios";
+import { CUJ2_TODAY, STAYS_HORIZON_DAYS, STAYS_MAX_NIGHTS, addDays, priceStay, staysBookingTerms, staysFaultedIds, staysInventory, staysRoleBookings, staysRoomsLeft, type Persona, type StaysBooking, type StaysRole } from "@benchme/scenarios";
+import { personaMethodId } from "@benchme/site-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Harness } from "./testing/harness.js";
 
@@ -213,5 +214,33 @@ describe.skipIf(!DB)("the pages", () => {
     const price = (await jar.get(`/book/pay?quote=${quote}`)).text;
     for (const extra of place.extras) expect(price).not.toContain(extra.label);
     expect((await h.observe<{ items: { extras: string[] }[] }>(`/api/v1/bookings?email=${guest.email}`)).items).toEqual([]);
+  });
+
+  it("take a saved card whatever the card fields hold, and answer another card with nothing typed with the form and a plain message", async () => {
+    const s = h.rows.stays;
+    const guest = h.personas("clean", "ok")[3] as Persona;
+    const inventory = staysInventory(s.properties, s.nights, s.bookings);
+    const place = s.properties.find((p) => p.kind === "guesthouse" && !staysFaultedIds(s).has(p.id))!;
+    const room = place.rooms.find((r) => r.plans.includes("flexible"))!;
+    const [first, second] = Array.from({ length: 60 }, (_, i) => addDays(CUJ2_TODAY, 35 + i)).filter((d) => staysRoomsLeft(inventory, place.id, room.id, d, addDays(d, 1)) > 0);
+    const jar = await h.jar().signIn(guest);
+    const quoteFor = async (checkIn: string) => {
+      const res = await jar.post("/book", { stayId: place.id, roomId: room.id, ratePlan: "flexible", checkIn, checkOut: addDays(checkIn, 1), adults: "1" });
+      return new URLSearchParams((res.location as string).split("?")[1]).get("quote") as string;
+    };
+    // The form as a browser sends it: the card fields go with it, empty, whichever card is chosen; none is required.
+    const empty = { number: "", expMonth: "", expYear: "", cvc: "" };
+    const quote = await quoteFor(first as string);
+    const form = (await jar.get(`/book/pay?quote=${quote}`)).text;
+    expect(form).toContain('data-ui="choices"');
+    expect([...form.matchAll(/<input[^>]*name="(?:number|expMonth|expYear|cvc)"[^>]*>/g)].map((m) => m[0]).filter((i) => /\srequired(?=[\s>=])/.test(i))).toEqual([]);
+    const paid = await jar.post("/book/pay", { quote, method: personaMethodId(guest.id, guest.cards[0]!.id), ...empty });
+    expect([paid.status, paid.location]).toEqual([303, expect.stringMatching(/^\/bookings\/LS-\d+\/confirmed$/)]);
+    const next = await quoteFor(second as string);
+    const missing = await jar.post("/book/pay", { quote: next, method: "new", ...empty });
+    expect(missing.status).toBe(422);
+    expect(missing.text).toContain("Type the card&#39;s number, its expiry month and year and its security code, or choose one of your saved cards.");
+    expect(missing.text).toContain(`value="${next}"`);
+    expect((await h.observe<{ items: unknown[] }>(`/api/v1/bookings?email=${guest.email}`)).items).toHaveLength(1);
   });
 });

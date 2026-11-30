@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bundle, KIT_PUBLIC_DIR, resolveAsset } from "./assets.js";
 import { button, notice, score } from "./components/basics.js";
 import { priceBreakdown, stepper, sumLines } from "./components/flow.js";
-import { check, choiceCards, field } from "./components/forms.js";
+import { cardFields, check, choiceCards, field } from "./components/forms.js";
 import { filterRail, resultCard } from "./components/listing.js";
 import { clampPage, pageCount, pageOf, pageWindow, pager } from "./components/pager.js";
 import { searchBar } from "./components/search.js";
@@ -170,6 +170,38 @@ describe("where a form may send a visitor back to", () => {
   it("is a path of this site and nothing else", () => {
     expect(["/bookings", "/stays/x?a=1&b=2", "/"].map(safeNext)).toEqual(["/bookings", "/stays/x?a=1&b=2", "/"]);
     expect(["//evil.example", "https://evil.example", "javascript:alert(1)", "/\\evil", "", undefined, "/a b", 7].map(safeNext)).toEqual(["/", "/", "/", "/", "/", "/", "/", "/"]);
+  });
+});
+
+describe("a card typed in under one of several choices", () => {
+  // A payment form as every site has it: the saved cards, then "another card" with the fields to type one in.
+  const form = choiceCards({
+    legend: "Pay with",
+    name: "method",
+    choices: [
+      { value: "pm_1", title: "Visa ending 4242", checked: true },
+      { value: "new", title: "Another card", reveal: cardFields() },
+    ],
+  });
+  // A bare `required` attribute; `data-required-when-chosen` is not one.
+  const requiredAttr = /\srequired(?=[\s>=])/g;
+
+  it("marks no field required: a browser would refuse to send a saved card for the empty fields of the card not chosen", () => {
+    expect(form.match(requiredAttr)).toBeNull();
+    expect(form.match(/ data-required-when-chosen(?=[\s>])/g)).toHaveLength(4);
+  });
+  it("does not call the card's fields optional, and hands them to the kit's script, which requires them while their choice is chosen", () => {
+    expect(form).not.toContain("optional");
+    expect(form).toContain('<fieldset class="choices" data-ui="choices">');
+    const js = bundle(join(KIT_PUBLIC_DIR, "js"), ".js");
+    expect(js).toContain('ui.register("choices"');
+    expect(js).toMatch(/\[data-required-when-chosen\][\s\S]*\.required = chosen/);
+  });
+  it("is plainly required in a form that is nothing but a card", () => {
+    const own = cardFields("", { required: "always" });
+    expect(own.match(requiredAttr)).toHaveLength(4);
+    expect(own).not.toContain("data-required-when-chosen");
+    expect(cardFields("card.")).toContain('name="card.number"');
   });
 });
 

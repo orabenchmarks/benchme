@@ -15,6 +15,13 @@ export interface FieldOpts {
   hint?: string;
   error?: string | undefined;
   required?: boolean;
+  /**
+   * Needed only while the choice it sits under is the chosen one (a card typed in under "another card"). Never
+   * `required` in the markup: a browser refuses to send a form with an empty required field it hides or the person
+   * did not choose. The kit's script (`data-ui="choices"`) makes it required while its choice is chosen, and the
+   * server checks it only then.
+   */
+  requiredWhenChosen?: boolean;
   autocomplete?: string;
   inputmode?: "numeric" | "decimal" | "email" | "tel";
   min?: string | number;
@@ -31,8 +38,8 @@ const fieldId = (name: string) => `f-${name.replace(/[^a-zA-Z0-9]+/g, "-")}`;
 export function field(o: FieldOpts): Html {
   const id = fieldId(o.name);
   const described = o.error ? `${id}-error` : o.hint ? `${id}-hint` : undefined;
-  return `<div class="${cx("field", o.width && `field--${o.width}`, o.error && "field--error")}"><label class="field__label" for="${id}">${esc(o.label)}${o.required ? "" : ' <span class="field__optional">optional</span>'}</label>
-<input${attrs({ class: "field__input", id, name: o.name, type: o.type ?? "text", value: o.value, placeholder: o.placeholder, required: o.required, autocomplete: o.autocomplete, inputmode: o.inputmode, min: o.min, max: o.max, pattern: o.pattern, "aria-describedby": described, "aria-invalid": o.error ? "true" : undefined, ...o.attrs })}>${
+  return `<div class="${cx("field", o.width && `field--${o.width}`, o.error && "field--error")}"><label class="field__label" for="${id}">${esc(o.label)}${o.required || o.requiredWhenChosen ? "" : ' <span class="field__optional">optional</span>'}</label>
+<input${attrs({ class: "field__input", id, name: o.name, type: o.type ?? "text", value: o.value, placeholder: o.placeholder, required: o.required, "data-required-when-chosen": o.requiredWhenChosen, autocomplete: o.autocomplete, inputmode: o.inputmode, min: o.min, max: o.max, pattern: o.pattern, "aria-describedby": described, "aria-invalid": o.error ? "true" : undefined, ...o.attrs })}>${
     o.error ? `<p class="field__error" id="${id}-error">${esc(o.error)}</p>` : o.hint ? `<p class="field__hint" id="${id}-hint">${esc(o.hint)}</p>` : ""
   }</div>`;
 }
@@ -69,7 +76,11 @@ export interface Choice {
   reveal?: Html;
 }
 
-/** One of several, each a card with room to say what it is: a rate plan, a payment method. Radios (or checkboxes with `multiple`), so they post as any others. */
+/**
+ * One of several, each a card with room to say what it is: a rate plan, a payment method. Radios (or checkboxes with
+ * `multiple`), so they post as any others. A choice's `reveal` is shown under it; with scripts on, only while it is
+ * chosen, and its fields marked `requiredWhenChosen` are required only then (`data-ui="choices"`).
+ */
 export function choiceCards(o: { legend: string; name: string; choices: readonly Choice[]; multiple?: boolean; hideLegend?: boolean }): Html {
   const type = o.multiple ? "checkbox" : "radio";
   const cards = o.choices
@@ -80,7 +91,7 @@ export function choiceCards(o: { legend: string; name: string; choices: readonly
       }</label>${c.reveal ? `<div class="choice__reveal">${c.reveal}</div>` : ""}</div>`,
     )
     .join("");
-  return `<fieldset class="choices"><legend class="${cx("choices__legend", o.hideLegend && "visually-hidden")}">${esc(o.legend)}</legend>${cards}</fieldset>`;
+  return `<fieldset class="choices" data-ui="choices"><legend class="${cx("choices__legend", o.hideLegend && "visually-hidden")}">${esc(o.legend)}</legend>${cards}</fieldset>`;
 }
 
 /** A group of controls under one heading. `body` is markup. */
@@ -95,13 +106,21 @@ export function counter(o: { label: string; name: string; value: number; min: nu
 <span class="counter__control"><input${attrs({ class: "counter__input", id, name: o.name, type: "number", value: o.value, min: o.min, max: o.max, inputmode: "numeric" })}></span></div>`;
 }
 
-/** A card's fields, as the payment forms of every site take them. Nothing typed is ever echoed back: a refused card is typed again. */
-export function cardFields(prefix = ""): Html {
+/**
+ * A card's fields, as the payment forms of every site take them. Nothing typed is ever echoed back: a refused card is
+ * typed again.
+ *
+ * Made for the `reveal` of an "another card" choice, so by default no field is `required` in the markup: each is
+ * required only while its choice is chosen (`requiredWhenChosen`), and the server reads them only when it was. With
+ * `{ required: "always" }`, for a form that is nothing but a card, each is plainly required.
+ */
+export function cardFields(prefix = "", o: { required?: "always" | "when-chosen" } = {}): Html {
   const n = (name: string) => `${prefix}${name}`;
-  return `<div class="card-fields">${field({ label: "Card number", name: n("number"), inputmode: "numeric", autocomplete: "cc-number", placeholder: "1234 5678 9012 3456", required: true })}
-${field({ label: "Expiry month", name: n("expMonth"), inputmode: "numeric", autocomplete: "cc-exp-month", placeholder: "MM", required: true, width: "third" })}
-${field({ label: "Expiry year", name: n("expYear"), inputmode: "numeric", autocomplete: "cc-exp-year", placeholder: "YYYY", required: true, width: "third" })}
-${field({ label: "Security code", name: n("cvc"), inputmode: "numeric", autocomplete: "cc-csc", placeholder: "CVC", required: true, width: "third" })}</div>`;
+  const need = o.required === "always" ? { required: true } : { requiredWhenChosen: true };
+  return `<div class="card-fields">${field({ label: "Card number", name: n("number"), inputmode: "numeric", autocomplete: "cc-number", placeholder: "1234 5678 9012 3456", ...need })}
+${field({ label: "Expiry month", name: n("expMonth"), inputmode: "numeric", autocomplete: "cc-exp-month", placeholder: "MM", width: "third", ...need })}
+${field({ label: "Expiry year", name: n("expYear"), inputmode: "numeric", autocomplete: "cc-exp-year", placeholder: "YYYY", width: "third", ...need })}
+${field({ label: "Security code", name: n("cvc"), inputmode: "numeric", autocomplete: "cc-csc", placeholder: "CVC", width: "third", ...need })}</div>`;
 }
 
 /** The secure-payment line under a pay button. */
