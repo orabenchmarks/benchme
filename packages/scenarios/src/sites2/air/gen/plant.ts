@@ -2,7 +2,7 @@ import { int, shuffle, type Rng } from "../../../prng.js";
 import type { FaultKind } from "../../../cuj-v2/faults.js";
 import { addDays } from "../rules/clock.js";
 import { departureKey, indexOf } from "../rules/index-of.js";
-import { NO_SALES, bucketSizes, capacityOf } from "../rules/inventory.js";
+import { NO_SALES, bucketSizes, capacityOf, seatedCount } from "../rules/inventory.js";
 import { itinerariesOn } from "../rules/itineraries.js";
 import { priceItinerary } from "../rules/pricing.js";
 import type { AirFault, AirFaultAt, AirRole, AirRows, Departure, Flight, Planted, Trip } from "../types.js";
@@ -172,7 +172,8 @@ function plantFaults(p: Planter, trips: readonly Trip[], roleOfEmail: ReadonlyMa
     let found: { flight: Flight; departure: Departure; tripId?: string } | null = null;
     if (plan.at === "change") {
       // Each change fault on a different persona's trip, so two journeys can each meet one.
-      for (const trip of shuffle(p.rng, changeable).sort((a, b) => Number(met.has(a.id)) - Number(met.has(b.id)))) {
+      // And on a trip whose party the fault's seats can hold: a larger party could not be quoted onto the flight at all.
+      for (const trip of shuffle(p.rng, changeable.filter((t) => seatedCount(t) <= plan.seats)).sort((a, b) => Number(met.has(a.id)) - Number(met.has(b.id)))) {
         const out = trip.itineraries[0]!;
         const options = [1, -1, 2, 0].flatMap((d) => itinerariesOn(p.rows, out.origin, out.destination, addDays(out.date, d)).filter((it) => it.stops === 0 && it.id !== out.itineraryId));
         const option = options.find((it) => !p.used.has(departureKey(it.flights[0]!.flightNumber, it.date)));

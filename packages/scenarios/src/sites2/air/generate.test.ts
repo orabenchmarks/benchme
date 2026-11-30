@@ -169,6 +169,8 @@ describe("Tallowmere Air's rows", () => {
       }
       expect(rows.faults.filter((f) => f.at === "change").map((f) => f.tripId).every((id) => rows.trips.some((t) => t.id === id))).toBe(true);
       expect(new Set(rows.faults.filter((f) => f.at === "change").map((f) => f.tripId)).size).toBe(2);
+      // A change fault's seats hold the party of the trip it is for: a larger party could not be quoted onto the flight.
+      for (const f of rows.faults.filter((x) => x.at === "change")) expect(rows.trips.find((t) => t.id === f.tripId)!.passengers.filter((p) => p.type !== "infant").length).toBeLessThanOrEqual(f.seats);
     });
 
     it("has operations for the coming week only: cancellations, long delays and short ones, each on a departure that runs", () => {

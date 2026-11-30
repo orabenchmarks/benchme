@@ -35,6 +35,9 @@
       "path": "apps/flights"
     },
     {
+      "path": "apps/air"
+    },
+    {
       "path": "apps/cinema"
     },
     {
