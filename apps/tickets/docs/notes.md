@@ -85,12 +85,14 @@ exchange), `account.mjs`, `conversations.mjs`, and `kit.mjs` (the rows indexed, 
   give it to a step only when that write is the step's own.
 - Each journey claims the showings it reads or writes (`claimShowings`), and no journey but the recovery written
   for it goes near a showing with a declared fault (`ctx.quiet`).
-- Twelve state journeys carry the wrong path a careless run takes as `forbidden` (a party split in standard, the
-  wrong night, a new order instead of an exchange, two adult and two child tickets instead of the family bundle,
-  another card, a card in date removed); pass 3 of the proof shows each one fails.
+- Fourteen journeys carry the wrong path a careless run takes as `forbidden`: the two say-no ones (three adult
+  tickets for a party with a child; a new order when the change is refused) and twelve others (a party split in
+  standard, the wrong night, a new order instead of an exchange, two adult and two child tickets instead of the
+  family bundle, another card, a card in date removed). Pass 3 of the proof shows each one fails, both for that path
+  and for a run that does nothing.
 - Proven with `tools/intent-integrity.mjs --scenario cuj-v2 --only tickets` against a local stack: all 25 pass,
-  14 fail for their wrong paths, 6 `oneOf` alternatives each reached, the guards bite, the expected calls alone do
-  each state step. Pass 7 (through the pages' WebMCP bridge) passes the site over until the module has a
+  the 14 fail for their wrong paths and for doing nothing (28 runs), 6 `oneOf` alternatives each reached, the
+  guards bite, the expected calls alone do each state step. Pass 7 (through the pages' WebMCP bridge) passes the site over until the module has a
   `pageFor` (the path of the page each call is made from): the page builder adds it with the pages.
 - The keys are written into a scratch directory (`node tools/intent-corpus.mjs --out <dir>`) and the verifier is
   pointed at it (`tools/dev-site.mjs … --specs <dir>`): `compose/specs/cuj2-*` is regenerated once, at integration.
