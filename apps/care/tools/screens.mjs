@@ -76,6 +76,10 @@ async function shot(name) {
   if (only.size && !only.has(name)) return;
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
+    // Opened afresh at this width, as a phone would open it: the scripts dress the page for the width they start at.
+    if (WIDTHS.length > 1 || width < 500) await page.reload({ waitUntil: "networkidle" });
+    // From the top, whatever anchor the address names: a full-page picture of a page scrolled half-way repeats its sticky header.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(150);
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 78 });
@@ -93,6 +97,7 @@ async function signIn(p) {
   await page.fill("#f-email", p.email);
   await page.fill("#f-password", p.password);
   await submit(page.locator("form.form button[type=submit]"));
+  await answerCookies();
 }
 async function signOut() {
   await page.context().clearCookies();
@@ -162,7 +167,7 @@ if (step((await slot.count()) > 0, "a free time on the clinician's page")) {
     await shot("appointment");
     await go(`/appointments/${id}/reschedule`);
     await shot("reschedule");
-    const later = page.locator("button.cv-time").nth(1);
+    const later = page.locator("button.cv-time").first();
     if (step((await later.count()) > 0, "a time to move to")) {
       await submit(later);
       step(/moved=1/.test(page.url()), "the appointment moved");

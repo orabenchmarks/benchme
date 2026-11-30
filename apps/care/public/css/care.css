@@ -44,6 +44,9 @@
 .skin-care .field__input { border-radius: 12px; border-color: color-mix(in srgb, var(--fg) 22%, #fff); }
 .skin-care .price-line--due { background: var(--mint); }
 .skin-care .price-line--total dd { font-weight: 800; }
+/* An amount keeps its width: a long label wraps beside it instead. */
+.skin-care .price-line dd { flex: none; }
+.skin-care .panel__body > *, .cv-insurance > section { min-width: 0; }
 .skin-care .stepper__step--current .stepper__mark { background: var(--accent); }
 .skin-care .pager__page[aria-current] { background: var(--accent); border-radius: 999px; }
 .skin-care .pager__step, .skin-care .pager__page { border-radius: 999px; }
@@ -594,6 +597,7 @@ a.cv-week__step:hover { background: var(--mint); border-color: var(--mint-3); }
 .cv-help-foot p { color: #6B2E12; font-size: 0.94rem; }
 .skin-care .article__title { font-weight: 800; letter-spacing: -0.03em; }
 .skin-care .prose { font-size: 1.05rem; }
+@media (min-width: 960px) { .skin-care .article .side-nav__link { white-space: normal; line-height: 1.35; } }
 .skin-care .prose > p { color: #24403F; }
 .cv-related { margin-top: 36px; padding: 20px 22px; border-radius: 18px; background: var(--mint); }
 .cv-related h2 { margin-top: 0 !important; font-size: 1rem !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-2); }
@@ -628,6 +632,8 @@ a.cv-week__step:hover { background: var(--mint); border-color: var(--mint-3); }
   .cv-hero__art { order: 3; max-width: 420px; }
 }
 @media (max-width: 599px) {
+  /* Signed in on a phone, what is booked and what is due come before the picture. */
+  .cv-hero--member .cv-hero__art { display: none; }
   .cv-hero__inner { padding-block: 24px 36px; gap: 22px; }
   .cv-hero__text { font-size: 1.05rem; }
   .cv-specialties { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -640,4 +646,21 @@ a.cv-week__step:hover { background: var(--mint); border-color: var(--mint-3); }
   .skin-care .panel { padding: 20px 16px; }
   .cv-city__media, .cv-clinic-card__media { aspect-ratio: 16 / 7; }
   .cv-help-card { padding: 18px; }
+}
+
+@media (max-width: 899px) {
+  /* The results' search on a phone: what to look for and the button; the rail below has the rest. */
+  .cv-searchband .cv-find { grid-template-columns: minmax(0, 1fr) auto; }
+  .cv-searchband .cv-find .search-bar__field:nth-of-type(n + 2) { display: none; }
+  .cv-searchband .cv-find .search-bar__field:first-of-type { border-radius: 22px 0 0 22px; }
+  .cv-searchband .cv-find .search-bar__submit { border-radius: 0 22px 22px 0; align-items: center; padding: 8px; }
+  .cv-searchband .cv-find .search-bar__submit .btn span { display: none; }
+  .cv-searchband .cv-find .search-bar__submit .btn { min-height: 46px; padding: 10px 14px; }
+  /* A week of times: only the days that have some. */
+  .cv-week__day.is-empty { display: none; }
+}
+@media (max-width: 1039px) {
+  /* A clinician on a phone: what it costs first, then the times, then the rest. */
+  .cv-profile__rail { display: contents; }
+  .cv-profile .cv-cost { order: -1; }
 }

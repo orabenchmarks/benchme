@@ -42,7 +42,7 @@ function yourCare(ctx: PageCtx, d: HomeData): Html {
 export function homePage(ctx: PageCtx, d: HomeData): Html {
   const cities = [...new Set(d.clinics.map((c) => c.city))];
   const cancel = topic(d, "cancellations");
-  const hero = `<section class="cv-hero" data-section="hero"><div class="container cv-hero__inner"><div class="cv-hero__copy"><p class="eyebrow">${cities.length} cities · ${d.clinics.length} clinics · ${d.clinicians.length} clinicians</p>
+  const hero = `<section class="cv-hero${ctx.user ? " cv-hero--member" : ""}" data-section="hero"><div class="container cv-hero__inner"><div class="cv-hero__copy"><p class="eyebrow">${cities.length} cities · ${d.clinics.length} clinics · ${d.clinicians.length} clinicians</p>
 <h1 class="cv-hero__title">Care that fits around <span>your day.</span></h1>
 <p class="cv-hero__text">Find a clinician near you or by video, see what the visit will cost with your plan, and book it in a minute.</p>
 <ul class="cv-hero__points"><li>${icon("check", "icon icon--sm")}In person or by video</li><li>${icon("check", "icon icon--sm")}Your cost before you book</li><li>${icon("check", "icon icon--sm")}Refills without a phone call</li></ul></div>
