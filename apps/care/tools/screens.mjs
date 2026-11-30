@@ -79,9 +79,9 @@ async function shot(name) {
     // Opened afresh at this width, as a phone would open it: the scripts dress the page for the width they start at.
     if (WIDTHS.length > 1 || width < 500) await page.reload({ waitUntil: "networkidle" });
     // From the top, whatever anchor the address names: a full-page picture of a page scrolled half-way repeats its sticky header.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    if (!noJs) await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(150);
-    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const sideways = noJs ? 0 : await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 78 });
     console.log(`${name}-${width}.jpg  ${page.url().replace(base, "")}  sideways ${sideways}px`);
   }
