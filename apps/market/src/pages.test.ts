@@ -6,7 +6,8 @@ import { Store, pageTools, type Browser, type Shop } from "./testing.js";
 /**
  * The store's pages: each says what kind of page it is and registers, through its WebMCP bridge, exactly the tools
  * whose `pages` name that kind (and the site-wide ones); every flow is links and forms; a write asked of a page by
- * nobody sends them to sign in and back; and nothing a page loads comes from outside the store.
+ * nobody sends them to sign in and back; nothing a page loads comes from outside the store; what the pages read to
+ * show themselves changes nothing; and a card typed in pays while another card left empty is answered with the form.
  */
 const DB = process.env.DATABASE_URL;
 let store: Store;
