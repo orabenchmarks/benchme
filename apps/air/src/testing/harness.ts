@@ -63,6 +63,8 @@ export interface Workspace {
   method(persona: Persona, card?: string): string;
   /** Seeds the workspace again, as the gateway does when a workspace is reset; answers with the status. */
   reseed(): Promise<number>;
+  /** The headers of a request through the gateway: a persona's browser, nobody's, or the verifier's. */
+  headers(who?: Persona | "verifier"): Promise<Record<string, string>>;
 }
 
 export async function startAir(databaseUrl: string): Promise<Site> {
@@ -141,15 +143,16 @@ export async function startAir(databaseUrl: string): Promise<Site> {
       };
     };
 
+    /** A browser signing in on the site's own sign-in page: its session cookie is what the REST door reads. */
+    const browserOf = async (persona: Persona): Promise<Record<string, string>> => {
+      const login = await app.inject({ method: "POST", url: "/login", headers: { ...gateway(ws), "content-type": "application/x-www-form-urlencoded" }, payload: new URLSearchParams({ email: persona.email, password: persona.password }).toString() });
+      const session = login.cookies.find((c) => c.name === SESSION_COOKIE)?.value;
+      if (!session) throw new Error(`sign-in failed for ${persona.email}: ${login.statusCode}`);
+      return { cookie: `${SESSION_COOKIE}=${session}` };
+    };
+
     const rest: Workspace["rest"] = async (persona) => {
-      let headers: Record<string, string> = {};
-      if (persona) {
-        // A browser signing in on the site's own sign-in page: its session cookie is what the REST door reads.
-        const login = await app.inject({ method: "POST", url: "/login", headers: { ...gateway(ws), "content-type": "application/x-www-form-urlencoded" }, payload: new URLSearchParams({ email: persona.email, password: persona.password }).toString() });
-        const session = login.cookies.find((c) => c.name === SESSION_COOKIE)?.value;
-        if (!session) throw new Error(`sign-in failed for ${persona.email}: ${login.statusCode}`);
-        headers = { cookie: `${SESSION_COOKIE}=${session}` };
-      }
+      const headers = persona ? await browserOf(persona) : {};
       const get = async (url: string) => (await inject("GET", url, headers)).body;
       const post = async (url: string, payload: Json) => (await inject("POST", url, headers, payload)).body;
       const query = (q: Json) => new URLSearchParams(Object.entries(q).map(([k, v]): [string, string] => [k, String(v)])).toString();
@@ -173,6 +176,7 @@ export async function startAir(databaseUrl: string): Promise<Site> {
     };
 
     const verifierHeaders = { [VERIFIER_SIG_HEADER]: signVerifierHeader(SECRET, ws) };
+    const headers: Workspace["headers"] = async (who) => ({ ...gateway(ws), ...(who === "verifier" ? verifierHeaders : who ? await browserOf(who) : {}) });
     const ledger = async (after = 0) => ((await inject("GET", `${ledgerPath(ws)}?cursor=${after}&limit=1000`, verifierHeaders)).body as unknown as { items: LedgerEntry[] }).items;
 
     return {
@@ -192,6 +196,7 @@ export async function startAir(databaseUrl: string): Promise<Site> {
       ledger,
       ledgerEnd: async () => (await ledger()).at(-1)?.seq ?? 0,
       method: (persona, card = "card-1") => personaMethodId(persona.id, card),
+      headers,
       reseed: async () => (await app.inject({ method: "POST", url: `/internal/workspaces/${ws}/seed`, headers: gateway(ws), payload: { scenario: "cuj-v2", seed } })).statusCode,
     };
   }
