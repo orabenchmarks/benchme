@@ -1,0 +1,118 @@
+{
+  "id": "cuj2-market-back-what-can-go-back-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "returned",
+        "app": "market",
+        "path": "/api/v1/returns?email=idris.quimby%40inbox.example",
+        "expect": {
+          "resolution": "refund",
+          "refund": 110.25,
+          "refundToCard": 110.25,
+          "items": {
+            "lineNo": 1,
+            "qty": 1
+          }
+        },
+        "where": {
+          "orderId": "HA-22562"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "return",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "started by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "return",
+            "id": "@returned"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "idris.quimby@inbox.example"
+        }
+      },
+      {
+        "name": "the earbuds stay",
+        "app": "market",
+        "path": "/api/v1/orders/HA-22562?email=idris.quimby%40inbox.example",
+        "expect": {
+          "lines": {
+            "lineNo": 2,
+            "returnedQty": 0
+          }
+        }
+      },
+      {
+        "name": "refunded to the card",
+        "app": "market",
+        "path": "/api/v1/charges/ch_seed_ha22562?email=idris.quimby%40inbox.example",
+        "expect": {
+          "refunded": 110.25
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "idris.quimby@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "idris.quimby@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.quimby@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 1
+  }
+}

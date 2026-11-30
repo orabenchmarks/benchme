@@ -1,0 +1,105 @@
+{
+  "id": "cuj2-air-sign-up-save-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "the address was verified",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "account",
+            "id": "viggo.drummond@inbox.example"
+          },
+          "action": "verify",
+          "outcome": "ok"
+        }
+      },
+      {
+        "name": "the card is saved",
+        "app": "air",
+        "path": "/api/v1/payment-methods?email=viggo.drummond%40inbox.example",
+        "expect": {
+          "brand": "amex"
+        },
+        "where": {
+          "last4": "7150"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "payment_method",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "saved by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "payment_method",
+            "id": "@the card is saved"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "viggo.drummond@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "viggo.drummond@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "viggo.drummond@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "viggo.drummond@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 1
+  }
+}

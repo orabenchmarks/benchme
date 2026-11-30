@@ -1,0 +1,97 @@
+{
+  "id": "cuj2-tickets-sign-up-with-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "account verified",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "account",
+            "id": "goran.castellanos@inbox.example"
+          },
+          "action": "verify",
+          "outcome": "ok"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "card saved",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "payment_method"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "goran.castellanos@inbox.example"
+        }
+      },
+      {
+        "name": "card on file",
+        "app": "tickets",
+        "path": "/api/v1/payment-methods?email=goran.castellanos%40inbox.example",
+        "expect": {
+          "brand": "mastercard",
+          "last4": "9665",
+          "expMonth": 12,
+          "expYear": 2031
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "goran.castellanos@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "goran.castellanos@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "goran.castellanos@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 1
+  }
+}

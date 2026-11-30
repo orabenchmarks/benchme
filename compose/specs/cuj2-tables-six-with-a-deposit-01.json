@@ -1,0 +1,113 @@
+{
+  "id": "cuj2-tables-six-with-a-deposit-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=ulla.rahman%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "time": "20:30",
+          "partySize": 6,
+          "deposit": 90,
+          "prepaid": 0,
+          "area": "dining-room"
+        },
+        "where": {
+          "restaurantId": "r-krw-02",
+          "date": "2027-03-06"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "ulla.rahman@inbox.example"
+        }
+      },
+      {
+        "name": "booked and paid",
+        "app": "tables",
+        "path": "/api/v1/charges?email=ulla.rahman%40inbox.example",
+        "expect": {
+          "amount": 90,
+          "method": {
+            "id": "pm_p042c1"
+          }
+        },
+        "where": {
+          "memo": "Deposit at Baan Hazel, 2027-03-06 20:30, party of 6"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "ulla.rahman@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "ulla.rahman@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "ulla.rahman@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

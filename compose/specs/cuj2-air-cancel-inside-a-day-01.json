@@ -1,0 +1,101 @@
+{
+  "id": "cuj2-air-cancel-inside-a-day-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "air",
+        "path": "/api/v1/trips/YNBA9L?email=rosalind.ashdown%40inbox.example",
+        "expect": {
+          "status": "cancelled",
+          "refund": {
+            "method": "card",
+            "amount": 324.08
+          }
+        },
+        "entity": {
+          "type": "trip",
+          "id": "YNBA9L"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "YNBA9L"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "rosalind.ashdown@inbox.example"
+        }
+      },
+      {
+        "name": "refunded to the card",
+        "app": "air",
+        "path": "/api/v1/charges?email=rosalind.ashdown%40inbox.example",
+        "expect": {
+          "refunded": 324.08
+        },
+        "where": {
+          "memo": "Trip YNBA9L"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "rosalind.ashdown@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "rosalind.ashdown@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.ashdown@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

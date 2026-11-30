@@ -1,0 +1,164 @@
+{
+  "id": "cuj2-tables-a-place-for-two-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Medlar Mezze House",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "time": "19:30",
+              "partySize": 2,
+              "deposit": 0,
+              "prepaid": 0,
+              "area": "dining-room"
+            },
+            "where": {
+              "restaurantId": "r-ost-01",
+              "date": "2027-03-12"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Beit Flint",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "time": "19:30",
+              "partySize": 2,
+              "deposit": 20,
+              "prepaid": 0,
+              "area": "dining-room"
+            },
+            "where": {
+              "restaurantId": "r-ost-02",
+              "date": "2027-03-12"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          },
+          {
+            "name": "booked and paid",
+            "app": "tables",
+            "path": "/api/v1/charges?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "amount": 20,
+              "method": {
+                "id": "pm_p017c1"
+              }
+            },
+            "where": {
+              "memo": "Deposit at Beit Flint, 2027-03-12 19:30, party of 2"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "delphine.uchida@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "delphine.uchida@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "delphine.uchida@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

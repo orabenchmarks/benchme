@@ -1,0 +1,181 @@
+{
+  "id": "cuj2-tables-tired-of-waiting-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "position": 1
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "booked",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=leif.quintero%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "time": "19:30",
+              "partySize": 2,
+              "deposit": 0,
+              "prepaid": 0
+            },
+            "where": {
+              "restaurantId": "r-bnm-06",
+              "date": "2027-03-06"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "booked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@booked"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "leif.quintero@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "out of the line",
+            "app": "tables",
+            "path": "/api/v1/waitlist?email=leif.quintero%40inbox.example",
+            "expect": {
+              "status": "cancelled"
+            },
+            "where": {
+              "id": "WL-1006"
+            },
+            "entity": {
+              "type": "waitlist_entry",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "left by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "waitlist_entry",
+                "id": "@out of the line"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "leif.quintero@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "for the birthday",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=leif.quintero%40inbox.example",
+            "expect": {
+              "occasion": "birthday",
+              "status": "confirmed"
+            },
+            "where": {
+              "restaurantId": "r-bnm-06",
+              "date": "2027-03-06"
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "marked by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@for the birthday"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "leif.quintero@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "actor": "leif.quintero@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ],
+                "actor": "leif.quintero@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "leif.quintero@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 3
+  }
+}

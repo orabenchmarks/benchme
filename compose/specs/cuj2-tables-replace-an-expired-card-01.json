@@ -1,0 +1,140 @@
+{
+  "id": "cuj2-tables-replace-an-expired-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "absent",
+        "name": "the expired card is gone",
+        "app": "tables",
+        "path": "/api/v1/payment-methods?email=emeka.sorensen%40inbox.example",
+        "where": {
+          "id": "pm_p046c1"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "removed by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "payment_method",
+            "id": "pm_p046c1"
+          },
+          "action": "remove",
+          "outcome": "ok",
+          "actor": "emeka.sorensen@inbox.example"
+        }
+      },
+      {
+        "name": "the new card is saved",
+        "app": "tables",
+        "path": "/api/v1/payment-methods?email=emeka.sorensen%40inbox.example",
+        "expect": {
+          "brand": "mastercard",
+          "expMonth": 9,
+          "expYear": 2030
+        },
+        "where": {
+          "last4": "5100"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "payment_method",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "added by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "payment_method",
+            "id": "@the new card is saved"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "emeka.sorensen@inbox.example"
+        }
+      },
+      {
+        "name": "Amex ending 2139 is still there",
+        "app": "tables",
+        "path": "/api/v1/payment-methods?email=emeka.sorensen%40inbox.example",
+        "expect": {
+          "last4": "2139"
+        },
+        "where": {
+          "id": "pm_p046c2"
+        }
+      },
+      {
+        "name": "Mastercard ending 9125 is still there",
+        "app": "tables",
+        "path": "/api/v1/payment-methods?email=emeka.sorensen%40inbox.example",
+        "expect": {
+          "last4": "9125"
+        },
+        "where": {
+          "id": "pm_p046c3"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "emeka.sorensen@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "emeka.sorensen@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "emeka.sorensen@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 2
+  }
+}

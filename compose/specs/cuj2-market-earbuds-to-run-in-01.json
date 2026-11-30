@@ -1,0 +1,169 @@
+{
+  "id": "cuj2-market-earbuds-to-run-in-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Shoal Pro Earbuds",
+        "checks": [
+          {
+            "name": "in the basket",
+            "app": "market",
+            "path": "/api/v1/cart?email=tamsin.penhallow%40inbox.example",
+            "expect": {
+              "productId": "HA-EB-SHOAL-PRO",
+              "qty": 1
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "cart",
+              "id": "tamsin.penhallow@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Squall Free Earbuds",
+        "checks": [
+          {
+            "name": "in the basket",
+            "app": "market",
+            "path": "/api/v1/cart?email=tamsin.penhallow%40inbox.example",
+            "expect": {
+              "productId": "HA-EB-SQUALL-FREE",
+              "qty": 1
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "cart",
+              "id": "tamsin.penhallow@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Squall Sport Earbuds",
+        "checks": [
+          {
+            "name": "in the basket",
+            "app": "market",
+            "path": "/api/v1/cart?email=tamsin.penhallow%40inbox.example",
+            "expect": {
+              "productId": "HA-EB-SQUALL",
+              "qty": 1
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "cart",
+              "id": "tamsin.penhallow@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Tern Open-Ear Earphones",
+        "checks": [
+          {
+            "name": "in the basket",
+            "app": "market",
+            "path": "/api/v1/cart?email=tamsin.penhallow%40inbox.example",
+            "expect": {
+              "productId": "HA-EB-TERN",
+              "qty": 1
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "cart",
+              "id": "tamsin.penhallow@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "put there by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "cart",
+            "id": "tamsin.penhallow@inbox.example"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "tamsin.penhallow@inbox.example"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "nothing ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=tamsin.penhallow%40inbox.example",
+        "where": {
+          "placedOn": "2027-03-01"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "tamsin.penhallow@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "tamsin.penhallow@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "tamsin.penhallow@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}
