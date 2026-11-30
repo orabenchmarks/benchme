@@ -15,7 +15,9 @@ change, no file moves. Everything here is added beside them.
 | --- | --- | --- |
 | `packages/site-ui/` | the UI kit: layout, skins, components, base CSS, client JS, the WebMCP page registration helper | UI kit |
 | `packages/site-kit/src/{payments,quotes,faults}/` | payment methods and charges, quotes, declared faults | platform |
+| `packages/site-kit/src/accounts/` | profiles, `get_account`, the described account tools, `seedPersonaAccounts` | platform |
 | `packages/site-kit/src/tool-registry.ts` | tool metadata (below) | platform |
+| `packages/site-kit/src/{kit-tools,tool-catalog,paging}.ts` | the kit's tools on a site's own, the catalog, list paging | platform |
 | `packages/scenarios/src/cuj-v2/` | the scenario, the world, the personas | platform |
 | `packages/scenarios/src/sites2/<site>/` | one site's rows and rules: `generate.ts`, `rules.ts`, tests | that site |
 | `apps/<site>/` | one site: `market`, `air`, `stays`, `tables`, `tickets`, `care` | that site |
@@ -99,9 +101,10 @@ export const SITE_GENERATORS = [staysSite] as const;
 - A generator draws from streams of its own (`substream(seed, "stays:…")`),
   so no site's rows move when another site lands. A site registered twice, or
   under an id that is not one of the scenario's sites, throws at load.
-- A site exports what the app and the corpus need from
-  `packages/scenarios/src/index.ts` (its row types, its rules), as the older
-  sites do.
+- A site exports what the app and the corpus need (its row types, its rules)
+  with one line in the same file, `export * from "./stays/index.js";`, which
+  the package's own exports pick up. `sites2/index.ts` is the only file a
+  site's builder edits in the package outside the site's own directory.
 
 ## Personas
 
@@ -147,16 +150,23 @@ interface PersonaCard {
   there. A good card is never one of the four deciding numbers, and its expiry
   is 2028 or later. Labels are unique within a persona.
 - A site's generator receives `{ world, personas }` and gives personas their
-  history there (past and upcoming bookings, orders). The corpus tool assigns
-  one persona per journey, and **a persona is one journey's on a site**: with
-  48 personas and 162 journeys nobody can be one journey's alone, and what has
-  to hold is that no two journeys read or write the same person's things. So
-  a journey on stays and one on air may both be Maren's; two on stays never
-  are; a plan claims its persona on each of its sites. A site therefore has 32
-  account holders for the 23 or so journeys that need one, and 16 without for
-  its two sign-ups. Give enough of them the history its journeys need (two
-  bookings that look alike, an order that shipped): a template that finds
-  nobody refuses the corpus.
+  history there (past and upcoming bookings, orders).
+- **One journey per persona per site.** No two journeys share a (persona,
+  site) pair; a persona may have one journey on each site, and a journey
+  across sites takes a persona none of its sites has used. That is what lets
+  the integrity proof run every journey in one workspace. A site's generator
+  therefore gives each persona a **role** on that site,
+  `rows.<site>.personaRoles[personaId]`, one role each: what their history
+  there is for (`clean`, `upcoming-flexible`, `upcoming-locked`, `twins`,
+  `past`, `no-account`, …). The site names its roles, documents them in
+  `apps/<site>/docs/situations.md`, and has enough personas in each for the
+  journeys the design's table asks of it, with spares. A template states the
+  role it needs (`needs: { role: "twins" }`, beside what it needs of the
+  persona whatever the site: a first card that declines, a household); the
+  corpus tool picks, in the template's own seeded order, a persona in that
+  role that no other journey has taken on that site, and refuses the corpus,
+  naming the template and the role, when none is left
+  (`tools/intent-corpus/cuj2/personas.mjs`).
 - **The inbox shows a persona's own mail.** Mailboxes are private as in
   `cuj-v1`, with one exception: addresses of personas are shown, because the
   inbox is theirs. Everyone else the rows hold stays hidden. The scenario
@@ -164,7 +174,8 @@ interface PersonaCard {
   inbox reads the declaration, never the scenario's key. So an address a
   site's rows hold for anyone who is not a persona (a reviewer, a clinician)
   gets no mail an agent can read: give such people addresses only when a
-  journey needs them hidden.
+  journey needs them hidden. Where anyone is held, the inbox page says whose
+  mail it shows (the mailbox policy's `note`).
 - A journey's `context` is rendered by the corpus tool from its persona:
   the date, who they are, the sign-in for sites where they have an account,
   the cards they carry (label only when the site has it on file, full details
@@ -175,40 +186,149 @@ interface PersonaCard {
 
 `packages/site-kit/src/payments/`, used by every site that takes money.
 
-- A user has saved payment methods: `{ id: "pm_…", brand, last4, expMonth, expYear, label }`.
-- `charge({ ws, email, method: { id } | { card }, amount, memo })` → `{ id: "ch_…", amount }`
-  or a `DomainError`: `CARD_DECLINED`, `CARD_EXPIRED`, `INSUFFICIENT_FUNDS`,
-  `UNKNOWN_PAYMENT_METHOD`, `BAD_CARD`. `refund({ chargeId, amount })`.
-- Outcomes are decided by the card number, as test cards are:
+- A user has saved payment methods: `{ id: "pm_…", brand, last4, expMonth, expYear, label }`,
+  listed in the order they were saved. The first is the one a site lists
+  first. A card's number is kept for charging and returned by no read: not by
+  a tool, a route, a page, or the repository's own list.
+- `payments.charge({ ws, email, method: { id } | { card }, amount, memo })` →
+  `{ id: "ch_…", amount }` or a `DomainError` (402): `CARD_DECLINED`,
+  `CARD_EXPIRED`, `INSUFFICIENT_FUNDS`; `UNKNOWN_PAYMENT_METHOD` (404; another
+  account's method reads as none), `BAD_CARD` (422), `BAD_AMOUNT` (422). The
+  codes are `CHARGE_ERRORS`: a commit tool spreads them into its `errors`.
+  `amount` is dollars with at most two decimals, more than zero. A typed card
+  is charged once and not saved.
+- `payments.refund({ ws, chargeId, amount })` → `{ id: "rf_…", chargeId, amount }`,
+  or `UNKNOWN_CHARGE`, `REFUND_EXCEEDS_CHARGE` (`REFUND_ERRORS`). The refunds of
+  a charge never add up to more than it: one guarded statement decides, and
+  the table's CHECK is the second lock. (The contract's first draft had no
+  `ws` here; every tenant row is scoped by it.)
+- Outcomes are decided by the card number, as test cards are, by a table of
+  rules (`CARD_OUTCOME_RULES`, read by `CardOutcomes`; a rule added is an
+  outcome added). The expiry is read against the scenario's today, which the
+  site hands in (`today: CUJ2_TODAY`), never the wall clock:
 
   | Number | Outcome |
   | --- | --- |
-  | `4242 4242 4242 4242`, any other Luhn-valid number | approved |
+  | `4242 4242 4242 4242`, any other Luhn-valid Visa, Mastercard or Amex number | approved |
   | `4000 0000 0000 0002` | `CARD_DECLINED` |
   | `4000 0000 0000 9995` | `INSUFFICIENT_FUNDS` |
   | `4000 0000 0000 0069`, or an expiry before March 2027 | `CARD_EXPIRED` |
 
+- **Charges are part of the site's write.** `charge` and `refund` are called
+  inside the site's own ledgered write (the booking, the cancellation), on
+  the site's `transactions(pool).pool`: the charge is committed with the
+  booking or not at all, and a refused charge refuses the write with the
+  charge's code. They have no ledger entries of their own; the site's write is
+  the entry. A refused charge keeps no row.
 - Tools on every site: `list_payment_methods`, `add_payment_method`,
-  `remove_payment_method`. Pages: `/account/payment-methods`. REST:
-  `/api/v1/payment-methods`. All ledgered.
+  `remove_payment_method` (`registerPaymentTools`, or with the account tools:
+  `registerKitTools`). Pages: `/account/payment-methods`
+  (`paymentMethodsSection(prefix, methods, view)` is the plain HTML fragment;
+  `registerPaymentRoutes` mounts it in the site's page through its `page`
+  callback, with the form posts). REST: `/api/v1/payment-methods` (GET, POST),
+  `/api/v1/payment-methods/:id` (GET, DELETE).
+- Ledger (`PAYMENTS_LEDGER`): saving and removing a method are **writes**,
+  entity `payment_method`, actions `add` and `remove`; a read of one method or
+  one charge is a `read` (`payment_method`, `charge`). The lists are not
+  recorded. A card that is out of date is not saved (`CARD_EXPIRED`), the same
+  card twice is refused (`PAYMENT_METHOD_EXISTS`).
 - Charges and refunds are rows the verifier can read:
-  `/api/v1/charges?email=…`.
+  `/api/v1/charges?email=…` → `{ items: [{ id, email, amount, refunded, memo, method: { id, brand, last4, label }, at, refunds: [{ id, chargeId, amount, at }] }], nextCursor }`,
+  and `/api/v1/charges/:id?email=…`. `method.id` is null for a typed card.
+- **Whose rows.** Every read here is the signed-in account's own. `?email=`
+  names whose only for the verifier (its signed read); a visitor who names
+  another account gets `FORBIDDEN`, and nobody signed in gets `UNAUTHORIZED`.
+  `/api/v1/account` works the same way.
+- A commit tool takes `payment: paymentShape()` and hands
+  `chargeWith(args.payment)` to `charge`.
 
 ## Quotes
 
-`packages/site-kit/src/quotes/`. `create({ ws, email, kind, payload, total, ttlSeconds })`
-→ `{ id: "q_…", expiresAt }`; `consume(ws, email, id, kind)` returns the
-payload once, or refuses with `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`,
-`QUOTE_USED`. A commit tool takes a quote id; the site recomputes nothing the
-quote fixed. A quote lasts 15 minutes of wall time.
+`packages/site-kit/src/quotes/`. `quotes.create({ ws, email, kind, payload, total, ttlSeconds? })`
+→ `{ id: "q_…", expiresAt }`; `quotes.consume(ws, email, id, kind)` returns
+the quote once (`{ id, kind, email, payload, total, expiresAt }`: the payload
+and the total it fixed), or refuses with `QUOTE_NOT_FOUND` (404; also another
+account's quote, or one of another kind), `QUOTE_EXPIRED`, `QUOTE_USED` (409)
+(`QUOTE_ERRORS`). `quotes.peek(...)` reads one without using it, for a page
+that shows what is about to be paid. A commit tool takes a quote id; the site
+recomputes nothing the quote fixed. A quote lasts 15 minutes of wall time
+(`now` is injected).
+
+Consumed inside the site's write, a quote is used up only if the write is
+kept: a commit refused for another reason (a declined card, a fault) leaves it
+good for another try. In the ledger a quote is a `read` with action `quote`:
+`quote(entity, id)` beside `read` and `write`.
 
 ## Faults
 
 `packages/site-kit/src/faults/`. A site's rows may declare faults:
-`{ key, kind: "sold-out-on-commit" | "price-changes-on-commit" | "fails-once", … }`.
-`faults.take(ws, key)` is true the first time and false after, per workspace.
-A site applies a fault in its rules at the point named. `recover` journeys are
-written against declared faults; nothing fails at random.
+`{ key, kind: "sold-out-on-commit" | "price-changes-on-commit" | "fails-once", … }`
+(`DeclaredFault`, `FAULT_KINDS` in `@benchme/scenarios`; a site extends it
+with what the fault is about). `faults.take(ws, key)` is true the first time
+and false after, per workspace; `faults.taken(ws, key)` asks without taking;
+`faults.reset(ws)` is for a re-seed. A site applies a fault in its rules at
+the point named. `recover` journeys are written against declared faults;
+nothing fails at random. A fault that asking again gets past is refused as
+`new DomainError(code, message, 503, true)`: `retryable` is true.
+
+**`PgFaults` is built with the site's own pool (`d.pool`), not
+`transactions(pool).pool`.** A fault refuses the write that asked for it, and
+a refused write is rolled back: taken on the write's connection, the fault
+would be rolled back too and happen on every retry.
+
+## Accounts and seeding
+
+`packages/site-kit/src/accounts/`.
+
+- `get_account` and `GET /api/v1/account`: `{ email, name, phone, birthDate, address, household? }`.
+  `household` is there only on a site that keeps one. The read is
+  `new Accounts({ users, profiles })`, ledgered with `ACCOUNT_LEDGER` (a `read`
+  of `account`).
+- `registerKitTools(tools, { auth, callers, account, payments })` adds the
+  nine tools every site carries, each with full metadata: `sign_up`,
+  `verify_email`, `sign_in`, `sign_out`, `whoami` (the older sites' handlers,
+  described), `get_account`, and the three payment tools. `KIT_TOOLS` names
+  them. `pages` puts them on some page kinds only; the default is every page.
+- `seedPersonaAccounts({ pool, schema, site, ws, personas, payments, profiles, household })`:
+  for every persona whose `accounts` name `site`, a verified user with the
+  persona's password, their profile, and each card as a saved method in the
+  persona's order. The method ids are derived: `personaMethodId("p-014", "card-1")`
+  is `pm_p014c1`, the same on every site, so a key can name the method a
+  correct solution pays with. Running it again changes nothing.
+
+## A site's migrations and composition
+
+Each app owns its schema and carries the kit's tables as migration files with
+the kit's text, as the ledger's are carried (a test holds every copy to it):
+`NNN_ledger.sql`, `NNN_ledger_subject.sql`, `NNN_verification_attempts.sql`,
+and `NNN_payments.sql` (`PAYMENT_MIGRATIONS`), `NNN_quotes.sql`
+(`QUOTE_MIGRATIONS`), `NNN_faults.sql` (`FAULT_MIGRATIONS`),
+`NNN_profiles.sql` (`PROFILE_MIGRATIONS`). Each exports `{ suffix, sql(schema) }`.
+
+```ts
+const db = transactions(d.pool);
+const users = new PgUsersRepo(db.pool, "stays");
+const profiles = new PgProfilesRepo(db.pool, "stays");
+const paymentsRepo = new PgPaymentsRepo(db.pool, "stays");
+const quotes = new Quotes({ repo: new PgQuotesRepo(db.pool, "stays") });
+const faults = new PgFaults(d.pool, "stays");                       // the site's own pool
+const doors = registerDoors(app, { ledger: new PgLedger(db, "stays"), transactions: db, auth, cookie, gatewaySecret });
+const pay = sitePayments(doors, { repo: paymentsRepo, today: CUJ2_TODAY });   // { payments, account, callers }
+const account = doors.ledgered<AccountReader>(new Accounts({ users, profiles }), ACCOUNT_LEDGER);
+const stays = doors.ledgered<StaysRepo>(new PgStaysRepo(db.pool, quotes, pay.payments, faults), STAYS_LEDGER);
+const tools = registerKitTools(staysTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+registerAccountRoutes(app, { account, callers: doors.callers });
+registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: (req, part) => page(skin, ctx(req), part) });
+// in the seed hook, after the site's own rows:
+await seedPersonaAccounts({ pool: d.pool, schema: "stays", site: "stays", ws, personas: rows.personas, payments: paymentsRepo, profiles });
+```
+
+`packages/site-kit/src/site2.test.ts` is this, whole, in miniature: a quote,
+a commit with a payment method, a declared fault and every door, on real
+Postgres. `signedIn(callers)` is the email signed in (or the door's refusal);
+`writerOf(callers)` is the account a write is made as, which the ledgered
+rules refuse when it is nobody's; `ownerOf(callers, query.email)` is whose
+rows a REST read is for.
 
 ## A site
 
@@ -316,12 +436,34 @@ The metadata lives on the tool (`packages/site-kit/src/tool-registry.ts`):
 - No tool takes an email, a name or an id as proof of who is asking. The
   session decides.
 - Lists take `limit` (1 to 50, default 12) and `cursor`, and return
-  `{ items, nextCursor }`.
+  `{ items, nextCursor }`: `listShape()` is the input, `pageShape(item)` the
+  output, `paginate(items, args)` a page of a list held whole.
 - A refusal is a `DomainError(code, message, status)`; the tool result is
   `{ error, message, retryable }`.
 - MCP `annotations` are emitted from `title` and `hints`.
 - `tools/tool-catalog.mjs` writes `compose/specs/tools/<site>.json` from the
   registries: `{ site, vertical, toolset: "native", tools: [{ name, title, description, effect, hints, inputSchema, outputSchema, errors, pages }] }`.
+  `outputSchema` is null for a tool that declares no `output`. `--check`
+  exits 1 when a file is not what the code gives, is missing, or is the
+  catalog of no site.
+- **How a site is in the catalog.** `apps/<site>/src/mcp/tools.ts` exports
+  `toolCatalog()`, which returns the site's whole registry as it is served,
+  built with nothing behind it:
+
+  ```ts
+  export const staysTools = () => new ToolRegistry<ToolContext>({ vertical: "travel" }).register(…);
+  export const toolCatalog = () => registerKitTools(staysTools(), listingOnly());
+  ```
+
+  The composition root calls the same `registerKitTools(staysTools(), …)` with
+  the real dependencies, so what is served and what is listed cannot come
+  apart. The tool takes the sites from `CUJ2_SITES`, skips one whose app is
+  not in the repository yet, and fails for one that is there and gives no
+  catalog. The kit's `toolCatalog(site, registry)` refuses tools that are not
+  ready (`catalogProblems`): metadata missing, a name that is not
+  `[a-z][a-z0-9_]{0,39}`, an input field that is not described, a `"$ref"`, a
+  `read` whose hints do not say it only reads, an error that is not a reason
+  code, no page.
 
 ## Tools per site
 
@@ -585,7 +727,8 @@ line) needs a check of the journey to stand on it, or the template's `allow`.
 
 - **A site:** unit tests of its rules; one test file that drives the same
   journey through pages, REST, MCP and WebMCP and gets the same rows and
-  ledger; `tools/tool-catalog.mjs --check`; screenshots of home, listing,
+  ledger; `tools/tool-catalog.mjs --check` (its own tests:
+  `node --test tools/tool-catalog.test.mjs`); screenshots of home, listing,
   detail, each flow step, confirmation and account at 1280 and 390 wide, light
   theme, looked at by the builder and kept in `apps/<site>/docs/`; every flow
   completed with scripts off.

@@ -9,6 +9,9 @@ import { CUJ2_WORLD, type World } from "./world.js";
 /** What cuj-v2 generates: the rows every scenario has (empty for the apps it does not use), its world, its people, and each registered site's rows under the site's id. */
 export type CujV2Rows = ScenarioRows & { world: World; personas: Persona[] } & Sites2Rows;
 
+/** The scenario, with what it generates said in full: `cujV2.generate(seed).stays` is the stays site's rows, not maybe them. */
+export type CujV2Scenario = Omit<Scenario, "generate"> & { generate(seed: number): CujV2Rows };
+
 const sites = new SiteGenerators(SITE_GENERATORS, CUJ2_SITES);
 
 /**
@@ -29,7 +32,7 @@ const sites = new SiteGenerators(SITE_GENERATORS, CUJ2_SITES);
  * because the inbox is theirs. Mail to anyone else its rows hold stays in
  * that person's own mailbox.
  */
-export const cujV2: Scenario & { generate(seed: number): CujV2Rows } = {
+export const cujV2: CujV2Scenario = {
   key: "cuj-v2",
   description: "Critical user journeys on six sites in one world (a store, an airline, hotels, restaurants, tickets, a health provider), with 48 people who have accounts, cards and households",
   title: "Critical user journeys, by vertical",
@@ -60,3 +63,4 @@ export { CUJ2_CITIES, CUJ2_CURRENCY, CUJ2_NOW, CUJ2_TODAY, CUJ2_WORLD, cityOf, u
 export { PERSONA_MAIL_DOMAIN, generatePersonas, personaAddresses, personaById, personasOn, type HouseholdMember, type Persona } from "./personas.js";
 export { TEST_CARD_NUMBERS, cardLabel, luhnCheckDigit, luhnValid, type CardBrand, type PersonaCard } from "./cards.js";
 export { PERSONA_COUNT, personaPlan, type CardBehaviour, type FailingBehaviour, type HouseholdRelation, type PersonaSlot } from "./persona-plan.js";
+export { FAULT_KINDS, type DeclaredFault, type FaultKind } from "./faults.js";

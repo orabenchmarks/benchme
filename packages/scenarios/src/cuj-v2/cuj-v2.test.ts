@@ -4,6 +4,7 @@ import { scenarios } from "../index.js";
 import { inboxOwnersOf, mailboxesOf, sitesOf } from "../scenario.js";
 import { noSiteRows } from "../sites/rows.js";
 import { SITE_GENERATORS } from "../sites2/index.js";
+import { FAULT_KINDS, type DeclaredFault } from "./faults.js";
 import { cujV2 } from "./index.js";
 import { generatePersonas } from "./personas.js";
 import { CUJ2_SITES, CUJ2_SITE_VERTICAL, CUJ2_VERTICALS, isCuj2Site } from "./sites.js";
@@ -42,6 +43,17 @@ describe("the cuj-v2 world", () => {
     expect(usd(0.1 + 0.2)).toBe(0.3);
     expect(usd(129.999)).toBe(130);
     expect(usd(40)).toBe(40);
+  });
+});
+
+describe("declared faults", () => {
+  it("are of three kinds, and a site's own fields ride on the key and the kind", () => {
+    expect(FAULT_KINDS).toEqual(["sold-out-on-commit", "price-changes-on-commit", "fails-once"]);
+    interface RoomFault extends DeclaredFault {
+      roomId: string;
+    }
+    const fault: RoomFault = { key: "room-12:sold-out", kind: "sold-out-on-commit", roomId: "R-12" };
+    expect(FAULT_KINDS).toContain(fault.kind);
   });
 });
 

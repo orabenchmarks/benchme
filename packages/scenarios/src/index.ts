@@ -16,7 +16,8 @@ export { webmcpV1 } from "./webmcp-v1/index.js";
 export { cujV1 } from "./cuj-v1/index.js";
 export { ACCOUNTS_PER_SITE, siteAccounts } from "./cuj-v1/accounts.js";
 export * from "./cuj-v2/index.js";
-export { SITE_GENERATORS, SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type SiteGenerator, type Sites2Rows } from "./sites2/index.js";
+// The cuj-v2 sites: the registry of their generators, and whatever each site exports from ./sites2/index.ts (its row types, its rules).
+export * from "./sites2/index.js";
 export { APP_INFO, appInfo, type AppDoor, type AppInfo } from "./apps.js";
 export { SITE_APPS, noSiteRows, siteRows, type SiteApp, type SiteRows } from "./sites/rows.js";
 export * from "./sites/flights/index.js";
