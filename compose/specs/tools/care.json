@@ -2555,7 +2555,7 @@
                 "additionalProperties": false
               }
             ],
-            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+            "description": "what to pay with when the estimate has an amount due now: { methodId } for a saved method, or { card } for a card typed in"
           }
         },
         "required": [
@@ -3910,7 +3910,7 @@
                 "additionalProperties": false
               }
             ],
-            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+            "description": "what a cancellation fee is charged to instead of the card on file: { methodId } for a saved method, or { card } for a card typed in"
           }
         },
         "required": [
