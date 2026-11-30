@@ -139,8 +139,9 @@ export const findTemplates = [
       const language = speaks(ctx.anchorsOf(persona).familyAllAges);
       const self = view.self(persona);
       // Acceptable: every family clinician of the city who speaks the language, takes new patients, sees an adult in person and is new to them.
-      const fits = view.inCity(persona.homeCity, "family-medicine").filter((c) => c.languages.includes(language) && c.acceptingNewPatients && seesAge(c, 30) && c.visitTypes.includes("in-person") && !view.faulted(c.id) && view.typeFor(persona, self, c) === "new-patient");
-      if (fits.length < 2 || fits.length > 4) return null;
+      const fits = view.inCity(persona.homeCity, "family-medicine").filter((c) => c.languages.includes(language) && c.acceptingNewPatients && seesAge(c, careRules.ageOn(persona.birthDate, ctx.rows.clock.today)) && c.visitTypes.includes("in-person") && view.typeFor(persona, self, c) === "new-patient");
+      // A declared fault on one of them would make its booking fail for no reason of the person's: not this journey's city.
+      if (fits.length < 2 || fits.length > 4 || fits.some((c) => view.faulted(c.id))) return null;
       const slots = fits.map((c) => ctx.earliest(c, "new-patient", "in-person"));
       if (slots.some((s) => !s)) return null;
       const me = as(persona);

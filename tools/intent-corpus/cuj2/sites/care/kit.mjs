@@ -94,15 +94,17 @@ export const appointment = (id) => ({ type: "appointment", id });
 export const usualCard = (persona) => savedMethod(persona);
 
 /**
- * The checks of an appointment the persona booked: the row (theirs, with that clinician at that time, booked in the
- * run), and the ledger entry of the booking, which holds it to its own turn. `name` names the row check; a later
- * check speaks of the appointment as `@<name>`. `expect` adds what else the row must say; `fixed: false` leaves the
- * date, the time and the status out, for an appointment a later step of the same journey moves or cancels.
+ * The checks of an appointment the persona booked: the row (theirs, with that clinician, booked in the run, at that
+ * time), and the ledger entry of the booking, which holds it to its own turn. `name` names the row check; a later
+ * check speaks of the appointment as `@<name>`. `expect` adds what else the row must say. `later` says what a later
+ * step of the same journey does to it, so the check leaves out what that changes: "moved" (its date and time) or
+ * "cancelled" (its status).
  */
-export function bookedChecks(me, ctx, { slot, typeId, patientId, expect = {}, name = "booked", fixed = true }) {
-  const where = { clinicianId: slot.clinicianId, bookedAt: ctx.now, ...(patientId ? { patientId } : {}), ...(fixed ? { date: slot.date, time: slot.time } : { visitType: slot.visitType }) };
+export function bookedChecks(me, ctx, { slot, typeId, patientId, expect = {}, name = "booked", later }) {
+  const when = later === "moved" ? { visitType: slot.visitType } : { date: slot.date, time: slot.time };
+  const where = { clinicianId: slot.clinicianId, bookedAt: ctx.now, ...(patientId ? { patientId } : {}), ...when };
   return [
-    row(name, SITE, me.mine(APPOINTMENTS), { where, expect: { appointmentType: typeId, visitType: slot.visitType, ...(fixed ? { status: "booked" } : {}), ...expect }, count: { max: 1 }, entity: { type: "appointment", id: "{id}", at: "first" } }),
+    row(name, SITE, me.mine(APPOINTMENTS), { where, expect: { appointmentType: typeId, visitType: slot.visitType, ...(later === "cancelled" ? {} : { status: "booked" }), ...expect }, count: { max: 1 }, entity: { type: "appointment", id: "{id}", at: "first" } }),
     me.wrote(`${name} by them`, SITE, appointment(`@${name}`), "create"),
   ];
 }

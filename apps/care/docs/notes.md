@@ -139,19 +139,55 @@ this site's collides with another site's exports in `sites2/index.ts`.
   `status`, `estimatedCost`), `/api/v1/dependants?email=`,
   `/api/v1/charges?email=` (the kit's), and the ledger (entities `slots`,
   `clinician`, `clinic`, `plan`, `pharmacy`, `topic`, `coverage`, `dependant`,
-  `visit` (the quote), `appointment`, `prescription`, `refill`; actions
-  `read`, `quote`, `create`, `change`, `cancel`, `add`, `remove`).
+  `visit` (the quote), `appointment`, `prescription`, `refill`, and the two
+  lists recorded as one read each by account, `prescriptions` and
+  `referrals`; actions `read`, `quote`, `create`, `change`, `cancel`, `add`,
+  `remove`).
 - A refused write is in the ledger with the rule's code: `say-no` journeys
   can require `unchanged` and may also look for the refusal.
 - An appointment collection over REST answers every appointment by default
   (`scope=all`); the `list_appointments` tool answers upcoming ones by
   default. `patientId=self` is the account holder's own.
 
+## Phase C: the 25 journeys
+
+`tools/intent-corpus/cuj2/sites/care.mjs` (the module) and `./care/`:
+`kit.mjs` (the slot hand-out, the checks of a booking, a move, a refusal),
+`find.mjs` (look-up, find-fit, choose, price), `book.mjs` (transact, change,
+undo, a saved card), `people.mjs` (account, ask-first, say-no, recover,
+converse). One line in `sites/index.mjs`.
+
+- **Slots are handed out** (`careIndex`: `take`, `earliest`, `earliestOn`,
+  `pick`), because every journey also runs in one workspace with all the
+  others. A journey about a clinician's EARLIEST slot claims it and a floor:
+  no other journey books that clinician, held that way, before it. One about
+  "the earliest time that day" claims the whole day. A journey that names a
+  time never takes a clinician's first two free slots. The choosy templates
+  are listed first in `care.mjs` (`FIRST`), so they get what they need.
+- **"Booked in the run"** is `bookedAt` equal to the scenario's now: the
+  seed's appointments were booked days before. A check of an appointment a
+  later step moves or cancels says so (`later: "moved" | "cancelled"`) and
+  leaves out what that step changes.
+- **Say-no** stands on looking at the list where the site says no (the
+  account's prescriptions or referrals, recorded since phase C), or on the
+  refusal itself, and on no appointment, refill or dependant written.
+- **The proof**: `node tools/intent-corpus.mjs --out <scratch dir>` (never
+  the committed `compose/specs`: the coordinator regenerates those at
+  integration), then `node tools/dev-site.mjs care --port 18220 --specs
+  <scratch dir>` and `node tools/intent-integrity.mjs --base
+  http://localhost:18220 --scenario cuj-v2 --operator-key <its key> --only
+  cuj2-care`. Other builders start and stop stacks on the same machine: run
+  the proof right after starting a stack of your own.
+- **Pass 7** (one journey through the pages' WebMCP door) passes `care` over
+  until the module has `pageFor`: it needs the pages of phase B, which name
+  the routes a call is made from.
+- `node tools/intent-corpus.mjs --check` fails on this branch until the
+  coordinator regenerates `compose/specs/cuj2-*`: it is meant to.
+
 ## Not done in phase A
 
 - The pages, the skin, screenshots, the WebMCP run of the journey test (the
   bridge is on the placeholder pages; the four-door journey test needs the
   real pages).
-- `tools/intent-corpus/cuj2/sites/care.mjs` (phase C).
 - Nothing in `compose.yaml`, the chart, the image workflow or the README:
   see `../WIRING.md`.
