@@ -112,17 +112,31 @@
       }
     });
 
-    /* The bar at the foot of a phone's screen: shown once the buy box's own button is out of sight above. */
+    /*
+     * The bar at the foot of a phone's screen: shown while the buy box's own button is out of sight above, and only
+     * then. Read on every scroll (once a frame), not from an intersection observer: a jump back to the top passes the
+     * button without ever crossing it, and would leave the bar up over the buy box.
+     */
     ui.register("hd-buy-bar", function (bar) {
       var button = document.querySelector("#buy-form button[data-add]");
-      if (!button || !window.IntersectionObserver) {
+      if (!button) {
         bar.classList.add("is-shown");
         return;
       }
-      new IntersectionObserver(function (seen) {
-        var e = seen[0];
-        bar.classList.toggle("is-shown", !e.isIntersecting && e.boundingClientRect.top < 0);
-      }).observe(button);
+      var queued = false;
+      function fit() {
+        queued = false;
+        if (button.getBoundingClientRect().bottom < 0) bar.classList.add("is-shown");
+        else bar.classList.remove("is-shown");
+      }
+      function later() {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(fit);
+      }
+      window.addEventListener("scroll", later, { passive: true });
+      window.addEventListener("resize", later);
+      fit();
     });
 
     /* The checkout's summary: folded on a phone, where it comes before the form; a line with the total opens it. */

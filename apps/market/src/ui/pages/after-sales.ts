@@ -98,7 +98,7 @@ export function returnPage(ctx: PageCtx, d: { ret: MarketReturn; variants: reado
     r.resolution === "exchange"
       ? [{ label: "In exchange", value: wanted ? `${r.items[0]?.name ?? ""}, ${variantWords(wanted)}: sent when the return arrives` : "Another colour or size of the same product" }]
       : [
-          { label: "Worth back", value: sum(r.refund) },
+          { label: "Total refund", value: sum(r.refund) },
           ...(r.refundToCard > 0 ? [{ label: "To your card", value: sum(r.refundToCard) }] : []),
           ...(r.refundToStoreCredit > 0 ? [{ label: "To store credit", value: sum(r.refundToStoreCredit) }] : []),
         ];

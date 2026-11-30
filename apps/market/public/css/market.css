@@ -721,6 +721,7 @@ a.hd-line__name:hover { color: var(--accent); }
 .hd-track__mark { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--border); border-radius: 50%; background: var(--bg); }
 .hd-track__step--done .hd-track__mark { border-color: var(--fg); background: var(--fg); color: var(--bg); }
 .hd-track__step--current .hd-track__mark { border-color: var(--accent); color: var(--accent); }
+.hd-track__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .hd-track--cancelled .hd-track__step--current .hd-track__mark { border-color: var(--muted); color: var(--muted); }
 .hd-track__label { font-weight: 600; }
 .hd-track__when { color: var(--muted); }
@@ -814,12 +815,12 @@ a.hd-line__name:hover { color: var(--accent); }
 .hd-helpcards + .hd-helpindex__group { margin-top: 32px; }
 @media (min-width: 1000px) { .hd-helpcards--small { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .hd-helpcards--five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hd-helpcards--five .hd-helpcard { padding: 20px; } }
-.hd-helpcard { display: grid; align-content: start; gap: 8px; height: 100%; padding: 22px; border-radius: var(--r-xl); background: var(--well); color: inherit; text-decoration: none; transition: background-color 0.2s; }
+.hd-helpcard { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; height: 100%; padding: 22px; border-radius: var(--r-xl); background: var(--well); color: inherit; text-decoration: none; transition: background-color 0.2s; }
 .hd-helpcard:hover { background: var(--well-2); }
 .hd-helpcard > .icon { color: var(--accent); }
 .hd-helpcard__title { font: 600 1.1875rem/1.2 var(--font-display); letter-spacing: -0.02em; }
 .hd-helpcard__text { color: var(--muted); font-size: 0.9rem; }
-.hd-helpcard__go { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font: 600 0.875rem/1 var(--font-display); }
+.hd-helpcard__go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; font: 600 0.875rem/1 var(--font-display); }
 .hd-helpcard__go .icon { width: 16px; height: 16px; }
 .hd-helpindex__contact { display: grid; gap: 18px; margin-top: 32px; padding: 28px; border-radius: var(--r-xl); background: var(--carbon); color: var(--on-dark); }
 @media (min-width: 800px) { .hd-helpindex__contact { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }

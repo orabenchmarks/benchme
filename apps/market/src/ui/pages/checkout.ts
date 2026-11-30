@@ -249,5 +249,5 @@ ${panel({
 })}</div>
 <div class="hd-confirm__side">${panel({ title: "Delivery", body: definitions([{ label: "Deliver to", value: addressLines(o.address).join(", ") }, { label: "Arrives by", value: date(o.estimatedDelivery, "full") }]) })}
 ${panel({ title: "Paid", body: `${totals({ lines, total: { label: "Order total", amount: o.total }, payments, due: { label: d.paidWith ? `Charged to ${d.paidWith}` : "Charged to your card", amount: o.paid } })}` })}</div></div>
-<p class="hd-confirm__note">You can cancel or change this order while it is still processing. <a href="${esc(helpHref(ctx, "orders"))}">Your order</a></p></div>`;
+<p class="hd-confirm__note">A question about it? Read <a href="${esc(helpHref(ctx, "orders"))}">how orders work</a>, or <a href="${esc(helpHref(ctx, "contact"))}">contact us</a>: we answer the phone ourselves.</p></div>`;
 }

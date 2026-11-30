@@ -161,6 +161,8 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
   none changing anything there was: `catalog.shelf` (every product and variant at once, unrecorded, as a search
   is), `basket.countItems` (the header's count, unrecorded), and `checkout.peekOrderQuote` /
   `orders.peekOrderChange` (a quote read without using it, ledgered as a `read` of a `quote`).
+  `pages.test.ts` holds them to that: the count is the cart's, and a quote or a change opened twice leaves
+  only reads in the ledger, is nobody else's to open, and is still placed or made afterwards.
 - **A write by nobody** is sent to sign in and back: to the product page with the colour and quantity chosen
   (then Add to basket again), to the step of the checkout, to the order.
 - **A refusal** is shown on the page it was asked from, in the rule's words, with its reason code in

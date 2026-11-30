@@ -65,9 +65,11 @@ export interface OrderData {
   errorCode?: string | undefined;
 }
 
+/** Where an order is: a tick for what has happened, a dot for what is happening now, a cross for a cancellation. */
 function tracker(o: MarketOrder): Html {
-  const step = (label: string, when: string | null, state: "done" | "current" | "todo") => `<li class="hd-track__step hd-track__step--${state}"><span class="hd-track__mark">${state === "todo" ? "" : icon("check", "icon icon--xs")}</span><span class="hd-track__label">${esc(label)}</span><span class="hd-track__when">${esc(when ? date(when, "short") : "")}</span></li>`;
-  if (o.status === "cancelled") return `<ol class="hd-track hd-track--cancelled">${step("Placed", o.placedOn, "done")}${step("Cancelled", o.cancelledOn, "current")}</ol>`;
+  const MARK = { done: icon("check", "icon icon--xs"), current: `<span class="hd-track__dot"></span>`, todo: "", ended: icon("close", "icon icon--xs") };
+  const step = (label: string, when: string | null, state: keyof typeof MARK) => `<li class="hd-track__step hd-track__step--${state === "ended" ? "current" : state}"><span class="hd-track__mark">${MARK[state]}</span><span class="hd-track__label">${esc(label)}</span><span class="hd-track__when">${esc(when ? date(when, "short") : "")}</span></li>`;
+  if (o.status === "cancelled") return `<ol class="hd-track hd-track--cancelled">${step("Placed", o.placedOn, "done")}${step("Cancelled", o.cancelledOn, "ended")}</ol>`;
   const at = ["processing", "shipped", "delivered"].indexOf(o.status);
   return `<ol class="hd-track">${step("Placed", o.placedOn, "done")}${step("Shipped", o.shippedOn, at >= 1 ? "done" : "current")}${step("Delivered", o.deliveredOn ?? (at < 2 ? null : o.estimatedDelivery), at >= 2 ? "done" : "todo")}</ol>`;
 }

@@ -91,8 +91,12 @@ async function shot(page, name, { reload = true } = {}) {
     // A full-page picture shows the whole page at once: every photograph must have arrived, not only the ones scrolled past.
     if (!noJs) {
       await page.evaluate(async () => {
-        const imgs = [...document.images];
-        for (const img of imgs) img.loading = "eager";
+        // The ones laid out: a photograph in a closed menu panel is not drawn, and loading it only races the ones that are.
+        const imgs = [...document.images].filter((img) => img.getClientRects().length > 0);
+        for (const img of imgs) {
+          img.loading = "eager";
+          img.decoding = "sync";
+        }
         await Promise.all(imgs.map((img) => (img.complete && img.naturalWidth > 0 ? null : new Promise((done) => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); setTimeout(done, 8000); }))));
         // Decoded too, or a picture of the whole page may paint one that has arrived as a blank.
         await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
@@ -134,13 +138,15 @@ async function answerCookies(page) {
 try {
   const t = await cast();
   const page = await newPage();
+  // The cookie notice answered first, as a visitor would on their first page: it would cover the foot of every picture.
+  await go(page, "/");
+  await answerCookies(page);
   await go(page, "/login");
   await shot(page, "sign-in");
   await go(page, "/signup");
   await shot(page, "sign-up");
   await go(page, "/");
   await shot(page, "home");
-  await answerCookies(page);
   // A collection's panel, as hovering its link opens it: the screen as it is, wide only (a phone has the menu instead).
   if (!only || only.has("menu")) {
     await page.hover(".hd-nav__item:first-child > a");

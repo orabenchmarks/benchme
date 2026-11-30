@@ -1,4 +1,4 @@
-import type { MarketOrder } from "@benchme/scenarios";
+import type { MarketOrder, Persona } from "@benchme/scenarios";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { toolCatalog } from "./mcp/tools.js";
 import { Store, pageTools, type Browser, type Shop } from "./testing.js";
@@ -14,6 +14,8 @@ const registry = toolCatalog();
 const toolsOf = (kind: string) => registry.forPage(kind).map((t) => t.name).sort();
 /** The kinds the store's tools name: each is a kind of page the store has. */
 const NAMED = ["home", "collection", "search", "product", "basket", "checkout", "order", "returns", "account"];
+/** A persona's saved card that pays, by the id the store's rows give it. */
+const goodCard = (p: Persona) => `pm_${p.id.replace("-", "")}c${p.cards.findIndex((c) => c.behaviour === "ok") + 1}`;
 
 describe.skipIf(!DB)("the store's pages (real Postgres)", () => {
   let shop: Shop;
@@ -135,5 +137,47 @@ describe.skipIf(!DB)("the store's pages (real Postgres)", () => {
     expect(refused.html).toContain('value="SPEAKER40"');
     const cart = (await shop.verifier().get(`/api/v1/cart?email=${encodeURIComponent(who.email)}`)).body;
     expect(cart).toMatchObject({ promo: null, itemCount: 1 });
+  });
+
+  /**
+   * The reads the pages added to the store's services (the header's count, a quote or a change shown again): they
+   * change nothing. A quote opened twice is still there to be placed, a change opened twice is still there to be
+   * made, the ledger shows only reads in between, and neither is anyone else's to open.
+   */
+  it("shows what it reads without using it up: the header's count is the cart's, and a quote or a change opened twice is still there to use, its owner's alone", async () => {
+    const [who, someone] = [shop.cast("clean", "ok")[3]!, shop.cast("clean", "ok")[4]!];
+    const b = await shop.browser(who);
+    const other = await shop.browser(someone);
+    const stand = shop.rows.variants.find((v) => v.productId === "HA-AC-STAND" && v.stock > 3)!;
+    await b.post("/basket/items", { variantId: stand.id, qty: 2, product: "headphone-stand" });
+    expect((await shop.verifier().get(`/api/v1/cart?email=${encodeURIComponent(who.email)}`)).body).toMatchObject({ itemCount: 2 });
+    expect((await b.get("/")).html).toContain('data-basket-count="2"');
+
+    // An order's quote: the review and the payment steps show it, the ledger records reads only, and it is placed after.
+    const address = shop.rows.addresses.find((a) => a.email === who.email.toLowerCase() && a.isDefault)!;
+    const review = await b.post("/checkout/review", { address: address.id, shipping: "standard" });
+    const quote = new URLSearchParams(review.path.split("?")[1]).get("quote") as string;
+    let since = await shop.ledgerEnd();
+    for (const path of [review.path, review.path.replace("/review", "/payment"), review.path]) expect([path, (await b.get(path)).html.includes(`data-quote-id="${quote}"`)]).toEqual([path, true]);
+    const theirs = await other.get(review.path);
+    expect([theirs.status, /data-refused="QUOTE_[A-Z_]+"/.test(theirs.html), theirs.html.includes(`data-quote-id="${quote}"`)]).toEqual([404, true, false]);
+    expect((await shop.ledger(since)).filter((e) => e.kind !== "auth" && e.kind !== "read")).toEqual([]);
+    const placed = await b.post("/checkout/place", { quote, method: goodCard(who) });
+    expect(placed.path).toMatch(/^\/orders\/[A-Z0-9-]+\/confirmed$/);
+
+    // A change to an order: its confirmation shows the quote, twice, to its owner alone; and the change is made after.
+    const changer = shop.cast("order-processing")[1]!;
+    const c = await shop.browser(changer);
+    const order = shop.rows.orders.find((o) => o.email === changer.email.toLowerCase() && o.status === "processing") as MarketOrder;
+    const asked = await c.post(`/orders/${order.id}/change`, order.shippingMethod !== "standard" ? { address: order.address.id, shipping: "standard" } : order.address.kind !== "locker" ? { address: order.address.id, shipping: "express" } : { address: shop.rows.addresses.find((a) => a.email === changer.email.toLowerCase() && a.kind !== "locker" && a.id !== order.address.id)?.id, shipping: "standard" });
+    const changeQuote = new URLSearchParams(asked.path.split("?")[1]).get("quote") as string;
+    since = await shop.ledgerEnd();
+    for (let i = 0; i < 2; i++) expect((await c.get(asked.path)).html).toContain(`data-quote-id="${changeQuote}"`);
+    expect((await other.get(asked.path)).status).toBe(404);
+    expect((await shop.ledger(since)).filter((e) => e.kind !== "auth" && e.kind !== "read")).toEqual([]);
+    const made = await c.post(`/orders/${order.id}/change/confirm`, { quote: changeQuote, method: goodCard(changer) });
+    expect(made.path).toBe(`/orders/${order.id}?did=changed`);
+    // Used now: opened again, it says so.
+    expect((await c.get(asked.path)).html).toMatch(/data-refused="QUOTE_[A-Z_]+"/);
   });
 });
