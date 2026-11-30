@@ -223,7 +223,7 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
     const quote = await attempt(() => trips.peekChange(ws, o.ctx.user.email, quoteId));
     if (!quote.ok || quote.value.tripId !== o.trip.id) return reply.redirect(ui.at(req, `/trips/${encodeURIComponent(o.trip.id)}?expired=1`), 303);
     const methods = await payments.listMethods(ws, o.ctx.user.email);
-    return ui.send(req, reply, { ctx: o.ctx, title: "Confirm the change", kind: PAGES.change, status, main: changeConfirmPage(o.ctx, { trip: o.trip, places: o.places, quote: quote.value, methods, error, chosen }) });
+    return ui.send(req, reply, { ctx: o.ctx, title: "Confirm the change", kind: PAGES.change, status, main: changeConfirmPage(o.ctx, { trip: o.trip, places: o.places, aircraft: await aircraft(ws), quote: quote.value, methods, error, chosen }) });
   }
 
   app.get<Id>("/trips/:id/change/confirm", (req, reply) => confirm(req, reply, one(queryOf(req).quote) ?? ""));
@@ -245,7 +245,7 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
 
   app.get<Id>("/trips/:id/cancel", async (req, reply) => {
     const o = await own(req, reply);
-    return o ? ui.send(req, reply, { ctx: o.ctx, title: "Cancel your trip", kind: PAGES.trip, main: cancelPage(o.ctx, { trip: o.trip, places: o.places }) }) : reply;
+    return o ? ui.send(req, reply, { ctx: o.ctx, title: "Cancel your trip", kind: PAGES.trip, main: cancelPage(o.ctx, { trip: o.trip, places: o.places, aircraft: await aircraft(req.workspaceId) }) }) : reply;
   });
 
   app.post<Id>("/trips/:id/cancel", async (req, reply) => {
@@ -257,6 +257,6 @@ export function registerTripPages(app: FastifyInstance, ui: Ui): void {
     if (done.error.code === "ALREADY_CANCELLED") return reply.redirect(ui.at(req, `/trips/${encodeURIComponent(id)}?refused=ALREADY_CANCELLED`), 303);
     const o = await own(req, reply);
     if (!o) return reply;
-    return ui.send(req, reply, { ctx: o.ctx, title: "Cancel your trip", kind: PAGES.trip, status: done.error.status, main: cancelPage(o.ctx, { trip: o.trip, places: o.places, error: sentence(done.error.message) }) });
+    return ui.send(req, reply, { ctx: o.ctx, title: "Cancel your trip", kind: PAGES.trip, status: done.error.status, main: cancelPage(o.ctx, { trip: o.trip, places: o.places, aircraft: await aircraft(req.workspaceId), error: sentence(done.error.message) }) });
   });
 }

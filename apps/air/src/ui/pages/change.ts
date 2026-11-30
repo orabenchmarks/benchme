@@ -71,6 +71,7 @@ ${rows ? `<div class="tm-offers">${rows}</div>` : emptyState({ icon: "plane", ti
 export interface ChangeConfirmData {
   trip: air.TripView;
   places: Places;
+  aircraft: ReadonlyMap<string, string>;
   quote: ChangeQuote;
   methods: readonly PaymentMethod[];
   error?: string | undefined;
@@ -89,7 +90,7 @@ export function changeConfirmPage(ctx: PageCtx, d: ChangeConfirmData): Html {
   const after = q.after;
   const main = `${errorNotice("The change was not made", d.error, "changes-and-refunds", "Changes and refunds", ctx)}
 ${panel({ title: "The change", intro: `You are asking for ${q.kinds.map((k) => KIND_WORDS[k] ?? k).join(", ")}.`, body: `${price}${q.credit > 0 ? `<p class="tm-muted">${esc(usd(q.credit))} comes back as Tallowmere travel credit, to spend on another booking.</p>` : ""}` })}
-${panel({ title: "Your trip after the change", body: `<div class="tm-legs">${after.itineraries.map((it) => flightCard(it, d.places)).join("")}</div><ul class="tm-pt tm-pt--plain">${after.passengers.map((p) => `<li class="tm-pt__row"><span class="tm-pt__who"><strong>${esc(p.name)}</strong><span>${esc(TYPE_NAME[p.type])}</span></span><span class="tm-pt__seats">${esc(p.type === "infant" ? "On a lap" : p.seats.length ? p.seats.map((s) => `${s.seat} on ${s.flightNumber}`).join(", ") : "Seats at check-in")}</span><span class="tm-pt__bags">${icon("bag", "icon icon--xs")}${esc(p.type === "infant" ? "None" : `${p.checkedBags} checked`)}</span></li>`).join("")}</ul><p class="tm-muted">Trip total after the change: <strong>${esc(usd(after.total))}</strong></p>` })}
+${panel({ title: "Your trip after the change", body: `<div class="tm-legs">${after.itineraries.map((it) => flightCard(it, d.places, { aircraft: d.aircraft })).join("")}</div><ul class="tm-pt tm-pt--plain">${after.passengers.map((p) => `<li class="tm-pt__row"><span class="tm-pt__who"><strong>${esc(p.name)}</strong><span>${esc(TYPE_NAME[p.type])}</span></span><span class="tm-pt__seats">${esc(p.type === "infant" ? "On a lap" : p.seats.length ? p.seats.map((s) => `${s.seat} on ${s.flightNumber}`).join(", ") : "Seats at check-in")}</span><span class="tm-pt__bags">${icon("bag", "icon icon--xs")}${esc(p.type === "infant" ? "None" : `${p.checkedBags} checked`)}</span></li>`).join("")}</ul><p class="tm-muted">Trip total after the change: <strong>${esc(usd(after.total))}</strong></p>` })}
 <form class="tm-pay" method="post" action="${esc(tripHref(ctx, d.trip.id, "/change/confirm"))}"><input type="hidden" name="quote" value="${esc(q.quoteId)}">${pay}
 <div class="tm-step-actions">${button({ label: q.due > 0 ? `Pay ${usd(q.due)} and change` : "Confirm the change", size: "lg", icon: q.due > 0 ? "lock" : "check", attrs: { class: "btn btn--primary btn--lg tm-btn-sun" } })}<a class="link" href="${esc(tripHref(ctx, d.trip.id))}">Keep the trip as it is</a></div>
 ${q.due > 0 ? secureLine("Card details travel over an encrypted connection.") : ""}<p class="tm-held">${icon("clock", "icon icon--sm")}<span>This price is held until ${esc(moment(q.expiresAt).slice(-5))} UTC.</span></p></form>`;
@@ -142,13 +143,13 @@ export function namePage(ctx: PageCtx, d: { trip: air.TripView; places: Places; 
   return changeFrame(ctx, t, d.places, { title: "Correct a name", intro: "Names must match the passport or ID each traveller flies with.", main });
 }
 
-export function cancelPage(ctx: PageCtx, d: { trip: air.TripView; places: Places; error?: string | undefined }): Html {
+export function cancelPage(ctx: PageCtx, d: { trip: air.TripView; places: Places; aircraft: ReadonlyMap<string, string>; error?: string | undefined }): Html {
   const t = d.trip;
   const c = cancellationWords(t);
   const box = c.allowed
     ? `<div class="tm-refund"><p class="tm-refund__label">If you cancel now</p><p class="tm-refund__amount">${esc(c.title)}</p><p>${esc(c.text)}</p></div>
 <form method="post" action="${esc(tripHref(ctx, t.id, "/cancel"))}" class="tm-step-actions">${button({ label: "Cancel this trip", size: "lg", attrs: { class: "btn btn--primary btn--lg tm-btn-danger" } })}<a class="link" href="${esc(tripHref(ctx, t.id))}">Keep the trip</a></form><p class="tm-muted">A cancelled trip cannot be restored. Everyone on it is cancelled, on every flight.</p>`
     : notice({ tone: "warn", title: c.title, body: `<p>${esc(c.text)}</p>` });
-  const main = `${errorNotice("The trip was not cancelled", d.error, "changes-and-refunds", "Changes and refunds", ctx)}${panel({ title: "What comes back", body: box })}<div class="tm-legs">${t.itineraries.map((it) => flightCard(it, d.places, { disruptions: t.disruptions })).join("")}</div>`;
+  const main = `${errorNotice("The trip was not cancelled", d.error, "changes-and-refunds", "Changes and refunds", ctx)}${panel({ title: "What comes back", body: box })}<div class="tm-legs">${t.itineraries.map((it) => flightCard(it, d.places, { disruptions: t.disruptions, aircraft: d.aircraft })).join("")}</div>`;
   return changeFrame(ctx, t, d.places, { title: "Cancel your trip", intro: `${tripTitle(t, d.places)} · ${FARE_NAME[t.fareFamily]} · booked ${moment(t.bookedAt)}`, main });
 }
