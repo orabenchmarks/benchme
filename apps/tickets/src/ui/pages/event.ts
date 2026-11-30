@@ -35,14 +35,18 @@ function heroBlock(ctx: PageCtx, d: EventData): Html {
 <div class="tk-ev-hero__actions">${button({ label: e.kind === "film" ? "Choose a showtime" : "Choose a date", href: "#showtimes", size: "lg", icon: "ticket" })}<p class="tk-ev-hero__where">${icon("pin", "icon icon--sm")}<span>${esc(plural(e.venues.length, "venue"))} in ${esc([...new Set(e.venues.map((v) => v.city))].join(", ") || "no city yet")}</span></p></div></div></div></div></section>`;
 }
 
-function filmTimes(ctx: PageCtx, d: EventData): Html {
+/**
+ * Showtimes one day at a time: the cities as tabs, the days as a strip, then each venue's times by format. `link`
+ * gives the address of a city and day (the event's page, or an exchange's).
+ */
+export function showtimePicker(ctx: PageCtx, d: { times: readonly ShowtimeView[]; city: string | undefined; day: string | undefined; exchange?: string | undefined; link: (q: { city?: string | undefined; date?: string | undefined }) => string }): Html {
   const cities = [...new Set(d.times.map((t) => t.venue.city))].sort();
   const inCity = d.times.filter((t) => !d.city || t.venue.city === d.city);
   const days = [...new Set(inCity.map((t) => t.date))].sort();
   const day = d.day && days.includes(d.day) ? d.day : days[0];
-  const q = (more: Record<string, string | undefined>) => eventHref(ctx, d.event.id, { city: d.city, date: day, exchange: d.exchange, ...more });
+  const q = (more: { date?: string | undefined }) => d.link({ city: d.city, date: day, ...more });
   const cityTabs = `<nav class="tk-tabs" aria-label="City"><ul>${[{ city: undefined as string | undefined, label: "All cities" }, ...cities.map((c) => ({ city: c, label: c }))]
-    .map((c) => `<li><a class="tk-tab"${(c.city ?? "") === (d.city ?? "") ? ' aria-current="page"' : ""} href="${esc(`${eventHref(ctx, d.event.id, { city: c.city, exchange: d.exchange })}#showtimes`)}">${esc(c.label)}</a></li>`)
+    .map((c) => `<li><a class="tk-tab"${(c.city ?? "") === (d.city ?? "") ? ' aria-current="page"' : ""} href="${esc(`${d.link({ city: c.city })}#showtimes`)}">${esc(c.label)}</a></li>`)
     .join("")}</ul></nav>`;
   const strip = `<nav class="tk-days" aria-label="Day"><ul>${days
     .slice(0, 21)
@@ -62,6 +66,10 @@ function filmTimes(ctx: PageCtx, d: EventData): Html {
     .join("");
   const legend = `<p class="tk-times-legend"><span><abbr>CC</abbr> Captioned</span><span><abbr>AD</abbr> Audio described</span><span><abbr>RX</abbr> Relaxed</span><span>Prices are an adult ticket, from</span></p>`;
   return `${cityTabs}${strip}<h3 class="tk-showtimes__day">${esc(day ? `${dayLabel(day, ctx.today)}${dayLabel(day, ctx.today).startsWith("To") ? `, ${date(day, "short")}` : ""}` : "")}</h3>${groups || `<p class="tk-muted">No showtimes on this day.</p>`}${legend}`;
+}
+
+function filmTimes(ctx: PageCtx, d: EventData): Html {
+  return showtimePicker(ctx, { times: d.times, city: d.city, day: d.day, exchange: d.exchange, link: (q) => eventHref(ctx, d.event.id, { city: q.city, date: q.date, exchange: d.exchange }) });
 }
 
 function liveNights(ctx: PageCtx, d: EventData): Html {

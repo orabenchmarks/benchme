@@ -81,9 +81,9 @@ function seat(s: DrawnSeat, map: SeatMapView, chosen: ReadonlySet<string>): Html
   const what = [`Row ${s.row}, seat ${s.n}`, tier?.name ?? s.tier, KIND_WORD[s.code], s.state !== "free" ? STATE_WORD[s.state] : adult !== undefined ? money(adult, { cents: true }) : ""].filter(Boolean).join(", ");
   const cls = `tk-seat tk-seat--${s.code} tk-tier--${s.tier} is-${s.state}`;
   const icon = s.code === "w" ? WHEELCHAIR : s.code === "c" ? COMPANION : "";
-  if (s.state === "blocked") return `<span class="${cls}" aria-hidden="true"></span>`;
-  if (s.state === "taken") return `<span class="${cls}" role="img" aria-label="${esc(what)}" title="${esc(`${s.label}: taken`)}">${icon}</span>`;
   const data = { "data-seat": s.label, "data-tier": s.tier, "data-code": s.code, "data-partner": s.partner ?? undefined };
+  if (s.state === "blocked") return `<span class="${cls}"${attrs(data)} aria-hidden="true"></span>`;
+  if (s.state === "taken") return `<span class="${cls}"${attrs(data)} role="img" aria-label="${esc(what)}" title="${esc(`${s.label}: taken`)}">${icon}</span>`;
   return `<label class="${cls}" title="${esc(`${s.label} · ${tier?.name ?? s.tier}${adult !== undefined ? ` · ${money(adult, { cents: true })}` : ""}${KIND_WORD[s.code] ? ` · ${KIND_WORD[s.code]}` : ""}`)}"${attrs(data)}><input${attrs({ type: "checkbox", name: "seat", value: s.label, checked: chosen.has(s.label), "aria-label": what })}><span class="tk-seat__n" aria-hidden="true">${s.n}</span>${icon}</label>`;
 }
 

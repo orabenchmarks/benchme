@@ -1,10 +1,11 @@
 import type { TicketsEvent } from "@benchme/scenarios";
-import { accountLayout, badge, button, date, emptyState, esc, href, icon, money, notice, panel, plural, priceBreakdown, tabs, type Html, type PageCtx } from "@benchme/site-ui";
+import { accountLayout, badge, button, date, emptyState, esc, href, icon, money, notice, panel, plural, priceBreakdown, query, tabs, type Html, type PageCtx } from "@benchme/site-ui";
 import type { MembershipView, OrderView } from "../../services/box-office.js";
 import type { EventSummary } from "../../services/catalog.js";
 import type { ShowtimeView } from "../../services/views.js";
 import { ticketsOf } from "../e-ticket.js";
-import { FORMAT_LABEL, dayLabel, eventHref, moment, orderHref, posterOf, timeButton, venueHref } from "../parts.js";
+import { FORMAT_LABEL, eventHref, moment, orderHref, posterOf, venueHref } from "../parts.js";
+import { showtimePicker } from "./event.js";
 import { orderLines } from "./checkout.js";
 
 const NAV = [
@@ -88,20 +89,13 @@ ${panel({ title: "Payment", body: `${paid}${charges}` })}${exchanges}`;
   return accountFrame(ctx, { title: `Order ${o.id}`, intro: `${o.event.title} · ${date(s.date, "full")}`, current: "/account/orders", main });
 }
 
-export function exchangePage(ctx: PageCtx, d: { order: OrderView; times: ShowtimeView[]; films: EventSummary[]; events: Map<string, TicketsEvent>; membership: MembershipView }): Html {
+export function exchangePage(ctx: PageCtx, d: { order: OrderView; times: ShowtimeView[]; city: string | undefined; day: string | undefined; films: EventSummary[]; events: Map<string, TicketsEvent>; membership: MembershipView }): Html {
   const o = d.order;
   const m = d.membership;
   const fee = m.member && m.freeExchangesLeft > 0 ? `free: you have ${plural(m.freeExchangesLeft, "free Reel Club exchange")} left this month` : `$2.50 a ticket, ${money(2.5 * o.tickets.length, { cents: true })} for this order`;
   const how = `<ul class="tk-how"><li>${icon("ticket", "icon icon--sm")}<span>You keep <strong>${esc(plural(o.tickets.length, "ticket"))}</strong>, your ${esc(o.fare)} fare and your extras. You choose the seats and ticket types again.</span></li><li>${icon("tag", "icon icon--sm")}<span>The exchange fee is <strong>${esc(fee)}</strong>.</span></li><li>${icon("receipt", "icon icon--sm")}<span>If the new tickets cost more you pay the difference. If they cost less, the difference is not refunded.</span></li><li>${icon("clock", "icon icon--sm")}<span>You see every sum before you confirm. Until then nothing changes.</span></li></ul>`;
-  const days = [...new Set(d.times.map((t) => t.date))].slice(0, 6);
-  const same = days.length
-    ? days
-        .map((day) => {
-          const here = d.times.filter((t) => t.date === day);
-          const venues = [...new Set(here.map((t) => t.venue.id))];
-          return `<div class="tk-xday"><p class="tk-xday__date">${esc(dayLabel(day, ctx.today))}<span>${esc(date(day, "short"))}</span></p>${venues.map((v) => `<div class="tk-row__venue"><p class="tk-row__vname">${esc(here.find((t) => t.venue.id === v)?.venue.name ?? "")}<span>${esc(here.find((t) => t.venue.id === v)?.venue.city ?? "")}</span></p><div class="tk-times">${here.filter((t) => t.venue.id === v).map((t) => timeButton(ctx, t, { exchange: o.id })).join("")}</div></div>`).join("")}</div>`;
-        })
-        .join("")
+  const same = d.times.length
+    ? showtimePicker(ctx, { times: d.times, city: d.city, day: d.day, exchange: o.id, link: (q) => href(ctx.prefix, `/orders/${encodeURIComponent(o.id)}/exchange${query({ city: q.city, date: q.date })}`) })
     : `<p class="tk-muted">No other showtimes of ${esc(o.event.title)} are on sale.</p>`;
   const others = o.event.kind === "film" && d.films.length
     ? `<section class="tk-panel-block"><div class="tk-panel-block__head"><h2 class="tk-section-title">Or another film</h2><p class="tk-muted">Film tickets can move to any other film showing.</p></div><ul class="tk-grid tk-grid--6">${d.films
@@ -116,13 +110,20 @@ export function refundPage(ctx: PageCtx, d: { order: OrderView; error?: string |
   const o = d.order;
   const amount = o.terms.refundAmount ?? 0;
   const keptTotal = Math.round((o.paid - amount) * 100) / 100;
-  const flexKept = [
-    o.bookingFee > 0 ? `the booking fee (${money(o.bookingFee, { cents: true })})` : "",
-    o.flexTotal > 0 ? `the flexible supplement (${money(o.flexTotal, { cents: true })})` : "",
-    ...o.extras.filter((e) => e.code === "protection").map((e) => `ticket protection (${money(e.total, { cents: true })})`),
-  ].filter(Boolean);
+  // What is kept back, line by line, from the order's own figures; whatever else was paid went on exchanges.
+  const fees = o.exchanges.reduce((sum, x) => sum + x.fee, 0);
+  const lines = [
+    { what: "Booking fee", amount: o.bookingFee },
+    { what: "Flexible supplement", amount: o.flexTotal },
+    ...o.extras.filter((e) => e.code === "protection").map((e) => ({ what: e.name, amount: e.total })),
+    { what: "Exchange fees", amount: fees },
+  ].filter((l) => l.amount > 0);
+  const listed = Math.round(lines.reduce((sum, l) => sum + l.amount, 0) * 100) / 100;
+  const keptLines = listed === keptTotal ? lines : [...lines, { what: "Exchange differences", amount: Math.round((keptTotal - listed) * 100) / 100 }].filter((l) => l.amount > 0);
   const why = o.showing.status === "cancelled" ? "We cancelled this showing, so the whole order is refunded." : o.showing.change?.kind === "rescheduled" ? "We moved this showing, so the whole order can be refunded before the new date." : "These are flexible tickets, refundable until a day before the start.";
-  const kept = keptTotal > 0 ? `<p>Not refunded: ${esc(flexKept.length ? flexKept.join(", ") : "")}${flexKept.length ? "" : ""}${keptTotal > 0 ? `${flexKept.length ? ", and any exchange fees: " : ""}${esc(money(keptTotal, { cents: true }))} in all.` : ""}</p>` : `<p>Nothing is kept back: everything you paid comes back.</p>`;
+  const kept = keptTotal > 0
+    ? `<div class="tk-kept"><p class="tk-kept__title">Not refunded</p><ul>${keptLines.map((l) => `<li><span>${esc(l.what)}</span><span>${esc(money(l.amount, { cents: true }))}</span></li>`).join("")}<li class="tk-kept__all"><span>Kept in all</span><span>${esc(money(keptTotal, { cents: true }))}</span></li></ul></div>`
+    : `<p>Nothing is kept back: everything you paid comes back.</p>`;
   const main = `${d.error ? notice({ tone: "error", title: "That refund could not be made", body: `<p>${esc(d.error)}</p>` }) : ""}${panel({
     title: `Refund ${money(amount, { cents: true })}`,
     body: `<p class="tk-refund-why">${esc(why)}</p><dl class="definitions"><div><dt>You paid</dt><dd>${esc(money(o.paid, { cents: true }))}</dd></div><div><dt>Refunded to your card</dt><dd><strong>${esc(money(amount, { cents: true }))}</strong></dd></div></dl>${kept}<p class="tk-muted">The money goes back to the card the order was paid with. The tickets stop admitting anyone straight away.</p>

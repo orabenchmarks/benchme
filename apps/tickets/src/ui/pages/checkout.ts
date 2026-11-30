@@ -66,20 +66,12 @@ function rail(ctx: PageCtx, d: CheckoutData, footer?: Html): Html {
     ? `${priceBreakdown({ lines: exchangeLines(h.exchange), total: { label: "To pay now", amount: h.exchange.due } })}`
     : priceBreakdown({ lines: orderLines(h, d.prices?.bookingFee ?? null), total: { label: "Total", amount: h.total } });
   const notes = [
-    band ? `<p class="tk-rail-note">${icon("tag", "icon icon--sm")}<span><strong>${esc(band.label)} prices.</strong> ${esc(band.delta > 0 ? `$${band.delta.toFixed(2)} on each adult ticket` : `$${Math.abs(band.delta).toFixed(2)} off each adult ticket`)}: ${esc(band.when.replace(/\.$/, ""))}.</span></p>` : "",
+    band ? `<p class="tk-rail-note">${icon("tag", "icon icon--sm")}<span><strong>${esc(band.label)} prices:</strong> ${esc(band.delta > 0 ? `$${band.delta.toFixed(2)} more on each adult ticket.` : `$${Math.abs(band.delta).toFixed(2)} off each adult ticket.`)} ${esc(band.when)}</span></p>` : "",
     saving > 0 ? `<p class="tk-rail-note tk-rail-note--club">${icon("star", "icon icon--sm")}<span><strong>Reel Club saves you ${esc(money(saving, { cents: true }))}</strong> on this order.</span></p>` : "",
   ].join("");
-  return summaryRail({
-    title: h.exchange ? "Your exchange" : "Your tickets",
-    heading: h.title,
-    lines: [`${date(h.date, "full")} · ${h.time}`, `${h.venue.name}, ${h.venue.city} · ${h.screen}`],
-    rows: [
-      { label: h.seats.length ? "Seats" : "Places", value: places },
-      { label: "Fare", value: cap(h.fare) },
-    ],
-    body: `${d.event ? `<div class="tk-summary-poster">${posterOf(ctx, d.event)}</div>` : ""}${body}${notes}`,
-    ...(footer ? { footer } : {}),
-  });
+  const show = `<div class="tk-sumshow">${d.event ? `<span class="tk-sumshow__poster">${posterOf(ctx, d.event)}</span>` : ""}<div><p class="tk-sumshow__title">${esc(h.title)}</p><p class="tk-sumshow__line">${esc(date(h.date, "full"))} · <strong>${esc(h.time)}</strong></p><p class="tk-sumshow__line">${esc(h.venue.name)}, ${esc(h.venue.city)} · ${esc(h.screen)}</p></div></div>`;
+  const rows = `<dl class="summary__rows"><div><dt>${h.seats.length ? "Seats" : "Places"}</dt><dd>${esc(places)}</dd></div><div><dt>Fare</dt><dd>${esc(cap(h.fare))}</dd></div></dl>`;
+  return summaryRail({ title: h.exchange ? "Your exchange" : "Your tickets", body: `${show}${rows}${body}${notes}`, ...(footer ? { footer } : {}) });
 }
 
 /** The hold's clock: the time it runs out, which scripts turn into minutes and seconds left. */
@@ -119,7 +111,8 @@ export function paymentChoices(methods: readonly PaymentMethod[], chosen?: strin
   const pick = chosen ?? methods[0]?.id ?? "new";
   const choices: Choice[] = [
     ...methods.map((m, i) => ({ value: m.id, title: m.label, detail: [`Expires ${String(m.expMonth).padStart(2, "0")}/${m.expYear}`], checked: pick === m.id, ...(i === 0 ? { badge: "Default" } : {}) })),
-    { value: "new", title: "Another card", detail: ["Used for this payment only; it is not saved."], checked: pick === "new", reveal: cardFields() },
+    // Not `required`: the fields sit under a choice that may not be the chosen one, and the server says what a card typed in lacks.
+    { value: "new", title: "Another card", detail: ["Used for this payment only; it is not saved."], checked: pick === "new", reveal: cardFields().replace(/ required(?=[\s>])/g, "") },
   ];
   return choiceCards({ legend: "Pay with", name: "method", choices, hideLegend: true });
 }

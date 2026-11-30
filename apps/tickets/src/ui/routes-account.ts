@@ -74,7 +74,11 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     ]);
     const others = films.filter((f) => f.id !== o.order.event.id).slice(0, 12);
     const events = new Map((await catalog.eventsByIds(ws, others.map((f) => f.id))).map((e) => [e.id, e]));
-    const main = exchangePage(o.ctx, { order: o.order, times: times.filter((t) => t.status !== "cancelled"), films: others, events, membership });
+    const on = times.filter((t) => t.status !== "cancelled");
+    const q = queryOf(req);
+    const asked = one(q.city);
+    const city = [...new Set(on.map((t) => t.venue.city))].find((c) => c === asked) ?? (asked === undefined ? o.order.showing.venue.city : undefined);
+    const main = exchangePage(o.ctx, { order: o.order, times: on, city, day: one(q.date), films: others, events, membership });
     return ui.send(req, reply, { ctx: o.ctx, title: "Exchange your tickets", kind: "order", main });
   });
 
