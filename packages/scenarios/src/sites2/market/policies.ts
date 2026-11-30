@@ -9,7 +9,6 @@ export const MARKET_STORE: MarketStore = {
   name: "Halden Audio",
   tagline: "Tuned by ear. Proven on the bench.",
   announcement: `Free standard shipping on orders of ${formatMoney(MARKET_SHIPPING.freeStandardOver).replace(".00", "")} or more · ${MARKET_RETURNS.windowDays}-day returns`,
-  supportEmail: "support@haldenaudio.example",
   supportPhone: "555-0147",
   warehouseCity: MARKET_WAREHOUSE_CITY,
   currency: "USD",

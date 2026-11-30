@@ -37,6 +37,14 @@ describe("the store's rows", () => {
     expect(rows.reviews.filter((r) => r.flaw !== null).length).toBeGreaterThanOrEqual(20);
   });
 
+  it.each(SEEDS)("seed %d: hold no email address but the personas' own, so the inbox holds nobody's mail back for the store", (seed) => {
+    const { rows, personas } = at(seed);
+    const named = new Set(JSON.stringify(rows).match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) ?? []);
+    const ours = new Set(personas.map((p) => p.email.toLowerCase()));
+    expect([...named].filter((email) => !ours.has(email.toLowerCase()))).toEqual([]);
+    expect(named.size).toBeGreaterThanOrEqual(32);
+  });
+
   it("keeps the same products and codes at every seed, and changes what the seed is for", () => {
     const [a, b] = [at(1).rows, at(7).rows];
     expect(a.products.map((p) => p.id)).toEqual(b.products.map((p) => p.id));

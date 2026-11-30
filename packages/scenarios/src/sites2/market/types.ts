@@ -203,12 +203,14 @@ export const MARKET_ROLES = [
 ] as const;
 export type MarketRole = (typeof MARKET_ROLES)[number];
 
-/** What the store says about itself, and the numbers its policies quote. */
+/**
+ * What the store says about itself. No email address: the workspace inbox holds back mail to any address a
+ * scenario's rows carry that is not a persona's, so the rows carry none (the store's pages may print one).
+ */
 export interface MarketStore {
   name: string;
   tagline: string;
   announcement: string;
-  supportEmail: string;
   supportPhone: string;
   warehouseCity: string;
   currency: string;

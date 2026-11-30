@@ -13,8 +13,8 @@ export * from "./market/index.js";
  *     import { staysSite } from "./stays/generate.js";
  *     export const SITE_GENERATORS = [staysSite] as const;
  *
- * Empty until the first site lands: the scenario generates its world and its
- * personas all the same.
+ * A site with no generator here yet has no rows: the scenario generates its
+ * world, its personas and the registered sites all the same.
  *
  * What a site's app and the corpus need of it (its row types, its rules) is
  * exported from here too, one line per site, and reaches the package's own

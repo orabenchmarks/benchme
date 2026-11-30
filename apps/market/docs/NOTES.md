@@ -42,7 +42,7 @@ Owner reads take the session; the verifier names whose with `?email=`. Money is 
 
 | Path | Row |
 | --- | --- |
-| `GET /api/v1/store` | `name, tagline, announcement, supportEmail, supportPhone, warehouseCity, currency, collections[]` |
+| `GET /api/v1/store` | `name, tagline, announcement, supportPhone, warehouseCity, currency, collections[]` |
 | `GET /api/v1/products` (+ the search's filters), `/products/:idOrSlug` | summary: `id, slug, name, category, kind, price, compareAtPrice, onSale, finalSale, rating, reviewCount, colours[], availability, summary, image, badges[]`; detail adds `family, description, specs{}, details[], tags[], warrantyMonths, hygiene, oversized, limitPerCustomer, fits[], includes[], ratingCounts[], releasedOn, variants[], fitsModels[], accessories[], contents[]` |
 | `GET /api/v1/products/:id/reviews` | `productId, name, rating, reviewCount, ratingCounts[{stars,count}], items[{id, productId, author, rating, title, body, date, verified}]` |
 | `GET /api/v1/variants?productId=`, `/variants/:id` | `id, productId, colour, size, price, stock, backOrderShipsOn, image, availability` |
@@ -120,6 +120,9 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
   are at today's prices. So a delivered item now on sale is a price-drop question (answer: no).
 - **Bundles** are cheaper than their parts' regular prices, not always than today's prices
   (`marketBundleCases`).
+- **No email address in the rows** but the personas' own: the inbox holds back mail to any other
+  address a scenario's rows carry (`apps/mail`, the private mailbox policy), and three of its tests
+  failed while the store's rows carried a support address. A page may print one; a row may not.
 - **Storefront package**: nothing imported. Its tax is by US state and ZIP and its cart and totals
   are shaped for `StoreDef`; this store taxes by one of six cities and keeps its basket in Postgres.
   `formatUsd` may serve phase B's pages.
