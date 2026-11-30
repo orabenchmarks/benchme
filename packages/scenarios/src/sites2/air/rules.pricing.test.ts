@@ -342,6 +342,18 @@ describe("connections and the schedule", () => {
     expect(codeOf(() => itineraryById(rows, pairs.find((p) => p.layover > 240)!.id))).toBe("CONNECTION_TOO_LONG");
   });
 
+  it("stops selling a connection that a delay to its first flight leaves too short, and sells it again when the second is as late", () => {
+    const tight = itinerariesOn(rows, "OST", "TSL", DATE).filter((it) => it.stops === 1).sort((a, b) => a.layoverMinutes! - b.layoverMinutes!)[0]!;
+    const [first, second] = tight.flights as [(typeof tight.flights)[0], (typeof tight.flights)[0]];
+    const late = (flightNumber: string, on: AirRows, minutes: number) => withOperation(on, { flightNumber, date: DATE, status: "delayed", delayMinutes: minutes, reason: "Air traffic restrictions" });
+    const spare = tight.layoverMinutes! - 45;
+    const listed = (on: AirRows) => searchFlights(on, { origin: "OST", destination: "TSL", date: DATE }, NO_SALES).some((o) => o.itineraryId === tight.id);
+    expect(listed(late(first.flightNumber, rows, spare))).toBe(true);
+    expect(listed(late(first.flightNumber, rows, spare + 5))).toBe(false);
+    expect(codeOf(() => quote({ outboundItineraryId: tight.id }, late(first.flightNumber, rows, spare + 5)))).toBe("CONNECTION_TOO_SHORT");
+    expect(listed(late(second.flightNumber, late(first.flightNumber, rows, spare + 5), 5))).toBe(true);
+  });
+
   it("refuses an itinerary id that names no flight, two flights that do not meet, or a day the flight does not run", () => {
     expect(parseItineraryId("it-tm101-20270322")).toEqual({ flightNumbers: ["TM101"], date: DATE });
     expect(codeOf(() => itineraryById(rows, "IT-TM999-20270322"))).toBe("UNKNOWN_ITINERARY");

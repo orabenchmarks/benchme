@@ -4,10 +4,9 @@ import { extrasOffered } from "./extras.js";
 import { familiesIn } from "./families.js";
 import { airportOf } from "./index-of.js";
 import type { Sales } from "./inventory.js";
-import { bookingOpen, itinerariesOn, itineraryById, type Itinerary } from "./itineraries.js";
+import { itinerariesOn, itineraryById, sellable, type Itinerary } from "./itineraries.js";
 import { assertPartySize, type PartyCounts } from "./passengers.js";
 import { priceItineraryIfSeats } from "./pricing.js";
-import { operationOf } from "./status.js";
 
 export const SEARCH_SORTS = ["price", "departure", "arrival", "duration"] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
@@ -67,7 +66,7 @@ export const partyOf = (q: Pick<FlightQuery, "adults" | "children" | "infants">)
 
 /** The itinerary as an offer for a party in a cabin, or null when it cannot seat them or can no longer be booked. */
 export function offerOf(rows: AirRows, itinerary: Itinerary, cabin: Cabin, counts: PartyCounts, sales: Sales): FlightOffer | null {
-  if (!bookingOpen(rows, itinerary) || itinerary.flights.some((f) => operationOf(rows, f.flightNumber, itinerary.date)?.status === "cancelled")) return null;
+  if (!sellable(rows, itinerary)) return null;
   const fares: FareOffer[] = [];
   let seatsLeft = 0;
   for (const family of familiesIn(cabin)) {
@@ -154,7 +153,7 @@ export interface ItineraryDetail {
 export function itineraryDetail(rows: AirRows, id: string, counts: PartyCounts, sales: Sales): ItineraryDetail {
   const itinerary = itineraryById(rows, id);
   assertPartySize(rows.policy, counts);
-  const bookable = bookingOpen(rows, itinerary) && !itinerary.flights.some((f) => operationOf(rows, f.flightNumber, itinerary.date)?.status === "cancelled");
+  const bookable = sellable(rows, itinerary);
   const aircraft = new Map(rows.aircraft.map((a) => [a.type, a.name]));
   const fares = rows.fareFamilies.map((info) => {
     const price = priceItineraryIfSeats(rows, itinerary, info.id, counts, sales);

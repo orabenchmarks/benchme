@@ -99,13 +99,35 @@ export function bookingOpen(rows: AirRows, itinerary: Pick<Itinerary, "date" | "
   return momentOf(itinerary.date, itinerary.departs) - momentOfIso(rows.clock.now) >= rows.policy.bookingClosesMinutes;
 }
 
-/** Refuses an itinerary that cannot be sold now: outside the schedule, closed for booking, or on a cancelled flight. */
+/**
+ * Whether a connection still holds with what operations knows: a first flight running late can leave less than the
+ * minimum time to connect, and the airline does not sell a connection it expects to be missed.
+ */
+export function connectionHolds(rows: AirRows, itinerary: Pick<Itinerary, "flights" | "date" | "layoverMinutes">): boolean {
+  if (itinerary.flights.length < 2 || itinerary.layoverMinutes === null) return true;
+  const delay = (f: Flight) => indexOf(rows).operation.get(departureKey(f.flightNumber, itinerary.date))?.delayMinutes ?? 0;
+  return itinerary.layoverMinutes - delay(itinerary.flights[0]!) + delay(itinerary.flights[1]!) >= rows.policy.minConnectionMinutes;
+}
+
+/** Refuses an itinerary that cannot be sold now: outside the schedule, closed for booking, on a cancelled flight, or with a connection a delay has broken. */
 export function assertSellable(rows: AirRows, itinerary: Itinerary): void {
   if (itinerary.date < rows.window.first || itinerary.date > rows.window.last) throw new AirRefusal("OUTSIDE_SCHEDULE", `flights are sold from ${rows.window.first} to ${rows.window.last}`);
   if (!bookingOpen(rows, itinerary)) throw new AirRefusal("BOOKING_CLOSED", `booking for the ${itinerary.departs} departure on ${itinerary.date} has closed: it closes ${rows.policy.bookingClosesMinutes} minutes before a flight leaves`);
   const ix = indexOf(rows);
   for (const f of itinerary.flights) {
     if (ix.operation.get(departureKey(f.flightNumber, itinerary.date))?.status === "cancelled") throw new AirRefusal("FLIGHT_CANCELLED", `${f.flightNumber} on ${itinerary.date} is cancelled`, 409);
+  }
+  if (!connectionHolds(rows, itinerary)) throw new AirRefusal("CONNECTION_TOO_SHORT", `${itinerary.flights[0]!.flightNumber} is running late on ${itinerary.date}: it no longer leaves the ${rows.policy.minConnectionMinutes} minutes a connection needs`, 409);
+}
+
+/** Whether an itinerary can be sold now, as a yes or a no: what a search lists and what it leaves out. */
+export function sellable(rows: AirRows, itinerary: Itinerary): boolean {
+  try {
+    assertSellable(rows, itinerary);
+    return true;
+  } catch (err) {
+    if (err instanceof AirRefusal) return false;
+    throw err;
   }
 }
 

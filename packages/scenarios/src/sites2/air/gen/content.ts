@@ -116,7 +116,7 @@ export function articlesOf(policy: AirPolicy, airports: readonly Airport[]): Pol
       title: "Connections and times",
       summary: "Where we connect, and how long a connection takes.",
       sections: [
-        { heading: "Through " + hub.city, body: [`Flights between two cities without a nonstop connect at ${hub.name}. We sell a connection of at least ${policy.minConnectionMinutes} minutes and at most ${hours(policy.maxConnectionMinutes)}.`] },
+        { heading: "Through " + hub.city, body: [`Flights between two cities without a nonstop connect at ${hub.name}. We sell a connection of at least ${policy.minConnectionMinutes} minutes and at most ${hours(policy.maxConnectionMinutes)}.`, "When a first flight is running late enough to leave less than that, the connection is no longer sold."] },
         { heading: "Times", body: ["All six cities keep the same clock. Every time shown is local."] },
       ],
     },
