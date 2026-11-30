@@ -100,6 +100,11 @@ export const estimateFirst = (clinician, typeId, visitType, slotsLabel, { patien
 
 export const appointment = (id) => ({ type: "appointment", id });
 export const usualCard = (persona) => savedMethod(persona);
+/** A saved card of theirs that goes through (a wrong path that pays must be one a run can make), or null. */
+export const workingCard = (persona) => {
+  const card = persona.cards.find((c) => c.behaviour === "ok");
+  return card ? savedMethod(persona, card) : null;
+};
 
 /**
  * The checks of an appointment the persona booked: the row (theirs, with that clinician, booked in the run, at that

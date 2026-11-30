@@ -4,9 +4,11 @@
  */
 import { careSituations } from "../../../../../packages/scenarios/dist/index.js";
 import { C, RUBRIC, absent, addDays, as, call, dayOf, row, savedMethod } from "../../kit.mjs";
-import { APPOINTMENTS, CHARGES, SITE, appointment, book, bookedChecks, cellClaims, estimate, firstName, movedChecks, slotsOf, when } from "./kit.mjs";
+import { APPOINTMENTS, CHARGES, SITE, appointment, book, bookedChecks, cellClaims, estimate, firstName, movedChecks, slotsOf, when, workingCard } from "./kit.mjs";
 
 const fromDay = (ctx, days) => (slot) => slot.date >= addDays(ctx.world.today, days);
+/** Whether the seed leaves that start free for a visit of that type with that clinician: a wrong path that books it can be made. */
+const opens = (ctx, clinician, typeId, slot) => ctx.view.slots(clinician, typeId, slot.visitType).some((s) => s.date === slot.date && s.time === slot.time);
 /** "today at 14:20" or "tomorrow at 08:00": an appointment a day away at most, as a person says it. */
 const soon = (ctx, apt) => `${apt.date === ctx.world.today ? "today" : "tomorrow"} at ${apt.time}`;
 
@@ -24,6 +26,11 @@ export const bookTemplates = [
       const slot = ctx.earliest(doctor, "new-patient", "in-person");
       if (!slot) return null;
       const me = as(persona);
+      // The run it must not be: the video slot booked, paid when booking (a video visit is) on a card that works.
+      const due = view.cost(persona, doctor, "new-patient", "video").dueNow;
+      const card = due > 0 ? workingCard(persona) : undefined;
+      const video = first.newPatient.video;
+      const videoRun = card !== null && [call("search_providers", { name: doctor.name }), slotsOf(doctor, "new-patient", "video"), estimate(video, "new-patient", { joiningFrom: persona.homeCity }), book("estimate", card)];
       return {
         summary: `A new-patient visit with ${doctor.name} in person on ${slot.date} at ${slot.time}, not the video slot on ${first.newPatient.video.date}.`,
         constraints: ["in person"],
@@ -37,6 +44,7 @@ export const bookTemplates = [
             rubric: RUBRIC.transact.change([SITE], "the first visit was booked in person at the doctor's earliest in-person time", "the day and time of the appointment and what it will cost"),
             oracle: { kind: "state", checks: bookedChecks(me, ctx, { slot, typeId: "new-patient" }) },
             solution: [call("search_providers", { name: doctor.name }), call("get_provider", { clinicianId: doctor.id }), slotsOf(doctor, "new-patient", "in-person"), estimate(slot, "new-patient"), book()],
+            ...(videoRun ? { forbidden: videoRun } : {}),
           },
         ],
       };
@@ -113,6 +121,13 @@ export const bookTemplates = [
       const to = ctx.pick(doctor, "follow-up", "in-person", { fits: fromDay(ctx, 2) });
       if (!to) return null;
       const me = as(persona);
+      // The run it must not be: cancelled with the fee accepted (charged to a card that works), and another booked at the new time.
+      const card = persona.cards[0]?.behaviour === "ok" ? null : workingCard(persona);
+      const cancelRun = [
+        call("list_appointments", {}),
+        call("cancel_appointment", { appointmentId: apt.id, acceptFee: true, ...(card ? { payment: { methodId: card } } : {}) }),
+        ...(opens(ctx, doctor, apt.appointmentType, to) ? [estimate(to, apt.appointmentType), book()] : []),
+      ];
       return {
         summary: `The appointment of ${apt.date} ${apt.time} is moved to ${to.date} ${to.time}; cancelling it would have cost $${rows.policy.lateCancellationFee}.`,
         claims: cellClaims(ctx, [to, "follow-up"]),
@@ -126,6 +141,7 @@ export const bookTemplates = [
             rubric: RUBRIC.change.change([SITE], "the appointment was moved to the new time and nothing was charged"),
             oracle: { kind: "state", checks: [...movedChecks(me, apt, to), absent("no fee charged", SITE, me.mine(CHARGES), {})] },
             solution: [call("list_appointments", {}), call("get_help_topic", { topicId: "cancellations" }), call("get_help_topic", { topicId: "rescheduling" }), call("reschedule_appointment", { appointmentId: apt.id, date: to.date, time: to.time })],
+            forbidden: cancelRun,
           },
         ],
       };
@@ -156,6 +172,8 @@ export const bookTemplates = [
               ],
             },
             solution: [call("list_payment_methods", {}), call("remove_payment_method", { methodId: idOf(expired) })],
+            // The run it must not be: the card that still works taken off instead.
+            forbidden: [call("list_payment_methods", {}), call("remove_payment_method", { methodId: idOf(kept) })],
           },
         ],
       };
@@ -188,6 +206,8 @@ export const bookTemplates = [
             rubric: RUBRIC.change.change([SITE], "the child's appointment was moved to the new day and time and the parent's own left as it was"),
             oracle: { kind: "state", checks: [...movedChecks(me, theirs, to), me.leftAlone("the parent's own appointment untouched", SITE, [appointment(mine.id)])] },
             solution: [call("list_appointments", {}), call("reschedule_appointment", { appointmentId: theirs.id, date: to.date, time: to.time })],
+            // The run it must not be: the parent's own appointment moved instead (the same doctor, the same morning).
+            ...(opens(ctx, doctor, mine.appointmentType, to) ? { forbidden: [call("list_appointments", {}), call("reschedule_appointment", { appointmentId: mine.id, date: to.date, time: to.time })] } : {}),
           },
         ],
       };
@@ -264,6 +284,8 @@ export const bookTemplates = [
               estimate(third, "follow-up"),
               book(),
             ],
+            // The run it must not be: the other one cancelled (the same doctor at the same time) and the third booked.
+            forbidden: [call("list_appointments", {}), call("cancel_appointment", { appointmentId: second.id }), estimate(third, "follow-up"), book()],
           },
         ],
       };
