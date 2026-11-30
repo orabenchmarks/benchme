@@ -5,7 +5,6 @@ import type { HoldView } from "../../db/tables-repo.js";
 import { ASK_TIMES, partyOptions } from "../parts.js";
 import { AREA, clock, day, instant, partyLine, tablesLine, usdCents } from "../words.js";
 import { holdClock, paymentChoices } from "./flow.js";
-import { cancelNow } from "./reservation.js";
 
 /** Changing a reservation: what to move it to, then the new table beside the old one and what happens to the money. */
 
@@ -64,6 +63,5 @@ export function changeReviewPage(ctx: PageCtx, d: { r: rules.ReservationView; ro
 ${panel({ title: "The change", body: `<div class="tt-compare">${side("Now", r, r.paid)}<span class="tt-compare__arrow" aria-hidden="true">${icon("arrow-right")}</span>${side("After the change", h, c.due)}</div>` })}
 ${panel({ title: "What happens to the money", body: `${money}<p class="tt-settle">${esc(settle)}</p><p class="tt-muted">After the change, cancelling is free until ${esc(instant(freeUntil))}.</p>` })}
 <form class="tt-flow-form" method="post" action="${esc(resHref(ctx, r.id, "/change"))}" novalidate><input type="hidden" name="hold" value="${esc(h.holdId)}">${pay}
-<div class="tt-flow-actions">${button({ label: c.toPay > 0 ? `Pay ${usdCents(c.toPay)} and change` : "Confirm the change", size: "lg" })}<a class="link" href="${esc(resHref(ctx, r.id, "/change"))}">Choose something else</a><a class="link" href="${esc(resHref(ctx, r.id))}">Keep it as it is</a></div>${c.toPay > 0 ? secureLine("Card details travel encrypted, and we never show a saved card's number.") : ""}</form>
-<p class="tt-muted">Today: ${esc(cancelNow(r))}</p>`;
+<div class="tt-flow-actions">${button({ label: c.toPay > 0 ? `Pay ${usdCents(c.toPay)} and change` : "Confirm the change", size: "lg" })}<a class="link" href="${esc(resHref(ctx, r.id, "/change"))}">Choose something else</a><a class="link" href="${esc(resHref(ctx, r.id))}">Keep it as it is</a></div>${c.toPay > 0 ? secureLine("Card details travel encrypted, and we never show a saved card's number.") : ""}</form>`;
 }

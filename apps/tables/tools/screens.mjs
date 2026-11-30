@@ -42,17 +42,30 @@ mkdirSync(out, { recursive: true });
 
 /** A diner with an account here whose first card pays, and a restaurant that asks a busy-hour deposit, from the rows. */
 async function target() {
-  const { cujV2, tablesRules } = await import(pathToFileURL(join(ROOT, "packages", "scenarios", "dist", "index.js")).href);
+  const { cujV2, tablesRules, tablesSituations } = await import(pathToFileURL(join(ROOT, "packages", "scenarios", "dist", "index.js")).href);
   const rows = cujV2.generate(Number(opt("seed", "4242")));
   const roles = rows.tables.personaRoles;
   const persona = rows.personas.find((p) => roles[p.id] === "clean" && p.cards[0]?.behaviour === "ok");
   const faulted = new Set(rows.tables.faults.map((f) => f.restaurantId));
   const restaurant = rows.tables.restaurants.find((r) => r.city === "Velmora" && !faulted.has(r.id) && r.policy.deposits.some((d) => d.trigger === "prime-time" && d.days.includes("friday")) && r.policy.maxOnlineParty >= 6);
   const rule = restaurant.policy.deposits.find((d) => d.trigger === "prime-time");
-  return { persona, restaurant, date: "2027-04-16", time: rule.from, tablesRules };
+  // A tasting menu with a drinks pairing; a full evening with a line; a house that takes private dining; a diner with a history.
+  const tasting = rows.tables.restaurants.find((r) => !faulted.has(r.id) && r.setMenus.some((m) => m.kind === "tasting" && m.pairing && m.days.includes("thursday") && m.minParty <= 2));
+  const menu = tasting.setMenus.find((m) => m.kind === "tasting" && m.pairing && m.days.includes("thursday"));
+  const evening = tablesSituations.fullEvenings(rows.tables)[0];
+  const full = { restaurantId: evening.restaurantId, date: evening.date, time: evening.times.includes("19:30") ? "19:30" : evening.times[0] };
+  const privateHouse = rows.tables.restaurants.find((r) => !faulted.has(r.id) && r.policy.privateDining && r.closedDay !== "thursday");
+  const regular = rows.personas.find((p) => roles[p.id] === "twins");
+  return {
+    persona, restaurant, date: "2027-04-16", time: rule.from, tablesRules,
+    tasting: { id: tasting.id, menuId: menu.id, time: menu.seatings[0], date: "2027-04-15" },
+    full: { id: full.restaurantId, date: full.date, time: full.time },
+    privateHouse: { id: privateHouse.id, party: privateHouse.policy.maxOnlineParty + 2, date: "2027-04-22" },
+    regular,
+  };
 }
 
-const { persona, restaurant, date, time } = await target();
+const { persona, restaurant, date, time, tasting, full, privateHouse, regular } = await target();
 const browser = await chromium.launch();
 const problems = new Set();
 let failed = false;
@@ -60,12 +73,21 @@ let failed = false;
 async function shoot(page, name, o = {}) {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    // The page as it is first drawn at that width (a phone folds the filters when the page starts, not on a resize).
+    if (width !== 1280) await page.reload({ waitUntil: "load" });
     await page.mouse.move(1, 1);
-    // A whole-page picture shows every photograph: the lazy ones are asked for now, and waited for.
+    // A whole-page picture shows every photograph: the lazy ones are asked for now, the page is scrolled through so
+    // each is drawn, and every one is decoded before the picture is taken.
     await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((i) => { i.loading = "eager"; }));
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    });
     await page.waitForLoadState("networkidle");
     await page.evaluate(async () => {
-      await Promise.all([...document.images].map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
+      await Promise.all([...document.images].map((img) => (img.complete ? img.decode().catch(() => null) : new Promise((r) => { img.onload = img.onerror = r; }))));
     });
     await page.evaluate((id) => (id ? document.getElementById(id)?.scrollIntoView() : window.scrollTo(0, 0)), o.anchor ?? null);
     await page.waitForTimeout(300);
@@ -76,6 +98,7 @@ async function shoot(page, name, o = {}) {
     if (overflow > 0) problems.add(`${name} scrolls sideways by ${overflow}px at ${width}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.reload({ waitUntil: "load" });
 }
 
 async function step(label, run) {
@@ -134,9 +157,9 @@ try {
   });
   await step("the hold", async () => {
     await expectText("held for you");
+    await shoot(page, "review");
     await page.selectOption("select[name=occasion]", "birthday");
     await page.fill("textarea[name=note]", "A quiet table, if you have one.");
-    await shoot(page, "review");
     await page.click("form.tt-flow-form button[type=submit]");
     await page.waitForURL(/\/hold\/hold_[0-9a-f]+\/pay/);
   });
@@ -158,9 +181,9 @@ try {
     await page.waitForURL(/\/change/);
   });
   await step("the change", async () => {
+    await shoot(page, "change");
     await page.selectOption("select[name=partySize]", "4");
     if (!noJs) await page.waitForTimeout(600);
-    await shoot(page, "change");
     await page.getByRole("button", { name: "See the new table and its price" }).click();
     await page.waitForURL(/\/change\/review\?hold=/);
     await shoot(page, "change-review");
@@ -177,11 +200,28 @@ try {
     await page.waitForURL(new RegExp(`/reservations/${id}\\?cancelled=1`));
     await expectText("Your reservation is cancelled");
   });
-  await step("the account", async () => {
-    await page.goto(`${base}/reservations?show=past`);
-    await shoot(page, "reservations");
-    await page.goto(`${base}/reservations/waitlist`);
+  await step("a tasting menu, paid in advance, with its pairing offered", async () => {
+    await page.goto(`${base}/restaurants/${tasting.id}?date=${tasting.date}&partySize=2&menuId=${tasting.menuId}&time=${tasting.time}#book`);
+    await page.locator(".tt-offer form button").first().click();
+    await page.waitForURL(/\/hold\/hold_/);
+    await expectText("Add ");
+    await shoot(page, "review-menu");
+  });
+  await step("a full evening: its waitlist", async () => {
+    await page.goto(`${base}/restaurants/${full.id}?date=${full.date}&partySize=2&time=${full.time}#book`);
+    await shoot(page, "restaurant-waitlist", { anchor: "book" });
+    await page.getByRole("button", { name: "Join the waitlist" }).click();
+    await page.waitForURL(/\/reservations\/waitlist\?joined=WL-/);
+  });
+  await step("a party too large to book online: a private dining request", async () => {
+    await page.goto(`${base}/restaurants/${privateHouse.id}?date=${privateHouse.date}&partySize=${privateHouse.party}#book`);
+    await shoot(page, "restaurant-private", { anchor: "book" });
+    await page.fill("textarea[name=note]", "A long table for a birthday, if you have one.");
+    await page.getByRole("button", { name: "Send the request" }).click();
+    await page.waitForURL(/\/reservations\/waitlist\?requested=PD-/);
     await shoot(page, "waitlist");
+  });
+  await step("the account", async () => {
     await page.goto(`${base}/account`);
     await shoot(page, "profile");
     await page.goto(`${base}/account/payment-methods`);
@@ -194,6 +234,24 @@ try {
     await shoot(page, "collection");
     await page.goto(`${base}/no-such-page`);
     await shoot(page, "not-found");
+    await page.goto(`${base}/restaurants?city=Karrow&cuisine=japanese&date=${date}&time=${time}&partySize=2`);
+    await shoot(page, "results-empty");
+  });
+  await step("a diner with a history: their reservations", async () => {
+    const other = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: !noJs });
+    const theirs = await other.newPage();
+    await theirs.goto(`${base}/login`);
+    await theirs.fill("input[name=email]", regular.email);
+    await theirs.fill("input[name=password]", regular.password);
+    await theirs.click("main form button[type=submit]");
+    await theirs.waitForURL(`${base}/`);
+    const accept = theirs.locator("form.cookie-notice button[value=all]");
+    if (await accept.count()) await accept.click();
+    await theirs.goto(`${base}/reservations`);
+    await shoot(theirs, "reservations");
+    await theirs.goto(`${base}/reservations?show=past`);
+    await shoot(theirs, "reservations-past");
+    await other.close();
   });
 } catch {
   // The failing step said so.

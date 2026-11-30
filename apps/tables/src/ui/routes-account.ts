@@ -9,6 +9,7 @@ import { notFoundPage, profilePage } from "./pages/misc.js";
 import { cancelPage, reservationPage } from "./pages/reservation.js";
 import { partyOf } from "./routes-browse.js";
 import { detailsOf, paymentOf } from "./routes-book.js";
+import { PhotoPicker } from "./photos.js";
 import { OTHER_KINDS, SESSION_COOKIE, formOf, one, queryOf, type Ui } from "./site.js";
 import { day, sentence } from "./words.js";
 
@@ -28,7 +29,9 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     const [all, dir] = await Promise.all([tables.listReservations(req.workspaceId, ctx.user.email, {}), ui.directory(req)]);
     const upcoming = all.filter((r) => r.status === "confirmed" && r.cancellation !== null);
     const past = all.filter((r) => !upcoming.includes(r));
-    const main = reservationsPage(ctx, { tab, counts: { upcoming: upcoming.length, past: past.length }, slice: pageOf(tab === "past" ? past : upcoming, one(q.page), PAGE_SIZE), photoOf: (r) => dir.photos.lead(r.restaurantId) });
+    // Two reservations at one restaurant are shown with two of its pictures: no page shows one twice.
+    const picker = new PhotoPicker();
+    const main = reservationsPage(ctx, { tab, counts: { upcoming: upcoming.length, past: past.length }, slice: pageOf(tab === "past" ? past : upcoming, one(q.page), PAGE_SIZE), photoOf: (r) => picker.take(dir.photos.candidates(r.restaurantId)) });
     return ui.send(req, reply, { ctx, title: "Your reservations", kind: "account", main: accountFrame(ctx, { title: "Your reservations", intro: `Signed in as ${ctx.user.email}.`, current: "/reservations", main }) });
   });
 
@@ -74,7 +77,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     }
     return { ctx, email: ctx.user.email, r, row, photo: dir.photos.lead(row.id) };
   }
-  const frame = (ctx: PageCtx, r: rules.ReservationView, title: string, main: string) => accountFrame(ctx, { title, intro: `${r.restaurantName} · reservation ${r.id}`, current: "/reservations", main });
+  const frame = (ctx: PageCtx, r: rules.ReservationView, title: string, main: string, intro = true) => accountFrame(ctx, { title, ...(intro ? { intro: `${r.restaurantName} · reservation ${r.id}` } : {}), current: "/reservations", main });
 
   async function detail(req: FastifyRequest<Id>, reply: FastifyReply, extra: { error?: string; status?: number } = {}) {
     const o = await own(req, reply);
@@ -87,7 +90,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
         : q.updated
           ? okNotice("Saved", "The restaurant will see the occasion and your note.")
           : "";
-    return ui.send(req, reply, { ctx: o.ctx, title: `Reservation ${o.r.id}`, kind: "reservation", status: extra.status ?? 200, main: frame(o.ctx, o.r, "Your reservation", reservationPage(o.ctx, { ...o, flash, error: extra.error })) });
+    return ui.send(req, reply, { ctx: o.ctx, title: `Reservation ${o.r.id}`, kind: "reservation", status: extra.status ?? 200, main: frame(o.ctx, o.r, "Your reservation", reservationPage(o.ctx, { ...o, flash, error: extra.error }), false) });
   }
   app.get<Id>("/reservations/:id", (req, reply) => detail(req, reply));
 

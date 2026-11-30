@@ -23,6 +23,25 @@ const range = (values: readonly number[], unit: (n: number) => string): string =
 const link = (ctx: PageCtx, path: string, label: string) => `<a href="${esc(href(ctx.prefix, path))}">${esc(label)}</a>`;
 const HOLD_MINUTES = rules.HOLD_SECONDS / 60;
 
+/**
+ * A worked example from the rows, with the rules' own sum: a restaurant that asks a deposit both for a larger party
+ * and at a busy hour, and what a party that meets both pays there.
+ */
+function depositExample(ctx: PageCtx, rows: readonly T.Restaurant[]): Html {
+  for (const r of rows) {
+    const size = r.policy.deposits.find((d) => d.trigger === "party-size");
+    const busy = r.policy.deposits.find((d) => d.trigger === "prime-time");
+    if (!size || size.trigger !== "party-size" || !busy || busy.trigger !== "prime-time" || size.minParty > r.policy.maxOnlineParty) continue;
+    const day = busy.days[busy.days.length - 1] as T.Weekday;
+    const date = Array.from({ length: 14 }, (_, i) => rules.addDays(ctx.today, i + 7)).find((d) => rules.weekdayOf(d) === day) as string;
+    const deposit = rules.depositFor(r, { date, time: busy.from, partySize: size.minParty, area: "dining-room" });
+    if (!deposit) continue;
+    const both = usd((size.perPerson + busy.perPerson) * size.minParty);
+    return `<div class="tt-example"><p class="tt-book__label">An example</p><p>${link(ctx, `/restaurants/${r.id}`, r.name)} asks ${usd(size.perPerson)} a person for ${size.minParty} or more, and ${usd(busy.perPerson)} a person on ${day[0]?.toUpperCase()}${day.slice(1)}s from ${busy.from}. A table for ${size.minParty} at ${busy.from} on a ${day[0]?.toUpperCase()}${day.slice(1)} meets both: the deposit is <strong>${usd(deposit.total)}</strong>, the higher of the two once, not ${both}.</p></div>`;
+  }
+  return "";
+}
+
 export const HELP_TOPICS: readonly HelpTopic[] = [
   {
     slug: "booking",
@@ -44,7 +63,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
       const per = withDeposit.flatMap((r) => r.policy.deposits.map((d) => d.perPerson));
       return `<p>${withDeposit.length} of our ${rows.length} restaurants ask a deposit for some tables, from ${per.length ? range(per, usd) : "$0"} a person. Each restaurant sets its own, for one or more of these reasons:</p>
 <ul><li><strong>A larger party.</strong> From a party size the restaurant names, every guest's place carries a deposit.</li><li><strong>A busy hour.</strong> Tables on the evenings and at the times the restaurant names.</li><li><strong>A part of the room.</strong> A chef's counter or a private room may be booked only with a deposit.</li></ul>
-<p>Where more than one applies, the restaurant takes the higher, once: never two deposits on one table. The deposit is charged when you book, to a saved card or a new one, and comes off your bill on the night.</p>
+<p>Where more than one applies, the restaurant takes the higher, once: never two deposits on one table. The deposit is charged when you book, to a saved card or a new one, and comes off your bill on the night.</p>${depositExample(ctx, rows)}
 <h2>Getting it back</h2><p>Cancel before the restaurant's free-cancellation time and the whole deposit comes back to the card it was paid with. Inside that time the restaurant keeps it. See ${link(ctx, "/help/cancellations-and-changes", "cancelling and changing")}.</p>
 <p>A restaurant can change its deposit for dates not yet booked. The amount you see when you hold a table is the amount you pay; if it changed while you were deciding, we say so and nothing is charged.</p>`;
     },

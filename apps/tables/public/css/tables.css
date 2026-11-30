@@ -37,7 +37,15 @@
 .tt-logo__word { font-family: var(--font-display); font-size: 1.42rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1; color: var(--fg); white-space: nowrap; }
 .tt-logo__word em { font-weight: 500; color: var(--accent); }
 .site-footer .tt-logo, .site-footer .tt-logo__word, .site-footer .tt-logo__word em { color: var(--dark-fg); }
-@media (max-width: 479px) { .tt-logo__word { font-size: 1.14rem; } .logo svg.tt-mark { height: 28px; width: 28px; } }
+@media (max-width: 479px) {
+  .tt-logo { gap: 7px; }
+  .tt-logo__word { font-size: 1.06rem; }
+  .logo svg.tt-mark { height: 26px; width: 26px; }
+  .site-header--flow .site-header__bar { gap: 10px; }
+  .site-header--flow .header-link { max-width: 128px; padding: 6px 0; font-size: 0.8rem; line-height: 1.2; text-align: right; white-space: normal; }
+  /* On a phone the steps keep their numbers, and only the step you are on its name. */
+  .stepper__step:not(.stepper__step--current) > * > span:last-child { display: none; }
+}
 
 .tt-header { background: color-mix(in srgb, var(--surface) 96%, transparent); }
 .tt-header__bar { gap: 16px; }
@@ -439,6 +447,7 @@
 .tt-help-card .icon { color: var(--accent); margin-bottom: 4px; }
 .tt-help-card__title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
 .tt-help-card__text { color: var(--muted); font-size: 0.9rem; }
+.tt-example { display: grid; gap: 6px; padding: 16px 20px; border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); }
 .tt-help-more { margin-top: 36px; padding: 20px 22px; border-radius: var(--radius); background: var(--surface-alt); }
 .tt-help-more ul { margin: 8px 0 12px; }
 .tt-404 { display: grid; justify-items: center; padding-top: 40px; }
