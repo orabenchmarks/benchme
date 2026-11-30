@@ -73,6 +73,19 @@ describe.skipIf(!DB)("the tools each page registers (real Postgres)", () => {
     }
   }, SEEDING_CASE_MS);
 
+  it("find a change's confirmation page by its quote alone, for the account whose quote it is and nobody else", async () => {
+    const owner = ws.persona("upcoming-flex");
+    const trip = ws.rows.trips.find((t) => t.email === owner.email && t.status === "confirmed" && t.itineraries[0]!.date > ws.rows.clock.today) as air.Trip;
+    const name = trip.passengers[0]!.name;
+    const quote = await (await ws.rest(owner)).quoteChange(trip.id, { correctName: { passengerId: "p1", name: `${name.slice(0, -1)}${name.endsWith("e") ? "a" : "e"}` } });
+    const page = await (await ws.jar().signIn(owner)).bridge(`/trips/change?quote=${String(quote.quoteId)}`);
+    expect([page.kind, page.tools.includes("change_trip")]).toEqual([PAGES.change, true]);
+    const html = (await (await ws.jar().signIn(owner)).get(`/trips/change?quote=${String(quote.quoteId)}`)).text;
+    expect(html).toContain(`/trips/${trip.id}/change/confirm"`);
+    // Another account's quote reads as one that is not held.
+    expect((await (await ws.jar().signIn(ws.persona("twins"))).get(`/trips/change?quote=${String(quote.quoteId)}`)).status).toBe(404);
+  }, SEEDING_CASE_MS);
+
   it("put the commit on the pages where a traveller pays, and cancelling on a trip's page, and nowhere a traveller only looks", async () => {
     const own = (path: string) => registry.forPage(path).map((t) => t.name).filter((n) => !SITE_WIDE.includes(n));
     expect(own(PAGES.home)).toEqual(["get_flight_status"]);

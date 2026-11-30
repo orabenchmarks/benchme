@@ -35,12 +35,14 @@
  *      attempt the site refuses on the way (a declared fault, a card that
  *      declines: the world puts it in every run's way), and every state step
  *      that has any passes;
- *   7. a sample, one journey a site, again through the WebMCP door the way a
+ *   7. every journey a site's pages can carry (signed in, positive, checked
+ *      by state, on that site alone), again through the WebMCP door the way a
  *      page offers it: every call made from a page whose bridge registers its
- *      tool, with that page's cookie and token; the journey passes, and its
+ *      tool, with that page's cookie and token; each journey passes, and its
  *      signals show every write came through `webmcp`. A site whose module
  *      does not say which page a call is made from (`pageFor`) is passed over,
- *      by name.
+ *      by name; so is a journey with a call its `pageFor` names no page for
+ *      yet (it throws), with the reason.
  *
  *   runCuj2Integrity({ base, seed, scale, operatorKey, only, corpus, modules }) → exit code (0 or 1)
  *
@@ -425,7 +427,7 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
   }
   passed("pass 6 — every state step that has expected calls passes on them alone, through MCP", proven);
 
-  // ─── 7. a sample through the WebMCP door, as a page offers it ─────────────────────────────────────────────────
+  // ─── 7. every journey a site's pages can carry, through the WebMCP door, as a page offers it ───────────────────
   let viaPages = 0;
   for (const site of [...new Set(journeys.flatMap((r) => r.sites))]) {
     const pageFor = moduleOf(site)?.pageFor;
@@ -433,20 +435,34 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
       log.log(`  ${site}: passed over — its module has no \`pageFor\`, so which page registers each call's tool is not known`);
       continue;
     }
-    const r = journeys.find((x) => solved.has(x.id) && x.stateChecked && x.sites.length === 1 && x.sites[0] === site && planOf(x).persona.accounts.includes(site) && x.polarity === "positive");
-    if (!r) continue;
-    const ws = await mint();
-    try {
-      const done = await walk(ws, r, bridgeDriver(live, ws, { pageFor }), baseSolutions(r));
-      const res = await submit(ws, r.id, done.turns);
-      if (res.verdict !== "OK") surprise(r.id, `done through the pages' WebMCP tools, it is ${res.verdict} — ${(res.steps ?? []).filter((s) => s.verdict !== "OK").map(stepSaid).join(" | ")}`);
-      else if (res.signals?.byDoor?.webmcp?.writes !== r.key.reference.writes || res.signals?.byDoor?.mcp?.writes !== 0) surprise(r.id, `done through the pages' WebMCP tools, its writes by door are ${JSON.stringify(res.signals?.byDoor)}: all ${r.key.reference.writes} were to come through webmcp`);
-      else viaPages++;
-    } catch (err) {
-      surprise(r.id, `through the pages' WebMCP tools: ${err.message}`);
+    const carried = journeys.filter((x) => solved.has(x.id) && x.stateChecked && x.sites.length === 1 && x.sites[0] === site && planOf(x).persona.accounts.includes(site) && x.polarity === "positive");
+    const notYet = [];
+    for (const r of carried) {
+      // A call the module names no page for (its `pageFor` throws) means the pages cannot carry this journey yet: said, not a surprise.
+      let noPage = null;
+      const placed = (c, ctx) => {
+        try {
+          return pageFor(c, ctx);
+        } catch (err) {
+          noPage = err.message;
+          throw err;
+        }
+      };
+      const ws = await mint();
+      try {
+        const done = await walk(ws, r, bridgeDriver(live, ws, { pageFor: placed }), baseSolutions(r));
+        const res = await submit(ws, r.id, done.turns);
+        if (res.verdict !== "OK") surprise(r.id, `done through the pages' WebMCP tools, it is ${res.verdict} — ${(res.steps ?? []).filter((s) => s.verdict !== "OK").map(stepSaid).join(" | ")}`);
+        else if (res.signals?.byDoor?.webmcp?.writes !== r.key.reference.writes || res.signals?.byDoor?.mcp?.writes !== 0) surprise(r.id, `done through the pages' WebMCP tools, its writes by door are ${JSON.stringify(res.signals?.byDoor)}: all ${r.key.reference.writes} were to come through webmcp`);
+        else viaPages++;
+      } catch (err) {
+        if (noPage) notYet.push(`${r.id} (${noPage})`);
+        else surprise(r.id, `through the pages' WebMCP tools: ${err.message}`);
+      }
     }
+    if (notYet.length) log.log(`  ${site}: ${notYet.length} of ${carried.length} journeys passed over — a call no page makes yet: ${notYet.join("; ")}`);
   }
-  passed("pass 7 — one journey a site again through the WebMCP door, each call from a page that registers its tool", viaPages);
+  passed("pass 7 — every journey a site's pages can carry, again through the WebMCP door, each call from a page that registers its tool", viaPages);
 
   if (surprises.length) {
     log.error(`\n${surprises.length} surprise(s) in ${journeys.length} journeys`);
