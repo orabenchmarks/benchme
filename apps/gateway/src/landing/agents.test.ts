@@ -92,6 +92,8 @@ describe("the marks of the agents strip", () => {
       expect([key, bw, bh]).toEqual([key, Math.round((w / scale) * 100) / 100, Math.round((h / scale) * 100) / 100]);
       expect([key, Math.abs(bx + bw / 2 - (x + w / 2)) < 0.01, Math.abs(by + bh / 2 - (y + h / 2)) < 0.01]).toEqual([key, true, true]);
       if (scale === 1) expect([key, `${bx} ${by} ${bw} ${bh}`]).toEqual([key, mark(key).viewBox]);
+      // And it is drawn in that box, 20px tall, as wide as the box says.
+      expect([key, agentMark(key).match(/viewBox="([^"]+)" width="([\d.]+)" height="(\d+)"/)?.slice(1)]).toEqual([key, [`${bx} ${by} ${bw} ${bh}`, String(Math.round(((20 * bw) / bh) * 100) / 100), "20"]]);
     }
     expect(Object.values(OPTICAL_SCALE).every((s) => s > 0.8 && s < 1)).toBe(true);
   });
