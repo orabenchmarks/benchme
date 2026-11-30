@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TICKETS_EXTRAS } from "./content.js";
 import { ticketsHoldQuote, type TicketsHoldContext, type TicketsHoldRequest } from "./hold.js";
-import { TICKETS_AGE_RULE_DEFS, TICKETS_PARTY_CHECKS, TICKETS_TICKET_TYPE_DEFS, ticketsPartyProblem, ticketsTypesOf, ticketsTypesSold } from "./party.js";
+import { TICKETS_AGE_RULE_DEFS, TICKETS_PARTY_CHECKS, TICKETS_TICKET_TYPE_DEFS, ticketsAgeOn, ticketsPartyProblem, ticketsTicketFor, ticketsTypesOf, ticketsTypesSold } from "./party.js";
 import { TICKETS_POLICY } from "./policy.js";
 import { TICKETS_BAND_DEFS, ticketsBandOf, ticketsBookingFee, ticketsPriceExtras, ticketsQuote, ticketsUnitPrice } from "./pricing.js";
 import { TICKETS_AGE_RULES, TICKETS_TICKET_TYPES, type TicketsAgeRule, type TicketsEvent, type TicketsScreen, type TicketsShowing, type TicketsTicketType, type TicketsVenue } from "./types.js";
@@ -70,6 +70,19 @@ describe("the tickets of one order", () => {
 
   it("refuses a type the event does not sell", () => {
     expect(partyCode("all-ages", ["adult", "student"], ["adult", "child"])).toBe("TICKET_TYPE_NOT_SOLD");
+  });
+
+  it("says which ticket someone of an age needs, or that the event does not admit them", () => {
+    expect([ticketsAgeOn("2012-03-01", "2027-03-01"), ticketsAgeOn("2012-03-02", "2027-03-01")]).toEqual([15, 14]);
+    // The one thing varied is the age: 14 is the last year of a child ticket.
+    expect([3, 14, 15, 40].map((age) => ticketsTicketFor(film("PG"), age))).toEqual(["child", "child", "adult", "adult"]);
+    // And then the rule: a 15 admits nobody under 15, an 18 nobody under 18, with or without an adult.
+    expect([14, 15, 17, 18].map((age) => ticketsTicketFor(film("15"), age))).toEqual([null, "adult", "adult", "adult"]);
+    expect([15, 17, 18].map((age) => ticketsTicketFor(film("18"), age))).toEqual([null, null, "adult"]);
+    expect([9, 15, 16].map((age) => ticketsTicketFor(film("16+", ["adult", "student"]), age))).toEqual([null, null, "adult"]);
+    // An event that sells no child ticket and turns nobody away takes a child on an adult ticket.
+    expect(ticketsTicketFor(film("14-with-adult", ["adult", "student"]), 10)).toBe("adult");
+    for (const rule of TICKETS_AGE_RULES) expect([rule, TICKETS_AGE_RULE_DEFS[rule].minAge > 0]).toEqual([rule, TICKETS_AGE_RULE_DEFS[rule].children === "not-sold"]);
   });
 
   it("has a rule for every rating and a definition for every type, and reads counts in a fixed order", () => {

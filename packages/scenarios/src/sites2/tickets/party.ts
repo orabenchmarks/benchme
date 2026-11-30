@@ -36,21 +36,23 @@ export interface TicketsAgeRuleDef {
   statement: string;
   /** Whether tickets that admit children are sold: freely, only with an adult in the same order, or not at all. */
   children: "sold" | "with-adult" | "not-sold";
+  /** The youngest anyone may be to come at all; 0 where everyone may. The site cannot see an age: it is what the rule states, and what `children` follows from. */
+  minAge: number;
 }
 
-const age = (code: TicketsAgeRule, label: string, children: TicketsAgeRuleDef["children"], statement: string): TicketsAgeRuleDef => ({ code, label, children, statement });
+const age = (code: TicketsAgeRule, label: string, children: TicketsAgeRuleDef["children"], statement: string, minAge = 0): TicketsAgeRuleDef => ({ code, label, children, statement, minAge });
 
 /** Film ratings and live events' age rules, by code. A registry: what each asks is here and nowhere else. */
 export const TICKETS_AGE_RULE_DEFS: Readonly<Record<TicketsAgeRule, TicketsAgeRuleDef>> = {
   U: age("U", "U", "sold", "Suitable for all."),
   PG: age("PG", "PG", "sold", "Parental guidance: some scenes may not suit young children."),
   "12A": age("12A", "12A", "with-adult", "Nobody under 12 unless they come with an adult. Child tickets are sold only in an order that has an adult or senior ticket."),
-  "15": age("15", "15", "not-sold", "Nobody under 15 is admitted, with or without an adult. Child tickets and family bundles are not sold."),
-  "18": age("18", "18", "not-sold", "Adults only: nobody under 18 is admitted. Child tickets and family bundles are not sold."),
+  "15": age("15", "15", "not-sold", "Nobody under 15 is admitted, with or without an adult. Child tickets and family bundles are not sold.", 15),
+  "18": age("18", "18", "not-sold", "Adults only: nobody under 18 is admitted. Child tickets and family bundles are not sold.", 18),
   "all-ages": age("all-ages", "All ages", "sold", "Everyone is welcome."),
   "14-with-adult": age("14-with-adult", "Under-14s with an adult", "with-adult", "Under-14s must come with an adult. Child tickets are sold only in an order that has an adult or senior ticket."),
-  "16+": age("16+", "16+", "not-sold", "Ages 16 and over only. Child tickets are not sold."),
-  "18+": age("18+", "18+", "not-sold", "Ages 18 and over only; ID may be asked for at the door. Child tickets are not sold."),
+  "16+": age("16+", "16+", "not-sold", "Ages 16 and over only. Child tickets are not sold.", 16),
+  "18+": age("18+", "18+", "not-sold", "Ages 18 and over only; ID may be asked for at the door. Child tickets are not sold.", 18),
 };
 
 /** The ticket types an event sells once its age rule has had its say. */
@@ -103,6 +105,24 @@ export function ticketsPartyProblem(event: Pick<TicketsEvent, "ticketTypes" | "a
     if (message) return ticketsProblem(rule.code, message);
   }
   return null;
+}
+
+/** The oldest a holder of a child ticket may be: at 15 a person pays as an adult, or as a student. */
+export const TICKETS_CHILD_TICKET_MAX_AGE = 14;
+
+/** How old someone born on `birthDate` is on `date` (both "YYYY-MM-DD"). */
+export function ticketsAgeOn(birthDate: string, date: string): number {
+  const years = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return date.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
+/**
+ * The ticket someone of that age needs for an event, or null when its age rule does not admit them at all. What a
+ * journey's template decides a household's tickets with; the site itself is told ticket types, never ages.
+ */
+export function ticketsTicketFor(event: Pick<TicketsEvent, "ageRule" | "ticketTypes">, age: number): TicketsTicketType | null {
+  if (age < TICKETS_AGE_RULE_DEFS[event.ageRule].minAge) return null;
+  return age <= TICKETS_CHILD_TICKET_MAX_AGE && event.ticketTypes.includes("child") ? "child" : "adult";
 }
 
 /** A count of tickets by type as one type a seat, in a fixed order: `{ adult: 2, child: 1 }` → adult, adult, child. */

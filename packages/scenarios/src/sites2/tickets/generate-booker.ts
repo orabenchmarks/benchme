@@ -1,7 +1,7 @@
 import type { Persona } from "../../cuj-v2/personas.js";
 import { usd } from "../../cuj-v2/world.js";
 import { ticketsHoldQuote, ticketsIsHoldQuote, type TicketsHoldRequest } from "./hold.js";
-import { TICKETS_AGE_RULE_DEFS } from "./party.js";
+import { ticketsAgeOn, ticketsTicketFor } from "./party.js";
 import type { TicketsExtraRequest } from "./pricing.js";
 import type { TicketsEvent, TicketsExchangeRecord, TicketsExtra, TicketsFare, TicketsOrder, TicketsShowing, TicketsTicketType, TicketsVenue } from "./types.js";
 
@@ -37,14 +37,16 @@ export class TicketsBooker {
   event = (showing: TicketsShowing): TicketsEvent => this.events.get(showing.eventId) as TicketsEvent;
   venue = (showing: TicketsShowing): TicketsVenue => this.venues.get(showing.venueId) as TicketsVenue;
 
-  /** The tickets a persona's household buys for an event: themselves, a partner, a parent as a senior, and the children where the event sells child tickets. */
-  partyFor(persona: Persona, event: TicketsEvent, max = 5): TicketsTicketType[] {
-    const children = TICKETS_AGE_RULE_DEFS[event.ageRule].children !== "not-sold" && event.ticketTypes.includes("child");
+  /**
+   * The tickets a persona's household buys for an event on a day: themselves, a partner, a parent as a senior where
+   * the event sells that, and each child by their age on the day. A child the age rule does not admit stays at home.
+   */
+  partyFor(persona: Persona, event: TicketsEvent, date: string, max = 5): TicketsTicketType[] {
     const types: TicketsTicketType[] = ["adult"];
     for (const m of persona.household) {
       if (m.relation === "partner") types.push("adult");
       else if (m.relation === "parent") types.push(event.ticketTypes.includes("senior") ? "senior" : "adult");
-      else if (children) types.push("child");
+      else types.push(...([ticketsTicketFor(event, ticketsAgeOn(m.birthDate, date))].filter((t) => t !== null) as TicketsTicketType[]));
     }
     return types.slice(0, max);
   }

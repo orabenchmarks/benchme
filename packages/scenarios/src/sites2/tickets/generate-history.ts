@@ -73,7 +73,7 @@ export class TicketsHistory {
   }
 
   party(persona: Persona, showing: TicketsShowing, adultsOnly: boolean): TicketsTicketType[] {
-    const types = this.booker.partyFor(persona, this.event(showing));
+    const types = this.booker.partyFor(persona, this.event(showing), showing.date);
     return adultsOnly ? types.filter((t) => t !== "child").slice(0, 2) : types;
   }
 

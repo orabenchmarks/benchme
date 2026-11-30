@@ -87,6 +87,21 @@ describe.skipIf(!DB)("the box office (real Postgres)", () => {
     expect(await charges(ben)).toHaveLength(1);
   });
 
+  it("gives a seat to one of two who ask at once, and sells a hold once however often it is paid at once", async () => {
+    const [ana, ben] = good() as [Persona, Persona];
+    const [a, b] = [await h.mcp(ana), await h.mcp(ben)];
+    const s = h.quiet("film");
+    const seats = named(best(s, 3));
+    const both = await Promise.all([a.call("hold_seats", { showingId: s.id, seats }), b.call("hold_seats", { showingId: s.id, seats })]);
+    expect(both.map((x) => x.error ?? "held").sort()).toEqual(["SEAT_TAKEN", "held"]);
+    const [winner, hold] = both[0]!.error ? [b, both[1]!] : [a, both[0]!];
+    const who = winner === a ? ana : ben;
+    const paid = await Promise.all([1, 2, 3].map(() => winner.call("buy_tickets", { holdId: hold.id, payment: { methodId: h.method(who) } })));
+    expect(paid.map((x) => x.error ?? x.status).sort()).toEqual(["HOLD_USED", "HOLD_USED", "confirmed"]);
+    expect(await h.sql("SELECT seat FROM tickets.order_tickets WHERE workspace_id = $1 AND showing_id = $2 AND live ORDER BY seat", [h.ws, s.id])).toEqual(seats.map((x) => ({ seat: x.seat })).sort((x, y) => x.seat.localeCompare(y.seat)));
+    expect((await charges(who)).filter((c) => (c.memo as string).includes(s.date))).toHaveLength(1);
+  });
+
   it("asks a sign-in of every write, through every door, and lets the verifier only read", async () => {
     const s = h.quiet("film");
     const from = await h.ledgerEnd();
