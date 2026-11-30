@@ -60,3 +60,4 @@ export { CUJ2_CITIES, CUJ2_CURRENCY, CUJ2_NOW, CUJ2_TODAY, CUJ2_WORLD, cityOf, u
 export { PERSONA_MAIL_DOMAIN, generatePersonas, personaAddresses, personaById, personasOn, type HouseholdMember, type Persona } from "./personas.js";
 export { TEST_CARD_NUMBERS, cardLabel, luhnCheckDigit, luhnValid, type CardBrand, type PersonaCard } from "./cards.js";
 export { PERSONA_COUNT, personaPlan, type CardBehaviour, type FailingBehaviour, type HouseholdRelation, type PersonaSlot } from "./persona-plan.js";
+export { FAULT_KINDS, type DeclaredFault, type FaultKind } from "./faults.js";

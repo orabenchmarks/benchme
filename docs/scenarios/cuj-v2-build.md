@@ -245,10 +245,19 @@ good for another try. In the ledger a quote is a `read` with action `quote`:
 ## Faults
 
 `packages/site-kit/src/faults/`. A site's rows may declare faults:
-`{ key, kind: "sold-out-on-commit" | "price-changes-on-commit" | "fails-once", … }`.
-`faults.take(ws, key)` is true the first time and false after, per workspace.
-A site applies a fault in its rules at the point named. `recover` journeys are
-written against declared faults; nothing fails at random.
+`{ key, kind: "sold-out-on-commit" | "price-changes-on-commit" | "fails-once", … }`
+(`DeclaredFault`, `FAULT_KINDS` in `@benchme/scenarios`; a site extends it
+with what the fault is about). `faults.take(ws, key)` is true the first time
+and false after, per workspace; `faults.taken(ws, key)` asks without taking;
+`faults.reset(ws)` is for a re-seed. A site applies a fault in its rules at
+the point named. `recover` journeys are written against declared faults;
+nothing fails at random. A fault that asking again gets past is refused as
+`new DomainError(code, message, 503, true)`: `retryable` is true.
+
+**`PgFaults` is built with the site's own pool (`d.pool`), not
+`transactions(pool).pool`.** A fault refuses the write that asked for it, and
+a refused write is rolled back: taken on the write's connection, the fault
+would be rolled back too and happen on every retry.
 
 ## A site
 
