@@ -93,7 +93,7 @@ async function shoot(page, name, o = {}) {
     await page.waitForTimeout(300);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const file = join(out, `${name}-${width}.jpg`);
-    await page.screenshot({ path: file, fullPage: !o.anchor, type: "jpeg", quality: 72 });
+    await page.screenshot({ path: file, fullPage: !o.anchor && !o.top, type: "jpeg", quality: 72 });
     console.log(`${name} ${width} overflow=${overflow} ${file}`);
     if (overflow > 0) problems.add(`${name} scrolls sideways by ${overflow}px at ${width}`);
   }
@@ -149,7 +149,7 @@ try {
     await page.waitForURL(new RegExp(`/restaurants/${restaurant.id}\\?`));
   });
   await step("the restaurant", async () => {
-    await shoot(page, "restaurant-top", { anchor: "main" });
+    await shoot(page, "restaurant-top", { top: true });
     await shoot(page, "restaurant-menu", { anchor: "menu" });
     await shoot(page, "restaurant");
     await page.locator(".tt-offer form button").first().click();

@@ -50,6 +50,8 @@ function hash(s: string): number {
 
 export const HERO: Photo = photo("hero-02");
 export const HERO_DAY: Photo = photo("hero-01");
+/** Beside the sign-up card: a courtyard laid for lunch. */
+export const JOIN_PHOTO: Photo = photo("terrace-01");
 export const editorial = (n: number): Photo => EDITORIAL[n % EDITORIAL.length] as Photo;
 export const cityPhoto = (city: string): Photo => photo(`city-${city.toLowerCase()}`);
 /** A cuisine's own picture: its first dish. */

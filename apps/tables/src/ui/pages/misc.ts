@@ -1,6 +1,6 @@
 import type { Account } from "@benchme/site-kit";
 import { button, date, definitions, esc, href, icon, notFound, panel, picture, type Html, type PageCtx } from "@benchme/site-ui";
-import { HERO_DAY, editorial } from "../photos.js";
+import { HERO_DAY, JOIN_PHOTO } from "../photos.js";
 import { pic, plateDrawing } from "../parts.js";
 
 export function notFoundPage(ctx: PageCtx, what = "That page"): Html {
@@ -13,7 +13,7 @@ export function notFoundPage(ctx: PageCtx, what = "That page"): Html {
 
 /** What sits beside the sign-in and sign-up cards on a wide screen. */
 export function authAside(ctx: PageCtx, which: "signIn" | "signUp"): Html {
-  const photo = pic(ctx, which === "signIn" ? HERO_DAY : editorial(1));
+  const photo = pic(ctx, which === "signIn" ? HERO_DAY : JOIN_PHOTO);
   return `<figure class="tt-auth-aside">${picture(photo)}<figcaption><p class="eyebrow">Thistlecombe Tables</p><p class="tt-auth-aside__line">${which === "signIn" ? "Your reservations, your places in line and your saved cards, in one place." : "Booking is free. An account keeps your reservations, so you can change or cancel them any time."}</p></figcaption></figure>`;
 }
 

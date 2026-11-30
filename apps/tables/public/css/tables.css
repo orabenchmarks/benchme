@@ -8,6 +8,8 @@
 /* ---------- the house style over the kit */
 .skin-tables { --display-weight: 560; --display-tracking: -0.012em; --container: 1220px; --control-h: 48px; --ink-soft: color-mix(in srgb, var(--fg) 82%, var(--bg)); --wine-soft: color-mix(in srgb, var(--accent) 8%, var(--surface)); --shadow-1: 0 1px 2px rgba(38, 24, 26, 0.06), 0 4px 14px -6px rgba(38, 24, 26, 0.14); --shadow-2: 0 2px 6px rgba(38, 24, 26, 0.07), 0 26px 50px -22px rgba(38, 24, 26, 0.38); }
 .skin-tables { font-size: 15.5px; }
+/* A link to a part of a restaurant's page lands below the header and the page's own row of links, both of which stay. */
+html:has(.skin-tables) { scroll-padding-top: calc(var(--header-h) + 64px); }
 .skin-tables h1, .skin-tables h2, .skin-tables h3 { font-weight: var(--display-weight); }
 .skin-tables em { font-style: italic; }
 .skin-tables .eyebrow { color: var(--highlight); letter-spacing: 0.18em; font-size: 0.7rem; font-weight: 700; }
