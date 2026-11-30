@@ -22,7 +22,7 @@ by the entry `flights` already has there.
 | File | What to add |
 | --- | --- |
 | `package-lock.json` | the `apps/air` workspace (`npm install` at the root). It has no dependency the lock does not already hold: `@benchme/core`, `@benchme/scenarios`, `@benchme/site-kit`, `@fastify/cookie`, `@fastify/formbody`, `@modelcontextprotocol/sdk`, `fastify`, `zod`. |
-| `docker/app.Dockerfile` | `COPY apps/air/package.json apps/air/` among the others, and `air` in the header comment's list of `APP` values. The runtime stage already copies the whole app directory (`dist/`, `migrations/`, `public/`: the pages' stylesheets, script and photographs, about 2 MB). |
+| `docker/app.Dockerfile` | `COPY apps/air/package.json apps/air/` among the others, and `air` in the header comment's list of `APP` values. The runtime stage already copies the whole app directory (`dist/`, `migrations/`, `public/`: the pages' stylesheets, script and photographs, about 3 MB). |
 | `compose.build.yaml` | `air: build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: air } }` |
 | `compose.yaml` | a `migrate-air` job (`node apps/air/dist/migrate.js`) in the migration chain; an `air` service like `flights` (`<<: *app`, `MAIL_URL: http://mail:3000`); in the gateway's environment: `"air":"http://air:3000"` in `APP_TARGETS`, and `air` in `SEEDED_APPS`, `MCP_APPS`, `WEBMCP_APPS` **and `UNLISTED_APPS`** (`packages/scenarios/src/apps.test.ts` fails for a file that serves it and leaves it listed) |
 | `charts/benchme/templates/jobs.yaml` | `"air"` in the migrate job's list of apps |
