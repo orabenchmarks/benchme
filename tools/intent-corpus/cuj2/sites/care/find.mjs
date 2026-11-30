@@ -4,7 +4,7 @@
  */
 import { careRules, careSituations } from "../../../../../packages/scenarios/dist/index.js";
 import { RUBRIC, alternative, answerAs, anyOf, as, call, jsonOracle, money, pick, row, shuffle, whichAnswer } from "../../kit.mjs";
-import { REFILLS, SITE, SPECIALIST, book, bookedChecks, estimate, estimateFirst, firstName, slotsOf } from "./kit.mjs";
+import { REFILLS, SITE, SPECIALIST, book, bookedChecks, cellClaims, estimate, estimateFirst, firstName, slotsOf } from "./kit.mjs";
 
 const speaks = (clinician) => clinician.languages.find((l) => l !== "English");
 const seesAge = (clinician, age) => age >= clinician.sees.minAge && (clinician.sees.maxAge === null || age <= clinician.sees.maxAge);
@@ -153,7 +153,7 @@ export const findTemplates = [
         constraints: ["family doctor", `speaks ${language}`, "taking new patients", "in person", "earliest free time"],
         policy: "a first visit with a clinician is a new-patient appointment",
         ...(videoFirst ? { tempting: { what: `${videoFirst.name}'s earliest slot is a video one` } } : {}),
-        claims: fits.map((c) => `care:earliest:${c.id}:in-person`),
+        claims: [...fits.map((c) => `care:earliest:${c.id}:in-person`), ...cellClaims(ctx, ...slots.map((s) => [s, "new-patient"]))],
         steps: [
           {
             kind: "state",

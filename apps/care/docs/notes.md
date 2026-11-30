@@ -164,6 +164,14 @@ converse). One line in `sites/index.mjs`.
   "the earliest time that day" claims the whole day. A journey that names a
   time never takes a clinician's first two free slots. The choosy templates
   are listed first in `care.mjs` (`FIRST`), so they get what they need.
+- **Claims, for the plans across sites.** Every booking journey claims each
+  cell it books, `care:cell:<clinicianId>:<date>:<HH:MM>` (`cellClaims`), a
+  journey about a clinician's earliest slot `care:earliest:<clinicianId>:<in-person|video>`,
+  one about the earliest of a day `care:day:<clinicianId>:<date>`, and the
+  fault journey `care:fault:<key>`. A plan that books on care claims its own
+  cells the same way, and keeps off a clinician with an `earliest` claim
+  (booking before that slot would move it), or the builder gives it another
+  persona.
 - **"Booked in the run"** is `bookedAt` equal to the scenario's now: the
   seed's appointments were booked days before. A check of an appointment a
   later step moves or cancels says so (`later: "moved" | "cancelled"`) and

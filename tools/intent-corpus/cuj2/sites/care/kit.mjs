@@ -79,6 +79,14 @@ export function careIndex(rows, { world, personas }) {
   return ctx;
 }
 
+/**
+ * What a journey claims of the diaries (the builder's `claims`, which every module's journeys share): one claim per
+ * cell it books, `care:cell:<clinician>:<date>:<HH:MM>`, so that no journey of any module (a plan across sites
+ * included) books the same cell in the workspace they all run in. `booked` is pairs of a slot and its type.
+ */
+export const cellClaims = (ctx, ...booked) =>
+  booked.flatMap(([slot, typeId]) => careRules.cellsOf(slot.time, ctx.view.type(typeId).minutes, ctx.rows.policy.slotMinutes).map((c) => `care:cell:${slot.clinicianId}:${slot.date}:${c}`));
+
 /** The estimate of one visit: the quote a booking is made against. */
 export const estimate = (slot, typeId, { patientId, joiningFrom, label = "estimate", ...more } = {}) =>
   call("estimate_visit_cost", { clinicianId: slot.clinicianId, date: slot.date, time: slot.time, appointmentType: typeId, visitType: slot.visitType, ...(patientId ? { patientId } : {}), ...(slot.visitType === "video" ? { joiningFrom } : {}) }, { label, ...more });

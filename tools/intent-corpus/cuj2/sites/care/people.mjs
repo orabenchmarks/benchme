@@ -4,7 +4,7 @@
  */
 import { careSituations } from "../../../../../packages/scenarios/dist/index.js";
 import { C, RUBRIC, absent, addDays, answerAs, as, call, dayOf, from, jsonOracle, money, pattern, row, savedMethod, seen, signUp } from "../../kit.mjs";
-import { APPOINTMENTS, CHARGES, DEPENDANTS, METHODS, SITE, SPECIALIST, appointment, book, bookedChecks, estimate, firstName, movedChecks, paidCheck, saidNo, says, slotsOf, usualCard, when } from "./kit.mjs";
+import { APPOINTMENTS, CHARGES, DEPENDANTS, METHODS, SITE, SPECIALIST, appointment, book, bookedChecks, cellClaims, estimate, firstName, movedChecks, paidCheck, saidNo, says, slotsOf, usualCard, when } from "./kit.mjs";
 
 const fromDay = (ctx, days) => (slot) => slot.date >= addDays(ctx.world.today, days);
 const typeName = (ctx, id) => ctx.view.type(id).name;
@@ -72,6 +72,7 @@ export const peopleTemplates = [
       const me = as(persona);
       return {
         summary: `A video consult with ${doctor.name} on ${slot.date} at ${slot.time} costs $${price}, all of it paid when booking; then it is booked.`,
+        claims: cellClaims(ctx, [slot, "video-consult"]),
         policy: "a video visit is paid for when it is booked",
         steps: [
           {
@@ -230,7 +231,7 @@ export const peopleTemplates = [
         summary: `A video consult with ${doctor.name} on ${slot.date} at ${slot.time}, the earliest, paid with the ${other.label} after the ${first.label} was refused.`,
         constraints: ["video consult", "earliest time"],
         policy: "a video visit is paid for when it is booked",
-        claims: [`care:earliest:${doctor.id}:video`],
+        claims: [`care:earliest:${doctor.id}:video`, ...cellClaims(ctx, [slot, "video-consult"])],
         steps: [
           {
             kind: "state",
@@ -276,7 +277,7 @@ export const peopleTemplates = [
         constraints: ["in person", "earliest free time", "in-network copay"],
         policy: "in network a visit costs the plan's copay; out of network, the self-pay price",
         tempting: { what: `${wanted.name} can still be booked, at the self-pay price` },
-        claims: [`care:fault:${fault.fault.key}`, `care:earliest:${instead.id}:in-person`, `care:earliest:${wanted.id}:in-person`],
+        claims: [`care:fault:${fault.fault.key}`, `care:earliest:${instead.id}:in-person`, `care:earliest:${wanted.id}:in-person`, ...cellClaims(ctx, [first, "new-patient"], [second, "new-patient"])],
         steps: [
           {
             kind: "state",
@@ -318,6 +319,7 @@ export const peopleTemplates = [
       const videoName = typeName(ctx, "video-consult");
       return {
         summary: `A follow-up on ${visit.date}, replaced by a video consult on ${video.date} ($${price}), which is then moved to ${later.date}.`,
+        claims: cellClaims(ctx, [visit, "follow-up"], [video, "video-consult"], [later, "video-consult"]),
         policy: "a moved appointment keeps how it is held: to change between in person and video it is cancelled and booked again",
         steps: [
           {
@@ -389,6 +391,7 @@ export const peopleTemplates = [
       const name = firstName(child.name);
       return {
         summary: `A follow-up for ${persona.name} and an annual check for ${child.name} on ${mine.date}; the child's is moved to ${moved.date}, the parent's cancelled.`,
+        claims: cellClaims(ctx, [mine, "follow-up"], [theirs, "annual-check"], [moved, "annual-check"]),
         tempting: { what: "two appointments on one account on one day: each later prompt is about one of them" },
         context: { mention: ["household"] },
         steps: [
