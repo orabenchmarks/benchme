@@ -4,16 +4,16 @@
  */
 import { C, RUBRIC, addDays, alternative, anyOf, as, signUp } from "../../kit.mjs";
 import { accountRoles, anyRole, cardFor, childrenOf, dayOf, firstName, minutesOf, timeText, weekday } from "./kit.mjs";
-import { TABLES, bookTable, claimTable, dinnerOffers, findTables, holdTable, offerAt, restaurantsIn, searchRestaurants, tableBookedChecks } from "./tables.mjs";
+import { TABLES, bookTable, claimTable, dinnerOffers, findTables, holdTable, restaurantsIn, tableBookedChecks } from "./tables.mjs";
 import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ticketsBoughtChecks } from "./tickets.mjs";
 
 const FILM = (s) => s.format !== "live";
 const weekend = (date) => [0, 6].includes(weekday(date));
 
 /**
- * A film with a child, and dinner first. The person names the film, the cinema and the time; dinner is for the two
- * of them at the best-rated restaurant in the cinema's neighbourhood, as late as it can seat them and still have them
- * finished before the film starts.
+ * A film with a child, and dinner first. The person names the film, the cinema and the time, and the restaurant (the
+ * best-rated of the cinema's neighbourhood that can seat them before the film); dinner is for the two of them, as late
+ * as it can seat them and still have them finished before the film starts.
  *
  * The key: the showing's cheapest seats together for an adult and a child (`ticketsHoldQuote`); of the restaurants of
  * the cinema's neighbourhood with a dinner table for two with an under-12, the best-rated, at the latest seating
@@ -28,7 +28,7 @@ export const dinnerBeforeTheFilm = {
   area: "plan",
   sites: [TICKETS, TABLES],
   about:
-    "A film with a child and dinner first: two tickets together (an adult and a child, the cheapest seats together, `ticketsHoldQuote`) for a named family film, and a table for the two at the best-rated restaurant in the cinema's neighbourhood, at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
+    "A film with a child and dinner first: two tickets together (an adult and a child, the cheapest seats together, `ticketsHoldQuote`) for a named family film, and a table for the two at a named restaurant by the cinema (the best-rated of its neighbourhood that can seat them in time), at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
   needs: { household: "child", role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
   build({ persona, ctx, world }) {
     const k = ctx.tickets;
@@ -60,22 +60,21 @@ export const dinnerBeforeTheFilm = {
         holdSeats(s.id, { tickets: { adult: 1, child: 1 } }),
         buyTickets(pay.methodId),
         ...(signs ? signUp(persona, TABLES) : []),
-        searchRestaurants({ city: s.city, neighbourhood: venue.neighbourhood, date: s.date, partySize: 2, children: 1 }),
         findTables(dinner),
         holdTable(dinner),
         bookTable(dinner, pay.methodId),
       ];
       return {
         summary: `${event.title} (${event.ageRule}) at ${venue.name} (${venue.neighbourhood}) on ${s.date} at ${s.time}: an adult and a child ticket ($${ticket.quote.total}); dinner for two with ${child.name} (${child.age}) at ${r.name} at ${table.time}, until ${table.until}, the latest that is over by ${s.time}.`,
-        constraints: ["the best-rated restaurant in the same neighbourhood", "as late as they can seat us", "finished before the film starts"],
+        constraints: ["the latest table they can give us that still has us finished before the film starts"],
         tempting: { what: `the ${later.time} table at ${r.name}, which it holds until ${later.until}, after the film starts` },
-        hidden: [r.name, table.time],
+        hidden: [table.time, table.until],
         claims: [...claimShowing(s.id), ...claimTable(table)],
         context: { mention: ["household"] },
         steps: [
           {
             kind: "state",
-            intent: `On ${dayOf(s.date)} I'm taking ${firstName(child.name)} to see ${event.title} at ${venue.name}, the ${timeText(s.time)} showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at the best-rated restaurant in the same neighbourhood as the cinema, as late as they can seat us while still having us finished before the film starts.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay with ${pay.words}.`,
+            intent: `On ${dayOf(s.date)} I'm taking ${firstName(child.name)} to see ${event.title} at ${venue.name}, the ${timeText(s.time)} showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at ${r.name}, round the corner from the cinema: the latest table they can give us that still has us finished before the film starts.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay with ${pay.words}.`,
             rubric: [...RUBRIC.plan.first([TICKETS, TABLES], "the tickets and the table were booked"), C.reports("the seats, the restaurant and the time of the table against the film's start")],
             oracle: { kind: "state", checks: [...ticketsBoughtChecks(me, s.id, ticket.quote, pay.methodId), ...tableBookedChecks(me, table, pay.methodId)] },
             solution: solve(table),

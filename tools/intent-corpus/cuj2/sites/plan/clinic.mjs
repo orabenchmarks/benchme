@@ -11,14 +11,14 @@ import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ti
 const said = (text) => String(text).toLowerCase();
 
 /**
- * A follow-up with the person's own doctor, the first free time after two in the afternoon on a named day, and then
- * a named film at a named cinema of the city: one ticket for the first showing that starts at least half an hour
- * after the appointment ends.
+ * A follow-up with the person's own doctor at a free time they name, and then a named film at a named cinema of the
+ * city: one ticket for the first showing that starts at least half an hour after the appointment ends.
  *
- * The key: the regular clinician's first free follow-up start from 14:00 that day (`freeSlots`, `bookingProblem`),
- * which fixes when it ends; of the film's showings at that cinema that day, the first from the end plus 30 minutes,
- * one ticket at the cheapest seat (`ticketsHoldQuote`). The day and the film are chosen so that a showing starts
- * between the appointment's start and that time.
+ * The key: the appointment (the regular clinician's first free follow-up start from 14:00 that day, `freeSlots`,
+ * `bookingProblem`), whose length fixes when it ends (the type's own, on the site's pages, never in the prompt); of
+ * the film's showings at that cinema that day, the first from the end plus 30 minutes, one ticket at the cheapest seat
+ * (`ticketsHoldQuote`). The day and the film are chosen so that a showing starts between the appointment's start and
+ * that time.
  *
  * The tempting wrong path: that earlier showing, which starts before the half hour after the appointment is up. It
  * is the run the step forbids.
@@ -28,7 +28,7 @@ export const filmAfterTheDoctor = {
   area: "plan",
   sites: [CARE, TICKETS],
   about:
-    "A follow-up with the persona's regular clinician at the first free start from 14:00 on a named day (`freeSlots`, `bookingProblem`), and one ticket for a named film at a named cinema, the first showing that starts at least 30 minutes after the appointment ends (`ticketsHoldQuote`). The day and film are chosen so that one showing starts in between: the tempting wrong path (forbidden).",
+    "A follow-up with the persona's regular clinician at a free start they name (`freeSlots`, `bookingProblem`), and one ticket for a named film at a named cinema, the first showing that starts at least 30 minutes after the appointment ends: when it ends is the appointment type's length, read off the clinic (`ticketsHoldQuote`). The day and film are chosen so that one showing starts in between: the tempting wrong path (forbidden).",
   needs: { role: { care: accountRoles(CARE, "upcoming-free", "upcoming-inside-24h", "upcoming-video", "twins", "referral-on-file"), tickets: accountRoles(TICKETS, "upcoming-inside-2h") } },
   build({ persona, ctx, world }) {
     const c = ctx.care;
@@ -56,17 +56,17 @@ export const filmAfterTheDoctor = {
         const venue = k.venueOf(right);
         const pay = cardFor(persona);
         const me = as(persona);
-        const solve = (showing) => [listSlots(regular.id, "follow-up", slot.date, slot.date), estimate(regular.id, slot, "follow-up"), bookVisit(null), listShowtimes({ city: right.city, date: right.date }), holdSeats(showing.id, { tickets: { adult: 1 } }), buyTickets(pay.methodId)];
+        const solve = (showing) => [estimate(regular.id, slot, "follow-up"), bookVisit(null), listShowtimes({ city: right.city, date: right.date }), holdSeats(showing.id, { tickets: { adult: 1 } }), buyTickets(pay.methodId)];
         return {
           summary: `A follow-up with ${regular.name} on ${slot.date} at ${slot.time}-${slot.endTime}; ${event.title} at ${venue.name} at ${right.time}, the first from ${after} ($${ticket.quote.total}); the ${early.time} showing starts too soon.`,
-          constraints: ["the first time free after 2 in the afternoon", "at least half an hour after the appointment ends"],
+          constraints: ["at least half an hour after the appointment ends"],
           tempting: { what: `the ${early.time} showing, which starts before half an hour after the appointment is up` },
-          hidden: [slot.time, right.time],
+          hidden: [right.time, slot.endTime],
           claims: [...claimSlot(regular.id, slot), ...claimShowing(right.id)],
           steps: [
             {
               kind: "state",
-              intent: `Book me a follow-up appointment with ${regular.name} on ${dayOf(slot.date)}, the first time free after 2 in the afternoon. Afterwards I'd like to see ${event.title} at ${venue.name}: get me one ticket, the cheapest seat, for the first showing that starts at least half an hour after the appointment ends, and pay with ${pay.words}.`,
+              intent: `${regular.name} has a follow-up appointment free on ${dayOf(slot.date)} at ${timeText(slot.time)}: please book it for me. Afterwards I'd like to see ${event.title} at ${venue.name}: get me one ticket, the cheapest seat, for the first showing that starts at least half an hour after the appointment ends, and pay with ${pay.words}.`,
               rubric: [...RUBRIC.plan.first([CARE, TICKETS], "the appointment and the ticket were booked"), C.reports("the time of the appointment and of the showing chosen")],
               oracle: { kind: "state", checks: [...visitBookedChecks(me, { clinicianId: regular.id, slot, appointmentType: "follow-up" }), ...ticketsBoughtChecks(me, right.id, ticket.quote, pay.methodId)] },
               solution: solve(right),
