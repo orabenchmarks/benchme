@@ -65,10 +65,16 @@ const forChildren = (ctx, s) => ["U", "PG"].includes(ctx.event(s.eventId).ageRul
 export const kidsMorning = {
   key: "kids-morning",
   area: "choose",
-  about: "A film for two adults and two children (7 and 9) at one cinema on a weekend morning: rated U or PG, under 100 minutes, starting before noon, four together in standard seats on family tickets, which are always cheaper (four seats for three adult prices). The acceptable set is every showing at that cinema that morning meeting all three and where four standard seats together can be had on the family bundle; each alternative is that order, priced by the rules. Another morning showing there misses one requirement.",
+  about: "A film for two adults and two children (7 and 9) at one cinema on a weekend morning: rated U or PG, under 100 minutes, starting before noon, four together in standard seats on family tickets, which the rules make cheaper (four seats for three adult prices, against two adult and two child tickets; a morning is only used when the hold of each says so at every showing accepted). The acceptable set is every showing at that cinema that morning meeting all three and where four standard seats together can be had on the family bundle; each alternative is that order, priced by the rules. Another morning showing there misses one requirement.",
   needs: { role: "clean" },
   build({ persona, ctx, rng }) {
     const family = { best: { tier: "standard", tickets: { family: 4 } } };
+    const mixed = { best: { tier: "standard", tickets: { adult: 2, child: 2 } } };
+    // "On family tickets if those are cheaper": by the rules, not by this file's say-so, at every showing accepted.
+    const familyCheaper = (s) => {
+      const m = ctx.hold(s.id, mixed);
+      return m !== null && ctx.hold(s.id, family).total < m.total;
+    };
     const days = new Map();
     for (const s of ctx.rows.showings) {
       if (s.format === "live" || s.time >= "12:00" || ![0, 6].includes(T.ticketsWeekday(s.date)) || T.ticketsHoursUntil(s) < 48) continue;
@@ -80,7 +86,7 @@ export const kidsMorning = {
       // Acceptable: each showing that morning meeting the three requirements said, where four family seats together in standard can be had.
       const ok = morning.filter((s) => forChildren(ctx, s) && ctx.hold(s.id, family)).sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id));
       const misses = morning.filter((s) => !forChildren(ctx, s));
-      if (ok.length < 2 || ok.length > 5 || misses.length === 0) continue;
+      if (ok.length < 2 || ok.length > 5 || misses.length === 0 || !ok.every(familyCheaper)) continue;
       const [venueId, date] = key.split("|");
       const venue = ctx.venue(venueId);
       const card = goodCard(persona);
@@ -109,7 +115,7 @@ export const kidsMorning = {
               buy(payWith(persona, card)),
             ]),
             // The wrong path: two adult and two child tickets, which cost more than the family bundle.
-            forbidden: [hold({ showingId: ok[0].id, bestAvailable: { tier: "standard", adult: 2, child: 2 } }), buy(payWith(persona, card))],
+            forbidden: [hold({ showingId: ok[0].id, bestAvailable: { tier: "standard", ...mixed.best.tickets } }), buy(payWith(persona, card))],
           },
         ],
       };
