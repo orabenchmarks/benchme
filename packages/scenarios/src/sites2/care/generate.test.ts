@@ -26,7 +26,8 @@ describe("Calvenor Health's rows", () => {
     expect(JSON.stringify(cujV2.generate(4243).care.busy)).not.toBe(JSON.stringify(generated.care.busy));
     expect(generated.care.clock).toEqual({ today: "2027-03-01", now: "2027-03-01T09:00:00Z" });
     expect(generated.care.region).toEqual(["Velmora", "Ostrand", "Quillhaven", "Brenmoor", "Tessalind", "Karrow"]);
-  });
+    // Three generations of the whole scenario (six sites, about a second each): past the default 5 s on a busy machine.
+  }, 30_000);
 
   it.each(SEEDS)("seed %i: clinics in the six cities and seventy clinicians, every specialty in every city", (seed) => {
     const { rows } = at(seed);
