@@ -3,9 +3,10 @@ import { cujV2, scenarios, type Persona, type TablesRows } from "@benchme/scenar
 import { MCP_SESSION_HEADER, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
+import { z } from "zod";
 import { fileURLToPath } from "node:url";
 import { buildTables } from "./build-app.js";
-import { toolCatalog } from "./mcp/tools.js";
+import { tablesTools, toolCatalog } from "./mcp/tools.js";
 import { SESSION_COOKIE } from "./ui/routes.js";
 
 /**
@@ -14,6 +15,7 @@ import { SESSION_COOKIE } from "./ui/routes.js";
  */
 const SECRET = "gateway-secret-for-tests";
 const PUBLISHED = toolCatalog();
+const OWN = new Set(tablesTools().list().map((t) => t.name));
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** A door's answer: the body's own fields, and the HTTP status it came with (`http`; a tool's refusal reads 400). */
@@ -124,6 +126,13 @@ export async function startSite(seed = 4242): Promise<Site | null> {
         }
         // Every refusal any test meets is one the tool's definition publishes: a code it does not name fails the test that met it.
         if (message.result.isError && typeof body.error === "string" && !PUBLISHED.get(name)?.errors?.includes(body.error)) throw new Error(`${name} refused with ${body.error}, which its definition does not publish`);
+        // And every answer of one of the site's own tools is exactly the shape its definition publishes: no field the
+        // catalog does not list, none it lists missing.
+        const shape = OWN.has(name) ? PUBLISHED.get(name)?.output : undefined;
+        if (!message.result.isError && shape) {
+          const held = z.object(shape).strict().safeParse(body);
+          if (!held.success) throw new Error(`${name} answered outside its published output: ${held.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+        }
         return { ...body, http: message.result.isError ? 400 : 200 };
       },
       verifier: async (path) => {

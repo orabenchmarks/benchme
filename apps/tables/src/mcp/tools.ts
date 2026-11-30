@@ -1,6 +1,5 @@
 import { ToolRegistry, listShape, listingOnly, pageShape, paginate, registerKitTools, signedIn } from "@benchme/site-kit";
 import { menuInput, reservationId, reservationsInput, restaurantId, searchInput, slotsInput } from "../api/inputs.js";
-import type { TablesRepo } from "../db/tables-repo.js";
 import { registerBookingTools } from "./booking-tools.js";
 import { EVERYWHERE, READS, notFound, on, type ToolContext } from "./context.js";
 import { cardShape, dayShape, menuItemShape, privateDiningShape, reservationShape, restaurantShape, waitlistShape } from "./shapes.js";
