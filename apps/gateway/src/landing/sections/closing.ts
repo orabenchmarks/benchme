@@ -18,9 +18,11 @@ ${term ? `<div class="closing-term">${term}</div>` : ""}
 export const CLOSING_CSS = `
 /* the closing band */
 .closing{padding-block:24px 96px}
-.closing-panel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;padding:56px;border:1px solid var(--line);border-radius:22px;background:var(--surface);overflow:hidden}
+.closing-panel{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding:56px;border:1px solid var(--line);border-radius:22px;background:var(--surface);overflow:hidden}
 .closing-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ink) 8%,transparent) 1px,transparent 0);background-size:22px 22px;-webkit-mask-image:radial-gradient(60% 80% at 100% 50%,#000,transparent 75%);mask-image:radial-gradient(60% 80% at 100% 50%,#000,transparent 75%)}
 .closing-panel>*{position:relative}
+.closing h2{font-size:clamp(30px,3.2vw,44px)}
+.closing h2 .mute{display:block}
 .closing-copy p{margin:18px 0 0;font-size:17px;line-height:1.6;color:var(--ink-3);max-width:30em}
 .closing-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 @media (max-width:1023px){.closing-panel{grid-template-columns:minmax(0,1fr);padding:40px 32px}}

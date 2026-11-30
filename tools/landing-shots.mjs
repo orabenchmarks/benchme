@@ -7,18 +7,20 @@
  *
  *   DATABASE_URL=postgres://… node tools/dev-site.mjs market air stays tables tickets care --port 18540
  *   node tools/landing-shots.mjs --base http://localhost:18540 --playwright /path/to/playwright/index.mjs \
- *        [--operator-key <the stack's>] [--seed 4242] [--only stays,market] [--from market=<a site's address>]
+ *        [--operator-key <the stack's>] [--seed 4242] [--only stays,market] [--from market=<a site's address>] \
+ *        [--forget tables,tickets]
  *
  * It mints a workspace of cuj-v2 at the seed on the stack (with the operator key, if given, so it is never rate
  * limited), opens each site's front page at 1280 × 800, declines the optional cookies where a site asks, and keeps
- * the first screen. `--only` takes some sites and keeps the manifest's other entries as they are; `--from` takes a
- * site's pictures from another address (another stack serving a newer version of it). Every request stays on the
- * stack: a page that asks another host for anything is reported, and the picture is still taken.
+ * the first screen. `--only` takes some sites and keeps the manifest's other entries as they are (take only the sites
+ * whose pages are built: a site left out is drawn on the front page, not pictured); `--from` takes a site's pictures
+ * from another address (another stack serving a newer version of it); `--forget` drops a site's pictures. Every
+ * request stays on the stack: a page that asks another host for anything is reported, and the picture is still taken.
  *
  * Playwright is not a dependency of this repository: point --playwright (or PLAYWRIGHT) at an installed copy. sharp
  * (already the repository's, for tools/fetch-images.mjs) writes the WebP.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
@@ -49,6 +51,10 @@ const only = opt("only", "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+const forget = opt("forget", "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 const from = Object.fromEntries(many("from").map((pair) => [pair.slice(0, pair.indexOf("=")), pair.slice(pair.indexOf("=") + 1).replace(/\/?$/, "/")]));
 if (!base || !playwrightPath || !Number.isInteger(seed)) {
   console.error("usage: node tools/landing-shots.mjs --base <stack url> --playwright <path to playwright/index.mjs> [--operator-key K] [--seed 4242] [--only a,b] [--from site=<url>]");
@@ -57,7 +63,7 @@ if (!base || !playwrightPath || !Number.isInteger(seed)) {
 
 const { scenarios, sitesOf } = await import(pathToFileURL(join(ROOT, "packages", "scenarios", "dist", "index.js")).href);
 const sites = sitesOf(scenarios.get(SCENARIO)).filter((key) => key !== "mail");
-const wanted = only.length ? sites.filter((s) => only.includes(s)) : sites;
+const wanted = (only.length ? sites.filter((s) => only.includes(s)) : sites).filter((s) => !forget.includes(s));
 
 /** A workspace of the scenario on the stack: its sites' addresses. */
 async function mint() {
@@ -100,7 +106,9 @@ async function shoot(url, file) {
 
 mkdirSync(OUT, { recursive: true });
 const manifestFile = join(OUT, "manifest.json");
-const kept = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")).pictures : [];
+const listed = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")).pictures : [];
+for (const p of listed.filter((p) => forget.includes(p.site))) rmSync(join(OUT, p.file), { force: true });
+const kept = listed.filter((p) => !forget.includes(p.site));
 const taken = [];
 let failed = 0;
 for (const site of wanted) {

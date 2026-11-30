@@ -35,6 +35,7 @@ section.block{padding-block:72px}
 .field label{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .field input,.field select{font:15px/1.2 var(--font);color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:0 12px;height:42px;min-width:0}
 .field input:focus,.field select:focus{border-color:var(--ink-4);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+.field select{-webkit-appearance:none;appearance:none;padding-right:34px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .field.grow{flex:1 1 280px}.field input{width:100%}
 @media (max-width:560px){.search .field:not(.grow){flex:1 1 calc(50% - 7px)}.search .field select{width:100%}}
 .hint{color:var(--ink-3);font-size:13px;margin:0}

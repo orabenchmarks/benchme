@@ -65,13 +65,13 @@ export const HOW_CSS = `
 .section-head h2 .mute{display:inline}
 /* how it works */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;list-style:none;margin:0;padding:0;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-@media (max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}.step .art{height:auto;padding:32px 20px}}
 .step{background:var(--bg);display:flex;flex-direction:column;min-width:0}
-.step .art{height:236px;display:grid;place-items:center;padding:24px;background:var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
+.step .art{height:260px;display:grid;place-items:center;padding:24px;background:var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
 .step-text{padding:22px 24px 26px}
 .step-n{font:500 11.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink-4)}
 .step h3{font:500 20px/1.25 var(--font);letter-spacing:-.02em;margin:10px 0 8px}
-.step p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-3)}
+.step-text p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-3)}
 .mono{font-family:var(--mono)}
 .chip-term{width:100%;max-width:300px;background:var(--term);color:var(--term-ink);border-radius:12px;padding:16px 16px 14px;font:12.5px/1.75 var(--mono);box-shadow:var(--shadow-lg)}
 .chip-term p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

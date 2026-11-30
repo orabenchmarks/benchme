@@ -74,7 +74,7 @@ export const SCENARIOS_CSS = `
 .card{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 26px 22px;min-width:0;transition:border-color .15s,box-shadow .15s}
 .card:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
 .card>*{min-width:0;align-self:start}
-.card.current{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.card.current{border-color:var(--ink)}
 .card-kicker{display:flex;align-items:center;gap:10px;margin:0 0 14px;min-height:22px}
 .card-kicker .key{font-size:12px}
 .current-tag{display:inline-flex;align-items:center;gap:6px;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--ink);border-radius:999px;padding:5px 9px}

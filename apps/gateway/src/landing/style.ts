@@ -61,6 +61,8 @@ h1,h2,h3{margin:0;font-family:var(--font);text-wrap:balance}
 h1{font-weight:500;font-size:var(--display);line-height:1;letter-spacing:-.045em}
 h2{font-weight:500;font-size:var(--h2);line-height:1.04;letter-spacing:-.035em}
 h2 .mute,h1 .mute{color:var(--ink-4)}
+p{text-wrap:pretty}
+#how,#doors,#sites,#scenarios{border-top:1px solid var(--line)}
 .section-lede{font-size:17px;line-height:1.6;color:var(--ink-3);margin:18px 0 0;max-width:40em}
 .lede code,.section-lede code,.next code,.empty code,.hint code,.line code{font-size:.86em;background:var(--bg-2);color:var(--ink);border-radius:5px;padding:.12em .38em;overflow-wrap:anywhere}
 /* buttons: solid ink for the one primary action in a view, a hairline for every other */

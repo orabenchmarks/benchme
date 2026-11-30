@@ -75,7 +75,7 @@ export function doorsSection(v: LandingView): string {
   };
   const count = ["One way in.", "Two ways in.", "Three ways in.", "Four ways in."][open.length - 1] ?? `${open.length} ways in.`;
   const body = open.map((d) => `<article class="door door-${d}" data-door="${d}">${cells[d]()}</article>`).join("\n");
-  return `<section class="block" id="doors" aria-labelledby="doors-h"><div class="wrap">
+  return `<section class="block band-dark" id="doors" aria-labelledby="doors-h"><div class="wrap">
 <div class="section-head"><p class="eyebrow">The doors</p><h2 id="doors-h">${count}<span class="mute"> The same sites behind each.</span></h2>
 <p class="section-lede">An agent reaches a workspace the way it works best, and a run can be held to one door.</p></div>
 <div class="bento" data-n="${open.length}">
@@ -85,7 +85,11 @@ ${body}
 }
 
 export const DOORS_CSS = `
-/* the doors */
+/* the doors: a band in ink, the page's one change of light, its tokens redrawn so everything in it follows */
+.band-dark{--bg:#161512;--surface:#1e1c19;--panel:#1b1916;--bg-2:#2a2723;--ink:#f6f1e4;--ink-2:#d1cbbc;--ink-3:#a9a395;--ink-4:#7f7a6e;--line:#2e2b26;--line-2:#423e37;--accent:#f6f1e4;--accent-2:#d1cbbc;--accent-soft:#2f2c28;--focus:#f6f1e4;--shadow:0 1px 2px rgb(0 0 0/.3),0 8px 24px rgb(0 0 0/.3);--shadow-lg:0 1px 2px rgb(0 0 0/.4),0 24px 48px -16px rgb(0 0 0/.6);background:var(--bg);color:var(--ink);color-scheme:dark;border-top-color:transparent!important}
+@media (prefers-color-scheme:dark){.band-dark{--bg:#110f0d;--surface:#1a1815;--panel:#171512;--line:#2a2722}}
+.band-dark + section{border-top-color:transparent!important}
+.band-dark .door .code{background:#0c0b09;border:1px solid var(--line)}
 .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .door{position:relative;display:flex;flex-direction:column;gap:22px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;overflow:hidden}
 .bento[data-n="1"] .door{grid-column:span 6}.bento[data-n="2"] .door{grid-column:span 3}.bento[data-n="3"] .door{grid-column:span 2}
@@ -100,12 +104,13 @@ export const DOORS_CSS = `
 .door .code .k{color:var(--term-key)}.door .code .s{color:var(--term-str)}.door .code .n{color:var(--term-num)}.door .code .d,.door .code .prompt{color:var(--term-dim)}.door .code .f{color:var(--term-fn)}.door .code .c{font-weight:600}
 .door-art{margin-top:auto;min-width:0}
 /* the browser's own door: the largest cell, in its colour */
-.door-webmcp{border-color:color-mix(in srgb,var(--door-webmcp) 34%,var(--line));background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--door-webmcp) 10%,var(--surface)),var(--surface) 60%)}
+.door-webmcp{border-color:color-mix(in srgb,var(--door-webmcp) 45%,var(--line));background:radial-gradient(90% 80% at 85% 10%,color-mix(in srgb,var(--door-webmcp) 20%,var(--surface)),var(--surface) 70%)}
+.door-webmcp h3{font-size:28px;letter-spacing:-.03em}
 .bento[data-n="4"] .door-webmcp{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:stretch}
 .door-webmcp .door-copy{display:flex;flex-direction:column}
 .door-webmcp .code{margin-top:22px}
 .webmcp-stage{position:relative;padding-bottom:28px}
-.tools-panel{position:absolute;right:-6px;bottom:0;width:min(250px,72%);background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--door-webmcp) 40%,var(--line));border-radius:12px;box-shadow:var(--shadow-lg);padding:12px 12px 10px}
+.tools-panel{position:absolute;right:-6px;bottom:0;width:min(250px,72%);background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--door-webmcp) 40%,var(--line));border-radius:12px;box-shadow:var(--shadow-lg),0 0 0 4px color-mix(in srgb,var(--door-webmcp) 12%,transparent);padding:12px 12px 10px}
 .tools-panel .label{font-size:10px;margin-bottom:8px;color:var(--ink-3)}
 .tools-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .tools-panel li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:7px;background:var(--bg)}
@@ -114,6 +119,6 @@ export const DOORS_CSS = `
 .fx-quote{color:var(--door-webmcp);border-color:color-mix(in srgb,var(--door-webmcp) 45%,transparent)}
 .tools-panel .more{margin:8px 2px 0;font-size:11.5px;color:var(--ink-3)}
 @media (max-width:1100px){.bento[data-n="4"] .door-webmcp{grid-column:span 6;}.bento[data-n="4"] .door-page{grid-column:span 6}.bento[data-n="4"] .door-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}}
-@media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.bento .door,.bento[data-n] .door{grid-column:auto}.bento[data-n="4"] .door-webmcp,.bento[data-n="4"] .door-page{display:flex}.door{padding:22px}}
-@media (max-width:480px){.tools-panel{position:relative;right:auto;width:auto;margin:-28px 10px 0}.webmcp-stage{padding-bottom:0}}
+@media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.bento .door,.bento[data-n] .door{grid-column:auto}.bento[data-n="4"] .door-webmcp,.bento[data-n="4"] .door-page{display:flex;align-items:stretch}.door{padding:22px}}
+@media (max-width:480px){.tools-panel{position:relative;right:auto;width:auto;margin:-28px 10px 0}.webmcp-stage{padding-bottom:0}.door .code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}
 `;
