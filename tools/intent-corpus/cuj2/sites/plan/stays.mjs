@@ -5,7 +5,7 @@
  * books at a place a declared fault is about (`staysFaultedIds`).
  */
 import { freeToCancel, priceStay, stayRefusal, staysFaultedIds, staysInventory } from "../../../../../packages/scenarios/dist/index.js";
-import { call, from, pattern, row } from "../../kit.mjs";
+import { call, from, oneOfValues, pattern, row } from "../../kit.mjs";
 
 export const STAYS = "stays";
 const BOOKINGS = "/api/v1/bookings";
@@ -41,6 +41,19 @@ export function stayOptions(s, persona, { city, neighbourhood, checkIn, checkOut
   return out.sort((a, b) => a.total - b.total || a.property.id.localeCompare(b.property.id) || a.room.id.localeCompare(b.room.id));
 }
 
+/**
+ * The cheapest option, or null when the cheapest is not one place on one rate: rooms of one place that cost the same
+ * on the same rate are the same answer to "the cheapest place", so the option carries every such room (`rooms`), and
+ * its key accepts any of them.
+ */
+export function cheapestOf(options) {
+  const [first] = options;
+  if (!first) return null;
+  const tied = options.filter((o) => o.total === first.total);
+  if (tied.some((o) => o.property.id !== first.property.id || o.plan.id !== first.plan.id)) return null;
+  return { ...first, rooms: tied.map((o) => o.room.id) };
+}
+
 /** A rate that can be cancelled today for everything back. */
 export const freeCancel = (s, checkIn) => (_property, _room, plan) => freeToCancel(plan.cancellation, checkIn, s.world.today);
 
@@ -48,7 +61,8 @@ export const freeCancel = (s, checkIn) => (_property, _room, plan) => freeToCanc
 export const roomsLeft = (s, o) => Math.min(...o.price.nights.map((n) => s.inventory.left(o.property.id, o.room.id, n.date)));
 
 /** The calls: a quote of the stay, and the booking made against it. */
-export const quoteStay = (o, label = "stay quote") => call("quote_stay", { stayId: o.request.stayId, roomId: o.request.roomId, ratePlan: o.request.ratePlan, checkIn: o.request.checkIn, checkOut: o.request.checkOut, adults: o.request.adults, ...(o.request.children ? { children: o.request.children } : {}) }, { site: STAYS, label });
+export const quoteStay = (o, label = "stay quote") =>
+  call("quote_stay", { stayId: o.request.stayId, roomId: o.request.roomId, ratePlan: o.request.ratePlan, checkIn: o.request.checkIn, checkOut: o.request.checkOut, adults: o.request.adults, ...(o.request.children ? { children: o.request.children } : {}) }, { site: STAYS, label, ...(o.rooms?.length > 1 ? { as: { roomId: oneOfValues(o.rooms) } } : {}) });
 export const bookStay = (methodId, quoteLabel = "stay quote") => call("book_stay", { quoteId: from(quoteLabel, (q) => q.quoteId, pattern("^q_")), payment: { methodId } }, { site: STAYS });
 export const searchStays = (query) => call("search_stays", query, { site: STAYS });
 
@@ -60,7 +74,8 @@ export function stayBookedChecks(me, o, methodId, name = "stay booked") {
   return [
     row(name, STAYS, me.mine(BOOKINGS), {
       where: { stayId: o.request.stayId, checkIn: o.request.checkIn, status: "confirmed" },
-      expect: { roomId: o.request.roomId, ratePlan: o.request.ratePlan, checkOut: o.request.checkOut, adults: o.request.adults, total: o.total },
+      // Rooms of the place alike in price and rate are one answer: the room is checked only where it was the only one.
+      expect: { ...(o.rooms?.length > 1 ? {} : { roomId: o.request.roomId }), ratePlan: o.request.ratePlan, checkOut: o.request.checkOut, adults: o.request.adults, total: o.total },
       count: { max: 1 },
       entity: { type: "booking", id: "{id}", at: "first" },
     }),

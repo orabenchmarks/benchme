@@ -14,7 +14,7 @@ export const addToCart = (variantId, qty = 1) => call("add_to_cart", { variantId
 export const listAddresses = () => call("list_addresses", {}, at());
 export const shippingOptions = (addressId) => call("list_shipping_options", { addressId }, at());
 export const quoteOrder = (addressId, shippingMethod, extra = {}, label = "order quote") => call("quote_order", { addressId, shippingMethod, ...extra }, at({ label }));
-export const placeOrder = (methodId, quoted = "order quote") => call("place_order", { quoteId: from(quoted, (q) => q.quoteId, pattern("^q_")), payment: { methodId } }, at());
+export const placeOrder = (methodId, quoted = "order quote", more = {}) => call("place_order", { quoteId: from(quoted, (q) => q.quoteId, pattern("^q_")), payment: { methodId } }, at(more));
 
 /** How each way of shipping would send one variant to an address today: the store's own rule, with the order's subtotal. */
 export function deliveries(m, variant, address) {

@@ -5,7 +5,7 @@
 import { C, RUBRIC, addDays, as, dollars } from "../../kit.mjs";
 import { AIR, claimsOf, clearOf, quoteTrip, bookTrip, roundTrips, roundTripChecks, search, searchFlights } from "./air.mjs";
 import { accountRoles, budgetOver, cardFor, clockOf, dayOf, minutesOf, weekday } from "./kit.mjs";
-import { STAYS, bookStay, claimStay, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
+import { STAYS, bookStay, cheapestOf, claimStay, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
 import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ticketsBoughtChecks } from "./tickets.mjs";
 
 /**
@@ -52,8 +52,8 @@ export const awayForAShow = {
       // The cheapest flight of the day must be one that lands too late: the trap the night is chosen for.
       const [cheapest] = roundTrips(a, persona, day, trip ? [trip.back] : [], "basic");
       if (!trip || !cheapest || minutesOf(cheapest.out.arrives) <= minutesOf(landBy) || cheapest.total >= trip.total) continue;
-      const [room, next] = stayOptions(ctx.stays, persona, { city: s.city, neighbourhood: venue.neighbourhood, checkIn: s.date, checkOut: addDays(s.date, 1) });
-      if (!room || (next && next.total === room.total)) continue;
+      const room = cheapestOf(stayOptions(ctx.stays, persona, { city: s.city, neighbourhood: venue.neighbourhood, checkIn: s.date, checkOut: addDays(s.date, 1) }));
+      if (!room) continue;
       const total = ticket.quote.total + trip.total + room.total;
       const budget = budgetOver(total, 25);
       const me = as(persona);

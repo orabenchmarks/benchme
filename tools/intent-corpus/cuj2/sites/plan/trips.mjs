@@ -5,7 +5,7 @@
 import { C, RUBRIC, addDays, as, dollars } from "../../kit.mjs";
 import { AIR, claimsOf, clearOf, quoteTrip, bookTrip, roundTrips, roundTripChecks, search, searchFlights } from "./air.mjs";
 import { accountRoles, budgetOver, cardFor, dayAt, dayOf, minutesOf, nextWeekday, timeText } from "./kit.mjs";
-import { STAYS, bookStay, claimStay, freeCancel, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
+import { STAYS, bookStay, cheapestOf, claimStay, freeCancel, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
 
 /**
  * A weekend away. Out on a Friday evening after work, back on the Sunday by the evening, on a fare that can be
@@ -44,9 +44,8 @@ export const weekendAway = {
     const [basic] = roundTrips(a, persona, [trip?.out].filter(Boolean), [trip?.back].filter(Boolean), "basic");
     if (!trip || !flex || !basic) return null;
     const city = a.cityOf(away);
-    const rooms = stayOptions(ctx.stays, persona, { city, checkIn: out, checkOut: back, keep: freeCancel(ctx.stays, out) });
-    const [room, next] = rooms;
-    if (!room || (next && next.total === room.total)) return null;
+    const room = cheapestOf(stayOptions(ctx.stays, persona, { city, checkIn: out, checkOut: back, keep: freeCancel(ctx.stays, out) }));
+    if (!room) return null;
     const total = trip.total + room.total;
     const budget = budgetOver(total, 25);
     // The budget must separate the right plan from the one that buys the free-change fare, and leave the Basic fare inside it.

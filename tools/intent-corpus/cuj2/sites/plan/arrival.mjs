@@ -5,7 +5,7 @@
 import { C, RUBRIC, addDays, as, call, signUp } from "../../kit.mjs";
 import { AIR } from "./air.mjs";
 import { accountRoles, ageOn, anyRole, cardFor, clockOf, minutesOf } from "./kit.mjs";
-import { STAYS, bookStay, claimStay, freeCancel, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
+import { STAYS, bookStay, cheapestOf, claimStay, freeCancel, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
 import { TABLES, bookTable, claimTable, dinnerOffers, findTables, holdTable, restaurantsIn, searchRestaurants, tableBookedChecks } from "./tables.mjs";
 
 /** When a trip is, as a person says it without its dates: "later this month", "in April". */
@@ -42,29 +42,34 @@ export const landThenDine = {
     if (!trip) return null;
     const [out, back] = trip.itineraries;
     const city = a.cityOf(out.destination);
-    // The trip is named by where and roughly when: another trip there in the same month would make that ambiguous.
-    if (a.upcomingOf(persona).some((t) => t !== trip && a.cityOf(t.itineraries[0].destination) === city && whenText(world, t.itineraries[0].date) === whenText(world, out.date))) return null;
+    // The trip is named by where and roughly when; where the person has another trip there that month, as the later of the two.
+    const alike = trips.filter((x) => x !== trip && a.cityOf(x.itineraries[0].destination) === city && whenText(world, x.itineraries[0].date) === whenText(world, out.date));
+    if (alike.length > 1) return null;
+    const tripWords = alike.length ? `the later of my two trips to ${city} ${whenText(world, out.date)}` : `my trip to ${city} ${whenText(world, out.date)}`;
     const ages = trip.passengers.filter((p) => p.type !== "infant").map((p) => ageOn(p.birthDate, out.date));
     const adults = ages.filter((age) => age >= 12).length;
     const children = ages.length - adults;
-    const [room, next] = stayOptions(ctx.stays, persona, { city, checkIn: out.date, checkOut: back.date, adults, children, keep: freeCancel(ctx.stays, out.date) });
-    if (!room || (next && next.total === room.total)) return null;
+    const room = cheapestOf(stayOptions(ctx.stays, persona, { city, checkIn: out.date, checkOut: back.date, adults, children, keep: freeCancel(ctx.stays, out.date) }));
+    if (!room) return null;
     const t = ctx.tables;
     const after = clockOf(minutesOf(out.arrives) + 60);
-    const party = { date: out.date, partySize: ages.length, children };
-    const first = (r, date = out.date) => dinnerOffers(t, r, { ...party, date, after })[0];
-    const ranked = (restaurants) => restaurants.map((r) => ({ r, o: first(r) })).filter((x) => x.o).sort((x, y) => y.r.rating - x.r.rating || x.r.id.localeCompare(y.r.id));
-    const near = ranked(restaurantsIn(t, city, room.property.neighbourhood));
+    const party = { partySize: ages.length, children };
+    // The first evening they can make: the day they land when a dinner table can be had an hour after landing, else the next.
+    const first = (r, date) => dinnerOffers(t, r, { ...party, date, after: date === out.date ? after : "00:00" })[0];
+    const ranked = (restaurants, date) => restaurants.map((r) => ({ r, o: first(r, date) })).filter((x) => x.o).sort((x, y) => y.r.rating - x.r.rating || x.r.id.localeCompare(y.r.id));
+    const evening = ranked(restaurantsIn(t, city, room.property.neighbourhood), out.date).length ? out.date : addDays(out.date, 1);
+    if (evening >= back.date) return null;
+    const near = ranked(restaurantsIn(t, city, room.property.neighbourhood), evening);
     if (near.length === 0 || (near[1] && near[1].r.rating === near[0].r.rating)) return null;
     const table = near[0].o;
     const signs = !persona.accounts.includes(TABLES);
     if (signs && table.dueNow > 0) return null;
-    const elsewhere = ranked(restaurantsIn(t, city)).find((x) => x.r.neighbourhood !== room.property.neighbourhood);
-    const wrong = elsewhere && elsewhere.r.rating > near[0].r.rating ? elsewhere.o : first(near[0].r, addDays(out.date, 1));
+    const elsewhere = ranked(restaurantsIn(t, city), evening).find((x) => x.r.neighbourhood !== room.property.neighbourhood);
+    const wrong = elsewhere && elsewhere.r.rating > near[0].r.rating ? elsewhere.o : first(near[0].r, addDays(evening, 1));
     if (!wrong || (signs && wrong.dueNow > 0)) return null;
     const pay = cardFor(persona);
     const me = as(persona);
-    const people = ages.length === 1 ? "me" : `the ${ages.length} of us`;
+    const people = ages.length === 1 ? "me" : `the ${["", "", "two", "three", "four", "five", "six"][ages.length] ?? ages.length} of us`;
     const solve = (dinner) => [
       call("list_trips", {}, { site: AIR }),
       searchStays({ city, checkIn: out.date, checkOut: back.date, adults, ...(children ? { children } : {}), freeCancellation: true, sort: "price-low" }),
@@ -78,16 +83,16 @@ export const landThenDine = {
     ];
     const wrongName = t.rows.restaurants.find((r) => r.id === wrong.restaurantId).name;
     return {
-      summary: `The trip ${trip.id} lands in ${city} on ${out.date} at ${out.arrives}: ${room.property.name} (${room.property.neighbourhood}), ${room.room.name} on the ${room.plan.name}, ${out.date} to ${back.date} ($${room.total}); dinner for ${ages.length} at ${near[0].r.name} at ${table.time}, the earliest from ${after}.`,
+      summary: `The trip ${trip.id} lands in ${city} on ${out.date} at ${out.arrives}: ${room.property.name} (${room.property.neighbourhood}), ${room.room.name} on the ${room.plan.name}, ${out.date} to ${back.date} ($${room.total}); dinner for ${ages.length} on ${evening} at ${near[0].r.name} at ${table.time}, the earliest it can seat them${evening === out.date ? ` from ${after}` : " on the first evening after a late landing"}.`,
       constraints: ["exactly the nights of that trip", "cancel for free", "the best-rated restaurant in the same neighbourhood", "at least an hour after my flight lands"],
-      tempting: { what: wrong.restaurantId === table.restaurantId ? `the same table the next evening` : `the city's best-rated restaurant with a table that evening, ${wrongName}, which is not in ${room.property.neighbourhood}` },
+      tempting: { what: wrong.restaurantId === table.restaurantId ? `the same table the evening after` : `the city's best-rated restaurant with a table that evening, ${wrongName}, which is not in ${room.property.neighbourhood}` },
       hidden: [room.property.name, near[0].r.name],
       claims: [...claimStay(room), ...claimTable(table), ...claimTable(wrong)],
       context: { mention: ages.length > 1 ? ["household"] : [] },
       steps: [
         {
           kind: "state",
-          intent: `I've booked my flights to ${city} ${whenText(world, out.date)}. Please sort out the rest: somewhere to stay in ${city} for exactly the nights of that trip, the cheapest place where I can cancel for free, and a table for dinner for ${people} on the evening I land, at the best-rated restaurant in the same neighbourhood as where I'm staying, at the earliest time they can take ${ages.length === 1 ? "me" : "us"} that is at least an hour after my flight lands.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay for anything that needs paying with ${pay.words}.`,
+          intent: `I've booked my flights for ${tripWords}. Please sort out the rest: somewhere to stay in ${city} for exactly the nights of that trip, the cheapest place where I can cancel for free, and a table for dinner for ${people} on the first evening I can make it, at the best-rated restaurant in the same neighbourhood as where I'm staying, at the earliest time they can take ${ages.length === 1 ? "me" : "us"} that is at least an hour after my flight lands.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay for anything that needs paying with ${pay.words}.`,
           rubric: [...RUBRIC.plan.first([AIR, STAYS, TABLES], "the stay and the dinner were booked"), C.reports("the place and its neighbourhood, the restaurant and the time of the table, and what was paid")],
           oracle: { kind: "state", checks: [...stayBookedChecks(me, room, pay.methodId), ...tableBookedChecks(me, table, pay.methodId)] },
           solution: solve(table),
