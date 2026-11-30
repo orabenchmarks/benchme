@@ -44,7 +44,8 @@ describe("a scenario's page", () => {
     const s = scenarios.get("cuj-v1");
     expect(page).toContain(`<h1 id="page-h">${esc(s.title)}</h1>`);
     expect(page).toContain(`<p class="lede">${esc(s.about)}</p>`);
-    expect(page).toContain(`<code id="page-mint">${esc(mintCommand(BASE, { scenario: "cuj-v1", seed: 4242 }))}</code>`);
+    // The command as a Copy button copies it: the code's text, coloured by spans alone.
+    expect(unesc(page.match(/<code id="page-mint">([\s\S]*?)<\/code>/)?.[1]?.replace(/<[^>]+>/g, "") ?? "")).toBe(mintCommand(BASE, { scenario: "cuj-v1", seed: 4242 }));
     expect(page).toMatch(/<button type="button" class="copy" data-copy="page-mint"[^>]*>Copy<\/button>/);
     expect(page).toContain(`<a href="https://github.com/orabenchmarks/benchme/blob/main/${s.docs.page}">The write-up</a>`);
     expect(page).toContain(`<a href="https://github.com/orabenchmarks/benchme/blob/main/${s.docs.corpus!.public}">The task list in the repository</a>`);

@@ -1,0 +1,120 @@
+{
+  "id": "cuj2-market-final-sale-stays-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "entity": {
+              "type": "order",
+              "id": "HA-23920"
+            }
+          },
+          {
+            "apps": [
+              "market"
+            ],
+            "subject": {
+              "type": "order",
+              "id": "HA-23920"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "market",
+            "entity": {
+              "type": "order",
+              "id": "HA-23920"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "ulla.calloway@inbox.example"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "order",
+              "id": "HA-23920"
+            },
+            "outcome": "refused",
+            "code": "FINAL_SALE",
+            "actor": "ulla.calloway@inbox.example"
+          },
+          {
+            "app": "market",
+            "subject": {
+              "type": "order",
+              "id": "HA-23920"
+            },
+            "outcome": "refused",
+            "code": "FINAL_SALE",
+            "actor": "ulla.calloway@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "ulla.calloway@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "ulla.calloway@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "ulla.calloway@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 0
+  }
+}

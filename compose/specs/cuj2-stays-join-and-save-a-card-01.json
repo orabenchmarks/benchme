@@ -1,0 +1,112 @@
+{
+  "id": "cuj2-stays-join-and-save-a-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "account",
+        "app": "stays",
+        "path": "/api/v1/account?email=jorun.eze%40inbox.example",
+        "expect": {
+          "email": "jorun.eze@inbox.example",
+          "name": "Jorun Eze"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "verified",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "account",
+            "id": "jorun.eze@inbox.example"
+          },
+          "action": "verify",
+          "outcome": "ok"
+        }
+      },
+      {
+        "name": "card saved",
+        "app": "stays",
+        "path": "/api/v1/payment-methods?email=jorun.eze%40inbox.example",
+        "expect": {
+          "expMonth": 2,
+          "expYear": 2029
+        },
+        "where": {
+          "label": "Visa ending 9983"
+        },
+        "entity": {
+          "type": "payment_method",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "saved by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "payment_method",
+            "id": "@card saved"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "jorun.eze@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "jorun.eze@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "jorun.eze@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "jorun.eze@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 1
+  }
+}

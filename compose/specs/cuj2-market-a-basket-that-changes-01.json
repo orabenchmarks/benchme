@@ -1,0 +1,280 @@
+{
+  "id": "cuj2-market-a-basket-that-changes-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "headphones added",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "cart",
+            "id": "delphine.uchida@inbox.example"
+          },
+          "subject": {
+            "type": "variant",
+            "id": "HA-HP-DRIFT-PRO-BLACK"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "delphine.uchida@inbox.example"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "case added",
+            "match": [
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart",
+                  "id": "delphine.uchida@inbox.example"
+                },
+                "subject": {
+                  "type": "variant",
+                  "id": "HA-AC-HARD-CASE-BLACK"
+                },
+                "action": "change",
+                "outcome": "ok",
+                "actor": "delphine.uchida@inbox.example"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart",
+                  "id": "delphine.uchida@inbox.example"
+                },
+                "subject": {
+                  "type": "variant",
+                  "id": "HA-AC-HARD-CASE-STONE"
+                },
+                "action": "change",
+                "outcome": "ok",
+                "actor": "delphine.uchida@inbox.example"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "code applied",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "delphine.uchida@inbox.example"
+              },
+              "subject": {
+                "type": "promo",
+                "id": "SPRING15"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "total": {
+            "value": 180.78,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "first colour taken out",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "delphine.uchida@inbox.example"
+              },
+              "subject": {
+                "type": "variant",
+                "id": "HA-HP-DRIFT-PRO-BLACK"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "second colour added",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "cart",
+                "id": "delphine.uchida@inbox.example"
+              },
+              "subject": {
+                "type": "variant",
+                "id": "HA-HP-DRIFT-PRO-FOREST"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "ordered",
+            "app": "market",
+            "path": "/api/v1/orders?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "total": 195.77,
+              "shippingMethod": "express",
+              "address": {
+                "id": "addr_p017_home"
+              },
+              "lines": {
+                "variantId": "HA-HP-DRIFT-PRO-FOREST",
+                "qty": 1
+              },
+              "promoCode": "SPRING15",
+              "subtotal": 188.99
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "name": "ordered, line 2",
+            "app": "market",
+            "path": "/api/v1/orders?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "lines": {
+                "productId": "HA-AC-HARD-CASE",
+                "qty": 1
+              }
+            },
+            "where": {
+              "placedOn": "2027-03-01",
+              "status": "processing"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ordered by them",
+            "match": {
+              "app": "market",
+              "entity": {
+                "type": "order",
+                "id": "@ordered"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          },
+          {
+            "name": "paid",
+            "app": "market",
+            "path": "/api/v1/charges?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "amount": 195.77,
+              "refunded": 0
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "actor": "delphine.uchida@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "market"
+                ],
+                "actor": "delphine.uchida@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "delphine.uchida@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 11,
+    "writes": 6
+  }
+}

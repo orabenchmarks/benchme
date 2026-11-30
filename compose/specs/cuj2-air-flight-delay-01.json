@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-air-flight-delay-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "delayMinutes": 225,
+      "departs": "10:15"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "ulla.rahman@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

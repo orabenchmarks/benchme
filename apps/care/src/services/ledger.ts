@@ -23,15 +23,23 @@ export const CATALOG_LEDGER: LedgerRules<CareCatalog> = {
   topics: unrecorded,
   getTopic: read("topic", ([id]) => id),
   appointmentTypes: unrecorded,
+  about: unrecorded,
 };
 
+/**
+ * An account's referrals are one thing read (`referrals`, by the account's email), as its coverage is: the list is
+ * where a tool says a referral has run out, so someone who looked there before saying no has looked.
+ */
 export const PATIENTS_LEDGER: LedgerRules<CarePatients> = {
   coverage: read("coverage", ([email]) => email),
   dependants: unrecorded,
   getDependant: read("dependant", ([, id]) => id),
   addDependant: write("dependant", "add", (_args, dependant) => dependant?.id),
   removeDependant: write("dependant", "remove", ([, id]) => id),
-  referrals: unrecorded,
+  referrals: read("referrals", ([email]) => email),
+  // Who the account can book for, and the plan's name: what a page's pickers and badges read, not a record looked up.
+  people: unrecorded,
+  planOf: unrecorded,
 };
 
 export const APPOINTMENTS_LEDGER: LedgerRules<CareAppointments> = {
@@ -42,13 +50,22 @@ export const APPOINTMENTS_LEDGER: LedgerRules<CareAppointments> = {
   get: read("appointment", ([, id]) => id),
   reschedule: write("appointment", "change", ([, id]) => id),
   cancel: write("appointment", "cancel", ([, id]) => id),
+  // Shown again, or a guide before any slot is chosen: neither fixes a price.
+  peekEstimate: unrecorded,
+  priceGuide: unrecorded,
 };
 
-/** A refill request is its own entity; the prescription it is for is only read. */
+/**
+ * A refill request is its own entity; the prescription it is for is only read. An account's prescriptions are one
+ * thing read (`prescriptions`, by the account's email), as a clinician's slots are: the list is the only place a
+ * tool says whether a prescription can be refilled, so someone who looked there before saying no has looked.
+ */
 export const PRESCRIPTIONS_LEDGER: LedgerRules<CarePrescriptions> = {
-  list: unrecorded,
+  list: read("prescriptions", ([email]) => email),
   get: read("prescription", ([, id]) => id),
   requestRefill: write("refill", "create", (_args, refill) => refill?.id, about("prescription", ([, prescriptionId]) => prescriptionId)),
   refills: unrecorded,
   getRefill: read("refill", ([, id]) => id),
+  // What each pharmacy would charge, shown beside the request form: a guide, not a request.
+  refillCosts: unrecorded,
 };

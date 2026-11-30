@@ -13,8 +13,8 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "tsc -b tsconfig.build.json",
-    "typecheck": "tsc -b tsconfig.build.json",
+    "build": "tsc -b tsconfig.build.json && npm run build:client --workspace @benchme/gateway",
+    "typecheck": "tsc -b tsconfig.build.json && npm run typecheck:client --workspace @benchme/gateway",
     "test": "vitest run",
     "test:watch": "vitest"
   },

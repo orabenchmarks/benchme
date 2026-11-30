@@ -1,0 +1,27 @@
+{
+  "id": "cuj2-air-fits-connection-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "departs": "10:30",
+      "arrives": "15:10",
+      "total": {
+        "value": 234.44,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "farrah.bergstrom@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

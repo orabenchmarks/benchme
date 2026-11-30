@@ -29,6 +29,7 @@ const { app } = await buildGateway({
   services: cfg.SERVICE_TARGETS,
   doors: cfg.BENCHME_DOORS,
   lists: new DirectoryTaskLists(cfg.PUBLIC_TASKS_DIR ?? defaultTaskListsDir()),
+  leaderboardsUrl: cfg.BENCHME_LEADERBOARDS_URL ?? null,
   logLevel: cfg.LOG_LEVEL,
 });
 

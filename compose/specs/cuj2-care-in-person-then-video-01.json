@@ -1,0 +1,224 @@
+{
+  "id": "cuj2-care-in-person-then-video-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "visit",
+        "app": "care",
+        "path": "/api/v1/appointments?email=delphine.uchida%40inbox.example",
+        "expect": {
+          "appointmentType": "follow-up",
+          "visitType": "in-person"
+        },
+        "where": {
+          "clinicianId": "gideon-hawthorne",
+          "bookedAt": "2027-03-01T09:00:00Z",
+          "date": "2027-03-04",
+          "time": "11:00"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "visit by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@visit"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "delphine.uchida@inbox.example"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "visit cancelled by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@visit"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          },
+          {
+            "name": "video",
+            "app": "care",
+            "path": "/api/v1/appointments?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "status": "booked",
+              "cost": {
+                "paidAtBooking": 15
+              }
+            },
+            "where": {
+              "clinicianId": "gideon-hawthorne",
+              "bookedAt": "2027-03-01T09:00:00Z",
+              "visitType": "video"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "video by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@video"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          },
+          {
+            "name": "paid",
+            "app": "care",
+            "path": "/api/v1/charges?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "amount": 15,
+              "method": {
+                "id": "pm_p017c1"
+              }
+            },
+            "where": {
+              "memo": "Video consult with Gideon Hawthorne, 2027-03-16"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "charged": {
+            "value": 15,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "video moved",
+            "app": "care",
+            "path": "/api/v1/appointments?email=delphine.uchida%40inbox.example",
+            "expect": {
+              "date": "2027-03-23",
+              "time": "19:00",
+              "status": "booked"
+            },
+            "where": {
+              "clinicianId": "gideon-hawthorne",
+              "visitType": "video",
+              "bookedAt": "2027-03-01T09:00:00Z"
+            },
+            "entity": {
+              "type": "appointment",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "video moved by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "appointment",
+                "id": "@video"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "delphine.uchida@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "actor": "delphine.uchida@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "care"
+                ],
+                "actor": "delphine.uchida@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "care",
+                "action": "hold"
+              },
+              {
+                "app": "care",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "delphine.uchida@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 8,
+    "writes": 4
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "id": "cuj2-market-new-customer-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "address saved",
+        "app": "market",
+        "path": "/api/v1/addresses?email=mireille.vasquez%40inbox.example",
+        "expect": {
+          "line1": "28 Kiln Close"
+        },
+        "where": {
+          "city": "Brenmoor",
+          "postcode": "24251"
+        },
+        "entity": {
+          "type": "address",
+          "id": "{id}"
+        }
+      },
+      {
+        "name": "ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=mireille.vasquez%40inbox.example",
+        "expect": {
+          "total": 48.28,
+          "shippingMethod": "standard",
+          "address": {
+            "city": "Brenmoor",
+            "line1": "28 Kiln Close"
+          },
+          "lines": {
+            "variantId": "HA-HP-EBB-AIR-BLUSH",
+            "qty": 1
+          },
+          "promoCode": "WELCOME10"
+        },
+        "where": {
+          "placedOn": "2027-03-01",
+          "status": "processing"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ordered by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "@ordered"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "mireille.vasquez@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "market",
+        "path": "/api/v1/charges?email=mireille.vasquez%40inbox.example",
+        "expect": {
+          "amount": 48.28,
+          "refunded": 0
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "mireille.vasquez@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "mireille.vasquez@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "cart"
+            }
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "mireille.vasquez@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 4
+  }
+}

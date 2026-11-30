@@ -2,6 +2,7 @@ import { appInfo, scenarios, sitesOf } from "@benchme/scenarios";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { AGENT_STRIP_NAMES } from "./agents.js";
 import { MAKER, WORDMARK_BOX, WORDMARK_SHAPES, oraWordmark } from "./brand.js";
 import { SOURCE_URL } from "./cards.js";
 import { landingPage } from "./page.js";
@@ -14,7 +15,7 @@ const views = viewsFor();
 const pages = [
   ["the front page", landingPage(views.landing)] as const,
   ...[...views.scenarios].map(([key, v]) => [key, scenarioPage(v)] as const),
-  ["no such scenario", unknownScenarioPage("no-such-v9", true)] as const,
+  ["no such scenario", unknownScenarioPage("no-such-v9", { registry: true, leaderboards: null })] as const,
 ];
 /** The parts of a page that are benchme's own frame: its head, its bar and its footer. */
 const part = (page: string, open: string, close: string) => page.slice(page.indexOf(open), page.indexOf(close, page.indexOf(open)) + close.length);
@@ -93,7 +94,7 @@ describe("the maker is named on benchme's own frame alone", () => {
 
   it("no scenario, site, task, rubric or check names it", () => {
     for (const s of scenarios.list()) {
-      for (const text of [s.key, s.title, s.about, s.description, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name])]) expect([s.key, text, ORA.test(text)]).toEqual([s.key, text, false]);
+      for (const text of [s.key, s.title, s.about, s.description, s.docs.caption, s.docs.summary, s.docs.checked, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name])]) expect([s.key, text, ORA.test(text)]).toEqual([s.key, text, false]);
     }
     // Every public task as the pages read it: each prompt, each of the judge's criteria.
     const lists = scenarios.list().map((s) => PUBLIC_LISTS.listOf(s) ?? []);
@@ -104,5 +105,56 @@ describe("the maker is named on benchme's own frame alone", () => {
     const files = readdirSync(SPECS_DIR).filter((f) => f.endsWith(".json"));
     expect(files.length).toBeGreaterThan(400);
     for (const f of files) expect([f, ORA.test(readFileSync(join(SPECS_DIR, f), "utf8"))]).toEqual([f, false]);
+  });
+});
+
+/**
+ * The names of agents and models a page could carry: every one the front page's strip shows, and the others a reader
+ * would know. Each is found as a word of its own (so not the "GPT" of "GPTBot"), in any case, with a space or a hyphen
+ * between its words ("claude-code"), but for the two that are ordinary words in lower case, found only as their makers
+ * write them: "continue", and "cursor", which the page's style and the sites' tool schemas (compose/specs/tools) use.
+ */
+const AGENT_NAMES = [...new Set([...AGENT_STRIP_NAMES, "Claude", "ChatGPT", "GPT", "OpenAI", "Anthropic", "Gemini", "Google", "Codex", "Copilot", "Cursor", "Llama", "Mistral", "Grok", "DeepSeek", "Qwen", "Perplexity", "Sonar", "LangChain", "xAI"])];
+const AS_WRITTEN = new Set(["Continue", "Cursor", "Cursor Agent"]);
+const agentPattern = (name: string) => new RegExp(`\\b${name.replace(/ /g, "[\\s-]+")}\\b`, AS_WRITTEN.has(name) ? "" : "i");
+/** The agent and model names some text carries, each with where it is said. */
+const agentNamesIn = (text: string) =>
+  AGENT_NAMES.filter((name) => agentPattern(name).test(text)).map((name) => `${name}: …${text.match(new RegExp(`[\\s\\S]{0,40}${agentPattern(name).source}[\\s\\S]{0,40}`, agentPattern(name).flags))?.[0]}…`);
+/** The front page's strip of who can be tested, whole. */
+const stripOf = (page: string) => part(page, '<section class="agents"', "</section>");
+/** Every file under a directory, its own directories' included. */
+const filesUnder = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesUnder(join(dir, e.name)) : [join(dir, e.name)]));
+
+describe("agents and models are named in the front page's strip alone", () => {
+  const [front, ...others] = pages.map(([, page]) => page);
+
+  it("the front page names them in its strip of who can be tested, and nowhere else", () => {
+    const strip = stripOf(front as string);
+    expect(strip.startsWith('<section class="agents" aria-labelledby="agents-h">')).toBe(true);
+    // Where one is named, this finds it: every name the strip shows, in the strip.
+    expect(AGENT_STRIP_NAMES.length).toBeGreaterThan(15);
+    for (const name of AGENT_STRIP_NAMES) expect([name, agentPattern(name).test(strip)]).toEqual([name, true]);
+    const rest = (front as string).replace(strip, "");
+    expect(rest.length).toBeGreaterThan(5000);
+    expect(agentNamesIn(rest)).toEqual([]);
+  });
+
+  it.each(pages.slice(1))("%s names none, and carries no strip", (_name, page) => {
+    expect(agentNamesIn(page)).toEqual([]);
+    expect([page.includes('class="agents"'), page.includes("Run it with any agent")]).toEqual([false, false]);
+  });
+
+  it("no scenario, site, task, rubric, check or file of the corpora names one", () => {
+    expect(others.length).toBe(pages.length - 1);
+    for (const s of scenarios.list()) {
+      for (const text of [s.key, s.title, s.about, s.description, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name])]) expect([s.key, agentNamesIn(text)]).toEqual([s.key, []]);
+    }
+    const said = scenarios.list().flatMap((s) => (PUBLIC_LISTS.listOf(s) ?? []).flatMap((t) => t.steps.flatMap((step) => [step.prompt, ...step.rubric].map((text) => [t.id, text] as const))));
+    expect(said.length).toBeGreaterThan(1000);
+    for (const [id, text] of said) expect([id, agentNamesIn(text)]).toEqual([id, []]);
+    // Every file of the corpora, keyed or not, their write-ups and the sites' tool schemas included.
+    const files = filesUnder(SPECS_DIR);
+    expect(files.length).toBeGreaterThan(400);
+    for (const f of files) expect([f.slice(SPECS_DIR.length), agentNamesIn(readFileSync(f, "utf8"))]).toEqual([f.slice(SPECS_DIR.length), []]);
   });
 });

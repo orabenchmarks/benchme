@@ -71,13 +71,15 @@ describe("with no site module", () => {
     assert.match(empty.md, /\| \*\*total\*\* \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| \*\*0 of 162\*\* \|/);
   });
 
-  test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files", () => {
+  test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files and a key for each journey the verifier answers", () => {
     const shipped = buildCorpus({ seed: SEED, scenario: "cuj-v2" });
     assert.deepEqual(shipped.problems, []);
-    // Its four files, after a verifier key for each journey of the site modules listed that has one: none while no
-    // module is listed, and whichever journeys the listed ones make once they are, so a module added breaks nothing here.
-    assert.deepEqual([...corpusFiles(shipped).keys()], [...shipped.specs.map((s) => `${s.id}.json`), "cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json"]);
-    assert.ok(shipped.specs.every((s) => s.id.startsWith("cuj2-")));
+    // Its four lists, and the verifier's key of every journey the verifier can check (a state step, or a single step), whichever modules are listed.
+    const lists = ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json"];
+    const files = [...corpusFiles(shipped).keys()];
+    assert.deepEqual(files.filter((f) => lists.includes(f)), lists);
+    assert.deepEqual(files.filter((f) => !lists.includes(f)), shipped.specs.map((s) => `${s.id}.json`));
+    assert.ok(shipped.specs.every((s) => /^cuj2-/.test(s.id)));
   });
 });
 
@@ -403,7 +405,7 @@ describe("a template's mistakes refuse the corpus, by name", () => {
   });
 
   test("a module for a site the scenario generates no rows for", () => {
-    // The sites have generators now (stays among them): the scenario's rows with the stays site's taken out.
+    // Every site of cuj-v2 has its rows now: take one site's away, as a scenario without its generator would give them.
     const { stays: _stays, ...without } = cujV2.generate(SEED);
     assert.ok(buildCuj2Corpus(without, { seed: SEED, modules: [fixtureModule] }).problems.some((p) => /the scenario generates no rows for stays/.test(p)));
   });

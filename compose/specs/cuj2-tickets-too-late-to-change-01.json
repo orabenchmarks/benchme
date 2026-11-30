@@ -1,0 +1,120 @@
+{
+  "id": "cuj2-tickets-too-late-to-change-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "entity": {
+              "type": "order",
+              "id": "OR-60033"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "subject": {
+              "type": "order",
+              "id": "OR-60033"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "order",
+              "id": "OR-60033"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "wren.imamura@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "entity": {
+              "type": "order",
+              "id": "OR-60033"
+            },
+            "outcome": "refused",
+            "code": "NOT_REFUNDABLE",
+            "actor": "wren.imamura@inbox.example"
+          },
+          {
+            "app": "tickets",
+            "subject": {
+              "type": "order",
+              "id": "OR-60033"
+            },
+            "outcome": "refused",
+            "code": "NOT_REFUNDABLE",
+            "actor": "wren.imamura@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "wren.imamura@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "wren.imamura@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "wren.imamura@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}
