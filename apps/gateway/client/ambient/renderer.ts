@@ -1,9 +1,9 @@
 import { SceneDrawer, inkOf, type Ink } from "./draw";
 import type { FieldFrame, GpuField } from "./field-gpu";
 import { FrameLoop, Governor, browserClock } from "./frame-loop";
-import { WS_H, WS_W, layoutOf, type SceneLayout } from "./layout";
+import { WS_H, WS_W, layoutOf, type DepthBand, type SceneLayout } from "./layout";
 import { hexRgb } from "./palette";
-import { phaseOf, runAt, verdictStart } from "./schedule";
+import { effectAt, runsAt, verdictStart } from "./schedule";
 import type { AmbientFailure, AmbientHandle, AmbientOptions, AmbientPalette, AmbientSurface, IAmbientRenderer } from "./seam";
 import { spriteOf, type Sprite } from "./sprites";
 import { GOVERNED_DPR, MAX_DPR, STILL_T } from "./tuning";
@@ -22,8 +22,8 @@ const NOOP: AmbientHandle = { setRunning: () => {}, setPalette: () => {}, dispos
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions): AmbientHandle {
-  const ctx = surface.front.getContext("2d");
-  if (!ctx) {
+  const bands: { band: DepthBand; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D | null }[] = (["far", "mid", "front"] as const).map((band) => ({ band, canvas: surface[band], ctx: surface[band].getContext("2d") }));
+  if (bands.some((b) => !b.ctx)) {
     queueMicrotask(() => options.onFailure("unsupported"));
     return NOOP;
   }
@@ -48,54 +48,67 @@ export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions
     sprites = scene.travelers.map((tr) => spriteOf(tr, palette, layout?.chip ?? 24, dpr));
   }
 
+  /** The scene runs to the window's right edge where its figure sits in a column: the box reaches past the column by that much. */
+  function bleed(): void {
+    const room = document.documentElement.clientWidth - surface.sizer.getBoundingClientRect().right;
+    const wide = surface.sizer.getBoundingClientRect().width >= 420;
+    surface.sizer.style.setProperty("--hs-bleed", `${wide ? Math.max(0, Math.floor(room)) : 0}px`);
+  }
+
   function measure(): boolean {
+    bleed();
     const rect = surface.front.getBoundingClientRect();
-    const next = layoutOf(rect);
+    const next = layoutOf({ width: rect.width, height: rect.height, inner: surface.sizer.getBoundingClientRect().width });
     const ratio = Math.min(window.devicePixelRatio || 1, dprCap);
     if (layout && layout.w === next.w && layout.h === next.h && ratio === dpr) return false;
     const chipChanged = !layout || layout.chip !== next.chip || ratio !== dpr;
     layout = next;
     dpr = ratio;
-    surface.front.width = Math.round(next.w * dpr);
-    surface.front.height = Math.round(next.h * dpr);
+    for (const b of bands) {
+      b.canvas.width = Math.round(next.w * dpr);
+      b.canvas.height = Math.round(next.h * dpr);
+    }
     if (chipChanged) buildSprites();
     return true;
   }
 
   function fieldFrame(l: SceneLayout): FieldFrame {
-    const counts = { travelers: scene.travelers.length, doors: scene.doors.length, tiles: scene.sites.length };
+    const counts = { travelers: scene.travelers.length, doors: scene.doors.length, tiles: scene.sites.length, workspaces: l.workspaces.length };
     const doors = scene.doors.map((d) => hexRgb(d.color));
     const ws: [number, number, number, number][] = [];
     const act: [number, number, number, number][] = [];
-    const verdict: [number, number, number, number] = [0, 0, 0, 0];
-    l.workspaces.forEach((w, i) => {
+    const verdict: number[] = [];
+    l.workspaces.slice(0, 5).forEach((w, i) => {
       ws.push([w.cx / l.w, w.cy / l.h, (WS_W * w.scale) / l.w, ((WS_H * w.scale) / l.h) * w.depth]);
-      const run = runAt(t, i, scene.seed, counts);
-      const u = run ? t - run.t0 : -1;
-      const phase = run ? phaseOf(u) : { kind: "rest" as const };
-      if (run && phase.kind === "act") {
-        const c = doors[run.doors[phase.i] ?? 0] ?? [255, 255, 255];
-        act.push([c[0] / 255, c[1] / 255, c[2] / 255, Math.sin(Math.PI * clamp01(phase.p)) * w.depth]);
+      const { current, leaving } = runsAt(t, i, scene.seed, counts);
+      const u = current ? t - current.t0 : -1;
+      const e = current ? effectAt(u) : null;
+      if (current && e) {
+        const c = doors[current.doors[e.i] ?? 0] ?? [255, 255, 255];
+        act.push([c[0] / 255, c[1] / 255, c[2] / 255, Math.sin(Math.PI * clamp01(e.p)) * w.depth]);
       } else act.push([0, 0, 0, 0]);
-      if (run) {
-        const v = u - verdictStart();
-        verdict[i] = v > 0 ? Math.exp(-v / 1.2) * clamp01(v / 0.2) * w.depth : 0;
-      }
+      const last = leaving ?? current;
+      const v = last ? t - last.t0 - verdictStart() : -1;
+      verdict.push(v > 0 ? Math.exp(-v / 1.2) * clamp01(v / 0.2) * w.depth : 0);
     });
-    while (ws.length < 3) {
+    while (ws.length < 5) {
       ws.push([0, 0, 0, 0]);
       act.push([0, 0, 0, 0]);
+      verdict.push(0);
     }
     return { time: t * 0.035, ws, act, verdict };
   }
 
   function drawFrame(): number {
     const started = performance.now();
-    if (!layout || !ctx) return 0;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, surface.front.width, surface.front.height);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawer.draw(ctx, t, layout, ink, sprites);
+    if (!layout) return 0;
+    for (const b of bands) {
+      const c = b.ctx as CanvasRenderingContext2D;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, b.canvas.width, b.canvas.height);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawer.draw(c, t, layout, ink, sprites, b.band);
+    }
     field?.draw(fieldFrame(layout));
     return performance.now() - started;
   }
@@ -140,7 +153,8 @@ export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions
   const resize = new ResizeObserver(() => {
     if (!disposed && !failed && measure()) safeDraw();
   });
-  resize.observe(surface.box);
+  resize.observe(surface.sizer);
+  resize.observe(document.documentElement);
 
   function teardown() {
     loop.stop();

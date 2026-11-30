@@ -37,26 +37,39 @@ export interface SceneLayout {
 
 /** The scene is designed in a 640 × 560 space (the figure's own proportions) and scaled to its box as a whole. */
 export const DESIGN = { w: 640, h: 560 } as const;
-/** The workspace in front, at full size in the design space. */
-const FRONT = Math.min((DESIGN.w * 0.62) / WS_W, (DESIGN.h * 0.5) / WS_H, 1.45);
+/** The workspace in front, at full size in the design space: two thirds of the figure's width. */
+const FRONT = (DESIGN.w * 0.68) / WS_W;
 
-export function layoutOf(box: { width: number; height: number }): SceneLayout {
+/**
+ * Five workspaces: one in front, with real presence, and four behind it, smaller and further back, some running off
+ * the figure's edges (the scene bleeds to the window's right edge where the page lets it: `inner` is the width of the
+ * figure's own column, `width` the canvas's). Depth is drawn as size, opacity and blur.
+ */
+export function layoutOf(box: { width: number; height: number; inner?: number }): SceneLayout {
   const w = Math.max(1, box.width);
   const h = Math.max(1, box.height);
-  const k = Math.min(w / DESIGN.w, h / DESIGN.h);
-  const compact = w < 420;
+  const inner = Math.max(1, Math.min(w, box.inner ?? w));
+  const k = Math.min(inner / DESIGN.w, h / DESIGN.h);
+  const compact = inner < 420;
+  const f = FRONT * k;
   return {
     w,
     h,
     compact,
     chip: compact ? CHIP_PX[1] : CHIP_PX[0],
     workspaces: [
-      { cx: w * 0.47, cy: h * 0.55, scale: FRONT * k, depth: 1, launch: { x: -0.06 * w, y: 0.08 * h }, exit: { x: 0.3 * w, y: -0.12 * h } },
-      { cx: w * 0.84, cy: h * 0.19, scale: FRONT * k * 0.66, depth: 0.5, launch: { x: 0.52 * w, y: -0.12 * h }, exit: { x: 1.1 * w, y: 0.42 * h } },
-      { cx: w * 0.88, cy: h * 0.86, scale: FRONT * k * 0.74, depth: 0.68, launch: { x: 1.1 * w, y: 0.6 * h }, exit: { x: 0.6 * w, y: 1.1 * h } },
+      { cx: inner * 0.5, cy: h * 0.56, scale: f, depth: 1, launch: { x: -0.12 * inner, y: 0.08 * h }, exit: { x: 0.24 * inner, y: -0.16 * h } },
+      { cx: w * 0.86, cy: h * 0.14, scale: f * 0.56, depth: 0.5, launch: { x: 0.6 * w, y: -0.16 * h }, exit: { x: 1.14 * w, y: 0.3 * h } },
+      { cx: w * 0.88, cy: h * 0.9, scale: f * 0.64, depth: 0.62, launch: { x: 1.16 * w, y: 0.62 * h }, exit: { x: 0.66 * w, y: 1.16 * h } },
+      { cx: inner * 0.36, cy: h * 0.05, scale: f * 0.44, depth: 0.34, launch: { x: 0.04 * inner, y: -0.22 * h }, exit: { x: 0.62 * inner, y: -0.22 * h } },
+      { cx: w * 1.03, cy: h * 0.52, scale: f * 0.5, depth: 0.42, launch: { x: 1.22 * w, y: 0.24 * h }, exit: { x: 1.22 * w, y: 0.78 * h } },
     ],
   };
 }
+
+/** Which canvas a workspace is drawn on: the far ones (most blurred), the middle ones, the one in front (sharp). */
+export type DepthBand = "far" | "mid" | "front";
+export const bandOf = (depth: number): DepthBand => (depth >= 1 ? "front" : depth >= 0.55 ? "mid" : "far");
 
 /** A point of a workspace (its own units) on the scene. */
 export const onScene = (ws: WorkspaceBox, x: number, y: number): Pt => ({ x: ws.cx + x * ws.scale, y: ws.cy + y * ws.scale });

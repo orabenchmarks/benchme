@@ -14,9 +14,13 @@ struct Field {
   density: f32,
   pad0: f32,
   pad1: f32,
-  ws: array<vec4f, 3>,
-  act: array<vec4f, 3>,
+  ws: array<vec4f, 5>,
+  act: array<vec4f, 5>,
   verdict: vec4f,
+  verdict2: f32,
+  pad2: f32,
+  pad3: f32,
+  pad4: f32,
 }
 @group(0) @binding(0) var<uniform> field: Field;
 
@@ -76,7 +80,7 @@ fn pool(uv: vec2f, box: vec4f, reach: f32) -> f32 {
   var rgb = field.ink * a;
 
   // the lit clusters: light under each workspace, the colour of what just happened in it
-  for (var i = 0u; i < 3u; i = i + 1u) {
+  for (var i = 0u; i < 5u; i = i + 1u) {
     let box = field.ws[i];
     if (box.z <= 0.0) {
       continue;
@@ -86,7 +90,8 @@ fn pool(uv: vec2f, box: vec4f, reach: f32) -> f32 {
     let rest = (near * 0.05 + far * 0.035) * box.w * 3.0;
     let act = field.act[i];
     let lit = act.w * (near * 0.22 + far * 0.1);
-    let won = field.verdict[i] * (near * 0.18 + far * 0.08);
+    let v = select(field.verdict2, field.verdict[min(i, 3u)], i < 4u);
+    let won = v * (near * 0.18 + far * 0.08);
     let glow = field.light * rest + act.rgb * lit + field.ok * won;
     let ga = clamp(rest + lit + won, 0.0, 1.0) * mix(0.55, 1.0, field.dark);
     rgb += glow * mix(0.6, 1.0, field.dark);

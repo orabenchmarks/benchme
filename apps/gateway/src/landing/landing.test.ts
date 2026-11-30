@@ -42,13 +42,17 @@ describe("the front page's first screen", () => {
     const fig = hero.slice(hero.indexOf('<div class="hs"'), hero.indexOf("</script>", hero.indexOf('id="hero-scene-data"')));
     expect(fig).toMatch(/^<div class="hs" data-hero-scene data-hero-state="poster" data-workspace="ws_3f9c2a71b0d4" role="img" aria-label="Agents arrive at workspaces of their own, through Pages, REST, MCP and WebMCP\. /);
     expect(fig).toContain('<svg class="hero-poster" viewBox="0 0 640 560"');
-    expect(fig.match(/<canvas class="hs-(field|front)" data-(field|front) aria-hidden="true"><\/canvas>/g)).toHaveLength(2);
+    // The GPU field's canvas, then a 2D canvas a depth band: the far workspaces, the middle ones, the one in front.
+    expect([...fig.matchAll(/<canvas class="hs-(\w+)" data-(\w+) aria-hidden="true"><\/canvas>/g)].map((m) => [m[1], m[2]])).toEqual([["field", "field"], ["far", "far"], ["mid", "mid"], ["front", "front"]]);
+    // No box and no hard edge: whatever reaches the scene's edges dissolves through its mask.
+    const style = hero.slice(hero.indexOf("<style>"), hero.indexOf("</style>"));
+    expect(style).toMatch(/\.hs\{[^}]*mask-image:linear-gradient\(to right,transparent 0,[^}]*linear-gradient\(to bottom,transparent 0,/);
+    expect(style).not.toMatch(/\.hs(-box)?\{[^}]*(border-radius|border:|box-shadow)/);
     const data = JSON.parse(unesc(fig.slice(fig.indexOf('id="hero-scene-data">') + 'id="hero-scene-data">'.length))) as { travelers: unknown[]; sites: { key: string }[]; doors: { key: string }[] };
     expect(data.sites.map((s) => s.key)).toEqual(["market", "air", "stays", "tables", "tickets", "care", "mail"]);
     expect(data.doors.map((d) => d.key)).toEqual(["page", "rest", "mcp", "webmcp"]);
     expect(data.travelers.length).toBeGreaterThan(5);
     // Nothing of the figure moves without the client: its own style animates nothing.
-    const style = hero.slice(hero.indexOf("<style>"), hero.indexOf("</style>"));
     expect(style).toContain(".hs{");
     expect(style).not.toMatch(/animation|@keyframes/);
   });

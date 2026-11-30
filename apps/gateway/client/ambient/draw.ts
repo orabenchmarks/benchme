@@ -1,9 +1,9 @@
-import { LEDGER, VERDICT_AT, WS_H, WS_W, onScene, portOf, tileOf, type Pt, type SceneLayout, type WorkspaceBox } from "./layout";
+import { LEDGER, VERDICT_AT, WS_H, WS_W, bandOf, onScene, portOf, tileOf, type DepthBand, type Pt, type SceneLayout, type WorkspaceBox } from "./layout";
 import { hexRgb, mix, rgba } from "./palette";
-import { ACTIONS, doneBy, leaveStart, phaseOf, runAt, verdictStart, type Phase, type Run } from "./schedule";
+import { ACTIONS, doneBy, effectAt, leaveStart, phaseOf, rowAt, runsAt, verdictStart, type Counts, type Phase, type Run } from "./schedule";
 import type { AmbientPalette, AmbientScene, Rgb } from "./seam";
 import { hueOf, type Sprite } from "./sprites";
-import { ARC_SAMPLES, ARRIVE_S, CONTRAIL_FADE_S, HOP_S, LEAVE_S, RETRACT_S, RIPPLE_S, TRAIL, TRAIL_STEPS } from "./tuning";
+import { ARC_SAMPLES, ARRIVE_S, CONTRAIL_FADE_S, LEAVE_S, RETRACT_S, RIPPLE_S, TRAIL, TRAIL_STEPS } from "./tuning";
 
 /**
  * THE SCENE ON A 2D CANVAS: each workspace as a lit cluster (its sites' tiles in their own colours, its doors on its
@@ -21,7 +21,7 @@ const backOut = (v: number) => {
   const c = 1.9;
   return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2);
 };
-const WS_IDS = ["ws_3f9c", "ws_c40e", "ws_2b91"];
+const WS_IDS = ["ws_3f9c", "ws_c40e", "ws_2b91", "ws_7d02", "ws_e518"];
 const OK: Rgb = [34, 197, 94];
 const OK_DARK: Rgb = [74, 222, 128];
 
@@ -80,17 +80,20 @@ export class SceneDrawer {
     else ctx.rect(x, y, w, h);
   }
 
-  /** The whole frame at time t. */
-  draw(ctx: CanvasRenderingContext2D, t: number, l: SceneLayout, ink: Ink, sprites: readonly Sprite[]): void {
-    const counts = { travelers: this.scene.travelers.length, doors: this.scene.doors.length, tiles: this.scene.sites.length };
-    const order = l.workspaces.map((ws, i) => ({ ws, i })).sort((a, b) => a.ws.depth - b.ws.depth);
+  counts(l: SceneLayout): Counts {
+    return { travelers: this.scene.travelers.length, doors: this.scene.doors.length, tiles: this.scene.sites.length, workspaces: l.workspaces.length };
+  }
+
+  /** The frame at time t: the workspaces in `band` (all of them when none is given), back to front, each with its traffic. */
+  draw(ctx: CanvasRenderingContext2D, t: number, l: SceneLayout, ink: Ink, sprites: readonly Sprite[], band?: DepthBand): void {
+    const counts = this.counts(l);
+    const order = l.workspaces.map((ws, i) => ({ ws, i })).filter(({ ws }) => !band || bandOf(ws.depth) === band).sort((a, b) => a.ws.depth - b.ws.depth);
     for (const { ws, i } of order) {
-      const run = runAt(t, i, this.scene.seed, counts);
-      const u = run ? t - run.t0 : -1;
-      const phase: Phase = run ? phaseOf(u) : { kind: "rest" };
+      const { current, leaving } = runsAt(t, i, this.scene.seed, counts);
       ctx.globalAlpha = 1;
-      this.workspace(ctx, ws, i, run, u, phase, ink, l);
-      if (run) this.traffic(ctx, ws, run, u, phase, ink, sprites, l);
+      this.workspace(ctx, ws, i, current, leaving, t, ink, l);
+      if (leaving) this.traffic(ctx, ws, leaving, t - leaving.t0, ink, sprites, l);
+      if (current) this.traffic(ctx, ws, current, t - current.t0, ink, sprites, l);
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
@@ -98,15 +101,17 @@ export class SceneDrawer {
 
   // ——— the workspace ———
 
-  private workspace(ctx: CanvasRenderingContext2D, ws: WorkspaceBox, index: number, run: Run | null, u: number, phase: Phase, ink: Ink, l: SceneLayout) {
+  private workspace(ctx: CanvasRenderingContext2D, ws: WorkspaceBox, index: number, run: Run | null, leaving: Run | null, t: number, ink: Ink, l: SceneLayout) {
     const { p } = ink;
+    const u = run ? t - run.t0 : -1;
+    const effect = run ? effectAt(u) : null;
     const fade = 0.42 + 0.58 * ws.depth;
     ctx.save();
     ctx.translate(ws.cx, ws.cy);
     ctx.scale(ws.scale, ws.scale);
     ctx.globalAlpha = fade;
     // the container: a lit glass panel with a soft shadow
-    const active = phase.kind === "act" && run ? (ink.doors[run.doors[phase.i] ?? 0] ?? p.fg) : null;
+    const active = effect && run ? (ink.doors[run.doors[effect.i] ?? 0] ?? p.fg) : null;
     ctx.shadowColor = p.dark ? "rgba(0,0,0,0.55)" : "rgba(40,32,20,0.13)";
     ctx.shadowBlur = 34;
     ctx.shadowOffsetY = 14;
@@ -132,14 +137,14 @@ export class SceneDrawer {
     ctx.fillText(`${WS_IDS[index % WS_IDS.length]}…  ·  yours alone`, -WS_W / 2 + 34, -WS_H / 2 + 19);
     this.lock(ctx, -WS_W / 2 + 22, -WS_H / 2 + 19, p);
     // the tiles
-    const touched = run && phase.kind === "act" ? run.tiles[phase.i] : -1;
-    for (let k = 0; k < this.scene.sites.length && k < 7; k++) this.tile(ctx, k, k === touched && phase.kind === "act" ? phase.p : -1, run && phase.kind === "act" ? (ink.doors[run.doors[phase.i] ?? 0] ?? null) : null, ink);
+    const touched = run && effect ? run.tiles[effect.i] : -1;
+    for (let k = 0; k < this.scene.sites.length && k < 7; k++) this.tile(ctx, k, k === touched && effect ? effect.p : -1, run && effect ? (ink.doors[run.doors[effect.i] ?? 0] ?? null) : null, ink);
     // the doors on the left wall
     const n = this.scene.doors.length;
     for (let d = 0; d < n; d++) {
       const pt = portOf(d, n);
       const c = ink.doors[d] ?? p.fg;
-      const on = run && phase.kind === "act" && run.doors[phase.i] === d ? Math.sin(Math.PI * clamp01(phase.p * 1.2)) : 0;
+      const on = run && effect && run.doors[effect.i] === d ? Math.sin(Math.PI * clamp01(effect.p * 1.25)) : 0;
       if (on > 0.01) {
         ctx.globalCompositeOperation = ink.glow;
         const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 26);
@@ -163,10 +168,11 @@ export class SceneDrawer {
         ctx.textAlign = "left";
       }
     }
-    // the ledger: a row per action done
+    // the ledger: a row per action done in this run
     if (run) this.ledger(ctx, run, u, ink);
     else this.ledgerHead(ctx, p);
-    // the verdict
+    // the verdict: the last run's, fading as its agent leaves, then this run's when it lands
+    if (leaving) this.verdict(ctx, t - leaving.t0, p);
     if (run) this.verdict(ctx, u, p);
     ctx.restore();
   }
@@ -272,7 +278,7 @@ export class SceneDrawer {
     for (let i = 0; i < done; i++) {
       const c = ink.doors[run.doors[i] ?? 0] ?? p.fg;
       // the newest row slides in from the right
-      const since = u - (ARRIVE_S + i * (1.15 + HOP_S) + 1.15 * 0.62);
+      const since = u - rowAt(i);
       const inP = easeOut(clamp01(since / 0.35));
       ctx.save();
       ctx.globalAlpha *= inP * (1 - gone);
@@ -334,56 +340,55 @@ export class SceneDrawer {
   private dock(ws: WorkspaceBox, door: number, out: Pt): Pt {
     const pt = portOf(door, this.scene.doors.length);
     const s = onScene(ws, pt.x, pt.y);
-    out.x = s.x - 16 * Math.max(0.75, ws.scale);
+    out.x = s.x - 22 * Math.max(0.7, ws.scale);
     out.y = s.y;
     return out;
   }
 
-  private traffic(ctx: CanvasRenderingContext2D, ws: WorkspaceBox, run: Run, u: number, phase: Phase, ink: Ink, sprites: readonly Sprite[], l: SceneLayout) {
+  private traffic(ctx: CanvasRenderingContext2D, ws: WorkspaceBox, run: Run, u: number, ink: Ink, sprites: readonly Sprite[], l: SceneLayout) {
     const traveler = this.scene.travelers[run.traveler];
     if (!traveler) return;
+    const phase = phaseOf(u);
+    if (phase.kind === "rest") return;
     const hue = hueOf(traveler, ink.p);
     const sprite = sprites[run.traveler];
     const depthA = 0.42 + 0.58 * ws.depth;
     const head: Pt = { x: 0, y: 0 };
     let badge = 1;
     const first = this.dock(ws, run.doors[0] ?? 0, { x: 0, y: 0 });
-    // the arrival
-    if (phase.kind === "arrive" || (phase.kind === "act" && phase.i === 0 && u < ARRIVE_S + CONTRAIL_FADE_S)) {
-      arcInto(this.arc, ws.launch, first, -Math.hypot(first.x - ws.launch.x, first.y - ws.launch.y) * 0.32);
+    // the arrival, and its contrail fading after it lands
+    if (phase.kind === "arrive" || u < ARRIVE_S + CONTRAIL_FADE_S) {
+      arcInto(this.arc, ws.launch, first, -Math.hypot(first.x - ws.launch.x, first.y - ws.launch.y) * 0.3);
       const flown = phase.kind === "arrive" ? phase.p : 1;
-      this.flight(ctx, flown, Math.max(0, u - ARRIVE_S), hue, ink, depthA);
-      at(this.arc, easeInOut(flown), head);
-      badge = phase.kind === "arrive" ? clamp01(phase.p / 0.08) : 1;
-      if (phase.kind !== "arrive") {
-        this.ripple(ctx, first, u - ARRIVE_S, ink.doors[run.doors[0] ?? 0] ?? hue, depthA);
-        this.dock(ws, run.doors[0] ?? 0, head);
-      }
+      this.flight(ctx, flown, Math.max(0, u - ARRIVE_S), hue, ink, depthA, ws.scale);
+      if (phase.kind === "arrive") {
+        at(this.arc, easeInOut(flown), head);
+        badge = clamp01(phase.p / 0.08);
+      } else this.ripple(ctx, first, u - ARRIVE_S, ink.doors[run.doors[0] ?? 0] ?? hue, depthA);
     }
-    if (phase.kind === "act") {
-      this.dock(ws, run.doors[phase.i] ?? 0, head);
-      this.spark(ctx, ws, run, phase.i, phase.p, ink, depthA, l);
-    }
+    // what each action does, from its door to the tile it touches (it outlasts the stop at the door)
+    const effect = effectAt(u);
+    if (effect) this.spark(ctx, ws, run, effect.i, effect.p, ink, depthA, l);
+    if (phase.kind === "act") this.dock(ws, run.doors[phase.i] ?? 0, head);
     if (phase.kind === "hop") {
       const a = this.dock(ws, run.doors[phase.i] ?? 0, { x: 0, y: 0 });
       const b = this.dock(ws, run.doors[phase.i + 1] ?? 0, { x: 0, y: 0 });
-      arcInto(this.arc, a, b, (b.y > a.y ? 1 : -1) * (Math.abs(b.y - a.y) * 0.45 + 18 * ws.scale));
-      this.flight(ctx, phase.p, 0, hue, ink, depthA * 0.9);
+      arcInto(this.arc, a, b, (b.y > a.y ? 1 : -1) * (Math.abs(b.y - a.y) * 0.5 + 24 * ws.scale));
+      this.flight(ctx, phase.p, 0, hue, ink, depthA * 0.9, ws.scale);
       at(this.arc, easeInOut(phase.p), head);
     }
     if (phase.kind === "verdict") this.dock(ws, run.doors[ACTIONS - 1] ?? 0, head);
     if (phase.kind === "leave") {
       const a = this.dock(ws, run.doors[ACTIONS - 1] ?? 0, { x: 0, y: 0 });
       arcInto(this.arc, a, ws.exit, Math.hypot(ws.exit.x - a.x, ws.exit.y - a.y) * 0.28);
-      this.flight(ctx, phase.p, 0, hue, ink, depthA);
+      this.flight(ctx, phase.p, 0, hue, ink, depthA, ws.scale);
       at(this.arc, easeInOut(phase.p), head);
-      badge = 1 - clamp01((phase.p - 0.86) / 0.14);
+      badge = 1 - clamp01((phase.p - 0.88) / 0.12);
     }
-    if (phase.kind === "rest") return;
-    // the agent's badge: docked at its door while it works, gently breathing
+    // the agent's badge, over its trail: docked at its door while it acts, gently breathing
     if (sprite && badge > 0.01) {
-      const bob = phase.kind === "act" || phase.kind === "verdict" ? Math.sin(u * 3.1) * 1.2 : 0;
-      const scale = (0.55 + 0.45 * badge) * (ws.depth < 1 ? 0.74 : 1);
+      const bob = phase.kind === "act" || phase.kind === "verdict" ? Math.sin(u * 3.1) * 1.4 : 0;
+      const scale = (0.55 + 0.45 * badge) * (0.62 + 0.38 * ws.depth);
       ctx.globalAlpha = depthA * badge;
       ctx.globalCompositeOperation = ink.glow;
       const hp = sprite.haloPx * scale;
@@ -396,7 +401,8 @@ export class SceneDrawer {
   }
 
   /** A flight's contrail and its bright trail (kalanu's two passes), its head at `flown` of the way. */
-  private flight(ctx: CanvasRenderingContext2D, flown: number, after: number, hue: Rgb, ink: Ink, alpha: number) {
+  private flight(ctx: CanvasRenderingContext2D, flown: number, after: number, hue: Rgb, ink: Ink, alpha: number, wscale = 1) {
+    const k = Math.max(0.6, Math.min(1.3, wscale));
     const head = easeInOut(clamp01(flown));
     const { pa, pb } = this;
     const contrail = (1 - clamp01(after / CONTRAIL_FADE_S)) * 0.45 * alpha;
@@ -431,7 +437,7 @@ export class SceneDrawer {
           at(this.arc, tail + span * q, pb);
           const a = Math.pow(q, 1.5) * (1 - retract * 0.6) * alpha;
           ctx.globalAlpha = pass === 0 ? a * (ink.p.dark ? 0.32 : 0.2) : a;
-          ctx.lineWidth = pass === 0 ? 10 * (0.3 + q) : 1 + 2.6 * q;
+          ctx.lineWidth = (pass === 0 ? 12 * (0.3 + q) : 1.1 + 2.8 * q) * k;
           ctx.beginPath();
           ctx.moveTo(pa.x, pa.y);
           ctx.lineTo(pb.x, pb.y);
