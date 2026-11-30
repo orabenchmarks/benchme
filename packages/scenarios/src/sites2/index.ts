@@ -2,10 +2,9 @@ import { airSite } from "./air/generate.js";
 import { marketSite } from "./market/generate.js";
 import type { RowsOf } from "./registry.js";
 import { staysSite } from "./stays/generate.js";
+import { tablesSite } from "./tables/generate.js";
 
 export { SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type SiteGenerator } from "./registry.js";
-export * from "./market/index.js";
-export * from "./stays/index.js";
 
 /**
  * The cuj-v2 sites that generate rows. A site is added here and nowhere else:
@@ -28,9 +27,12 @@ export * from "./stays/index.js";
  * So a site's builder edits this file and no other outside the site's own
  * directory.
  */
-export const SITE_GENERATORS = [marketSite, airSite, staysSite] as const;
+export const SITE_GENERATORS = [marketSite, airSite, staysSite, tablesSite] as const;
+
+export * from "./market/index.js";
+export * from "./air/index.js";
+export * from "./stays/index.js";
+export * from "./tables/index.js";
 
 /** The rows of every registered site, by site id: `{ stays: StaysRows, … }`, read off the list. */
 export type Sites2Rows = RowsOf<typeof SITE_GENERATORS>;
-
-export * from "./air/index.js";

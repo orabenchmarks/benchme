@@ -35,6 +35,9 @@
       "path": "apps/dining"
     },
     {
+      "path": "apps/tables"
+    },
+    {
       "path": "apps/flights"
     },
     {
