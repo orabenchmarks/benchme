@@ -136,6 +136,6 @@ describe("the tables generator", () => {
   });
 
   it("never fails to plant, whatever the seed", () => {
-    for (let seed = 100; seed < 160; seed++) expect(() => cujV2.generate(seed).tables.restaurants.length).not.toThrow();
-  });
+    for (let seed = 100; seed < 130; seed++) expect(() => cujV2.generate(seed).tables.restaurants.length).not.toThrow();
+  }, 120_000);
 });

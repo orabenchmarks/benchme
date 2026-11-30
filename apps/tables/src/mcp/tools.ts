@@ -47,7 +47,7 @@ export function tablesTools(): ToolRegistry<ToolContext> {
     .register({
       name: "find_tables",
       title: "Find tables",
-      description: "A restaurant's day for a party: every seating time, the areas with a table free then, how long the table is the party's and what booking it would take now (a deposit, or a set menu's prepayment); and the set menus the party could book that day. A time with nothing free can be waited for. With menuId, the seatings of that menu. Seating times come a page at a time.",
+      description: "A restaurant's day for a party: every seating time, the areas with a table free then, how long the table is the party's and what booking it would take now (a deposit, or a set menu's prepayment); and the set menus the party could book that day. A time with nothing free can be waited for. With menuId, the seatings of that menu. Seating times come a page at a time; one sitting, or one area, can be asked for alone.",
       effect: "read",
       hints: READS,
       errors: ["UNKNOWN_RESTAURANT", "UNKNOWN_MENU", "NO_SUCH_AREA", "BAD_PARTY", "IN_THE_PAST", "OUTSIDE_BOOKING_WINDOW", "PARTY_TOO_LARGE", "BAD_REQUEST", "BAD_CURSOR", "TRY_AGAIN"],

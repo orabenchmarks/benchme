@@ -52,6 +52,7 @@ export const slotsInput = () => ({
   partySize: partySize(),
   children: children(),
   area: area().optional().describe("only this area: dining-room, terrace, bar, counter or private-room"),
+  service: z.enum(T.SERVICES).optional().describe("only one sitting's seating times: lunch or dinner"),
   menuId: z.string().min(1).optional().describe("a set or tasting menu's id, from get_restaurant: the seatings of that menu instead of à la carte tables"),
   ...listShape(),
 });

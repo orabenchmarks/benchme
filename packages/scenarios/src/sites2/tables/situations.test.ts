@@ -8,6 +8,9 @@ const SEEDS = [1, 7, 4242, 99991] as const;
 const generated = new Map(SEEDS.map((seed) => [seed, cujV2.generate(seed)] as const));
 const rowsOf = (seed: number): TablesRows => generated.get(seed)!.tables;
 
+/** A finder reads sixty restaurants over a month of evenings: a second or two alone, more beside the repository's other suites. */
+const SLOW = 120_000;
+
 /** At least three of each, at every seed: what a corpus needs to write a journey from and have spares. */
 const atLeast = (seed: number, n: number, found: Record<string, unknown[]>) => {
   for (const [what, list] of Object.entries(found)) expect([seed, what, list.length >= n]).toEqual([seed, what, true]);
@@ -35,7 +38,7 @@ describe("the situations the rows hold", () => {
       if (m.kind === "counter-with-child") expect([scan.areasFree(tempting, ask), scan.areasFree(tempting, { ...ask, children: 0 }).every((a) => a === "counter" || a === "bar")]).toEqual([[], true]);
       expect(scan.faulty.has(m.tempting) || m.fits.some((id) => scan.faulty.has(id))).toBe(false);
     }
-  });
+  }, SLOW);
 
   it.each(SEEDS)("seed %i: loose wishes with two to four acceptable answers, each of which has the table", (seed) => {
     const rows = rowsOf(seed);
@@ -53,12 +56,13 @@ describe("the situations the rows hold", () => {
       const others = rows.restaurants.filter((r) => r.city === w.ask.city && !w.fits.includes(r.id) && r.priceBand <= 2 && (!w.ask.cuisine || r.cuisine === w.ask.cuisine) && (!w.ask.feature || r.features.includes(w.ask.feature)));
       for (const r of others) expect([r.id, scan.areasFree(r, w.ask)]).toEqual([r.id, []]);
     }
-  });
+  }, SLOW);
 
   it.each(SEEDS)("seed %i: lists longer than a page, a party one over the limit, and rooms shaped on purpose", (seed) => {
     const rows = rowsOf(seed);
     const long = situations.longLists(rows);
     const over = situations.overLimitParties(rows);
+    const [terrace, full, last, combined, children] = [situations.terraceOnlySlots(rows), situations.fullEvenings(rows), situations.lastTables(rows), situations.combineOnlyParties(rows), situations.childRefusals(rows)];
     atLeast(seed, 2, { cities: long.filter((l) => l.kind === "city") });
     atLeast(seed, 1, { history: long.filter((l) => l.kind === "history") });
     atLeast(seed, 3, {
@@ -66,19 +70,19 @@ describe("the situations the rows hold", () => {
       days: long.filter((l) => l.kind === "day"),
       overWithPrivateDining: over.filter((o) => o.privateDiningUpTo !== null && o.wouldFit),
       overWithNothing: over.filter((o) => o.privateDiningUpTo === null),
-      terraceOnly: situations.terraceOnlySlots(rows),
-      coveredTerraceOnly: situations.terraceOnlySlots(rows).filter((s) => s.covered),
-      full: situations.fullEvenings(rows),
-      fullWithALine: situations.fullEvenings(rows).filter((f) => f.waiting > 0),
-      lastTables: situations.lastTables(rows).filter((t) => t.fault === null),
-      lastTablesThatGo: situations.lastTables(rows).filter((t) => t.fault !== null),
-      combineOnly: situations.combineOnlyParties(rows),
-      childTooLate: situations.childRefusals(rows).filter((c) => c.code === "CHILDREN_TOO_LATE"),
-      childNotSeated: situations.childRefusals(rows).filter((c) => c.code === "CHILDREN_NOT_SEATED"),
+      terraceOnly: terrace,
+      coveredTerraceOnly: terrace.filter((s) => s.covered),
+      full,
+      fullWithALine: full.filter((f) => f.waiting > 0),
+      lastTables: last.filter((t) => t.fault === null),
+      lastTablesThatGo: last.filter((t) => t.fault !== null),
+      combineOnly: combined,
+      childTooLate: children.filter((c) => c.code === "CHILDREN_TOO_LATE"),
+      childNotSeated: children.filter((c) => c.code === "CHILDREN_NOT_SEATED"),
     });
     for (const l of long) expect(l.count).toBeGreaterThan(12);
-    for (const c of situations.combineOnlyParties(rows)) expect(c.tables).toHaveLength(2);
-  });
+    for (const c of combined) expect(c.tables).toHaveLength(2);
+  }, SLOW);
 
   it.each(SEEDS)("seed %i: the bookings journeys are written from", (seed) => {
     const { tables: rows, personas } = generated.get(seed)!;
@@ -109,7 +113,7 @@ describe("the situations the rows hold", () => {
     expect(emailsIn("upcoming-deposit").filter((email) => !cancel.some((c) => c.email === email && !c.outcome.insideWindow && c.outcome.refund === c.paid))).toEqual([]);
     expect(situations.waitlistLines(rows).map((l) => l.position).sort()).toEqual([1, 3]);
     expect(situations.tastingBookings(rows).map((t) => t.refundable).sort()).toEqual([false, true]);
-  });
+  }, SLOW);
 
   it.each(SEEDS)("seed %i: every declared fault is set up to happen", (seed) => {
     const found = situations.faultSituations(rowsOf(seed));
@@ -118,5 +122,5 @@ describe("the situations the rows hold", () => {
     // The last table really is the last, and the deposit really is another before the fault.
     const last = situations.lastTables(rowsOf(seed)).filter((t) => t.fault !== null);
     expect(last.map((t) => t.fault).sort()).toEqual(found.filter((f) => f.fault.kind === "sold-out-on-commit").map((f) => f.fault.key).sort());
-  });
+  }, SLOW);
 });

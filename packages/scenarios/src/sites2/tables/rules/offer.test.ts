@@ -197,6 +197,9 @@ describe("a restaurant's day", () => {
     // The terrace's season has not opened; the private room is for six or more.
     expect(dueAt("18:00")).toEqual([["dining-room", 0], ["bar", 0], ["counter", 0]]);
     expect(dueAt("19:30")).toEqual([["dining-room", 30], ["bar", 30], ["counter", 30]]);
+    // One sitting alone, when asked.
+    const lunch = findTables(r, { date: SATURDAY, partySize: 2, children: 0, service: "lunch" }, EMPTY);
+    expect(lunch.ok && lunch.day.slots.map((s) => s.time)).toEqual(["12:00", "12:30", "13:00", "13:30", "14:00", "14:30"]);
     expect(found.day.setMenus).toEqual([{ menuId: "r-fix-01-m1", name: "Tasting Menu", area: "dining-room", pricePerPerson: 95, prepaid: { menu: 190, pairing: 0, serviceCharge: 23.75, total: 213.75 }, seatings: [{ time: "18:30", available: true }, { time: "21:00", available: true }] }]);
   });
 

@@ -146,6 +146,8 @@ describe.skipIf(!process.env.DATABASE_URL)("the site (real Postgres)", () => {
     const viaRest = await site.get(`/api/v1/restaurants/${r.id}/slots?date=${date}&partySize=2&limit=50`);
     expect(viaRest.items).toEqual(expected.slots);
     expect((await site.ledger(from)).map(brief)).toEqual(["read slots read ok via mcp", "read slots read ok via rest"]);
+    // One sitting alone, when asked: the evening's seating times and no lunch.
+    expect((await site.call("find_tables", { restaurantId: r.id, date, partySize: 2, service: "dinner", limit: 50 })).items).toEqual(expected.slots.filter((s) => s.service === "dinner"));
     // A day's seating times are a page at a time too.
     const paged = await site.call("find_tables", { restaurantId: r.id, date, partySize: 2, limit: 5 });
     expect([(paged.items as unknown[]).length, paged.nextCursor]).toEqual([5, "o5"]);

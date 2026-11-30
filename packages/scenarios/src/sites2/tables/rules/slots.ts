@@ -12,6 +12,8 @@ export interface SlotQuery {
   children: number;
   area?: AreaKind;
   menuId?: string;
+  /** Only one sitting's seating times. */
+  service?: ServiceName;
 }
 
 /** One area's offer at one time, as a list shows it: enough to decide, and to hold it. */
@@ -80,7 +82,7 @@ export function findTables(restaurant: Restaurant, query: SlotQuery, day: DaySta
   const upcoming = (time: string) => hoursUntil(query.date, time, clock) > 0;
   const areas = menu ? [menu.area] : query.area ? [query.area] : areasOf(restaurant).map((a) => a.kind);
   const times = menu ? (menu.days.includes(weekdayOf(query.date)) ? menu.seatings.map((time) => ({ time, service: "dinner" as ServiceName })) : []) : seatingsOn(restaurant, query.date);
-  const slots = times.filter((s) => upcoming(s.time)).map((s): Slot => {
+  const slots = times.filter((s) => upcoming(s.time) && (!query.service || s.service === query.service)).map((s): Slot => {
     const offers = areas.map((area) => offer(s.time, area, menu?.id ?? null)).flatMap((o) => (o.ok ? [brief(o.offer)] : []));
     return { time: s.time, service: s.service, available: offers.length > 0, areas: offers };
   });
