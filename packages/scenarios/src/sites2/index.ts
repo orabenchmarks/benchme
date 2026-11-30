@@ -1,3 +1,4 @@
+import { careSite } from "./care/generate.js";
 import type { RowsOf } from "./registry.js";
 
 export { SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type SiteGenerator } from "./registry.js";
@@ -11,9 +12,6 @@ export { SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type Site
  *     import { staysSite } from "./stays/generate.js";
  *     export const SITE_GENERATORS = [staysSite] as const;
  *
- * Empty until the first site lands: the scenario generates its world and its
- * personas all the same.
- *
  * What a site's app and the corpus need of it (its row types, its rules) is
  * exported from here too, one line per site, and reaches the package's own
  * exports from here:
@@ -23,7 +21,9 @@ export { SiteGenerators, siteGenerator, type RowsOf, type SiteContext, type Site
  * So a site's builder edits this file and no other outside the site's own
  * directory.
  */
-export const SITE_GENERATORS = [] as const;
+export const SITE_GENERATORS = [careSite] as const;
+
+export * from "./care/index.js";
 
 /** The rows of every registered site, by site id: `{ stays: StaysRows, … }`, read off the list. */
 export type Sites2Rows = RowsOf<typeof SITE_GENERATORS>;
