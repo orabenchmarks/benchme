@@ -15,6 +15,17 @@ export const HEADLINE = ["Predictable,", "seeded web apps", "for benchmarking", 
 const MUTED_BEATS = 2;
 export const LEDE = "Every run gets its own workspace: a private copy of realistic web apps, built from a seed, so the same seed always starts from the same data.";
 
+/**
+ * Above the headline: the current benchmark, as a link to its page, said from its data (its key, its journeys where
+ * this deployment knows them, its sites); where there is none, what benchme is, in a mono label.
+ */
+function announce(c: ScenarioCard | undefined): string {
+  if (!c) return `<p class="eyebrow">Benchmark environments for AI agents</p>`;
+  const sites = [...c.sites, ...c.missing].filter((s) => s.key !== "mail").length;
+  const what = [c.tasks !== null ? `${c.tasks} journeys` : "", sites > 1 ? `${sites} sites` : ""].filter(Boolean).join(" on ");
+  return `<p class="announce"><a href="${esc(c.page)}"><span class="announce-tag">Latest</span><span class="announce-text"><code>${esc(c.key)}</code>${what ? ` · ${esc(what)}` : ""}</span><span class="announce-go" aria-hidden="true">→</span></a></p>`;
+}
+
 /** The first screen. `figure` is the picture beside the copy. */
 export function heroSection(v: LandingView, figure: string): string {
   const h = v.hero;
@@ -33,7 +44,7 @@ export function heroSection(v: LandingView, figure: string): string {
     : `<p class="next" id="mint">This deployment serves no scenario's sites yet.</p>`;
   return `<section class="hero" aria-labelledby="hero-h"><div class="wrap hero-grid">
 <div class="hero-copy">
-<p class="eyebrow">Benchmark environments for AI agents</p>
+${announce(current)}
 <h1 id="hero-h">${beats}</h1>
 <p class="lede">${esc(LEDE)}</p>
 <div class="hero-actions"><a class="btn btn-primary" href="${esc(primary.href)}">${primary.label} <span class="arr" aria-hidden="true">→</span></a><a class="btn btn-line" href="#how">How it works</a></div>
@@ -83,6 +94,13 @@ export const HERO_CSS = `
 @media (max-width:1023px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:40px}.hero{padding-block:48px 56px}}
 .hero h1{font-size:clamp(40px,4.9vw,68px);line-height:1.02;letter-spacing:-.045em}
 .hero h1 .beat{display:block}
+.announce{margin:0 0 26px}
+.announce a{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:4px 12px 4px 4px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-2);text-decoration:none;font:500 13px/1.2 var(--font);transition:border-color .15s,background-color .15s}
+.announce a:hover{border-color:var(--ink-4);color:var(--ink)}
+.announce-tag{flex:none;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:var(--ink);border-radius:999px;padding:5px 9px}
+.announce-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.announce-text code{font-size:12px;color:var(--ink)}
+.announce-go{flex:none;color:var(--ink-4);transition:transform .15s}.announce a:hover .announce-go{transform:translateX(2px);color:var(--ink)}
 .hero .lede{font-size:clamp(17px,1.3vw,18.5px);line-height:1.6;color:var(--ink-3);margin:26px 0 30px;max-width:31em}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px}
 .hero-term{margin-top:36px}

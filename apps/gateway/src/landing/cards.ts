@@ -147,9 +147,9 @@ export function mintable(s: Scenario, d: Pick<CardDeps, "service">): boolean {
 /** What a copy button copies, said: "the command that mints a cuj-v1 workspace", "… an acme-v1 workspace". */
 export const mintsWhat = (key: string): string => `the command that mints ${/^[aeiou]/i.test(key) ? "an" : "a"} ${key} workspace`;
 
-/** The curl that mints a workspace with `body`, as a person pastes it into a shell: one option a line. */
+/** The curl that mints a workspace with `body`, as a person pastes it into a shell: the address on a line of its own, then one option a line. */
 export const mintCommand = (publicBaseUrl: string, body: Record<string, unknown>): string =>
-  [`curl -s -X POST ${publicBaseUrl.replace(/\/+$/, "")}/api/workspaces`, `-H 'content-type: application/json'`, `-d '${JSON.stringify(body)}'`].join(" \\\n  ");
+  ["curl -s -X POST", `${publicBaseUrl.replace(/\/+$/, "")}/api/workspaces`, `-H 'content-type: application/json'`, `-d '${JSON.stringify(body)}'`].join(" \\\n  ");
 
 /** The words of a query, as a search box reads them. */
 export const queryTerms = (query: string): string[] => normalize(query).split(/\s+/).filter(Boolean);

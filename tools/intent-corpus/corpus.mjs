@@ -15,9 +15,12 @@
  * correct solution makes (`expectedCall`, in the key only), and the corpus has
  * those calls as a webmcp-evals suite too (`suite`, answer-key material).
  */
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { acmeV1, cujV1, cujV2, webmcpV1 } from "../../packages/scenarios/dist/index.js";
 import { buildCujCorpus } from "./cuj/build.mjs";
 import { buildCuj2Corpus } from "./cuj2/build.mjs";
+import { fillBase, sharedWorkspace, stackAddress } from "./cuj2/local.mjs";
 import { deriveTemplated } from "./derive.mjs";
 import { deriveOriginal } from "./original.mjs";
 import { webmcpEvalsSuite } from "./suite.mjs";
@@ -61,9 +64,18 @@ export const CORPORA = [
     scenario: cujV2,
     title: "cuj-v2 corpus",
     build: (rows, { seed, scale }) => buildCuj2Corpus(rows, { seed, scale }),
-    files: { tasks: "cuj2-tasks.json", corpus: "cuj2-corpus.json", md: "cuj2-tasks.md", suite: "cuj-v2.webmcp-evals.json" },
+    files: { tasks: "cuj2-tasks.json", corpus: "cuj2-corpus.json", md: "cuj2-tasks.md", suite: "cuj-v2.webmcp-evals.json", local: "cuj2-corpus.local.json" },
+    // `files.local`: the keyed corpus with `{{base}}` filled by the shared workspace of the stack of cuj-v2 alone, at
+    // the address that compose file serves (./cuj2/local.mjs).
+    stack: "compose.cuj-v2.yaml",
+    // The corpus grows as the sites' modules land: its size, which the scenario's own metadata says
+    // (cujV2.docs.corpus.tasks), is written here with the files it counts, never by hand.
+    size: { module: "packages/scenarios/src/cuj-v2/corpus-size.ts", name: "CUJ2_CORPUS_SIZE", says: "cujV2.docs.corpus.tasks" },
   },
 ];
+
+/** The repository, which a corpus's `stack` and `size` paths are relative to. */
+export const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 export function corpusOf(scenario) {
   const def = CORPORA.find((c) => c.scenario.key === scenario);
@@ -77,7 +89,9 @@ export function buildCorpus({ seed = 4242, scale = 1, scenario = "acme-v1" } = {
   if (def.build) {
     const built = def.build(rows, { seed, scale });
     if (built.problems.length) return { problems: built.problems };
-    return { problems: [], scenario, files: def.files, specs: built.specs, tasks: built.tasks, corpus: built.corpus, md: built.md, suite: built.suite, plans: built.plans, accounts: built.accounts };
+    const local = def.files.local ? fillBase(built.corpus, sharedWorkspace(stackAddress(join(ROOT, def.stack)), scenario, seed)) : undefined;
+    const size = def.size ? { ...def.size, count: built.tasks.length } : undefined;
+    return { problems: [], scenario, files: def.files, specs: built.specs, tasks: built.tasks, corpus: built.corpus, md: built.md, suite: built.suite, plans: built.plans, accounts: built.accounts, local, size };
   }
   const original = def.original(rows, seed);
   if (original.problems.length) return { problems: original.problems };
@@ -120,7 +134,7 @@ ${original.md}${templated.md}`;
   };
 }
 
-/** Every file one corpus is written as: one answer key per task, the public half, the graded corpus, the derivations, the suite. */
+/** Every file one corpus is written as: one answer key per task, the public half, the graded corpus, the derivations, the suite, the one-machine copy. */
 export function corpusFiles(c) {
   const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
   return new Map([
@@ -129,5 +143,20 @@ export function corpusFiles(c) {
     [c.files.corpus, json(c.corpus)],
     [c.files.md, c.md],
     ...(c.files.suite ? [[c.files.suite, json(c.suite)]] : []),
+    ...(c.files.local ? [[c.files.local, json(c.local)]] : []),
   ]);
+}
+
+/**
+ * What a corpus keeps outside the specs directory, by path from the repository: its size, in the scenario's own
+ * metadata. It describes the committed corpus, so the tool writes and checks it only with compose/specs.
+ */
+export function corpusSourceFiles(c) {
+  if (!c.size) return new Map();
+  const family = c.files.tasks.replace(/-tasks\.json$/, "");
+  const text = `// Written by tools/intent-corpus.mjs with compose/specs/${family}-*.json, never by hand: its --check holds this file to them.
+/** How many journeys compose/specs/${c.files.tasks} holds: what \`${c.size.says}\` says. */
+export const ${c.size.name} = ${c.size.count};
+`;
+  return new Map([[c.size.module, text]]);
 }

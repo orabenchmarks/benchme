@@ -80,8 +80,12 @@ export const sceneJson = (s: HeroScene): string => JSON.stringify(s).replace(/</
 
 // ——— the poster: the scene, still, as SVG ———
 
+/** The design space (client/ambient/layout.ts `DESIGN`): the poster is laid out as the live scene is. */
 const W = 640;
-const H = 560;
+const H = 680;
+/** The workspace in front, as a share of the figure's width, and where it stands across it (layout.ts `FRONT_SHARE`, `FRONT_AT.named`). */
+const FRONT_SHARE = 0.76;
+const FRONT_X = 0.55;
 const WS = { w: 300, h: 196 };
 
 function workspaceSvg(s: HeroScene, cx: number, cy: number, scale: number, depth: number, label: string): string {
@@ -115,13 +119,13 @@ ${tiles.join("")}${ports.join("")}${ledger.join("")}
 
 /** The scene, still, as the poster: the live scene's five workspaces where it puts them, the one in front with its doors, its ledger and its verdict. */
 export function scenePoster(s: HeroScene): string {
-  const f = (W * 0.68) / WS.w;
+  const f = (W * FRONT_SHARE) / WS.w;
   const at = (x: number, y: number, k: number, depth: number, id: string) => workspaceSvg(s, W * x, H * y, f * k, depth, id);
-  return `<svg class="hero-poster" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  return `<svg class="hero-poster" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
 ${at(0.36, 0.05, 0.44, 0.34, "ws_7d02")}
 ${at(1.03, 0.52, 0.5, 0.42, "ws_e518")}
 ${at(0.86, 0.14, 0.56, 0.5, "ws_c40e")}
 ${at(0.88, 0.9, 0.64, 0.62, "ws_2b91")}
-${at(0.5, 0.56, 1, 1, "ws_3f9c")}
+${at(FRONT_X, 0.56, 1, 1, "ws_3f9c")}
 </svg>`;
 }

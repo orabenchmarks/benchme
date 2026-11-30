@@ -86,6 +86,3 @@ export function loadPageFiles(o: { fontsDir?: string; picturesDir?: string } = {
   }
   return { files, pictures };
 }
-
-/** No files: a page set in the fallback fonts, with no pictures. */
-export const NO_PAGE_FILES: PageFiles = { files: [], pictures: new Map() };

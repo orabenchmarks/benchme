@@ -621,8 +621,12 @@ A journey record is the design's (section 6):
   levels, the derivations), `cuj2-<…>.json` (the verifier's key for every
   journey with a state step or a single step), `cuj-v2.webmcp-evals.json`
   (each step's expected calls; its messages are the context and the prompts
-  so far). `tools/build-specs.mjs --public` carries the keys into a cluster's
-  ConfigMap as it does v1's.
+  so far), `cuj2-corpus.local.json` (`cuj2-corpus.json` with `{{base}}` filled
+  by the shared workspace of `compose.cuj-v2.yaml`'s stack,
+  `http://127.0.0.1:8080/w/shared-cuj-v2-4242`), and the corpus's size in the
+  scenario's own metadata (`packages/scenarios/src/cuj-v2/corpus-size.ts`).
+  `tools/build-specs.mjs --public` carries the keys into a cluster, in a
+  ConfigMap of their own (`<name>-cuj-v2`) beside v1's.
 - At integration: the gateway's image copies `cuj2-tasks.json` beside the
   other public lists (`docker/app.Dockerfile`), and the scenario names its
   corpus (`docs.corpus` of `cujV2`), so the scenario's page lists its tasks.

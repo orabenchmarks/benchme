@@ -11,7 +11,8 @@
  *        [--forget tables,tickets]
  *
  * It mints a workspace of cuj-v2 at the seed on the stack (with the operator key, if given, so it is never rate
- * limited), opens each site's front page at 1280 × 800, declines the optional cookies where a site asks, and keeps
+ * limited), opens each site's front page at 1280 × 800 (on --base itself, whatever public address the stack answers
+ * with), declines the optional cookies where a site asks, and keeps
  * the first screen. `--only` takes some sites and keeps the manifest's other entries as they are (take only the sites
  * whose pages are built: a site left out is drawn on the front page, not pictured); `--from` takes a site's pictures
  * from another address (another stack serving a newer version of it); `--forget` drops a site's pictures. Every
@@ -112,7 +113,8 @@ const kept = listed.filter((p) => !forget.includes(p.site));
 const taken = [];
 let failed = 0;
 for (const site of wanted) {
-  const home = from[site] ?? `${apps[site]}/`;
+  // A stack served behind a proxy answers with its public addresses: the same paths are opened on --base itself.
+  const home = from[site] ?? (apps[site] ? new URL(`${new URL(apps[site]).pathname.replace(/\/?$/, "/")}`, base).href : undefined);
   if (!apps[site] && !from[site]) {
     console.error(`${site}: the stack does not serve it`);
     failed++;

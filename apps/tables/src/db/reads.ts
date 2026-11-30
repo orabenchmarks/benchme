@@ -29,6 +29,14 @@ export class TablesReads {
     return restaurant ? rules.restaurantView(restaurant) : null;
   }
 
+  restaurantRows(ws: string): Promise<T.Restaurant[]> {
+    return this.d.store.restaurants(ws);
+  }
+
+  restaurantRow(ws: string, id: string): Promise<T.Restaurant | null> {
+    return this.d.store.restaurant(ws, id);
+  }
+
   async listMenu(ws: string, restaurantId: string, filter: MenuFilter): Promise<T.MenuItem[] | null> {
     if (!(await this.d.store.restaurant(ws, restaurantId))) return null;
     return (await this.d.store.menu(ws, restaurantId)).filter((item) => (!filter.course || item.course === filter.course) && (!filter.suits || item.suits.includes(filter.suits)));

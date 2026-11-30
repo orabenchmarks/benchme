@@ -10,6 +10,7 @@ import { FONT_FILES, loadPageFiles } from "./page-files.js";
 import { scenarioPage } from "./scenario-page.js";
 import { ACCOUNT_TOOLS, EXAMPLE_SITE, STAY_PAGE_TOOLS } from "./sections/doors.js";
 import { HEADLINE, LEDE } from "./sections/hero.js";
+import { VERDICT_EXAMPLE } from "./sections/how.js";
 import { FEATURED_CARDS } from "./sections/scenarios.js";
 import { SITE_LINES } from "./sites.js";
 import { LANDING_CSS } from "./style.js";
@@ -49,6 +50,17 @@ describe("the front page's first screen", () => {
     expect(LEDE.split(/[.!?](\s|$)/).filter((s) => s.trim()).length).toBe(1);
   });
 
+  it("opens with a link to the current benchmark that says, from its data, its key, its journeys and its sites", () => {
+    const withList = heroOf(landingPage(viewsFor({ lists: WITH_CUJ2 }).landing));
+    expect(withList).toContain('<p class="announce"><a href="/scenarios/cuj-v2"><span class="announce-tag">Latest</span><span class="announce-text"><code>cuj-v2</code> · 162 journeys on 6 sites</span>');
+    // Where this deployment does not know its journeys, its sites alone; with no scenario to feature, what benchme is.
+    const tasks = cujV2.docs.corpus?.tasks;
+    expect(hero).toContain(`<span class="announce-text"><code>cuj-v2</code> · ${tasks ? `${tasks} journeys on ` : ""}6 sites</span>`);
+    const none = heroOf(landingPage(viewsFor({ apps: deployment(["data"]) }).landing));
+    expect(none).toContain('<p class="announce"><a href="/scenarios/cuj-v2">');
+    expect(landingPage({ ...views.landing, cards: [] })).toContain('<p class="eyebrow">Benchmark environments for AI agents</p>');
+  });
+
   it("leads on to the current benchmark and to how it works, and the bar's one button to the command", () => {
     expect(hero).toContain('<div class="hero-actions"><a class="btn btn-primary" href="/scenarios/cuj-v2">See the benchmark');
     expect(hero).toContain('<a class="btn btn-line" href="#how">How it works</a>');
@@ -60,7 +72,7 @@ describe("the front page's first screen", () => {
     expect(codeText(hero, "hero-mint")).toBe(mintOf("cuj-v2"));
     expect(hero).toMatch(/<button type="button" class="copy" data-copy="hero-mint"[^>]*aria-label="Copy the command that mints a cuj-v2 workspace">Copy<\/button>/);
     // Coloured as a terminal would, by spans alone: the program, its options, the address, the quoted arguments.
-    expect(hero).toContain('<span class="c">curl</span> <span class="d">-s</span> <span class="d">-X</span> <span class="f">POST</span> <span class="k">https://benchme.test/api/workspaces</span>');
+    expect(hero).toContain('<span class="c">curl</span> <span class="d">-s</span> <span class="d">-X</span> <span class="f">POST</span> <span class="d">\\</span>\n  <span class="k">https://benchme.test/api/workspaces</span> <span class="d">\\</span>\n  <span class="d">-H</span> <span class="s">&#39;content-type: application/json&#39;</span>');
     const details = hero.slice(hero.indexOf("<details>"), hero.indexOf("</details>"));
     expect(details.startsWith("<details><summary>The answer: your workspace&#39;s addresses</summary><pre>")).toBe(true);
     const answer = textOf(details);
@@ -72,7 +84,7 @@ describe("the front page's first screen", () => {
   it("shows the live figure: its poster, its canvases for the eye alone, the scene's data with no name in it, and words that name only the open doors", () => {
     const fig = hero.slice(hero.indexOf('<div class="hs"'), hero.indexOf("</script>", hero.indexOf('id="hero-scene-data"')));
     expect(fig).toMatch(/^<div class="hs" data-hero-scene data-hero-state="poster" data-workspace="ws_3f9c2a71b0d4" role="img" aria-label="Agents arrive at workspaces of their own, through Pages, REST, MCP and WebMCP\. /);
-    expect(fig).toContain('<svg class="hero-poster" viewBox="0 0 640 560"');
+    expect(fig).toContain('<svg class="hero-poster" viewBox="0 0 640 680" preserveAspectRatio="xMidYMid meet"');
     // The GPU field's canvas, the dot field's, then a 2D canvas a depth band: the far workspaces, the middle ones, the one in front.
     expect([...fig.matchAll(/<canvas class="hs-(\w+)" data-(\w+) aria-hidden="true"><\/canvas>/g)].map((m) => [m[1], m[2]])).toEqual([["field", "field"], ["dots", "dots"], ["far", "far"], ["mid", "mid"], ["front", "front"]]);
     // No box and no hard edge: whatever reaches the scene's edges dissolves through its mask.
@@ -94,8 +106,10 @@ describe("the front page's first screen", () => {
     expect(codeText(heroOf(noCuj2), "hero-mint")).toBe(mintOf("cuj-v1"));
     const small = landingPage(viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data", "verify"]) }).landing);
     expect(codeText(heroOf(small), "hero-mint")).toBe(mintOf("acme-v1"));
-    expect(textOf(heroOf(small))).toContain('"scenario": "acme-v1",');
-    expect(textOf(heroOf(small))).not.toContain("cuj-v");
+    // Its terminal is acme-v1's alone; the link above the headline still names the current benchmark.
+    const term = textOf(heroOf(small).slice(heroOf(small).indexOf('<div class="term term-mint"')));
+    expect(term).toContain('"scenario": "acme-v1",');
+    expect(term).not.toContain("cuj-v");
   });
 });
 
@@ -115,30 +129,50 @@ describe("the current benchmark in numbers", () => {
   });
 
   it("leaves out a number its data does not give, and counts only the doors open here", () => {
-    // No list of cuj-v2's here (and no corpus in its metadata): neither its journeys nor their focus areas are said.
-    expect(numbers(html).map(([label]) => label)).toEqual(cujV2.docs.corpus ? ["Sites", "Journeys", "Doors"] : ["Sites", "Doors"]);
+    // Without its list here, its journeys are its metadata's (where it declares a corpus) and their focus areas are not said.
+    const noList = landingPage(viewsFor({ lists: NO_LISTS }).landing);
+    expect(numbers(noList).map(([label]) => label)).toEqual(cujV2.docs.corpus ? ["Sites", "Journeys", "Doors"] : ["Sites", "Doors"]);
     const twoDoors = landingPage(viewsFor({ doors: DoorSet.of(["webmcp"]) }).landing);
     expect(numbers(twoDoors).at(-1)).toEqual(["Doors", 2, "Pages and WebMCP"]);
   });
 });
 
 describe("how it works", () => {
-  const how = sectionOf(html, "how");
+  it("is told by the story of a run where there is an example to tell it with, and the bar and the first screen lead to it", () => {
+    expect(html).toContain('<div class="how-told" id="how"><section class="story" id="how-a-run-works"');
+    expect(html.match(/<li><a href="#how">How it works<\/a><\/li>/g)).toHaveLength(2);
+    expect(heroOf(html)).toContain('<a class="btn btn-line" href="#how">How it works</a>');
+    // Once, after the numbers and before the doors; and the three pictured steps are not said again beside it.
+    const at = html.indexOf('id="how"');
+    expect([html.indexOf('id="numbers-h"') < at, at < html.indexOf('id="doors"'), html.split('id="how-a-run-works"').length]).toEqual([true, true, 2]);
+    expect(html).not.toContain('<ol class="steps">');
+  });
 
-  it("is three steps, each a picture for the eye and one line of words", () => {
+  // Where there is no example to tell the story with, the three steps in pictures say it instead.
+  const how = sectionOf(landingPage({ ...views.landing, hero: null }), "how");
+
+  it("is otherwise three steps, each a picture for the eye and one line of words", () => {
     const steps = [...how.matchAll(/<li class="step"><div class="art" aria-hidden="true">[\s\S]*?<\/div><div class="step-text"><span class="step-n">(\d+)<\/span><h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/div><\/li>/g)].map((m) => [m[1], m[2], unesc(m[3] ?? "")]);
     expect(steps).toEqual([
       ["01", "Mint a workspace", "One request with a scenario and a seed: the same seed gives the same rows, every time."],
       ["02", "Let the agent work", "It uses the sites through their pages, REST, MCP and WebMCP. What it changes stays in its workspace."],
       ["03", "Read the verdict", "The verifier reads the final state and the change ledger, and signs a verdict."],
     ]);
-    // The pictures are the example's own: its request, its workspace's sites, a verdict.
+    // The pictures are the deployment's own: a workspace's id, its sites, a verdict.
     expect(how).toContain(`<span class="w">${EXAMPLE_ID}</span>`);
     for (const site of views.landing.sites) expect(how).toContain(`<span>${esc(site.name)}</span>`);
   });
 
+  it("pictures a verdict on one of the current benchmark's own journeys, in words its prompt already says", () => {
+    const list = JSON.parse(readFileSync(join(ROOT, "compose/specs/cuj2-tasks.json"), "utf8")) as { id: string; intent: string }[];
+    const task = list.find((t) => t.id === VERDICT_EXAMPLE.task);
+    expect(task?.intent).toMatch(/Cosy Double[\s\S]*two nights from Wednesday 16 June/);
+    expect(how).toContain(`<span class="mono">${VERDICT_EXAMPLE.task}</span><span class="pass">Pass</span>`);
+  });
+
   it("says the outcome is checked without naming a verifier where the deployment has none", () => {
-    const page = landingPage(viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data"]) }).landing);
+    const v = viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data"]) }).landing;
+    const page = landingPage({ ...v, hero: null });
     expect(textOf(sectionOf(page, "how"))).toContain("Each outcome is checked by what the sites hold afterwards, or the answer against its key.");
     expect(sectionOf(page, "how")).not.toContain("The verifier");
   });
@@ -434,5 +468,6 @@ describe("the front page's script", () => {
 
 it("the no-list fallback is a list source of its own: the cards count from the scenarios' metadata", () => {
   const cards = viewsFor({ lists: NO_LISTS }).landing.cards;
-  expect(Object.fromEntries(cards.map((c) => [c.key, c.tasks]))).toEqual({ "acme-v1": 163, "shops-v1": null, "guide-v1": null, "web-v1": null, "webmcp-v1": 162, "cuj-v1": 120, "cuj-v2": cujV2.docs.corpus?.tasks ?? null });
+  // cuj-v2's corpus grows as its sites' journeys land: its count is the one the corpus tool keeps in its metadata.
+  expect(Object.fromEntries(cards.map((c) => [c.key, c.tasks]))).toEqual({ "acme-v1": 163, "shops-v1": null, "guide-v1": null, "web-v1": null, "webmcp-v1": 162, "cuj-v1": 120, "cuj-v2": scenarios.get("cuj-v2").docs.corpus!.tasks });
 });
