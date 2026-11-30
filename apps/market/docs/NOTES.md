@@ -79,11 +79,12 @@ for `cart` writes it made on the way to an order.
 
 ## Tools and page kinds
 
-28 of the store's own and the kit's nine. Beyond the contract's eighteen: `list_policies`,
+29 of the store's own and the kit's nine. Beyond the contract's eighteen: `list_policies`,
 `get_policy` (the help pages, so an agent with only the tools can look a policy up),
 `remove_promo_code` (one code per order needs a way to take one off), `quote_order_change`,
 `change_order` (the order's change, as the contract asks every site's main thing to have),
-`list_returns`, `request_warranty_claim`, `update_address`, `remove_address`, `get_store_credit`.
+`list_returns`, `request_warranty_claim`, `update_address`, `remove_address`, `list_gift_cards`,
+`get_store_credit`.
 
 Page kinds: `home`, `collection`, `search`, `product`, `basket`, `checkout`, `order`, `returns`,
 `account`. On every page (`*`): `search_products`, `list_policies`, `get_policy`, `get_cart` and the
@@ -147,14 +148,36 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
   MCP (`journey.test.ts` has the driver interface: add a `viaPages` and a `viaWebMcp`), screenshots,
   and every flow with scripts off.
 
-## For phase C (the journeys)
+## The journeys (phase C)
 
-- Templates go in `tools/intent-corpus/cuj2/sites/market.mjs`, written against the finders and the
-  rules, never against a running site. Expected totals come from `marketPrice`, expected search
-  results from `marketSearch`, expected refunds from `marketLineRefund` / `marketReturnOutcome`.
-- A persona's role is `rows.market.personaRoles[id]`; pick one no other journey has taken here.
-- Leave the faults' variants out of anything bought except in the `recover` journey written for it.
-- An open-ended step's `oneOf` is `marketOpenWishes(rows)[i].acceptable`.
+- The 25 journeys are templates in `tools/intent-corpus/cuj2/sites/market.mjs`, which lists them, and
+  `market/` beside it: `shared.mjs` (the rows indexed once, the calls of a basket, a quote and an
+  order, the checks of an order), `look.mjs` (look-up, find-fit, choose, price), `buy.mjs` (transact,
+  ask-first, recover), `after.mjs` (change, undo, say-no, account), `talk.mjs` (converse). Every key
+  is worked out by the store's own rules over the rows (`marketPrice`, `marketSearch`,
+  `marketLineRefund`, `marketChangeQuote`, the finders), never written as a figure.
+- **The order of the templates decides who asks what.** A persona is one journey's on the site, and
+  a template takes the first free persona of its role its `build` accepts; so the templates that need
+  the rarest people are listed first (`market.mjs` says which and why). Adding a template that takes
+  a role another one also takes can move that one's persona: run the corpus tool and read the table.
+- **The verifier reads `/api/v1/cart` as its lines**: a body with an `items` array is a list to it,
+  so the cart's own fields (`itemCount`, `promo`, `subtotal`) cannot be checked through that path.
+  A basket is checked by its lines (`where: { variantId }`, `expect: { qty }`, `count`) and by the
+  ledger (`write cart change` about a `variant` or a `promo`, in the step's own turn).
+- A step in the middle of a conversation is checked by the ledger entry it left in its own turn,
+  not by the basket's rows: two prompts later the basket has changed again.
+- The proof: `DATABASE_URL=… node tools/dev-site.mjs market --port 18240`, then
+  `node tools/intent-integrity.mjs --base http://localhost:18240 --scenario cuj-v2 --operator-key
+  <its key> --only market`. The regenerated `compose/specs/cuj2-*` files are not committed on this
+  branch: they are rebuilt once at integration.
+
+## Changed in phase C
+
+- **Tool added: `list_gift_cards`** (read; pages `account`, `checkout`; takes `limit` and `cursor`;
+  answers `{ items: [{ code, initialBalance, balance }], nextCursor }`, the cards on the signed-in
+  account, as `GET /api/v1/gift-cards` already did). Without it an agent with only the tools could
+  not learn the code of the gift card on its own account, and "pay with my gift card" could not be
+  done by tool. Nothing else about the tools, the refusal codes or the REST fields changed.
 
 ## Not done, or uncertain
 

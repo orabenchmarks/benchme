@@ -16,5 +16,6 @@
  * compose/specs/cuj2-tasks.md shows every cell as 0 of its target.
  */
 import air from "./air.mjs";
+import market from "./market.mjs";
 
-export const SITE_MODULES = [air];
+export const SITE_MODULES = [air, market];

@@ -15,8 +15,8 @@ let store: Store;
 let shop: Shop;
 const q = encodeURIComponent;
 
-/** The store's own tools, in the order they are listed: the contract's eighteen and the ten the flows needed. */
-const OWN = ["search_products", "get_product", "list_product_reviews", "list_policies", "get_policy", "get_cart", "add_to_cart", "update_cart_item", "remove_from_cart", "apply_promo_code", "remove_promo_code", "list_shipping_options", "quote_order", "place_order", "list_orders", "get_order", "cancel_order", "quote_order_change", "change_order", "start_return", "list_returns", "request_warranty_claim", "list_addresses", "add_address", "update_address", "remove_address", "check_gift_card", "get_store_credit"];
+/** The store's own tools, in the order they are listed: the contract's eighteen and the eleven the flows needed. */
+const OWN = ["search_products", "get_product", "list_product_reviews", "list_policies", "get_policy", "get_cart", "add_to_cart", "update_cart_item", "remove_from_cart", "apply_promo_code", "remove_promo_code", "list_shipping_options", "quote_order", "place_order", "list_orders", "get_order", "cancel_order", "quote_order_change", "change_order", "start_return", "list_returns", "request_warranty_claim", "list_addresses", "add_address", "update_address", "remove_address", "check_gift_card", "list_gift_cards", "get_store_credit"];
 const CONTRACT = ["search_products", "get_product", "list_product_reviews", "get_cart", "add_to_cart", "update_cart_item", "remove_from_cart", "apply_promo_code", "list_shipping_options", "quote_order", "place_order", "list_orders", "get_order", "cancel_order", "start_return", "list_addresses", "add_address", "check_gift_card"];
 const PAGE_KINDS = ["home", "collection", "search", "product", "basket", "checkout", "order", "returns", "account"];
 
