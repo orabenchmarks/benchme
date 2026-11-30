@@ -198,6 +198,39 @@ apps:
     resources:
       requests: { cpu: 25m, memory: 96Mi }
       limits: { cpu: 300m, memory: 256Mi }
+  # The sites of cuj-v2 (README § cuj-v2), advertised only by cuj-v2 workspaces. A site keeps a few recent
+  # (scenario, seed) pairs' catalogue in memory (air's schedule is a few megabytes a seed): a deployment that serves
+  # many seeds at once wants more memory requested than one that serves the corpus's seed.
+  market:
+    replicas: 1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+  air:
+    replicas: 1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+  stays:
+    replicas: 1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+  tables:
+    replicas: 1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+  tickets:
+    replicas: 1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
+  care:
+    replicas: 1
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { cpu: 500m, memory: 512Mi }
 
 verify:
   maxAttemptsPerTask: 20
@@ -205,14 +238,18 @@ verify:
   runner:
     cpu: "2"
     memory: 2Gi
-  # Hidden task specs (taskId → spec object), rendered into a ConfigMap at
-  # /specs. Dev ships a couple of smoke specs and a generated values file
+  # Hidden task specs (taskId → spec object), rendered into two ConfigMaps
+  # mounted together at /specs: cuj-v2's journeys (ids `cuj2-*`) in
+  # `<release>-task-specs-cuj-v2`, everything else in `<release>-task-specs`.
+  # Dev ships a couple of smoke specs and a generated values file
   # (tools/build-specs.mjs) that is never committed.
   specs: {}
   # GitOps deployments (ArgoCD) cannot carry the hidden specs in values at all:
   # name a ConfigMap applied out-of-band instead (`tools/build-specs.mjs
-  # --configmap <name>` emits it) — the chart then renders no specs ConfigMap
-  # and mounts this one by name. Keys are `<taskId>.json`.
+  # --configmap <name>` emits it, with `<name>-cuj-v2` beside it for cuj-v2's
+  # journeys) — the chart then renders no specs ConfigMap and mounts both by
+  # name; `<name>-cuj-v2` may be missing (its tasks then answer UNKNOWN_TASK).
+  # Keys are `<taskId>.json`.
   existingSpecsConfigMap: ""
 
 # The stores (apps/shops): wrenfield, halden, quillfeather and the paylantern
