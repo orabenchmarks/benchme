@@ -117,28 +117,43 @@ export function segmentList(segments: readonly Segment[], places: Places, aircra
 
 const TAX_CODES = ["tax", "airport-fee", "security-fee"];
 const FARE_CODES = ["fare", "infant"];
+const cityRoute = (label: string, places: Places) => label.replace(/([A-Z]{3})–([A-Z]{3})/g, (_m, a: string, b: string) => `${places.city(a)} to ${places.city(b)}`);
+const sumOf = (some: readonly air.PriceLine[]) => Math.round(some.reduce((s, l) => s + Math.round(l.amount * 100), 0)) / 100;
+const named = (label: string) => /\(([^)]+)\)\s*$/.exec(label)?.[1] ?? "";
 
 /**
- * A trip's price lines as a reader takes them in: for each flight its fares and its taxes and fees, then every seat,
- * bag and extra, then what a change added. They are the rules' own lines, grouped and never altered, so they add up
- * to the same total.
+ * A trip's price lines as a reader takes them in: for each flight its fares and its taxes and fees, then the seats
+ * of each flight, the checked bags, each extra, then what a change added. They are the rules' own lines, grouped and
+ * never altered, so they add up to the same total.
  */
 export function breakdown(lines: readonly air.PriceLine[], places: Places): PriceLine[] {
   const out: PriceLine[] = [];
   const flights = [...new Set(lines.filter((l) => l.flightNumber && [...FARE_CODES, ...TAX_CODES].includes(l.code)).map((l) => l.flightNumber as string))];
-  const sum = (some: readonly air.PriceLine[]) => Math.round(some.reduce((s, l) => s + Math.round(l.amount * 100), 0)) / 100;
   for (const flight of flights) {
     const fares = lines.filter((l) => l.flightNumber === flight && FARE_CODES.includes(l.code));
     const taxes = lines.filter((l) => l.flightNumber === flight && TAX_CODES.includes(l.code));
     const route = /([A-Z]{3})–([A-Z]{3})/.exec(fares[0]?.label ?? "");
     const where = route ? `${places.city(route[1] as string)} to ${places.city(route[2] as string)}` : "";
-    if (fares.length) out.push({ label: `Fares, ${flight}`, amount: sum(fares), note: [where, fares.map((l) => `${l.quantity ?? 1} × ${l.label.split(",")[0]?.replace(/ fare$/i, "").toLowerCase()}`).join(", ")].filter(Boolean).join(" · ") });
-    if (taxes.length) out.push({ label: `Taxes and fees, ${flight}`, amount: sum(taxes), kind: "tax", note: taxes.map((l) => `${l.label.split(",")[0]} ${usd(l.amount)}`).join(" · ") });
+    if (fares.length) out.push({ label: `Fares, ${flight}`, amount: sumOf(fares), note: [where, fares.map((l) => `${l.quantity ?? 1} × ${l.label.split(",")[0]?.replace(/ fare$/i, "").toLowerCase()}`).join(", ")].filter(Boolean).join(" · ") });
+    if (taxes.length) out.push({ label: `Taxes and fees, ${flight}`, amount: sumOf(taxes), kind: "tax", note: taxes.map((l) => `${l.label.split(",")[0]} ${usd(l.amount)}`).join(" · ") });
   }
-  for (const l of lines) {
-    if (l.flightNumber && [...FARE_CODES, ...TAX_CODES].includes(l.code)) continue;
-    const included = l.amount === 0 && (l.code === "seat" || l.code === "bag" || l.code === "extra");
-    out.push({ label: l.label.replace(/([A-Z]{3})–([A-Z]{3})/g, (_m, a: string, b: string) => `${places.city(a)} to ${places.city(b)}`), amount: l.amount, ...(included ? { note: "Included" } : {}), ...(l.amount < 0 ? { kind: "discount" as const } : l.code === "change-fee" ? { kind: "fee" as const } : {}) });
+  const rest = lines.filter((l) => !(l.flightNumber && [...FARE_CODES, ...TAX_CODES].includes(l.code)));
+  const seatFlights = [...new Set(rest.filter((l) => l.code === "seat").map((l) => l.flightNumber ?? ""))];
+  for (const flight of seatFlights) {
+    const seats = rest.filter((l) => l.code === "seat" && (l.flightNumber ?? "") === flight);
+    const total = sumOf(seats);
+    out.push({ label: `Seats, ${flight}`, amount: total, note: `${seats.map((l) => `${l.item ?? ""} ${named(l.label)}`.trim()).join(", ")}${total === 0 ? " · included" : ""}` });
+  }
+  const bags = rest.filter((l) => l.code === "bag");
+  if (bags.length) {
+    const total = sumOf(bags);
+    const who = [...new Set(bags.map((l) => named(l.label)).filter(Boolean))];
+    out.push({ label: "Checked bags", amount: total, note: `${who.join(", ")}${total === 0 ? " · included in the fare" : ""}` });
+  }
+  for (const l of rest) {
+    if (l.code === "seat" || l.code === "bag") continue;
+    const included = l.amount === 0 && l.code === "extra";
+    out.push({ label: cityRoute(l.label, places), amount: l.amount, ...(included ? { note: "Included" } : l.quantity && l.quantity > 1 && l.code === "extra" ? { note: `${usd(l.amount / l.quantity)} × ${l.quantity}` } : {}), ...(l.amount < 0 ? { kind: "discount" as const } : l.code === "change-fee" ? { kind: "fee" as const } : {}) });
   }
   return out;
 }

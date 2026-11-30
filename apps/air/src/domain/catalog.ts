@@ -14,6 +14,10 @@ export class Catalog implements AirCatalog {
     return (await this.situations.world(ws)).rows.airports;
   }
 
+  async listAircraft(ws: string): Promise<{ type: string; name: string }[]> {
+    return (await this.situations.world(ws)).rows.aircraft.map(({ type, name }) => ({ type, name }));
+  }
+
   async search(ws: string, request: SearchRequest): Promise<SearchPage> {
     const s = await this.situations.of(ws);
     const { limit, cursor, ...query } = request;

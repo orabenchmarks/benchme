@@ -199,6 +199,81 @@
     });
   }
 
-  if (window.SiteUI) start();
-  else document.addEventListener("DOMContentLoaded", start);
+  /* ---------- the seat map: a seat chosen without leaving the page, the server's answer swapped in */
+  function startSeats() {
+    var ui = window.SiteUI;
+    if (!ui) return;
+    ui.register("tm-seatmap", function (host) {
+      var busy = false;
+      host.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[name="pick"]') : null;
+        if (!btn || !btn.form || !host.contains(btn) || !window.fetch || !window.DOMParser) return;
+        e.preventDefault();
+        if (busy) return;
+        busy = true;
+        var params = new URLSearchParams();
+        new FormData(btn.form).forEach(function (v, k) {
+          if (typeof v === "string") params.append(k, v);
+        });
+        params.set("pick", btn.value);
+        var url = btn.form.getAttribute("action") + "?" + params.toString();
+        btn.classList.add("is-pending");
+        host.setAttribute("aria-busy", "true");
+        fetch(url, { credentials: "same-origin", headers: { accept: "text/html" } })
+          .then(function (res) {
+            return res.text().then(function (html) {
+              return { url: res.url, html: html };
+            });
+          })
+          .then(function (r) {
+            var next = new DOMParser().parseFromString(r.html, "text/html");
+            var swapped = 0;
+            ["seats", "summary"].forEach(function (name) {
+              var mine = document.querySelector('[data-live-region="' + name + '"]');
+              var fresh = next.querySelector('[data-live-region="' + name + '"]');
+              if (mine && fresh) {
+                mine.innerHTML = fresh.innerHTML;
+                ui.init(mine);
+                swapped++;
+              }
+            });
+            // The forms and links outside the map carry the booking so far: take the fresh ones.
+            ["form.tm-step-actions", ".stepper"].forEach(function (sel) {
+              var mine = document.querySelector(sel);
+              var fresh = next.querySelector(sel);
+              if (mine && fresh) mine.innerHTML = fresh.innerHTML;
+            });
+            busy = false;
+            host.removeAttribute("aria-busy");
+            if (!swapped) {
+              window.location.assign(url);
+              return;
+            }
+            // The page's own address, without the seat just asked for: a reload asks for nothing again.
+            window.history.replaceState(null, "", r.url.replace(/([?&])pick=[^&]*(&|$)/, function (_m, a, b) { return b ? a : ""; }));
+            var note = host.querySelector(".notice--error");
+            if (note && note.scrollIntoView) note.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          })
+          .catch(function () {
+            window.location.assign(url);
+          });
+      });
+    });
+
+    /* The day strip: the day asked for in view on a narrow screen. */
+    ui.register("tm-days", function (strip) {
+      var current = strip.querySelector(".is-current");
+      var list = strip.querySelector("ul");
+      if (current && list && list.scrollWidth > list.clientWidth) list.scrollLeft = current.parentNode.offsetLeft - (list.clientWidth - current.parentNode.offsetWidth) / 2;
+    });
+  }
+
+  if (window.SiteUI) {
+    start();
+    startSeats();
+  } else
+    document.addEventListener("DOMContentLoaded", function () {
+      start();
+      startSeats();
+    });
 })();

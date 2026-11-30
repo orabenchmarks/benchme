@@ -26,6 +26,8 @@ export type LowestFare = { origin: string; destination: string; date: string; fr
 
 export interface AirCatalog {
   listAirports(ws: string): Promise<air.Airport[]>;
+  /** The aircraft types the airline flies, by the code a flight names ("C180") and the name a page shows ("Curlew 180"). */
+  listAircraft(ws: string): Promise<{ type: string; name: string }[]>;
   search(ws: string, request: SearchRequest): Promise<SearchPage>;
   getItinerary(ws: string, id: string, party: air.PartyCounts): Promise<air.ItineraryDetail>;
   getSeatMap(ws: string, flightNumber: string, date: string): Promise<SeatMapView | null>;

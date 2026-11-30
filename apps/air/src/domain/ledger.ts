@@ -14,6 +14,7 @@ function quoteAbout<A extends unknown[], T>(entity: string, id: (args: A, result
 /** What the ledger keeps of what the airline offers: a read of one itinerary, one seat map, one flight's status, one policy page. Searches and lists are not kept. */
 export const CATALOG_LEDGER: LedgerRules<AirCatalog> = {
   listAirports: unrecorded,
+  listAircraft: unrecorded,
   search: unrecorded,
   listPolicies: unrecorded,
   getItinerary: read("itinerary", ([id]) => upper(id)),
