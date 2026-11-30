@@ -154,9 +154,10 @@
 .hd-card__media { position: relative; isolation: isolate; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); background: var(--well); }
 .hd-card__media img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transform: var(--frame, none); transform-origin: var(--frame-at, 50% 50%); transition: transform 0.6s var(--ease); }
 .hd-card__link:hover .hd-card__media img { transform: var(--frame, none) scale(1.035); }
-/* A photograph several products share: each after the first shows a closer frame of it (frameOf, in parts.ts). */
+/* A photograph several products share: each after the first shows a closer frame of it (frameOf, in parts.ts), the
+   second of them turned the other way. */
 .hd-frame-1 { --frame: scale(1.35); --frame-at: 35% 45%; }
-.hd-frame-2 { --frame: scale(1.35); --frame-at: 65% 55%; }
+.hd-frame-2 { --frame: scaleX(-1) scale(1.35); --frame-at: 50% 55%; }
 .hd-frame-3 { --frame: scale(1.6); --frame-at: 50% 50%; }
 .hd-frame-4 { --frame: scale(1.3); --frame-at: 50% 72%; }
 .hd-card__media .hd-badges { position: absolute; top: 10px; left: 10px; right: 10px; }
