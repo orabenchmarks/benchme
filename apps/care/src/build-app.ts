@@ -38,7 +38,7 @@ import { PatientsService, type CarePatients } from "./services/patients.js";
 import { PrescriptionsService, type CarePrescriptions } from "./services/prescriptions.js";
 import { CareWorld, PatientDirectory } from "./services/world.js";
 import { APP, SESSION_COOKIE, SITE, TOKEN_PREFIX } from "./site.js";
-import { pageFor, registerUi } from "./ui/routes.js";
+import { registerUi } from "./ui/routes.js";
 
 export type BuildDeps = {
   pool: Pool;
@@ -82,7 +82,7 @@ export async function buildCare(d: BuildDeps): Promise<FastifyInstance> {
   const world = new CareWorld(new CatalogStore(db.pool), new AccountStore(db.pool), faults, () => doors.callers.current()?.observer === true);
   const directory = new PatientDirectory(world.accounts, users, profiles);
   const catalog = doors.ledgered<CareCatalog>(new CatalogService(world), CATALOG_LEDGER);
-  const patients = doors.ledgered<CarePatients>(new PatientsService(world, async (ws, email) => (await directory.self(ws, email)).name), PATIENTS_LEDGER);
+  const patients = doors.ledgered<CarePatients>(new PatientsService(world, (ws, email) => directory.self(ws, email)), PATIENTS_LEDGER);
   const appointments = doors.ledgered<CareAppointments>(new AppointmentsService(world, directory, quotes, pay.payments, paymentsRepo), APPOINTMENTS_LEDGER);
   const prescriptions = doors.ledgered<CarePrescriptions>(new PrescriptionsService(world), PRESCRIPTIONS_LEDGER);
 
@@ -108,8 +108,8 @@ export async function buildCare(d: BuildDeps): Promise<FastifyInstance> {
   const tools = registerKitTools(careTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerApi(app, { catalog, patients, appointments, prescriptions, callers: doors.callers });
-  const ctx = registerUi(app, { auth: doors.auth, tools });
-  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: pageFor(ctx) });
+  const ui = registerUi(app, { catalog, patients, appointments, prescriptions, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY });
+  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: ui.paymentMethodsPage });
   await app.register(async (scope) =>
     registerMcp<ToolContext>(scope, { serverName: "benchme-care", version: "0.1.0", tools, context: (workspaceId) => ({ workspaceId, catalog, patients, appointments, prescriptions, callers: doors.callers }), sessions: true }),
   );
