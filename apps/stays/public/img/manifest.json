@@ -1,0 +1,498 @@
+[
+  {
+    "file": "apartment-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg",
+    "creator": "Jarosław Ceborski jarson",
+    "license": "cc0",
+    "title": "Living room (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "apartment-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Kitchen_(Unsplash).jpg",
+    "creator": "Naomi Hébert naomish",
+    "license": "cc0",
+    "title": "Kitchen (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "apartment-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Breather_Montreal_interior_(Unsplash).jpg",
+    "creator": "Breather breather",
+    "license": "cc0",
+    "title": "Breather Montreal interior (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "apartment-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Minimal_creative_interior_(Unsplash).jpg",
+    "creator": "Breather breather",
+    "license": "cc0",
+    "title": "Minimal creative interior (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "apartment-05",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_with_window_in_wooster_(Unsplash).jpg",
+    "creator": "Nathan Fertig nathanfertig",
+    "license": "cc0",
+    "title": "Cat with window in wooster (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "bath-01",
+    "source": "https://commons.wikimedia.org/wiki/File:San_Francisco_Airport_Marriott_Waterfront_-_August_2025_-_Sarah_Stierch_04.jpg",
+    "creator": "Missvain",
+    "license": "cc0",
+    "title": "San Francisco Airport Marriott Waterfront - August 2025 - Sarah Stierch 04",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "bath-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Bathroom_1_-_Naulakha_-_Dummerston,_Vermont_-_DSC06731.jpg",
+    "creator": "Daderot",
+    "license": "pdm",
+    "title": "Bathroom 1 - Naulakha - Dummerston, Vermont - DSC06731",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "bath-03",
+    "source": "https://stocksnap.io/photo/bath-towels-AXKFEL7HBL",
+    "creator": "Candace McDaniel",
+    "license": "cc0",
+    "title": "Bath Towels",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "city-brenmoor",
+    "source": "https://commons.wikimedia.org/wiki/File:Seina%27s_rooftop_buildings_(Unsplash).jpg",
+    "creator": "Cristina Gottardi cristina_gottardi",
+    "license": "cc0",
+    "title": "Seina's rooftop buildings (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-karrow",
+    "source": "https://commons.wikimedia.org/wiki/File:Snowy_village_and_mountains_(Unsplash).jpg",
+    "creator": "Toa Heftiba heftiba",
+    "license": "cc0",
+    "title": "Snowy village and mountains (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-ostrand",
+    "source": "https://commons.wikimedia.org/wiki/File:Hamburg,_Germany_(Unsplash_NE979IvnG-I).jpg",
+    "creator": "Rob Bye robertbye",
+    "license": "cc0",
+    "title": "Hamburg, Germany (Unsplash NE979IvnG-I)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-quillhaven",
+    "source": "https://commons.wikimedia.org/wiki/File:Boats_of_Cavtat,_Cavtat,_Croatia_(Unsplash).jpg",
+    "creator": "Conor Rees conorrees",
+    "license": "cc0",
+    "title": "Boats of Cavtat, Cavtat, Croatia (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-tessalind",
+    "source": "https://commons.wikimedia.org/wiki/File:Hillside_village_(Unsplash).jpg",
+    "creator": "Dino Reichmuth dinoreichmuth",
+    "license": "cc0",
+    "title": "Hillside village (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "city-velmora",
+    "source": "https://commons.wikimedia.org/wiki/File:Centralbron,_Stockholm,_Sweden_(Unsplash).jpg",
+    "creator": "Matias Larhag larhag",
+    "license": "cc0",
+    "title": "Centralbron, Stockholm, Sweden (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dining-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunday_Breakfast_(Unsplash).jpg",
+    "creator": "Hans Vivek rickyzden",
+    "license": "cc0",
+    "title": "Sunday Breakfast (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dining-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Breakfast_table_with_pancakes_(Unsplash).jpg",
+    "creator": "Anthony DELANOIX anthonydelanoix",
+    "license": "cc0",
+    "title": "Breakfast table with pancakes (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dining-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Breakfast_at_a_Diner_(Unsplash).jpg",
+    "creator": "Zhifei Zhou phoebezzf",
+    "license": "cc0",
+    "title": "Breakfast at a Diner (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dining-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Breakfast_(Unsplash_c07dv6i8P4Q).jpg",
+    "creator": "Sofiya Levchenko sofelini",
+    "license": "cc0",
+    "title": "Breakfast (Unsplash c07dv6i8P4Q)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "dining-05",
+    "source": "https://stocksnap.io/photo/breakfast-table-BT5N1WHKER",
+    "creator": "Matt Bango",
+    "license": "cc0",
+    "title": "Breakfast Table",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "exterior-apartment-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Colorful_apartment_building_(Unsplash).jpg",
+    "creator": "Chris Barbalis cbarbalis",
+    "license": "cc0",
+    "title": "Colorful apartment building (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-apartment-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_and_orange_apartment_(Unsplash).jpg",
+    "creator": "Brandon Griggs paralitik",
+    "license": "cc0",
+    "title": "Blue and orange apartment (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-apartment-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Apartment_building_balconies_(Unsplash).jpg",
+    "creator": "Naomi Hutchinson naomihutchinson",
+    "license": "cc0",
+    "title": "Apartment building balconies (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_and_palm_trees_(Unsplash).jpg",
+    "creator": "Shane Hauser shanehauser",
+    "license": "cc0",
+    "title": "Hotel and palm trees (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Building_Prague_(Unsplash).jpg",
+    "creator": "Daria Nepriakhina epicantus",
+    "license": "cc0",
+    "title": "Building Prague (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Terraced_houses_in_Kensington_(Unsplash).jpg",
+    "creator": "Christian Vasile christianvasile",
+    "license": "cc0",
+    "title": "Terraced houses in Kensington (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Framed_1_(Unsplash).jpg",
+    "creator": "Joao Branco jfobranco",
+    "license": "cc0",
+    "title": "Framed 1 (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-05",
+    "source": "https://commons.wikimedia.org/wiki/File:Fridhemsgatan,_Stockholm,_Sweden_(Unsplash).jpg",
+    "creator": "Jon Flobrant jonflobrant",
+    "license": "cc0",
+    "title": "Fridhemsgatan, Stockholm, Sweden (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-06",
+    "source": "https://commons.wikimedia.org/wiki/File:Urban_Facades_(Unsplash_fpReukH1Y5s).jpg",
+    "creator": "Eric Stein ericste_in",
+    "license": "cc0",
+    "title": "Urban Facades (Unsplash fpReukH1Y5s)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-07",
+    "source": "https://commons.wikimedia.org/wiki/File:Place_Dauphine,_Paris,_Buildings_no._10-16_(Unsplash).jpg",
+    "creator": "JOHN TOWNER heytowner",
+    "license": "cc0",
+    "title": "Place Dauphine, Paris, Buildings no. 10-16 (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-hotel-08",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Red_Building_(Unsplash).jpg",
+    "creator": "Cheng Ling chengalinggg",
+    "license": "cc0",
+    "title": "The Red Building (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-house-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Cozy_Cottage_Home_(Unsplash).jpg",
+    "creator": "Ritchie Valens ritchievalens",
+    "license": "cc0",
+    "title": "Cozy Cottage Home (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-house-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Cottage_in_the_woods_(Unsplash).jpg",
+    "creator": "Camille / Kmile kmile_ch",
+    "license": "cc0",
+    "title": "Cottage in the woods (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-house-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Small_house_on_an_autumn%27s_day_(Unsplash).jpg",
+    "creator": "Scott Webb scottwebb",
+    "license": "cc0",
+    "title": "Small house on an autumn's day (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "exterior-house-04",
+    "source": "https://commons.wikimedia.org/wiki/File:House_and_Mountain_(Unsplash).jpg",
+    "creator": "Alexandre Godreau alexandre_godreau",
+    "license": "cc0",
+    "title": "House and Mountain (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hero-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_St_Clair_(Unsplash).jpg",
+    "creator": "Simon Rae simonrae",
+    "license": "cc0",
+    "title": "Lake St Clair (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hero-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Ol_City_of_Korcula_(Unsplash).jpg",
+    "creator": "Hilthart Pedersen h3p",
+    "license": "cc0",
+    "title": "Ol City of Korcula (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "lobby-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Reading_room_(Unsplash).jpg",
+    "creator": "Samuel Zeller samuelzeller",
+    "license": "cc0",
+    "title": "Reading room (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "lobby-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Casual_Meeting_Room_(Unsplash).jpg",
+    "creator": "Dan Gold danielcgold",
+    "license": "cc0",
+    "title": "Casual Meeting Room (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "lobby-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Modern_wooden_house_interior_(Unsplash).jpg",
+    "creator": "Jolene Hardy jolene",
+    "license": "cc0",
+    "title": "Modern wooden house interior (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "lobby-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Main_lobby,_William_Penn_Hotel,_2026-10-18-3.jpg",
+    "creator": "Cbaile19",
+    "license": "cc0",
+    "title": "Main lobby, William Penn Hotel, 2026-10-18-3",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "lobby-05",
+    "source": "https://commons.wikimedia.org/wiki/File:Communal_Coworking_interior_(Unsplash).jpg",
+    "creator": "Dan Gold danielcgold",
+    "license": "cc0",
+    "title": "Communal Coworking interior (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "pool-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Round_infinity_pool_(Unsplash).jpg",
+    "creator": "Cosmic Timetraveler atw",
+    "license": "cc0",
+    "title": "Round infinity pool (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "pool-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Exotic_swimming_pool_at_sunset_(Unsplash).jpg",
+    "creator": "Raining Huang iourain",
+    "license": "cc0",
+    "title": "Exotic swimming pool at sunset (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "pool-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Drone_pool_and_deck_chairs_(Unsplash).jpg",
+    "creator": "Tim Gouw punttim",
+    "license": "cc0",
+    "title": "Drone pool and deck chairs (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "pool-04",
+    "source": "https://commons.wikimedia.org/wiki/File:Balcony_in_Kyiv_(Unsplash).jpg",
+    "creator": "Artur Aleksanian djan22",
+    "license": "cc0",
+    "title": "Balcony in Kyiv (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Ali_Inay_2015-02-25_(Unsplash).jpg",
+    "creator": "Ali Inay inayali",
+    "license": "cc0",
+    "title": "Ali Inay 2015-02-25 (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-02",
+    "source": "https://stocksnap.io/photo/hotel-room-DGBAEIS339",
+    "creator": "Travel Adventures",
+    "license": "cc0",
+    "title": "Hotel Room",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Interior_of_a_room_of_The_Market_House,_Reading_2025-05-03.jpg",
+    "creator": "Andy Li",
+    "license": "cc0",
+    "title": "Interior of a room of The Market House, Reading 2025-05-03",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-04",
+    "source": "https://stocksnap.io/photo/bedroom-bed-XWI13131WH",
+    "creator": "Mary Whitney",
+    "license": "cc0",
+    "title": "Bedroom Bed",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-05",
+    "source": "https://stocksnap.io/photo/wood-logcabin-771265060F",
+    "creator": "Jay Mantri",
+    "license": "cc0",
+    "title": "Wood Logcabin",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-06",
+    "source": "https://stocksnap.io/photo/room-beds-8B828310AC",
+    "creator": "Jay Mantri",
+    "license": "cc0",
+    "title": "Room Beds",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-07",
+    "source": "https://stocksnap.io/photo/bedroom-bed-9R85GU3I2P",
+    "creator": "Mary Whitney",
+    "license": "cc0",
+    "title": "Bedroom Bed",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-08",
+    "source": "https://stocksnap.io/photo/bedroom-clean-OE0F9BHXJQ",
+    "creator": "Burst",
+    "license": "cc0",
+    "title": "Bedroom Clean",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-09",
+    "source": "https://commons.wikimedia.org/wiki/File:Room_at_the_President_Hotel_Auckland.jpg",
+    "creator": "Mx. Granger",
+    "license": "cc0",
+    "title": "Room at the President Hotel Auckland",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-10",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_in_hotel_room_2.jpg",
+    "creator": "Kurt Kaiser",
+    "license": "cc0",
+    "title": "Bed in hotel room 2",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-11",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_bedroom_windows_(Unsplash).jpg",
+    "creator": "Markus Spiske markusspiske",
+    "license": "cc0",
+    "title": "Hotel bedroom windows (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-12",
+    "source": "https://commons.wikimedia.org/wiki/File:Warsaw_Sunrise_(Unsplash).jpg",
+    "creator": "Sylwia Pietruszka pietruszka",
+    "license": "cc0",
+    "title": "Warsaw Sunrise (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "room-13",
+    "source": "https://stocksnap.io/photo/sleeping-cat-2OSEYRAMQD",
+    "creator": "Kelly Ishmael",
+    "license": "cc0",
+    "title": "Sleeping Cat",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "room-14",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_%2B_Snake_Plant_(Unsplash).jpg",
+    "creator": "Mark Solarski marksolarski",
+    "license": "cc0",
+    "title": "Bed + Snake Plant (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "view-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Rooftop_(Unsplash_xQWLtlQb7L0).jpg",
+    "creator": "garrett parker garrettpsystems",
+    "license": "cc0",
+    "title": "Rooftop (Unsplash xQWLtlQb7L0)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "view-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Room_with_a_view_(Unsplash).jpg",
+    "creator": "Ciprian Boiciuc ciprian",
+    "license": "cc0",
+    "title": "Room with a view (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "view-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Au_calme_(Unsplash).jpg",
+    "creator": "Geoffrey Arduini geoffreyarduini",
+    "license": "cc0",
+    "title": "Au calme (Unsplash)",
+    "provider": "wikimedia"
+  }
+]
