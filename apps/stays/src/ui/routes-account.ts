@@ -5,7 +5,7 @@ import { BOOKING_FILTERS, type BookingFilter } from "../api/inputs.js";
 import { PAGES } from "../mcp/tools.js";
 import { bookingPage, bookingsPage, cancelPage, changeConfirmPage, changePage } from "./pages/bookings.js";
 import { notFoundPage, profilePage } from "./pages/misc.js";
-import { paymentOf } from "./routes-book.js";
+import { cardProblem, paymentOf } from "./routes-book.js";
 import { formOf, one, queryOf, type Ui } from "./site.js";
 
 const sentence = (message: string): string => `${message[0]?.toUpperCase() ?? ""}${message.slice(1)}${/[.!?]$/.test(message) ? "" : "."}`;
@@ -102,7 +102,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     try {
       // A change that costs nothing posts no payment at all; one that does posts the chosen method or a typed card.
       const payment = one(f.method) ? paymentOf(f) : undefined;
-      if (payment === null) return confirm(req, reply, quoteId, "Check the card details: the number, the expiry month and year, and the security code.", "new", 422);
+      if (payment === null) return confirm(req, reply, quoteId, cardProblem(f), "new", 422);
       const changed = await stays.changeBooking(req.workspaceId, user.email, req.params.id, quoteId, payment);
       return reply.redirect(ui.at(req, `/bookings/${encodeURIComponent(changed.id)}?changed=1`), 303);
     } catch (err) {
