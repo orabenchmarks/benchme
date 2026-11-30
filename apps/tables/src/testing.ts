@@ -5,6 +5,7 @@ import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTables } from "./build-app.js";
+import { toolCatalog } from "./mcp/tools.js";
 import { SESSION_COOKIE } from "./ui/routes.js";
 
 /**
@@ -12,6 +13,7 @@ import { SESSION_COOKIE } from "./ui/routes.js";
  * own tests: each file starts one (`startSite`), and skips when there is no DATABASE_URL.
  */
 const SECRET = "gateway-secret-for-tests";
+const PUBLISHED = toolCatalog();
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** A door's answer: the body's own fields, and the HTTP status it came with (`http`; a tool's refusal reads 400). */
@@ -107,11 +109,16 @@ export async function startSite(seed = 4242): Promise<Site | null> {
       call: async (name, args, as = {}) => {
         const { message } = await rpc("tools/call", { name, arguments: args }, as);
         const text = message.result.content[0]?.text ?? "{}";
+        let body: Record<string, unknown>;
         try {
-          return { ...(JSON.parse(text) as Record<string, unknown>), http: message.result.isError ? 400 : 200 };
+          body = JSON.parse(text) as Record<string, unknown>;
         } catch {
+          // Not a refusal of the site's: the protocol's own complaint (an argument the tool does not take).
           return { error: "NOT_JSON", message: text, http: 500 };
         }
+        // Every refusal any test meets is one the tool's definition publishes: a code it does not name fails the test that met it.
+        if (message.result.isError && typeof body.error === "string" && !PUBLISHED.get(name)?.errors?.includes(body.error)) throw new Error(`${name} refused with ${body.error}, which its definition does not publish`);
+        return { ...body, http: message.result.isError ? 400 : 200 };
       },
       verifier: async (path) => {
         const res = await app.inject({ url: path, headers: { ...gateway(), [VERIFIER_SIG_HEADER]: signVerifierHeader(SECRET, ws) } });
