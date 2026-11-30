@@ -1,6 +1,6 @@
 import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
 import { cujV2, scenarios, ticketsHoursUntil, ticketsIndex, ticketsOccupancyOf, ticketsSeatingOf, ticketsSeatsLeft, type Persona, type TicketsIndex, type TicketsRole, type TicketsRows, type TicketsShowing } from "@benchme/scenarios";
-import { MCP_SESSION_HEADER, ledgerPath, type LedgerEntry, type Mailer } from "@benchme/site-kit";
+import { BRIDGE_TOKEN_HEADER, MCP_SESSION_HEADER, ledgerPath, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,68 @@ export interface Visitor {
   get(path: string): Promise<Answer>;
   post(path: string, body?: unknown): Promise<Answer>;
   call(tool: string, args?: Json): Promise<Json>;
+}
+
+/** A page as a browser got it: the status, the HTML, and where a redirect points. */
+export type PageAnswer = { status: number; text: string; location: string | null };
+
+/**
+ * A browser on the site's pages: it keeps the cookies the site sets (the session, the bridge's own) and sends them
+ * back, follows no redirect by itself (a test reads where it points), and posts forms as a browser does.
+ */
+export class Jar {
+  private readonly cookies = new Map<string, string>();
+  constructor(
+    private readonly base: string,
+    private readonly headers: Record<string, string>,
+  ) {}
+
+  private cookie(): Record<string, string> {
+    return this.cookies.size ? { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {};
+  }
+
+  async send(method: "GET" | "POST", path: string, o: { form?: Record<string, string | readonly string[]>; json?: unknown; headers?: Record<string, string> } = {}): Promise<PageAnswer> {
+    const body = o.form ? new URLSearchParams(Object.entries(o.form).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : [[k, v as string]]))).toString() : o.json !== undefined ? JSON.stringify(o.json) : undefined;
+    const type = o.form ? { "content-type": "application/x-www-form-urlencoded" } : o.json !== undefined ? { "content-type": "application/json" } : {};
+    const res = await fetch(`${this.base}${path}`, { method, redirect: "manual", headers: { ...this.headers, ...this.cookie(), ...type, ...o.headers }, ...(body !== undefined ? { body } : {}) });
+    for (const line of res.headers.getSetCookie()) {
+      const [pair] = line.split(";");
+      const at = (pair ?? "").indexOf("=");
+      const [name, value] = [(pair ?? "").slice(0, at).trim(), (pair ?? "").slice(at + 1).trim()];
+      if (value === "" || /max-age=0|expires=thu, 01 jan 1970/i.test(line)) this.cookies.delete(name);
+      else this.cookies.set(name, value);
+    }
+    return { status: res.status, text: await res.text(), location: res.headers.get("location") };
+  }
+
+  get = (path: string): Promise<PageAnswer> => this.send("GET", path);
+  post = (path: string, form: Record<string, string | readonly string[]> = {}): Promise<PageAnswer> => this.send("POST", path, { form });
+
+  /** Signs in on the site's own sign-in page. */
+  async signIn(p: Pick<Persona, "email" | "password">): Promise<this> {
+    const res = await this.post("/login", { email: p.email, password: p.password });
+    if (res.status !== 303) throw new Error(`sign-in as ${p.email} answered ${res.status}`);
+    return this;
+  }
+
+  /** The WebMCP bridge of the page at `path`: the tools it registers, and a call through it with that page's token and this browser's cookies. */
+  async bridge(path: string): Promise<{ tools: string[]; call: (name: string, args?: Json) => Promise<Json> }> {
+    const page = await this.get(path);
+    const found = /data-webmcp="bridge">\(function\(\)\{var cfg=(\{.*?\});var seq=0/s.exec(page.text);
+    if (!found) throw new Error(`the page at ${path} (${page.status}) carries no WebMCP bridge`);
+    const cfg = JSON.parse(found[1] as string) as { token: string; tools: { name: string }[] };
+    return {
+      tools: cfg.tools.map((t) => t.name),
+      call: async (name, args = {}) => {
+        const res = await this.send("POST", "/mcp", { headers: { accept: "application/json, text/event-stream", [BRIDGE_TOKEN_HEADER]: cfg.token }, json: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } } });
+        const line = res.text.split("\n").filter((l) => l.startsWith("data:")).pop();
+        const message = JSON.parse(line ? line.slice(5) : res.text) as { result?: { content: { text: string }[] }; error?: unknown };
+        if (!message.result) throw new Error(`the bridge's call to ${name} answered ${res.text.slice(0, 300)}`);
+        const text = message.result.content[0]?.text ?? "null";
+        return (text.trimStart().startsWith("{") ? JSON.parse(text) : { protocolError: text }) as Json;
+      },
+    };
+  }
 }
 
 export class Harness {
@@ -73,6 +135,11 @@ export class Harness {
   }
 
   gateway = (ws = this.ws): Record<string, string> => ({ [WORKSPACE_HEADER]: ws, [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(SECRET, ws), "x-forwarded-prefix": `/w/${ws}/${SITE}` });
+
+  /** A browser on the site's pages, with no cookies yet. */
+  jar(ws = this.ws): Jar {
+    return new Jar(this.baseUrl, this.gateway(ws));
+  }
   private verifierHeaders = (ws = this.ws) => ({ ...this.gateway(ws), [VERIFIER_SIG_HEADER]: signVerifierHeader(SECRET, ws) });
 
   persona(id: string): Persona {

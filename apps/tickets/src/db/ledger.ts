@@ -9,8 +9,10 @@ export const CATALOG_LEDGER: LedgerRules<Catalog> = {
   listVenues: unrecorded,
   listHelpTopics: unrecorded,
   getEvent: read("event", ([id]) => id),
+  eventsByIds: unrecorded,
   getShowtime: read("showtime", ([id]) => id),
   getSeatMap: read("seat_map", ([showingId]) => showingId),
+  priceLists: unrecorded,
   getVenue: read("venue", ([id]) => id),
   getHelpTopic: read("help_topic", ([slug]) => slug),
 };

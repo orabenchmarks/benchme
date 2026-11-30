@@ -1,0 +1,179 @@
+/*
+ * Orrowen's drawn posters (src/ui/art/poster.ts). A poster is a 2:3 box holding its drawn art (an <img> of an SVG)
+ * with its lettering set over it in HTML, so the type is real type in real faces. Everything scales with the poster's
+ * own width (container units), from an order thumbnail to the event page. Each treatment (.poster--t1 … t12) is a
+ * different designer's hand; size classes (.poster__title--s1 … s14) are chosen in poster() to fit the title.
+ */
+
+@font-face { font-family: "Poster Anton"; src: url("../fonts/anton.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Oswald"; src: url("../fonts/oswald.woff2") format("woff2"); font-weight: 200 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Shoulders"; src: url("../fonts/big-shoulders-display.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Fraunces"; src: url("../kit/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Fraunces"; src: url("../kit/fonts/fraunces-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poster Playfair"; src: url("../kit/fonts/playfair-display.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Playfair"; src: url("../kit/fonts/playfair-display-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poster Newsreader"; src: url("../kit/fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Grotesk"; src: url("../kit/fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Bricolage"; src: url("../kit/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Outfit"; src: url("../kit/fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Manrope"; src: url("../kit/fonts/manrope.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster DM Sans"; src: url("../kit/fonts/dm-sans.woff2") format("woff2"); font-weight: 100 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poster Mono"; src: url("../kit/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+/* ---- the box ---- */
+
+.poster {
+  --poster-ink: #f5f2ea;
+  --poster-ink2: #f5f2ea;
+  --poster-accent: #ffc857;
+  --poster-ground: #14141c;
+  display: block;
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  /* What shows before the art arrives: the art's own tones, so the lettering reads on it too. */
+  background: linear-gradient(var(--poster-top, #1c1c26), var(--poster-bot, #111118));
+  container-type: inline-size;
+  isolation: isolate;
+  color: var(--poster-ink);
+  font-family: "Poster Oswald", "Oswald", "Arial Narrow", sans-serif;
+  font-kerning: normal;
+  font-synthesis: none;
+  /* One drawing of each face at every size, so a title that fits at one width fits at all of them. */
+  font-optical-sizing: none;
+  line-height: 1.15;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
+}
+.poster__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.poster__type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 7.5cqw 7.5cqw 8cqw;
+  font-size: 3cqw;
+  pointer-events: none;
+}
+.poster__head, .poster__foot { display: flex; flex-direction: column; min-width: 0; }
+.poster__head { color: var(--poster-ink); }
+/* The title keeps its edge whether or not the small print opposite is shown. */
+.poster--top .poster__head { margin-bottom: auto; }
+.poster--bottom .poster__head { margin-top: auto; }
+.poster__foot { color: var(--poster-ink2); }
+.poster__title, .poster__sub, .poster__byline, .poster__tagline, .poster__label, .poster__note { display: block; margin: 0; }
+.poster__title, .poster__sub { text-wrap: balance; overflow-wrap: break-word; hyphens: manual; }
+.poster__byline, .poster__tagline, .poster__names, .poster__label, .poster__note { text-wrap: balance; }
+.poster__names { display: flex; flex-wrap: wrap; column-gap: 1.2em; row-gap: 0.15em; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; font-size: 2.8cqw; }
+.poster--t6 .poster__names, .poster--t8 .poster__names, .poster--t9 .poster__names, .poster--t10 .poster__names, .poster--t12 .poster__names { justify-content: center; }
+.poster__names > span { display: block; white-space: nowrap; }
+.poster--light .poster__head, .poster--light .poster__foot { text-shadow: none; }
+.poster--dark .poster__head, .poster--dark .poster__foot { text-shadow: 0 0 0.6em rgb(0 0 0 / 0.35); }
+
+/* Title sizes, chosen in poster() from the title's length and its longest word. */
+.poster__title--s1 { font-size: 5cqw; } .poster__title--s2 { font-size: 5.75cqw; } .poster__title--s3 { font-size: 6.5cqw; }
+.poster__title--s4 { font-size: 7.25cqw; } .poster__title--s5 { font-size: 8cqw; } .poster__title--s6 { font-size: 9cqw; }
+.poster__title--s7 { font-size: 10cqw; } .poster__title--s8 { font-size: 11.25cqw; } .poster__title--s9 { font-size: 12.5cqw; }
+.poster__title--s10 { font-size: 14cqw; } .poster__title--s11 { font-size: 16cqw; } .poster__title--s12 { font-size: 18cqw; }
+.poster__title--s13 { font-size: 20.5cqw; } .poster__title--s14 { font-size: 23cqw; }
+.poster__sub--s1 { font-size: 3.2cqw; } .poster__sub--s2 { font-size: 3.7cqw; } .poster__sub--s3 { font-size: 4.3cqw; }
+.poster__sub--s4 { font-size: 5cqw; } .poster__sub--s5 { font-size: 5.8cqw; } .poster__sub--s6 { font-size: 6.7cqw; }
+.poster__sub--s7 { font-size: 7.8cqw; } .poster__sub--s8 { font-size: 9cqw; }
+
+/* ---- t1: the studio one-sheet. Cast across the top, the title huge and condensed at the foot, a billing line under it. ---- */
+.poster--t1 .poster__head { align-items: center; text-align: center; }
+.poster--t1 .poster__title { font-family: "Poster Anton", Impact, "Arial Narrow", sans-serif; text-transform: uppercase; line-height: 0.92; letter-spacing: 0.01em; }
+.poster--t1 .poster__sub { font-family: "Poster Oswald", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; margin-top: 1.6cqw; }
+.poster--t1 .poster__tagline { font-family: "Poster Oswald", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.2em; font-size: 2.9cqw; margin-bottom: 3.4cqw; color: var(--poster-accent); }
+.poster--t1 .poster__byline { font-family: "Poster Shoulders", "Poster Oswald", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.24em; font-size: 3.1cqw; margin-top: 3cqw; opacity: 0.9; }
+.poster--t1 .poster__foot { align-items: center; text-align: center; }
+.poster--t1 .poster__names { justify-content: center; font-family: "Poster Oswald", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.16em; font-size: 3.1cqw; column-gap: 1.6em; }
+.poster--t1 .poster__label { font-family: "Poster Oswald", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3em; font-size: 3.1cqw; }
+
+/* ---- t2: the festival art-house sheet. An italic serif title set small at the bottom left, lots of air. ---- */
+.poster--t2 .poster__title { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 330; line-height: 1; letter-spacing: -0.012em; font-variation-settings: "opsz" 96; }
+.poster--t2 .poster__sub { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 300; margin-top: 1.4cqw; opacity: 0.9; }
+.poster--t2 .poster__byline { font-family: "Poster DM Sans", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.22em; font-size: 2.7cqw; margin-bottom: 3cqw; }
+.poster--t2 .poster__tagline { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 300; font-size: 3.7cqw; margin-top: 3cqw; max-width: 72cqw; opacity: 0.88; }
+.poster--t2 .poster__names, .poster--t2 .poster__label { font-family: "Poster DM Sans", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em; font-size: 2.6cqw; }
+
+/* ---- t3: the prestige drama. A tracked serif in capitals, centred at the top, an italic line either side. ---- */
+.poster--t3 .poster__head, .poster--t3 .poster__foot { align-items: center; text-align: center; }
+.poster--t3 .poster__title { font-family: "Poster Playfair", Georgia, serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.04; }
+.poster--t3 .poster__sub { font-family: "Poster Playfair", Georgia, serif; font-style: italic; font-weight: 400; margin-top: 1.6cqw; }
+.poster--t3 .poster__byline { font-family: "Poster Playfair", Georgia, serif; font-style: italic; font-weight: 400; font-size: 3.6cqw; margin-bottom: 2.6cqw; }
+.poster--t3 .poster__tagline { font-family: "Poster Playfair", Georgia, serif; font-style: italic; font-weight: 400; font-size: 3.5cqw; margin-top: 2.6cqw; }
+.poster--t3 .poster__tagline::before { content: ""; display: block; width: 10cqw; height: 1px; margin: 0 auto 2.6cqw; background: currentColor; opacity: 0.7; }
+.poster--t3 .poster__names, .poster--t3 .poster__label { justify-content: center; font-family: "Poster Playfair", Georgia, serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em; font-size: 2.7cqw; }
+
+/* ---- t4: Swiss. A tight grotesque flush left, a ruled two-column block of small print opposite. ---- */
+.poster--t4 .poster__title { font-family: "Poster Grotesk", "Helvetica Neue", Arial, sans-serif; font-weight: 700; letter-spacing: -0.035em; line-height: 0.94; }
+.poster--t4 .poster__sub { font-family: "Poster Grotesk", sans-serif; font-weight: 400; letter-spacing: -0.01em; margin-top: 1.6cqw; }
+.poster--t4 .poster__foot { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5cqw; border-top: max(1px, 0.35cqw) solid currentColor; padding-top: 2.4cqw; font-family: "Poster Grotesk", sans-serif; font-weight: 500; font-size: 2.9cqw; line-height: 1.25; }
+.poster--t4 .poster__foot .poster__tagline { font-weight: 400; opacity: 0.85; }
+
+/* ---- t5: the screen-printed gig poster. A heavy condensed name stacked tight, a reversed label. ---- */
+.poster--t5 .poster__title { font-family: "Poster Shoulders", Impact, sans-serif; font-weight: 900; text-transform: uppercase; line-height: 0.84; letter-spacing: 0; }
+.poster--t5 .poster__sub { font-family: "Poster Oswald", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2cqw; color: var(--poster-accent); }
+.poster--t5 .poster__type .poster__label { align-self: flex-start; background: var(--poster-ink); color: var(--poster-ground); padding: 0.35em 0.7em 0.3em; font-family: "Poster Oswald", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 2.9cqw; text-shadow: none; margin-bottom: 3cqw; }
+.poster--t5.poster--bottom .poster__type .poster__label { margin: 3cqw 0 0; order: 3; }
+.poster--t5 .poster__foot { font-family: "Poster Oswald", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.18em; font-size: 2.8cqw; }
+
+/* ---- t6: the playbill. Centred, a company's line in italic, the title in a bookish serif between ornaments. ---- */
+.poster--t6 .poster__head, .poster--t6 .poster__foot { align-items: center; text-align: center; }
+.poster--t6 .poster__byline { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 400; font-size: 3.6cqw; margin-bottom: 2.4cqw; }
+.poster--t6 .poster__title { font-family: "Poster Newsreader", Georgia, serif; font-weight: 600; line-height: 0.98; letter-spacing: -0.015em; font-variation-settings: "opsz" 60; }
+.poster--t6 .poster__sub { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 400; margin-top: 1.4cqw; }
+.poster--t6 .poster__tagline { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 300; font-size: 3.4cqw; margin-top: 2.4cqw; }
+.poster--t6 .poster__title::after { content: "\25C6"; display: block; font-size: max(5px, 0.16em); letter-spacing: 0; margin-top: 0.7em; color: var(--poster-accent); }
+.poster--t6 .poster__label { font-family: "Poster Newsreader", Georgia, serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.24em; font-size: 2.6cqw; }
+
+/* ---- t7: the comedy-club bill. The comic's name shouted, the show's name in a reversed box. ---- */
+.poster--t7 .poster__title { font-family: "Poster Bricolage", "Arial Black", sans-serif; font-weight: 800; text-transform: uppercase; line-height: 0.88; letter-spacing: -0.025em; }
+.poster--t7 .poster__sub { margin-top: 2.2cqw; font-family: "Poster Bricolage", sans-serif; font-weight: 700; line-height: 1.32; text-transform: uppercase; letter-spacing: -0.005em; }
+.poster--t7 .poster__sub > span { display: inline; background: var(--poster-accent); color: var(--poster-ground); padding: 0.06em 0.3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: none; }
+.poster--t7 .poster__label { font-family: "Poster Bricolage", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-size: 3cqw; margin-bottom: 2.4cqw; color: var(--poster-accent); }
+.poster--t7 .poster__tagline { font-family: "Poster Bricolage", sans-serif; font-weight: 500; font-size: 3.4cqw; line-height: 1.2; }
+.poster--t7 .poster__tagline::before { content: "\201C"; } .poster--t7 .poster__tagline::after { content: "\201D"; }
+
+/* ---- t8: the storybook. A soft, heavy serif centred, sitting on a drop of colour. ---- */
+.poster--t8 .poster__head, .poster--t8 .poster__foot { align-items: center; text-align: center; }
+.poster--t8 .poster__title { font-family: "Poster Fraunces", Georgia, serif; font-weight: 800; line-height: 0.95; letter-spacing: -0.02em; font-variation-settings: "opsz" 72; text-shadow: 0 0.055em 0 var(--poster-shadow, rgb(0 0 0 / 0.35)); }
+.poster--t8 .poster__sub { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 500; margin-top: 1.6cqw; }
+.poster--t8 .poster__tagline { font-family: "Poster Fraunces", Georgia, serif; font-style: italic; font-weight: 400; font-size: 3.6cqw; }
+.poster--t8 .poster__byline { font-family: "Poster Outfit", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.18em; font-size: 2.6cqw; margin-top: 1.8cqw; opacity: 0.9; }
+
+/* ---- t9: the cartoon. A round geometric sans, outlined like a sticker. ---- */
+.poster--t9 .poster__head, .poster--t9 .poster__foot { align-items: center; text-align: center; }
+.poster--t9 .poster__title { font-family: "Poster Outfit", "Arial Rounded MT Bold", sans-serif; font-weight: 800; line-height: 0.92; letter-spacing: 0.005em; -webkit-text-stroke: 0.14em var(--poster-stroke, #1a1a1a); paint-order: stroke fill; }
+.poster--t9 .poster__sub { font-family: "Poster Outfit", sans-serif; font-weight: 700; margin-top: 2cqw; -webkit-text-stroke: 0.16em var(--poster-stroke, #1a1a1a); paint-order: stroke fill; }
+.poster--t9 .poster__byline { font-family: "Poster Outfit", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; font-size: 2.7cqw; }
+
+/* ---- t10: wide and spare. Thin capitals tracked out, centred low; one line of small print at the top. ---- */
+.poster--t10 .poster__head, .poster--t10 .poster__foot { align-items: center; text-align: center; }
+.poster--t10 .poster__title { font-family: "Poster Manrope", sans-serif; font-weight: 300; text-transform: uppercase; letter-spacing: 0.3em; line-height: 1.3; padding-left: 0.3em; }
+.poster--t10 .poster__sub { font-family: "Poster Manrope", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3em; margin-top: 1.4cqw; padding-left: 0.3em; }
+.poster--t10 .poster__byline { font-family: "Poster Manrope", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.34em; font-size: 2.4cqw; margin-top: 3.4cqw; padding-left: 0.34em; opacity: 0.85; }
+.poster--t10 .poster__tagline, .poster--t10 .poster__label { font-family: "Poster Manrope", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3em; font-size: 2.4cqw; padding-left: 0.3em; opacity: 0.85; }
+
+/* ---- t11: the documentary label. The title reversed out of a solid bar, credits in a typewriter face. ---- */
+.poster--t11 .poster__title { font-family: "Poster DM Sans", sans-serif; font-weight: 700; letter-spacing: -0.025em; line-height: 1.16; }
+.poster--t11 .poster__title > span { display: inline; background: var(--poster-ink); color: var(--poster-ground); padding: 0.02em 0.22em 0.06em; box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: none; }
+.poster--t11 .poster__sub { font-family: "Poster DM Sans", sans-serif; font-weight: 500; margin-top: 1.8cqw; }
+.poster--t11 .poster__byline, .poster--t11 .poster__names, .poster--t11 .poster__label, .poster--t11 .poster__tagline { font-family: "Poster Mono", ui-monospace, monospace; font-weight: 500; font-size: 2.6cqw; letter-spacing: 0.02em; text-transform: uppercase; }
+.poster--t11 .poster__byline { margin-top: 2.6cqw; }
+
+/* ---- t12: Deco. Tall thin capitals between double rules in the palette's gold. ---- */
+.poster--t12 .poster__head, .poster--t12 .poster__foot { align-items: center; text-align: center; }
+.poster--t12 .poster__title { font-family: "Poster Shoulders", sans-serif; font-weight: 300; text-transform: uppercase; letter-spacing: 0.08em; line-height: 0.96; padding: 2.6cqw 0 2.2cqw; border-block: max(3px, 0.9cqw) double var(--poster-accent); }
+.poster--t12 .poster__sub { font-family: "Poster Shoulders", sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.24em; margin-top: 2cqw; color: var(--poster-accent); }
+.poster--t12 .poster__byline, .poster--t12 .poster__label { font-family: "Poster Shoulders", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.34em; font-size: 2.9cqw; margin-bottom: 2.6cqw; }
+.poster--t12 .poster__tagline { font-family: "Poster Playfair", Georgia, serif; font-style: italic; font-size: 3.3cqw; }
+
+/* A thumbnail keeps only the title. */
+@container (max-width: 169.98px) {
+  .poster__type { padding: 7cqw; }
+  .poster__foot, .poster__byline, .poster__tagline, .poster__names, .poster__label, .poster__note { display: none !important; }
+}

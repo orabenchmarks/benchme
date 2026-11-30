@@ -1,0 +1,74 @@
+[
+  {
+    "file": "cinema-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Disused_Cinema_(Unsplash).jpg",
+    "creator": "Felix Mooneeram felixmooneeram",
+    "license": "cc0",
+    "title": "Disused Cinema (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "cinema-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Movie_theater_seats_(Unsplash).jpg",
+    "creator": "Elijah Flores baesik",
+    "license": "cc0",
+    "title": "Movie theater seats (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "cinema-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Auditorium_aisle_(Unsplash).jpg",
+    "creator": "Charlie Foster charliefoster",
+    "license": "cc0",
+    "title": "Auditorium aisle (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "foyer-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Oslo_Opera_House,_Oslo,_Norway_(Unsplash_njYp4KqjqF8).jpg",
+    "creator": "Matic Kozinc mtckznc",
+    "license": "cc0",
+    "title": "Oslo Opera House, Oslo, Norway (Unsplash njYp4KqjqF8)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hall-01",
+    "source": "https://commons.wikimedia.org/wiki/File:Suspended_stage_in_red_light_(Unsplash).jpg",
+    "creator": "Karina Carvalho karinacarvalho",
+    "license": "cc0",
+    "title": "Suspended stage in red light (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hall-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Silhouettes_against_pale_stage_smoke_(Unsplash).jpg",
+    "creator": "Daniel Ebersole danielebersole",
+    "license": "cc0",
+    "title": "Silhouettes against pale stage smoke (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "hall-03",
+    "source": "https://commons.wikimedia.org/wiki/File:Silhouettes_on_a_dark_stage_(Unsplash).jpg",
+    "creator": "Marc-Antoine Dépelteau autumnsgrief",
+    "license": "cc0",
+    "title": "Silhouettes on a dark stage (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "theatre-01",
+    "source": "https://commons.wikimedia.org/wiki/File:New_Amsterdam_Theatre,_New_York,_United_States_(Unsplash).jpg",
+    "creator": "Jad Limcaco jadlimcaco",
+    "license": "cc0",
+    "title": "New Amsterdam Theatre, New York, United States (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "theatre-02",
+    "source": "https://commons.wikimedia.org/wiki/File:Taking_Center_Stage_(Unsplash).jpg",
+    "creator": "Mads Schmidt Rasmussen mvds",
+    "license": "cc0",
+    "title": "Taking Center Stage (Unsplash)",
+    "provider": "wikimedia"
+  }
+]

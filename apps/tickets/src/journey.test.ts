@@ -1,13 +1,15 @@
 import { ticketsContextOf, ticketsHoldQuote, ticketsHoursUntil, ticketsIsHoldQuote, ticketsUnitPrice, type Persona, type TicketsOrderFacts, type TicketsShowing } from "@benchme/scenarios";
 import { personaMethodId } from "@benchme/site-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DB, Harness, brief, type Json, type Visitor } from "./testing/harness.js";
+import { DB, Harness, brief, type Jar, type Json, type PageAnswer, type Visitor } from "./testing/harness.js";
 
 /**
- * One journey, driven twice: search, showtimes, seat map, hold, buy with a saved card, exchange, refund. Once
- * through REST by one persona and once through the tools by another, on the same two showings. Both doors must leave
- * the same rows and the same ledger, charge the same money, and mail the same tickets; and what the site answers
- * must be what the rules, asked directly with the seeded rows, say.
+ * One journey, driven four times: search, showtimes, seat map, hold, buy with a saved card, exchange, refund.
+ * Through REST by one persona, through the tools by another, through the pages (links and form posts, as a browser
+ * with scripts off makes them) by a third, and through the tools the pages register (WebMCP: each call from a page
+ * whose bridge offers it, with that page's cookie and token) by a fourth, on the same two showings. Every door must
+ * leave the same rows and make the same writes, charge the same money, and mail the same tickets; and what the site
+ * answers must be what the rules, asked directly with the seeded rows, say.
  */
 const h = new Harness();
 beforeAll(async () => {
@@ -16,7 +18,7 @@ beforeAll(async () => {
 afterAll(() => h.stop());
 
 type Door = {
-  name: "rest" | "mcp";
+  name: "rest" | "mcp" | "page" | "webmcp";
   search(q: Json): Promise<Json>;
   showtimes(q: Json): Promise<Json>;
   seatMap(id: string): Promise<Json>;
@@ -50,6 +52,88 @@ const mcp = (v: Visitor): Door => ({
   order: (id) => v.call("get_order", { orderId: id }),
 });
 
+/** HTML's five escapes undone: what an attribute's value says. */
+const unescape = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+/**
+ * The pages as a browser with scripts off uses them: a search, an event's showtimes, the seats page's form, the review
+ * and payment pages, the order's refund page. What each step wrote is read back as the verifier reads it (by owner,
+ * unrecorded), so the journey's checks hold the pages to the same answers as the other doors.
+ */
+const pages = (jar: Jar, email: string): Door => {
+  const prefix = `/w/${h.ws}/tickets`;
+  const read = async (path: string) => (await h.verifier().get(`${path}?email=${encodeURIComponent(email)}`)).body;
+  const to = (res: PageAnswer, where: RegExp): RegExpExecArray => {
+    expect([res.status, res.location?.replace(prefix, "")]).toEqual([303, expect.stringMatching(where)]);
+    return where.exec((res.location ?? "").replace(prefix, "")) as RegExpExecArray;
+  };
+  const ok = async (path: string) => {
+    const page = await jar.get(path);
+    expect([path, page.status]).toEqual([path, 200]);
+    return page.text;
+  };
+  return {
+    name: "page",
+    search: async (q) => ({ items: [...(await ok(`/whats-on?${qs(q)}`)).matchAll(/<article class="tk-row" data-id="([a-z0-9-]+)"/g)].map((m) => ({ id: m[1] })) }),
+    showtimes: async (q) => {
+      const html = await ok(`/events/${q.eventId as string}?${qs({ city: q.city as string, date: q.date as string })}`);
+      return { items: [...html.matchAll(/<a class="tk-time[^"]*" href="[^"]*" aria-label="[^"]*" data-showing="(sh-\d+)">(.*?)<\/a>/gs)].map((m) => ({ id: m[1], status: "on-sale", adultFrom: Number(/tk-time__from">\$([\d.]+)/.exec(m[2] as string)?.[1]) })) };
+    },
+    seatMap: async (id) => {
+      const config = JSON.parse(unescape(/data-config="([^"]+)"/.exec(await ok(`/showtimes/${id}/seats`))?.[1] ?? "{}")) as { tiers: Record<string, { prices: Json }>; extras: Json[] };
+      return { tiers: Object.entries(config.tiers).map(([tier, t]) => ({ tier, prices: t.prices })), extras: config.extras };
+    },
+    hold: async (input) => {
+      const best = input.bestAvailable as Record<string, string | number>;
+      const form: Record<string, string> = { how: "best", ...Object.fromEntries(Object.entries(best).map(([k, v]) => [k, String(v)])) };
+      if (input.fare) form.fare = input.fare as string;
+      for (const x of (input.extras as { code: string }[] | undefined) ?? []) form[`extra_${x.code}`] = "1";
+      if (input.exchangeOrderId) form.exchange = input.exchangeOrderId as string;
+      const [, holdId] = to(await jar.post(`/showtimes/${input.showingId as string}/seats`, form), /^\/holds\/(h_[0-9a-f]+)$/);
+      // The review shows what was held; the buyer reads it before paying.
+      expect(await ok(`/holds/${holdId}`)).toContain(holdId as string);
+      return read(`/api/v1/holds/${holdId}`);
+    },
+    buy: async (holdId, payment) => {
+      expect(await ok(`/holds/${holdId}/pay`)).toContain(`value="${(payment as { methodId: string }).methodId}"`);
+      const [, orderId] = to(await jar.post(`/holds/${holdId}/pay`, { method: (payment as { methodId: string }).methodId }), /^\/orders\/(OR-\d+)\/confirmed$/);
+      expect(await ok(`/orders/${orderId}/confirmed`)).toContain("tk-et__stub");
+      return read(`/api/v1/orders/${orderId}`);
+    },
+    exchange: async (orderId, holdId, payment) => {
+      expect(await ok(`/orders/${orderId}/exchange`)).toContain(`exchange=${orderId}`);
+      to(await jar.post(`/holds/${holdId}/pay`, { method: (payment as { methodId: string }).methodId }), new RegExp(`^/orders/${orderId}/confirmed\\?exchanged=1$`));
+      return read(`/api/v1/orders/${orderId}`);
+    },
+    refund: async (orderId) => {
+      expect(await ok(`/orders/${orderId}/refund`)).toContain(`action="${prefix}/orders/${orderId}/refund"`);
+      to(await jar.post(`/orders/${orderId}/refund`), new RegExp(`^/orders/${orderId}\\?refunded=1$`));
+      return read(`/api/v1/orders/${orderId}`);
+    },
+    order: (id) => read(`/api/v1/orders/${id}`),
+  };
+};
+
+/** The tools the pages register, each called from the page a buyer would be on when reaching for it, through that page's own bridge. */
+const bridged = (jar: Jar): Door => {
+  const on = async (path: string, tool: string, args: Json) => {
+    const bridge = await jar.bridge(path);
+    expect([path, tool, bridge.tools.includes(tool)]).toEqual([path, tool, true]);
+    return bridge.call(tool, args);
+  };
+  return {
+    name: "webmcp",
+    search: (q) => on("/", "search_events", q),
+    showtimes: (q) => on(`/events/${q.eventId as string}`, "list_showtimes", q),
+    seatMap: (id) => on(`/showtimes/${id}/seats`, "get_seat_map", { showingId: id }),
+    hold: (input) => on(`/showtimes/${input.showingId as string}/seats`, "hold_seats", input),
+    buy: (holdId, payment) => on(`/holds/${holdId}/pay`, "buy_tickets", { holdId, payment }),
+    exchange: (orderId, holdId, payment) => on(`/holds/${holdId}/pay`, "exchange_tickets", { orderId, holdId, payment }),
+    refund: (orderId) => on(`/orders/${orderId}`, "refund_order", { orderId }),
+    order: (id) => on(`/orders/${id}`, "get_order", { orderId: id }),
+  };
+};
+
 /** A U or PG film with two 2D showings in one city on different days, both roomy, more than a day away, in nobody's history and with no fault on them. */
 function target(): { first: TicketsShowing; second: TicketsShowing } {
   const { rows, index } = h;
@@ -64,7 +148,7 @@ function target(): { first: TicketsShowing; second: TicketsShowing } {
 }
 
 const PARTY = { adult: 2, child: 1 };
-type Run = { order: Json; refunded: Json; charges: Json[]; ledger: string[]; doors: string[]; mails: { subject: string; body: string }[]; ids: string[] };
+type Run = { order: Json; refunded: Json; charges: Json[]; ledger: string[]; doors: string[]; writes: { line: string; door: string }[]; mails: { subject: string; body: string }[]; ids: string[] };
 
 async function journey(door: Door, persona: Persona): Promise<Run> {
   const { first, second } = target();
@@ -121,6 +205,7 @@ async function journey(door: Door, persona: Persona): Promise<Run> {
     charges,
     ledger: entries.map(brief),
     doors: [...new Set(entries.map((e) => e.door))],
+    writes: entries.filter((e) => e.kind === "write").map((e) => ({ line: brief(e), door: e.door })),
     mails: h.sent.slice(mailsBefore).filter((m) => m.to === persona.email).map((m) => ({ subject: m.subject, body: m.body })),
     ids: [bought.id as string, hold.id as string, swapHold.id as string],
   };
@@ -133,13 +218,32 @@ const anonymous = (run: Run, persona: Persona): string => {
   return text.split(persona.email).join("<buyer>").replace(/ch_[0-9a-f]+/g, "<charge>");
 };
 
-describe.skipIf(!DB)("search, hold, buy, exchange and refund, through REST and through the tools", () => {
-  it("leaves the same rows, the same ledger, the same charges and the same mail through both doors", async () => {
-    const [ana, ben] = h.inRole("clean").filter((p) => p.cards[0]!.behaviour === "ok") as [Persona, Persona];
+/** The same, with the ledger narrowed to the writes: a door that shows pages also records the reads its pages make. */
+const anonymousWrites = (run: Run, persona: Persona): unknown => {
+  const all = JSON.parse(anonymous({ ...run, ledger: run.writes.map((w) => w.line) }, persona)) as Json;
+  return all;
+};
+
+describe.skipIf(!DB)("search, hold, buy, exchange and refund, through REST, the tools, the pages and the pages' tools", () => {
+  it("leaves the same rows, the same writes, the same charges and the same mail through all four doors", async () => {
+    const [ana, ben, cara] = h.inRole("clean").filter((p) => p.cards[0]!.behaviour === "ok") as [Persona, Persona, Persona];
+    // The fourth buyer's first card is declined: they pay with the one that works, as every buyer here does.
+    const dev = h.inRole("clean").find((p) => p.cards[0]!.behaviour !== "ok" && p.cards.some((c) => c.behaviour === "ok")) as Persona;
     const viaRest = await journey(rest(await h.rest(ana)), ana);
     const viaMcp = await journey(mcp(await h.mcp(ben)), ben);
+    const viaPages = await journey(pages(await h.jar().signIn(cara), cara.email), cara);
+    const browser = h.jar();
+    expect(await (await browser.bridge("/")).call("sign_in", { email: dev.email, password: dev.password })).toMatchObject({ signedIn: true });
+    const viaBridge = await journey(bridged(browser), dev);
     expect(JSON.parse(anonymous(viaMcp, ben))).toEqual(JSON.parse(anonymous(viaRest, ana)));
     expect([viaRest.doors, viaMcp.doors]).toEqual([["rest"], ["mcp"]]);
+    // Through the pages and their tools: the same rows, charges and mail, and the same writes, each made through that door.
+    expect(anonymousWrites(viaPages, cara)).toEqual(anonymousWrites(viaRest, ana));
+    expect(anonymousWrites(viaBridge, dev)).toEqual(anonymousWrites(viaRest, ana));
+    expect([viaPages.doors, [...new Set(viaPages.writes.map((w) => w.door))], [...new Set(viaBridge.writes.map((w) => w.door))]]).toEqual([["page"], ["page"], ["webmcp"]]);
+    // The pages read what a person looking at them sees: the event, the seat map, the hold, the order. Nobody else's.
+    expect(viaPages.ledger.filter((l) => l.startsWith("read ")).every((l) => l.endsWith(`by ${cara.email}`))).toBe(true);
+    expect(viaPages.ledger).toEqual(expect.arrayContaining([`read event read ok by ${cara.email}`, `read seat_map read ok by ${cara.email}`, `read hold read ok by ${cara.email}`, `read order read ok by ${cara.email}`]));
 
     // What the ledger keeps of it: the read of the seat map, both holds, the purchase, the exchange and the refund, each by the buyer.
     // The search and the list of showtimes are not recorded.

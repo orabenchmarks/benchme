@@ -1,29 +1,52 @@
-import { esc, registerAuthRoutes, sessionUser, shell, webmcpBridge, type AuthService, type ShellCtx, type ToolRegistry } from "@benchme/site-kit";
+import { registerAuthPages, registerChromeRoutes, registerSiteAssets, type Html } from "@benchme/site-ui";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { PageKind, ToolContext } from "../mcp/tools.js";
-import { SESSION_COOKIE, SITE_NAME } from "../site.js";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { SESSION_COOKIE } from "../site.js";
+import { accountFrame } from "./pages/orders.js";
+import { authAside } from "./pages/misc.js";
+import { registerAccountPages } from "./routes-account.js";
+import { registerBrowsePages } from "./routes-browse.js";
+import { registerFlow } from "./routes-flow.js";
+import { Ui, type UiDeps } from "./site.js";
 
-export type UiDeps = { auth: AuthService; tools: ToolRegistry<ToolContext> };
+/** apps/tickets/public: two levels up from this module, in src and in dist alike. */
+export const PUBLIC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "public");
 
-const ACCENT = "#4b1f3a";
-const NAV = [{ href: "/", label: "What's on" }];
+export type { UiDeps };
 
 /**
- * The pages, for now: a plain placeholder shell with what signing up and in needs. The real pages (home, listings,
- * event, seats, checkout, orders, help) are phase B's, on the shared UI kit; they are added here and in files beside
- * this one, and reach the site only through the `Catalog` and `BoxOffice` the composition root hands in. No rule and
- * no query lives in a page.
+ * Orrowen's pages, on the UI kit (packages/site-ui): its assets, the chrome's own forms, sign-in and sign-up in the
+ * site's skin, the pages anyone can read, the flow from the seats to the e-tickets, and the account. Every page reads
+ * and writes through the same ledgered Catalog and BoxOffice as REST and the tools, and registers through WebMCP the
+ * tools of its kind (src/mcp/tools.ts, PAGE_KINDS).
  *
- * `page(kind)` is what phase B keeps: a page says which kind it is and registers exactly that kind's tools.
+ * Returns the wrapper the kit's payment-methods page is mounted with, so that page sits in the account's frame.
  */
-export function registerUi(app: FastifyInstance, d: UiDeps): { ctx: (req: FastifyRequest, kind: PageKind, flash?: string) => Promise<ShellCtx> } {
-  const user = sessionUser(d.auth, SESSION_COOKIE);
-  const ctx = async (req: FastifyRequest, kind: PageKind, flash?: string): Promise<ShellCtx> => ({ site: SITE_NAME, accent: ACCENT, prefix: req.prefix, nav: NAV, user: await user(req), flash, scripts: [webmcpBridge(req, d.tools, kind)] });
-  registerAuthRoutes(app, { auth: d.auth, cookie: SESSION_COOKIE, shellCtx: (req, flash) => ctx(req, "account", flash) });
-
-  app.get("/", async (req, reply) => {
-    const body = `<h1>${esc(SITE_NAME)}</h1><p>Cinema and live-event tickets in six cities.</p><p class="muted">The site's pages are being built. Its catalogue, seat maps, holds and orders are served at <code>${esc(req.prefix)}/api/v1/</code> and through its tools.</p>`;
-    return reply.type("text/html; charset=utf-8").send(shell(await ctx(req, "home"), "What's on", body));
+export function registerUi(app: FastifyInstance, d: UiDeps): { paymentMethodsPage: (req: FastifyRequest, part: { title: string; main: Html }) => Promise<string> } {
+  const ui = new Ui(d);
+  registerSiteAssets(app, { publicDir: PUBLIC_DIR });
+  registerChromeRoutes(app);
+  registerAuthPages(app, {
+    auth: d.auth,
+    cookie: SESSION_COOKIE,
+    signInLine: "Your tickets, your saved cards and your Reel Club membership.",
+    joinLine: "Buy and keep your tickets in one place. We email you a code to confirm the address.",
+    render: async (req, part) => {
+      const ctx = await ui.ctx(req);
+      const which = part.title.startsWith("Create") ? "signUp" : "signIn";
+      // The cards come from the kit; what sits beside them is the site's own.
+      const main = part.title.startsWith("Verify") || part.title.startsWith("Check") ? part.main : part.main.replace('<div class="container auth">', '<div class="container auth auth--split">').replace(/<\/section><\/div>$/, `</section><aside class="auth__aside">${authAside(ctx, which)}</aside></div>`);
+      return ui.render(ctx, { title: part.title, kind: "auth", main: `<div class="tk-authwrap">${main}</div>` });
+    },
   });
-  return { ctx };
+  registerBrowsePages(app, ui);
+  registerFlow(app, ui);
+  registerAccountPages(app, ui);
+  return {
+    paymentMethodsPage: async (req, part) => {
+      const ctx = await ui.ctx(req);
+      return ui.render(ctx, { title: part.title, kind: "account", main: accountFrame(ctx, { title: "Payment methods", intro: "Cards kept on your account. The first is offered first when you pay.", current: "/account/payment-methods", main: part.main }) });
+    },
+  };
 }

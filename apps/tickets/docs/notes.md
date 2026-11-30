@@ -13,7 +13,7 @@ What integration needs is in [../WIRING.md](../WIRING.md); the situations and th
 | Situations | `situations.ts` (finders), `apps/tickets/tools/situations-doc.mjs` (the page) |
 | Stores (SQL only) | `apps/tickets/src/db/catalog-store.ts`, `sales-store.ts`, `seed.ts` |
 | Services (ask the rules, keep what they allow) | `src/services/catalog.ts`, `box-office-service.ts`, `showing-states.ts`, `fault-desk.ts`, `mail.ts`; what the doors answer with: `views.ts`, `box-office.ts` |
-| Doors | `src/api/routes.ts` (REST), `src/mcp/*.ts` (tools), `src/ui/routes.ts` (placeholder pages) |
+| Doors | `src/api/routes.ts` (REST), `src/mcp/*.ts` (tools), `src/ui/` (the pages: `routes.ts` mounts them, `routes-*.ts` by part, `pages/` render, `art/` the posters) |
 | Composition root | `src/build-app.ts` |
 
 Everything exported from the scenarios package is prefixed `tickets` / `Tickets` / `TICKETS_`: the package's index
@@ -48,25 +48,46 @@ re-exports every site with `export *`, and an unprefixed name would collide sile
   `tickets.fault_sales` written on the site's own pool. The table has no key to `showings` on purpose: the purchase
   holds the showing's row locked while the fault is written on another connection.
 
-## For phase B (pages)
+## Phase B: the pages
 
-- Page kinds are fixed in `src/mcp/tools.ts` (`PAGE_KINDS`): `home`, `listing`, `event`, `venue`, `seats`, `review`,
-  `payment`, `order`, `account`, `help`. `src/tools.test.ts` holds which tools each registers; `registerUi` returns
-  `ctx(req, kind)`, and a page's bridge is `webmcpBridge(req, tools, kind)`.
-- Pages get `Catalog` and `BoxOffice` (the ledgered ones) from the composition root and nothing else. No page reads
-  a store or calls a rule. A form post that is refused re-renders with the `DomainError`'s message.
-- Suggested routes: `/` home; `/whats-on` listing (filters: kind, city, date, genre, access; twelve a page);
-  `/events/:id`; `/venues/:id`; `/showtimes/:id/seats`; `/holds/:id` review (the extras, offered once, unticked);
-  `/holds/:id/pay`; `/orders/:id` (confirmation and the order's page: exchange and refund); `/account/orders`;
-  `/help`, `/help/:slug`. The four-door journey test (pages, REST, MCP, WebMCP) extends `src/journey.test.ts`: add a
-  `Door` implementation for the pages and one for the bridge.
-- The seat map view is compact on purpose (`SeatMapView`: a layout string a row and ranges of seat numbers).
-  The page draws the grid from `layout` with the legend; without scripts it is a form of checkboxes per free seat.
-- A listing must mark a cancelled or moved showing (`ShowtimeView.change`), show `memberFrom` beside `adultFrom`,
-  and say "sold out" from `status`. The price list on a showing is `SeatMapView.tiers[].prices`, band counted.
-- Film posters and performers are illustration, never photographs of people (the design's rule). Venue photographs
-  go through `tools/fetch-images.mjs`.
-- `docs.test.ts` holds every app's pages to its catalog name: the string `Orrowen` must stay in the source.
+The site's pages are on the UI kit (`packages/site-ui`), in `src/ui/` with the skin in `src/skin.ts` and the site's
+own stylesheet and script in `public/` (`css/tickets.css`, `css/posters.css`, `js/tickets.js`). Every page reaches
+the site through the ledgered `Catalog` and `BoxOffice` and nothing else, and names its kind, so its WebMCP bridge
+registers exactly that kind's tools (`PAGE_KINDS`, `src/pages.test.ts`).
+
+| Kind | Pages |
+| --- | --- |
+| `home` | `/` |
+| `listing` | `/whats-on` (filters: city, a day or today, tomorrow, this weekend, the next 7 days, what, genre, format, accessible showings, venue; sort; twelve a page) |
+| `event` | `/events/:id` (a film's showtimes by city, day and venue; a live event's nights with each area's price) |
+| `venue` | `/venues`, `/venues/:id` |
+| `seats` | `/showtimes/:id/seats` (GET and the form's POST; `?exchange=<order>` for an exchange) |
+| `review` | `/holds/:id` |
+| `payment` | `/holds/:id/pay` (GET and POST: a purchase, or the exchange a hold was made for) |
+| `order` | `/orders/:id`, `/orders/:id/confirmed`, `/orders/:id/exchange`, `/orders/:id/refund` (GET and POST) |
+| `account` | `/account/orders`, `/account/membership`, `/account`, `/account/payment-methods` (the kit's) |
+| `help` | `/help`, `/help/:slug` (the rows' topics, and `terms` and `privacy`), `/reel-club`, the 404 |
+| `auth` | `/login`, `/signup`, `/verify` (the kit's, in the skin): the site-wide tools only |
+
+- **Two reads were added to `Catalog` for the pages, both unrecorded (lists): `eventsByIds` (the posters' taglines
+  and credits) and `priceLists` (a showing's tiers and prices without its rows, for a live event's nights and a
+  hold's review). `searchEvents` also takes a `venueId`, which no door's published input has: only the listing
+  passes it.** No existing answer changed.
+- **The seats page is a form with scripts off**: a checkbox per free seat (`name="seat"`, posted in the map's order),
+  a count per ticket type, a tier for best available (standing places are best available in the standing tier), the
+  wheelchair users, the fare and the extras. `ui/routes-flow.ts` turns it into the hold the tools take; seats picked
+  with no tickets counted are adult tickets. A refusal re-renders the page with the rule's words under a plain title
+  (`ui/refusal-words.ts`) and the choice kept. A visitor who is not signed in is sent to sign in and comes back to
+  the seats page with the choice in its address.
+- **Posters are drawn** (`ui/art/`): `posterArtSvg` is the art, deterministic from the event's id, kind, genre and
+  title, served at `/art/poster|backdrop/<id>.svg` without reading anything; `poster()` is the lettering over it in
+  HTML. 26 layouts, 27 palettes, 12 type treatments, 62 motifs.
+- **Venue photographs**: nine CC0 pictures of auditoriums and stages from Wikimedia Commons (`tools/images.json`,
+  provenance in `public/img/manifest.json`), given to venues by their kind of room (`venuePhoto` in `ui/parts.ts`).
+- **The display faces** (Anton, Oswald, Big Shoulders Display) are the app's own, in `public/fonts` with their
+  licences; the kit's tokens name Inter, and `tickets.css` sets the display face over it.
+- `tools/screens.mjs` walks the purchase in a real browser and writes `docs/screens/` (`--no-js` for the walk
+  with scripts off); `tools/intent-corpus/cuj2/sites/tickets.mjs` has `pageFor` for the proof's WebMCP pass.
 
 ## Phase C: the journeys
 
