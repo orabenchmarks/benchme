@@ -11,6 +11,8 @@ export const SHOWTIME_SORTS = ["soonest", "price-low"] as const;
 type When = { date?: string | undefined; dateFrom?: string | undefined; dateTo?: string | undefined };
 export type EventQuery = When & {
   query?: string | undefined;
+  /** Only what is on at this venue. The pages' own filter: no door's published input takes it. */
+  venueId?: string | undefined;
   kind?: TicketsEventKind | undefined;
   city?: string | undefined;
   genre?: string | undefined;
@@ -50,13 +52,31 @@ export interface EventSummary {
 
 export type HelpSummary = Pick<TicketsHelpTopic, "slug" | "title" | "summary">;
 
+/**
+ * What a showing's places cost and how many are free, tier by tier, the time of the showing counted: the price list a
+ * page shows beside a showtime (a live event's nights, the review of a hold). The same figures its seat map gives,
+ * without the rows; a list, so it is not recorded.
+ */
+export interface PriceList {
+  showingId: string;
+  band: SeatMapView["showing"]["band"];
+  bandLabel: string;
+  tiers: SeatMapView["tiers"];
+  areas: SeatMapView["areas"];
+  bookingFee: SeatMapView["bookingFee"];
+  flexSupplement: SeatMapView["flexSupplement"];
+}
+
 /** What is on at Orrowen: the reads every door shares. Nothing here needs a sign-in. */
 export interface Catalog {
   searchEvents(ws: string, q: EventQuery): Promise<EventSummary[]>;
   getEvent(ws: string, id: string): Promise<EventDetail | null>;
+  /** The events a list shows, whole (their taglines and credits for the posters), in the order asked; a list, so it is not recorded. */
+  eventsByIds(ws: string, ids: readonly string[]): Promise<TicketsEvent[]>;
   listShowtimes(ws: string, q: ShowtimeQuery): Promise<Page<ShowtimeView>>;
   getShowtime(ws: string, id: string): Promise<ShowtimeView | null>;
   getSeatMap(ws: string, showingId: string): Promise<SeatMapView | null>;
+  priceLists(ws: string, showingIds: readonly string[]): Promise<PriceList[]>;
   listVenues(ws: string, f: { city?: string | undefined; kind?: TicketsVenueKind | undefined }): Promise<VenueView[]>;
   getVenue(ws: string, id: string): Promise<TicketsVenue | null>;
   listHelpTopics(ws: string): Promise<HelpSummary[]>;
@@ -122,6 +142,11 @@ export class CatalogService implements Catalog {
     return eventDetail(event, where.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)));
   }
 
+  async eventsByIds(ws: string, ids: readonly string[]): Promise<TicketsEvent[]> {
+    const byId = new Map((await this.d.catalog.events(ws)).map((e) => [e.id, e]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
+  }
+
   async listShowtimes(ws: string, q: ShowtimeQuery): Promise<Page<ShowtimeView>> {
     if (!q.eventId && !q.city && !q.venueId) throw new DomainError("BAD_REQUEST", "say which event, city or venue the showtimes are for", 400);
     const briefs = await this.d.catalog.briefs(ws, this.filter(q));
@@ -143,6 +168,18 @@ export class CatalogService implements Catalog {
     const event = (await this.d.catalog.event(ws, showing.eventId)) as TicketsEvent;
     const now = (await this.d.states.of(ws, [showing], new Map([[venue.id, venue]]))).get(showing.id)!;
     return seatMapView(now, event, venue, await this.d.catalog.extras(ws), this.d.clock);
+  }
+
+  async priceLists(ws: string, showingIds: readonly string[]): Promise<PriceList[]> {
+    const showings = await this.d.catalog.showings(ws, showingIds);
+    if (showings.length === 0) return [];
+    const venues = new Map((await this.d.catalog.venues(ws)).map((v) => [v.id, v]));
+    const events = new Map((await this.d.catalog.events(ws)).map((e) => [e.id, e]));
+    const [states, extras] = [await this.d.states.of(ws, showings, venues), await this.d.catalog.extras(ws)];
+    return showings.map((s) => {
+      const map = seatMapView(states.get(s.id)!, events.get(s.eventId) as TicketsEvent, venues.get(s.venueId) as TicketsVenue, extras, this.d.clock);
+      return { showingId: s.id, band: map.showing.band, bandLabel: map.showing.bandLabel, tiers: map.tiers, areas: map.areas, bookingFee: map.bookingFee, flexSupplement: map.flexSupplement };
+    });
   }
 
   async listVenues(ws: string, f: { city?: string | undefined; kind?: TicketsVenueKind | undefined }): Promise<VenueView[]> {

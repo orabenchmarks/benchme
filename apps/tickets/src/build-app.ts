@@ -18,7 +18,6 @@ import {
   registerPaymentRoutes,
   registerWorkspaceScope,
   seedPersonaAccounts,
-  shell,
   sitePayments,
   type AccountReader,
   type Mailer,
@@ -110,8 +109,8 @@ export async function buildTickets(d: BuildDeps): Promise<FastifyInstance> {
   const tools = registerKitTools(ticketsTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerApi(app, { catalog, boxOffice, callers: doors.callers });
-  const ui = registerUi(app, { auth: doors.auth, tools });
-  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: async (req, part) => shell(await ui.ctx(req, "account"), part.title, part.main) });
+  const ui = registerUi(app, { catalog, boxOffice, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY, clock: CUJ2_NOW });
+  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: ui.paymentMethodsPage });
   await app.register(async (scope) => registerMcp(scope, { serverName: "orrowen-tickets", version: "0.1.0", tools, context: (workspaceId) => ({ workspaceId, catalog, boxOffice, callers: doors.callers }), sessions: true }));
   return app;
 }
