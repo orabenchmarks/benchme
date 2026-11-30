@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1.7
-# One Dockerfile for every app: `--build-arg APP=<gateway|warehouse|helpdesk|hotels|flights|dining|pizza|cinema|sports|homes|clinic|events|vaultdocs|mail|data|verify|shops|wallet|guide>`.
+# One Dockerfile for every app: `--build-arg APP=<gateway|warehouse|helpdesk|hotels|flights|dining|pizza|cinema|sports|homes|clinic|events|vaultdocs|mail|data|verify|shops|wallet|guide|market|air|stays|tables|tickets|care>`.
 # deps → build (tsc, plus the data site render) → runtime (slim, non-root,
 # read-only root fs friendly: nothing writes under /app at run time).
 # Only the runtime stage reads APP. The deps and build stages are the same for
 # every app, so one compose build of all the images (CI's intent-integrity job,
-# 19 images with bake) runs npm ci and tsc once and shares them; with APP in
+# 25 images with bake) runs npm ci and tsc once and shares them; with APP in
 # the build stage, 19 concurrent tsc runs starved the runner's memory.
 ARG NODE_IMAGE=node:22-bookworm-slim
 
@@ -15,6 +15,7 @@ COPY packages/core/package.json packages/core/
 COPY packages/scenarios/package.json packages/scenarios/
 COPY packages/site-kit/package.json packages/site-kit/
 COPY packages/storefront/package.json packages/storefront/
+COPY packages/site-ui/package.json packages/site-ui/
 COPY apps/gateway/package.json apps/gateway/
 COPY apps/helpdesk/package.json apps/helpdesk/
 COPY apps/hotels/package.json apps/hotels/
@@ -34,6 +35,12 @@ COPY apps/verify/package.json apps/verify/
 COPY apps/shops/package.json apps/shops/
 COPY apps/wallet/package.json apps/wallet/
 COPY apps/guide/package.json apps/guide/
+COPY apps/market/package.json apps/market/
+COPY apps/air/package.json apps/air/
+COPY apps/stays/package.json apps/stays/
+COPY apps/tables/package.json apps/tables/
+COPY apps/tickets/package.json apps/tickets/
+COPY apps/care/package.json apps/care/
 RUN npm ci --no-audit --no-fund
 
 FROM deps AS build
@@ -64,8 +71,10 @@ WORKDIR /app
 RUN groupadd -g 1001 app && useradd -u 1001 -g app -m app
 COPY --from=build --chown=1001:1001 /app/node_modules ./node_modules
 COPY --from=build --chown=1001:1001 /app/package.json ./package.json
+# The whole of packages/ and the whole app directory: dist/, migrations/ and every static file the app serves,
+# whatever public/ comes to hold (apps/shops/public; a cuj-v2 site's apps/<site>/public, and the UI kit's
+# packages/site-ui/public, its stylesheets, scripts and fonts). Both are read at run time from beside dist/.
 COPY --from=build --chown=1001:1001 /app/packages ./packages
-# The whole app directory: dist/, migrations/ and any static files it serves (apps/shops/public).
 COPY --from=build --chown=1001:1001 /app/apps/${APP} ./apps/${APP}
 USER 1001
 EXPOSE 3000
