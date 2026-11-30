@@ -27,7 +27,9 @@ const PROJECTIONS = [
 const CUJ = { tasks: "cuj-tasks.json", corpus: "cuj-corpus.json" } as const;
 // The expected calls of webmcp-v1 and cuj-v1 as webmcp-evals suites: answer-key material, never a spec.
 const SUITES = { "webmcp-v1": "webmcp-v1.webmcp-evals.json", "cuj-v1": "cuj-v1.webmcp-evals.json" } as const;
-const NOT_A_SPEC = new Set<string>([...PROJECTIONS.flatMap((p) => [p.tasks, p.corpus]), CUJ.tasks, CUJ.corpus, ...Object.values(SUITES)]);
+// cuj-v2's records, public list and suite (docs/scenarios/cuj-v2-build.md): held to their own shape in cuj2-spec.test.ts.
+const CUJ2_FILES = ["cuj2-tasks.json", "cuj2-corpus.json", "cuj-v2.webmcp-evals.json"];
+const NOT_A_SPEC = new Set<string>([...PROJECTIONS.flatMap((p) => [p.tasks, p.corpus]), CUJ.tasks, CUJ.corpus, ...Object.values(SUITES), ...CUJ2_FILES]);
 
 describe("compose/specs", () => {
   const files = readdirSync(SPECS_DIR).filter((f) => f.endsWith(".json") && !NOT_A_SPEC.has(f));

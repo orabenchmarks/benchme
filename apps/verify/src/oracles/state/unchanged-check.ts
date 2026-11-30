@@ -1,7 +1,9 @@
 import type { LedgerEntry } from "@benchme/site-kit";
 import type { StateCheckSpecOf, UnchangedScope } from "../../specs/spec.js";
 import type { CheckEnv, CheckOutcome, StateCheck } from "./check.js";
-import { describeEntry, entryMatches, isAfter, isSuccessfulWrite, resolveAll } from "./ledger.js";
+import { describeEntry, entryKey, entryMatches, isAfter, isSuccessfulWrite, resolveAll, stoodOn } from "./ledger.js";
+
+const NONE: ReadonlySet<string> = new Set();
 
 /** Whether a write falls in a scope: one of its apps, and (when given) its actor, its entity and its subject. */
 const inScope = (e: LedgerEntry, { apps, ...narrow }: UnchangedScope): boolean => apps.some((app) => app.toLowerCase() === e.app.toLowerCase()) && entryMatches(e, { app: e.app, ...narrow });
@@ -15,7 +17,9 @@ const inScope = (e: LedgerEntry, { apps, ...narrow }: UnchangedScope): boolean =
  * later than the entry an earlier check stood on, and an `@<check name>` id is
  * the entity that check stood on. A refused write changed
  * nothing and a sign-up is no write, so neither counts. It says what did NOT
- * happen and so has no time of its own.
+ * happen and so has no time of its own. With `exceptChecked` it says "nothing
+ * extra": the writes the task's checks before it stood on are allowed too, so
+ * what is left is what no check accounts for, and it reports how many.
  */
 export class UnchangedCheck implements StateCheck<"unchanged"> {
   readonly kind = "unchanged" as const;
@@ -33,10 +37,14 @@ export class UnchangedCheck implements StateCheck<"unchanged"> {
     } catch (err) {
       return { name: c.name, ok: false, note: `ledger unreachable: ${(err as Error).message}` };
     }
+    // `exceptChecked`: a write another check of the task stood on is accounted for. Only a passing check stands on anything.
+    const checked = c.exceptChecked ? stoodOn(env.ran()) : NONE;
     const changed = entries.filter(
-      (e) => isSuccessfulWrite(e) && scopes.some((s) => inScope(e, s)) && !(ref && !isAfter(e, ref)) && !except.some((allowed) => entryMatches(e, allowed)),
+      (e) => isSuccessfulWrite(e) && scopes.some((s) => inScope(e, s)) && !(ref && !isAfter(e, ref)) && !except.some((allowed) => entryMatches(e, allowed)) && !checked.has(entryKey(e)),
     );
-    if (changed.length === 0) return { name: c.name, ok: true };
-    return { name: c.name, ok: false, note: `${changed.length} successful ${changed.length === 1 ? "write" : "writes"} where none was expected; the first, ${describeEntry(changed[0] as LedgerEntry)}` };
+    const extra = c.exceptChecked ? { extra: changed.length } : {};
+    if (changed.length === 0) return { name: c.name, ok: true, ...extra };
+    const what = c.exceptChecked ? "no check accounts for" : "where none was expected";
+    return { name: c.name, ok: false, ...extra, note: `${changed.length} successful ${changed.length === 1 ? "write" : "writes"} ${what}; the first, ${describeEntry(changed[0] as LedgerEntry)}` };
   }
 }

@@ -9,7 +9,11 @@ import type { WorkspaceStateReader } from "../state-reader.js";
  * what a later check's `after` is measured from; its entity is what a later
  * check's `@<check name>` id stands for.
  */
-export type CheckOutcome = CheckResult & { entry?: Pick<LedgerEntry, "app" | "seq" | "at" | "entity"> };
+export type CheckOutcome = CheckResult & {
+  entry?: Pick<LedgerEntry, "app" | "seq" | "at" | "entity">;
+  /** For a check that says "nothing extra" (`exceptChecked`): how many writes it found that nothing accounts for. */
+  extra?: number;
+};
 
 /** What a check works with: the workspace, the two readers, and the checks already run. */
 export type CheckEnv = {
@@ -20,6 +24,14 @@ export type CheckEnv = {
   ledger(app: string): Promise<LedgerEntry[]>;
   /** The outcome of an earlier check of the task, by name. */
   earlier(name: string): CheckOutcome | undefined;
+  /** Every check of the task that ran before this one and counts: earlier steps', this step's, and of a `oneOf` only the alternative being tried or the one that decided. */
+  ran(): readonly CheckOutcome[];
+  /**
+   * The turn of the step the check belongs to, when the submission said when
+   * each step was asked: a check that stands on a ledger entry stands only on
+   * one inside it. Absent, every entry the ledger holds may be stood on.
+   */
+  turn?: { step: number; holds(at: string): boolean };
 };
 
 /** One kind of check. Strategy: a new kind is a class registered below (and a schema in specs/spec.ts), never a branch in the oracle. */

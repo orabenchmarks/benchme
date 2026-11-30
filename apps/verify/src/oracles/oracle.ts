@@ -1,14 +1,31 @@
 import type { Verdict } from "@benchme/core";
 import type { OracleSpec, TaskSpec } from "../specs/spec.js";
+import type { TurnWindows } from "../turns.js";
 
 /**
  * One named check inside a verdict. `at` is when what satisfied it happened:
  * the time of a ledger entry, for a state check that stands on one. Never the
  * time the check ran.
  */
-export type CheckResult = { name: string; ok: boolean; note?: string; at?: string };
+export type CheckResult = {
+  name: string;
+  ok: boolean;
+  note?: string;
+  at?: string;
+  /** The step whose turn `at` falls in, when the submission said when each step was asked (turns.ts). */
+  turn?: number;
+  /** The alternative of the step's `oneOf` this check belongs to, by its index in the key. */
+  alternative?: number;
+};
 
-export type OracleResult = { verdict: Verdict; checks: CheckResult[] };
+/**
+ * How a `oneOf` was decided. `index` is the alternative that decided, as the
+ * key lists them from 0 (with its `name`, when it has one), or null when none
+ * passed; then `alternatives` names what failed in each.
+ */
+export type OneOfResult = { index: number; name?: string } | { index: null; alternatives: { index: number; name?: string; failed: string[] }[] };
+
+export type OracleResult = { verdict: Verdict; checks: CheckResult[]; oneOf?: OneOfResult };
 
 export type OracleContext = {
   workspaceId: string;
@@ -19,6 +36,10 @@ export type OracleContext = {
    * later step can stand on an earlier one and nothing is read twice.
    */
   submission?: object;
+  /** When each step was asked, if the submission said (turns.ts); the same for every step of a submission. */
+  turns?: TurnWindows;
+  /** Which step of the task this oracle is, from 1: whose turn its ledger checks stand in. */
+  step?: number;
 };
 
 /**
@@ -64,5 +85,11 @@ export function detailsFor(spec: TaskSpec, result: Pick<OracleResult, "checks">)
     const failed = result.checks.filter((c) => !c.ok).length;
     return [{ passed: result.checks.length - failed, failed }];
   }
-  return result.checks.map((c) => ({ name: c.name, ok: c.ok, ...(c.note && !c.ok ? { note: c.note } : {}) }));
+  return result.checks.map((c) => ({ name: c.name, ok: c.ok, ...(c.note && !c.ok ? { note: c.note } : {}), ...(c.alternative !== undefined ? { alternative: c.alternative } : {}) }));
+}
+
+/** How a `oneOf` was decided, as an answer may say it: an alternative's name and its checks' are the key's, which a blind task's answer never carries. */
+export function oneOfFor(spec: TaskSpec, oneOf: OneOfResult): OneOfResult {
+  if (!spec.blind) return oneOf;
+  return oneOf.index === null ? { index: null, alternatives: [] } : { index: oneOf.index };
 }

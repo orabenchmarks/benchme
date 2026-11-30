@@ -96,3 +96,19 @@ test("refuses more specs than one ConfigMap holds", () => {
   assert.equal(res.status, 1);
   assert.match(res.stderr, /more than one ConfigMap holds/);
 });
+
+test("--public carries a journey's key whole (its oneOf, its journey, its reference), and passes over cuj-v2's lists and suite", () => {
+  const key = {
+    id: "cuj2-stays-choose-quiet-01",
+    blind: false,
+    oracle: { kind: "state", oneOf: [{ name: "Harbour House", checks: [{ kind: "ledger", name: "booked", match: { app: "stays", action: "create" } }] }], checks: [{ kind: "unchanged", name: "nothing extra", scope: { apps: ["stays"], actor: "maren@inbox.example" }, exceptChecked: true }] },
+    steps: [],
+    journey: { actor: "maren@inbox.example", sites: ["stays"] },
+    reference: { calls: 3, writes: 2 },
+  };
+  const f = fixture({ "cuj2-stays-choose-quiet-01.json": key, "cuj2-tasks.json": [{ id: key.id }], "cuj2-corpus.json": [{ id: key.id, key }], "cuj-v2.webmcp-evals.json": [{ name: key.id }] });
+  const res = run(f, ["--public", f.pub]);
+  assert.equal(res.status, 0, res.stderr);
+  assert.deepEqual(Object.keys(data(f.out)).sort(), ["cuj2-stays-choose-quiet-01.json", "docs-fixture-01.json"]);
+  assert.deepEqual(data(f.out)["cuj2-stays-choose-quiet-01.json"], key);
+});
