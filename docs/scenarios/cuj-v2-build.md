@@ -160,7 +160,8 @@ interface PersonaCard {
   inbox reads the declaration, never the scenario's key. So an address a
   site's rows hold for anyone who is not a persona (a reviewer, a clinician)
   gets no mail an agent can read: give such people addresses only when a
-  journey needs them hidden.
+  journey needs them hidden. Where anyone is held, the inbox page says whose
+  mail it shows (the mailbox policy's `note`).
 - A journey's `context` is rendered by the corpus tool from its persona:
   the date, who they are, the sign-in for sites where they have an account,
   the cards they carry (label only when the site has it on file, full details
