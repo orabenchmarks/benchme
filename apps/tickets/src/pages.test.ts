@@ -191,6 +191,24 @@ describe.skipIf(!DB)("Orrowen's pages (real Postgres)", () => {
     expect(writes.map((e) => [e.action, e.outcome])).toEqual([["hold", "refused"], ["hold", "refused"], ["hold", "refused"], ["hold", "refused"]]);
   });
 
+  it("narrow what's on to one venue, a filter of the pages alone: no door's published input takes it", async () => {
+    const venue = h.rows.venues.find((v) => v.kind === "live") as (typeof h.rows.venues)[number];
+    const showtimes: { eventId: string; status: string }[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const page = (await h.verifier().get(`/api/v1/showtimes?venueId=${venue.id}&limit=50${cursor ? `&cursor=${cursor}` : ""}`)).body as { items: { eventId: string; status: string }[]; nextCursor: string | null };
+      showtimes.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    const expected = [...new Set(showtimes.filter((s) => s.status !== "cancelled").map((s) => s.eventId))].sort();
+    const listed = await (await h.jar()).get(`/whats-on?venue=${venue.id}`);
+    expect([...listed.text.matchAll(/<article class="tk-row" data-id="([a-z0-9-]+)"/g)].map((m) => m[1]).sort()).toEqual(expected);
+    // REST's search is as it was: a venue it is not told of narrows nothing.
+    const all = ((await h.verifier().get("/api/v1/events?limit=50")).body as { items: { id: string }[] }).items.map((e) => e.id);
+    const asked = ((await h.verifier().get(`/api/v1/events?limit=50&venueId=${venue.id}`)).body as { items: { id: string }[] }).items.map((e) => e.id);
+    expect(asked).toEqual(all);
+  });
+
   it("show a live event's nights with each area's price as the seat map gives it, and record no read of a seat map for it", async () => {
     const showing = h.quiet("live", (s) => s.memberSaving === null);
     const from = await h.ledgerEnd();
