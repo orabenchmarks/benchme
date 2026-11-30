@@ -155,7 +155,7 @@ const brief = (e: LedgerEntry) => `${e.kind} ${e.entity.type} ${e.action} ${e.ou
 
 beforeAll(async () => {
   if (!DB) return;
-  pool = createPool(DB, 6);
+  pool = createPool(DB, 4);
   await migrate(pool, "core", join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "apps", "gateway", "migrations"));
   await pool.query(`CREATE SCHEMA IF NOT EXISTS ${S}`);
   await pool.query(`CREATE TABLE IF NOT EXISTS ${S}.users (workspace_id TEXT NOT NULL REFERENCES core.workspaces(id) ON DELETE CASCADE, email TEXT NOT NULL, password_hash TEXT NOT NULL, display_name TEXT NOT NULL, verified_at TIMESTAMPTZ, api_token TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (workspace_id, email));

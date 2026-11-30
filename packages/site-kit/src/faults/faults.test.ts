@@ -10,7 +10,7 @@ const SCHEMA = "sitekit_faults_test";
 let pool: Pool;
 beforeAll(async () => {
   if (!DB) return;
-  pool = createPool(DB, 6);
+  pool = createPool(DB, 4);
   await migrate(pool, "core", join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "apps", "gateway", "migrations"));
   await pool.query(`CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`);
   await pool.query(faultsSql(SCHEMA));
