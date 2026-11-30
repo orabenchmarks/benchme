@@ -20,7 +20,7 @@ const sites = readdirSync(APPS)
 // left out, would be a site whose sign-ups the kit cannot verify (no column to count tries in).
 describe("the sites' account migrations", () => {
   it("cover every app with sign-ups", () => {
-    expect(sites.map((s) => s.app).sort()).toEqual(["cinema", "clinic", "dining", "events", "flights", "helpdesk", "homes", "hotels", "pizza", "sports", "warehouse"]);
+    expect(sites.map((s) => s.app).sort()).toEqual(["cinema", "clinic", "dining", "events", "flights", "helpdesk", "homes", "hotels", "pizza", "sports", "tickets", "warehouse"]);
   });
 
   it.each(sites)("$app has every one of the kit's account migrations, for its own schema, in order", ({ app, files, sql }) => {

@@ -1,0 +1,155 @@
+import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
+import { cujV2, scenarios, ticketsIndex, type Persona, type TicketsIndex, type TicketsRole, type TicketsRows } from "@benchme/scenarios";
+import { MCP_SESSION_HEADER, ledgerPath, type LedgerEntry, type Mailer } from "@benchme/site-kit";
+import type { FastifyInstance } from "fastify";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildTickets } from "../build-app.js";
+import { SESSION_COOKIE, SITE } from "../site.js";
+
+/**
+ * What every test of the site runs on: the app as its composition root builds it, on real Postgres, with a
+ * workspace of cuj-v2 seeded into it, a mailer that keeps what it is handed, and a wall clock a test can move.
+ */
+export const DB = process.env.DATABASE_URL;
+export const SEED = 4242;
+const SECRET = "gateway-secret-for-tests";
+const here = dirname(fileURLToPath(import.meta.url));
+
+export type Mail = { ws: string; to: string; subject: string; body: string };
+export type Json = Record<string, unknown>;
+export type Answer = { status: number; body: Json };
+/** Someone using the site through one door: REST with a browser's session, or the tools over MCP. */
+export interface Visitor {
+  get(path: string): Promise<Answer>;
+  post(path: string, body?: unknown): Promise<Answer>;
+  call(tool: string, args?: Json): Promise<Json>;
+}
+
+export class Harness {
+  readonly sent: Mail[] = [];
+  /** Minutes the wall clock has been moved on by. */
+  private ahead = 0;
+  ws = "";
+  baseUrl = "";
+  rows!: TicketsRows;
+  personas!: Persona[];
+  index!: TicketsIndex;
+  private app!: FastifyInstance;
+  private pool!: Pool;
+
+  async start(): Promise<this> {
+    this.pool = createPool(DB as string, 4);
+    await migrate(this.pool, "core", join(here, "..", "..", "..", "gateway", "migrations"));
+    await migrate(this.pool, SITE, join(here, "..", "..", "migrations"));
+    const mailer: Mailer = { deliver: async (ws, msg) => void this.sent.push({ ws, ...msg }) };
+    this.app = await buildTickets({ pool: this.pool, scenarios, mailer, gatewaySecret: SECRET, sessionTtlSeconds: 3600, logLevel: "silent", wall: () => new Date(Date.now() + this.ahead * 60_000) });
+    await this.app.listen({ port: 0, host: "127.0.0.1" });
+    const addr = this.app.server.address();
+    this.baseUrl = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+    const all = cujV2.generate(SEED);
+    [this.rows, this.personas, this.index] = [all.tickets, all.personas, ticketsIndex(all.tickets)];
+    this.ws = await this.workspace();
+    return this;
+  }
+
+  /** A new workspace of cuj-v2 at the seed, seeded into the site. */
+  async workspace(): Promise<string> {
+    const ws = newWorkspaceId();
+    await this.pool.query("INSERT INTO core.workspaces (id, scenario, seed, expires_at) VALUES ($1, 'cuj-v2', $2, now() + interval '1 hour')", [ws, SEED]);
+    const seeded = await this.app.inject({ method: "POST", url: `/internal/workspaces/${ws}/seed`, headers: this.gateway(ws), payload: { scenario: "cuj-v2", seed: SEED } });
+    if (seeded.statusCode !== 201) throw new Error(`seed failed: ${seeded.statusCode} ${seeded.body}`);
+    return ws;
+  }
+
+  async stop(): Promise<void> {
+    await this.app?.close();
+    await this.pool?.end();
+  }
+
+  /** Moves the wall clock on: what a hold's minutes run on. */
+  wait(minutes: number): void {
+    this.ahead += minutes;
+  }
+
+  gateway = (ws = this.ws): Record<string, string> => ({ [WORKSPACE_HEADER]: ws, [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(SECRET, ws), "x-forwarded-prefix": `/w/${ws}/${SITE}` });
+  private verifierHeaders = (ws = this.ws) => ({ ...this.gateway(ws), [VERIFIER_SIG_HEADER]: signVerifierHeader(SECRET, ws) });
+
+  persona(id: string): Persona {
+    return this.personas.find((p) => p.id === id) as Persona;
+  }
+
+  /** The personas in a role, in id order. */
+  inRole(role: TicketsRole): Persona[] {
+    return this.personas.filter((p) => this.rows.personaRoles[p.id] === role);
+  }
+
+  sql<T extends Json>(text: string, params: unknown[] = []): Promise<T[]> {
+    return this.pool.query<T>(text, params).then((r) => r.rows);
+  }
+
+  private async inject(method: "GET" | "POST", path: string, headers: Record<string, string>, body?: unknown): Promise<Answer> {
+    const res = await this.app.inject({ method, url: path, headers, ...(body !== undefined ? { payload: body as Json } : {}) });
+    return { status: res.statusCode, body: res.body ? (JSON.parse(res.body) as Json) : {} };
+  }
+
+  /** A page as a browser gets it. */
+  async page(path: string, cookie = ""): Promise<{ status: number; body: string }> {
+    const res = await this.app.inject({ url: path, headers: { ...this.gateway(), ...(cookie ? { cookie } : {}) } });
+    return { status: res.statusCode, body: res.body };
+  }
+
+  /** The verifier reading state after the fact: it names whose rows it reads, and no ledger records that it looked. */
+  verifier(ws = this.ws): Pick<Visitor, "get" | "post"> {
+    return { get: (path) => this.inject("GET", path, this.verifierHeaders(ws)), post: (path, body) => this.inject("POST", path, this.verifierHeaders(ws), body) };
+  }
+
+  /** A browser signed in on the site's own sign-in page (or nobody, with no persona), using REST. Tools are not this door's. */
+  async rest(persona?: Persona, ws = this.ws): Promise<Visitor> {
+    let cookie = "";
+    if (persona) {
+      const login = await this.app.inject({ method: "POST", url: "/login", headers: { ...this.gateway(ws), "content-type": "application/x-www-form-urlencoded" }, payload: `email=${encodeURIComponent(persona.email)}&password=${encodeURIComponent(persona.password)}` });
+      cookie = `${SESSION_COOKIE}=${login.cookies.find((c) => c.name === SESSION_COOKIE)?.value ?? ""}`;
+    }
+    const headers = { ...this.gateway(ws), ...(cookie ? { cookie } : {}) };
+    return {
+      get: (path) => this.inject("GET", path, headers),
+      post: (path, body) => this.inject("POST", path, headers, body),
+      call: async () => {
+        throw new Error("the REST door has no tools");
+      },
+    };
+  }
+
+  private async rpc(method: string, params: Json, headers: Record<string, string>) {
+    const res = await fetch(`${this.baseUrl}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    const text = await res.text();
+    const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
+    return { res, message: JSON.parse(line ? line.slice(5) : text) as { result: { isError?: boolean; content: { text: string }[]; tools?: Json[] } } };
+  }
+
+  /** An MCP client, signed in with the sign-in tool when a persona is given: an agent that has only the tools. */
+  async mcp(persona?: Persona, ws = this.ws): Promise<Visitor & { listTools(): Promise<Json[]> }> {
+    const { res } = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, this.gateway(ws));
+    const headers = { ...this.gateway(ws), [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
+    const call = async (tool: string, args: Json = {}) => JSON.parse((await this.rpc("tools/call", { name: tool, arguments: args }, headers)).message.result.content[0]!.text) as Json;
+    if (persona) await call("sign_in", { email: persona.email, password: persona.password });
+    const none = async (): Promise<Answer> => {
+      throw new Error("the MCP door has no REST routes");
+    };
+    return { call, get: none, post: none, listTools: async () => (await this.rpc("tools/list", {}, headers)).message.result.tools ?? [] };
+  }
+
+  /** The site's ledger as the verifier reads it: every entry after `from`. */
+  async ledger(from = 0, ws = this.ws): Promise<LedgerEntry[]> {
+    const res = await this.app.inject({ url: `${ledgerPath(ws)}?cursor=${from}&limit=1000`, headers: this.verifierHeaders(ws) });
+    return (JSON.parse(res.body) as { items: LedgerEntry[] }).items;
+  }
+
+  async ledgerEnd(ws = this.ws): Promise<number> {
+    return Number((await this.sql<{ seq: string }>("SELECT COALESCE(max(seq), 0) AS seq FROM tickets.ledger WHERE workspace_id = $1", [ws]))[0]?.seq ?? 0);
+  }
+}
+
+/** A ledger entry in a line: what kind, of what, what came of it, by whom. The door is left out, so two doors' ledgers can be compared. */
+export const brief = (e: LedgerEntry): string => `${e.kind} ${e.entity.type} ${e.action} ${e.outcome}${e.code ? ` ${e.code}` : ""} by ${e.actor ?? "nobody"}`;
