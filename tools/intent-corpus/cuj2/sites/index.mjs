@@ -17,5 +17,7 @@
  */
 import air from "./air.mjs";
 import market from "./market.mjs";
+import plan from "./plan.mjs";
+import { STAND_INS } from "./plan/standins.mjs";
 
-export const SITE_MODULES = [air, market];
+export const SITE_MODULES = [air, market, ...STAND_INS, plan];
