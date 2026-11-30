@@ -68,6 +68,22 @@ checks in `docs/scenarios/cuj-v1.md`; its templates are in
 `tools/intent-corpus/cuj/templates/`, and
 `node tools/intent-integrity.mjs --scenario cuj-v1` proves it.
 
+## The cuj-v2 corpus (`cuj2-*.json`)
+
+Journeys over a fresh `cuj-v2` workspace at seed 4242 (six sites in one world,
+48 people with accounts and cards), by vertical and focus area, each asked by a
+persona: **`cuj2-corpus.json`** (each record with its answer key),
+**`cuj2-tasks.json`** (the records without), **`cuj2-tasks.md`** (the table of
+focus area by site, every cell as what there is of what the design wants, and
+how each journey was derived), a **`cuj2-<…>.json`** answer key for every
+journey with a state step or a single step, and **`cuj-v2.webmcp-evals.json`**.
+The corpus is empty until a site's template module is listed
+(`tools/intent-corpus/cuj2/sites/index.mjs`). The record is described in
+`docs/scenarios/cuj-v2-build.md` § The corpus, what a site's module exports in
+`tools/intent-corpus/cuj2/README.md`, and
+`node tools/intent-integrity.mjs --scenario cuj-v2 --operator-key <key>`
+proves it.
+
 ## The expected calls as webmcp-evals suites
 
 **`webmcp-v1.webmcp-evals.json`** and **`cuj-v1.webmcp-evals.json`** are the
@@ -221,6 +237,43 @@ A spec with no `steps` key is answered as it always was: `verdict`,
 wants its step's result declares `"steps": []`: the answer gains `steps` (the
 one state step, or none for a `json` task, which is still judged from the
 submitted answer) and is otherwise the same.
+
+## A step with several right outcomes, turns, and signals
+
+Three things a key or a submission may add (the exact rules are in
+`docs/scenarios/cuj-v2-build.md` § The verifier). A key that uses none of them
+is answered as above.
+
+```jsonc
+// oneOf, on a state step: alternatives tried in order, each a list of checks; the first whose checks all pass
+// decides, and `checks` (run after it) must pass too. On an answer: alternatives are sets of expected fields.
+{ "kind": "state",
+  "oneOf": [ { "name": "Harbour House", "checks": [ { "kind": "ledger", "name": "booked", "match": { … } } ] },
+             { "name": "Quay Lodge",    "checks": [ { "kind": "ledger", "name": "booked", "match": { … } } ] } ],
+  "checks": [ { "kind": "unchanged", "name": "nothing extra", "scope": { "apps": ["stays"], "actor": "maren@inbox.example" },
+                "except": [ { "app": "stays", "action": "hold" } ], "exceptChecked": true } ] }
+{ "kind": "json", "expect": { "found": true }, "oneOf": [ { "expect": { "stay": "ST-1" } }, { "expect": { "stay": "ST-2" } } ] }
+
+// the step's result says which alternative decided (its index in the key, from 0), or what failed in each
+{ "step": 2, "verdict": "OK",   "checks": [ … ], "oneOf": { "index": 1, "name": "Quay Lodge" } }
+{ "step": 2, "verdict": "FAIL", "checks": [ … ], "oneOf": { "index": null, "alternatives": [ { "index": 0, "name": "Harbour House", "failed": ["booked"] }, … ] } }
+```
+
+- `"exceptChecked": true` on an `unchanged` check also allows every write a
+  passing check of the task before it stood on: what is left is what no check
+  accounts for ("nothing extra").
+- A submission may say when each step was asked:
+  `{ "turns": [ { "step": 1, "startedAt": "…" }, { "step": 2, "startedAt": "…", "endedAt": "…" } ] }`.
+  A `ledger` check then stands only on entries inside its own step's turn,
+  entries outside the run are nobody's, every check that reports `at` reports
+  the `turn` it falls in, and a step that was never asked fails. Turns that
+  make no sense are refused (`400 BAD_TURNS`). `GET /w/<id>/verify/v1/now`
+  gives the clock the ledgers are stamped by.
+- A key that names its journey (`"journey": { "actor": "<email>", "sites": ["stays"] }`,
+  and optionally `"reference": { "calls": 5, "writes": 1 }`) is answered with
+  `signals` beside the verdict: `reads`, `writes`, `refused`, `byDoor`,
+  `quotes`, `commits`, `extraWrites`, and the `reference` echoed. They never
+  decide the verdict.
 
 Add your own hidden tasks the same way (the schema is
 `apps/verify/src/specs/spec.ts`; `tools/build-specs.mjs --configmap` shows the

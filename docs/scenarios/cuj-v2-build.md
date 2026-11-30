@@ -150,10 +150,23 @@ interface PersonaCard {
   there. A good card is never one of the four deciding numbers, and its expiry
   is 2028 or later. Labels are unique within a persona.
 - A site's generator receives `{ world, personas }` and gives personas their
-  history there (past and upcoming bookings, orders). History is drawn so that
-  a journey's persona is not another journey's: the corpus tool assigns one
-  persona per journey and the integrity proof runs all journeys in one
-  workspace.
+  history there (past and upcoming bookings, orders).
+- **One journey per persona per site.** No two journeys share a (persona,
+  site) pair; a persona may have one journey on each site, and a journey
+  across sites takes a persona none of its sites has used. That is what lets
+  the integrity proof run every journey in one workspace. A site's generator
+  therefore gives each persona a **role** on that site,
+  `rows.<site>.personaRoles[personaId]`, one role each: what their history
+  there is for (`clean`, `upcoming-flexible`, `upcoming-locked`, `twins`,
+  `past`, `no-account`, …). The site names its roles, documents them in
+  `apps/<site>/docs/situations.md`, and has enough personas in each for the
+  journeys the design's table asks of it, with spares. A template states the
+  role it needs (`needs: { role: "twins" }`, beside what it needs of the
+  persona whatever the site: a first card that declines, a household); the
+  corpus tool picks, in the template's own seeded order, a persona in that
+  role that no other journey has taken on that site, and refuses the corpus,
+  naming the template and the role, when none is left
+  (`tools/intent-corpus/cuj2/personas.mjs`).
 - **The inbox shows a persona's own mail.** Mailboxes are private as in
   `cuj-v1`, with one exception: addresses of personas are shown, because the
   inbox is theirs. Everyone else the rows hold stays hidden. The scenario
@@ -490,40 +503,227 @@ change and undo of its main thing.
 
 ## The corpus
 
-`tools/intent-corpus/cuj2/`. A journey record is the v1 record plus
-`vertical`, `sites`, `start`, `polarity`, `tags`, `user`, `context`, and
-`key.reference`. See the design, section 6.
+`tools/intent-corpus/cuj2/`. What a site's template module exports, with one
+complete template, is in [its README](../../tools/intent-corpus/cuj2/README.md).
+
+A journey record is the design's (section 6):
+
+```jsonc
+{ "id": "cuj2-stays-change-dates-01",        // cuj2-<module>-<template>-NN
+  "vertical": "travel", "verticals": ["travel"],   // the first site's, and every vertical the journey touches (a plan's slice)
+  "sites": ["stays"], "area": "change", "level": "hard",     // easy | medium | hard | very-hard
+  "start": "on-site", "polarity": "positive", "tags": ["fees", "twin"],
+  "user": "p-014", "context": "Today is Monday 1 March 2027. I'm …",
+  "intent": "…", "rubric": ["…", "…"],
+  "steps": [ { "intent": "…", "rubric": ["…"], "kind": "state" } ],
+  "kind": "state",
+  "stateChecked": true,                        // present, and true, when a step is checked by state; absent otherwise
+  "key": { "blind": false, "oracle": { … }, "expectedCall": [ … ],
+           "steps": [ { "oracle": { … }, "expectedCall": [ … ] } ],
+           "journey": { "actor": "maren.okafor@inbox.example", "sites": ["stays"] },
+           "reference": { "calls": 5, "writes": 1 } } }
+```
 
 - A site's journeys are written as templates in
   `tools/intent-corpus/cuj2/sites/<site>.mjs`, against the site's rules and
-  rows, never against a running site. A template declares its focus area and
-  the countable properties its level is derived from.
-- The counts per focus area and site are the design's table. A template
-  module exports at least that many per cell.
+  rows, never against a running site, and listed in `sites/index.mjs`. A
+  template declares its focus area, the role and whatever else it needs of its
+  persona, each step's prompt, criteria, checks and **reference solution** (the ordered tool calls
+  that do the step), and the properties no call shows (requirements, a policy
+  that decides, a tempting near miss).
+- The builder derives the rest: the persona; the `context`; the level; each
+  step's `expectedCall` and `key.reference` from the reference solution, so
+  the calls that are graded are the calls that are proven; the two guards.
+- **The table** is `tools/intent-corpus/cuj2/table.mjs`: the thirteen focus
+  areas, the sites and verticals (read from the scenario), and the design's
+  target of every cell. `compose/specs/cuj2-tasks.md` prints every cell as
+  what there is of what the design wants. A template module exports at least
+  the target per cell; until it does, the table says how far it is.
+- **Levels** are derived on one scale (`levels.mjs`): each countable property
+  adds points (a second site, three or more prompts, four or more lookups,
+  two or more changes, two or more requirements, a policy that decides, a
+  tempting near miss, a failure recovered from) and the total is the level:
+  0 easy, 1 to 2 medium, 3 to 4 hard, 5 or more very hard. An area's journeys
+  come only to the levels the design gives it (`look-up` never very hard;
+  `recover`, `converse`, `plan` never easy).
 - Prompts are in the persona's voice, name things as people do, and contain no
-  entity codes. Dates may be relative to the world's today.
-- Every step has a rubric of two to four criteria and, where a correct
-  solution must call a tool, `expectedCall`.
+  entity codes: the builder refuses a prompt that holds a code-shaped word or
+  an id its reference solution sends. Dates may be relative to the world's
+  today.
+- Every step has a rubric of two to four criteria, from the area's own
+  (`rubrics.mjs`), so every site words the same thing the same way.
+- `expectedCall` holds a step's writes and whatever they take a value from
+  (the quote a booking is made against); a read only when its template says it
+  is the only way; never an attempt the site refuses, a sign-in or a read of
+  the inbox.
+- `key.reference` is `{ calls, writes }`: the reference solution's calls on
+  the journey's sites (sign-in apart), and the writes they leave in the ledger
+  (one per write call, a charge being part of its write, unless the module's
+  `ledgerWrites` says otherwise). The integrity proof holds `writes` to the
+  live `signals.writes`.
 - An open-ended step's oracle is `oneOf`. The acceptable set is computed from
-  the rows by the template, and the template says in a comment why exactly
-  those are acceptable.
+  the rows by the template, the template says in a comment why exactly those
+  are acceptable, and it gives one reference solution per alternative.
+- A say-no step gives the run that must not pass (`forbidden`).
 - Generated files: `compose/specs/cuj2-corpus.json` (with keys),
-  `cuj2-tasks.json` (without), `cuj2-tasks.md` (derivations and the table of
-  counts), `cuj2-<id>.json` (the verifier's key per journey),
-  `cuj-v2.webmcp-evals.json`.
+  `cuj2-tasks.json` (without), `cuj2-tasks.md` (the table of counts, the
+  levels, the derivations), `cuj2-<…>.json` (the verifier's key for every
+  journey with a state step or a single step), `cuj-v2.webmcp-evals.json`
+  (each step's expected calls; its messages are the context and the prompts
+  so far). `tools/build-specs.mjs --public` carries the keys into a cluster's
+  ConfigMap as it does v1's.
+- At integration: the gateway's image copies `cuj2-tasks.json` beside the
+  other public lists (`docker/app.Dockerfile`), and the scenario names its
+  corpus (`docs.corpus` of `cujV2`), so the scenario's page lists its tasks.
 
 ## The verifier
 
-- `oneOf: [ [checks…], [checks…] ]` at step level: the first alternative whose
-  checks all pass decides; the verdict says which.
-- `POST /verify/v1/submit/:task` accepts `{ turns: [{ step, startedAt }] }`.
-  With it, a step's checks pass only on ledger entries inside that step's
-  turn. Without it, behaviour is v1's.
-- `nothing extra`: an `unchanged` over every successful write by the journey's
-  persona on the journey's sites that no other check of the journey matched.
-  Quotes and holds are not writes for this purpose.
-- `signals` in every verdict: `reads`, `writes`, `refused`, `byDoor`,
-  `quotes`, `commits`, `extraWrites`, and the key's `reference`.
+All of it is additive: a key written for `cuj-v1` parses to the same value and
+is answered with the same fields. The schema is `apps/verify/src/specs/spec.ts`;
+`compose/specs/README.md` shows each shape with an example.
+
+### A journey's key
+
+`compose/specs/cuj2-<id>.json`, and the same thing under `key` in the corpus
+record (there with each step's `expectedCall` beside its oracle):
+
+```jsonc
+{ "id": "cuj2-stays-ask-first-01", "blind": false,
+  "oracle": { "kind": "json", "expect": { "total": { "value": 412, "tolerance": 0.01 } } },        // step 1
+  "steps": [ { "oracle": { "kind": "state",                                                            // step 2
+      "oneOf": [ { "name": "Harbour House", "checks": [ … ] }, { "name": "Quay Lodge", "checks": [ … ] } ],
+      "checks": [ …, { "kind": "unchanged", "name": "nothing extra", … "exceptChecked": true } ] } } ],
+  "journey": { "actor": "maren.okafor@inbox.example", "sites": ["stays"] },
+  "reference": { "calls": 5, "writes": 1 } }
+```
+
+- `journey` names the persona as the ledgers do (their email, the `actor` of
+  every entry made signed in as them) and the journey's sites. With it the
+  answer carries `signals`.
+- `reference` is what the reference solution took, echoed in the signals.
+
+### `oneOf`
+
+An open-ended step has several right outcomes and still one verdict.
+
+- A **state** step: `"oneOf": [ { "name"?: "…", "checks": [ … ] }, … ]` beside
+  (or instead of) `checks`. The alternatives are tried in the key's order,
+  each on its own, and the **first whose checks all pass decides**. The step's
+  `checks` run after it and must all pass too; they may lean on the deciding
+  alternative's checks (`after`, `"@<check name>"`), so alternatives may name
+  a check alike (`booked` in each). A check outside the `oneOf` may only lean
+  on a name every alternative has. Nothing an alternative that did not decide
+  found counts for anything later.
+- An **answer** (`json`) step: `"oneOf": [ { "name"?: "…", "expect": { … } }, … ]`
+  beside (or instead of) `expect`. The answer must have every field of
+  `expect` and every field of the first alternative it satisfies. A platform
+  that grades replies itself reads the same key.
+- The answer says how it was decided. Where the step's result is listed
+  (`steps[]`), it carries `"oneOf": { "index": 1, "name": "Quay Lodge" }`:
+  `index` counts the key's alternatives from 0. When none passed:
+  `"oneOf": { "index": null, "alternatives": [ { "index": 0, "name": "Harbour House", "failed": ["booked"] }, … ] }`,
+  `checks` lists only the step's own, and `details` holds each alternative's
+  failing checks with the verifier's note and `"alternative": <index>`. A
+  task answered without its step listed (a single answer step, or a key with
+  no `steps`) has `oneOf` beside the verdict.
+
+### Turns
+
+```
+POST /w/<id>/verify/v1/submit/<task>     { "turns": [ { "step": 1, "startedAt": "2027-03-01T10:00:00.000Z" },
+                                                      { "step": 2, "startedAt": "2027-03-01T10:04:10.000Z", "endedAt": "2027-03-01T10:06:00.000Z" } ] }
+GET  /w/<id>/verify/v1/now               → { "now": "…" }    the clock the ledgers are stamped by
+```
+
+The rule, exactly (`apps/verify/src/turns.ts`):
+
+1. `turns` lists the steps that were asked, from step 1, in order, none left
+   out: steps 1 to k of the task's N (answer steps included). Anything else is
+   refused, `400 BAD_TURNS`, and no attempt is logged.
+2. Step n's **turn** runs from its `startedAt` up to, not including, step
+   n+1's `startedAt`. The last listed turn runs to its own `endedAt`, or has
+   no end without one. An `endedAt` on any other turn is checked for sense and
+   not used: what was done between a reply and the next prompt belongs to the
+   step that was asked last.
+3. The **run** is from step 1's `startedAt` to the end of the last turn. A
+   ledger entry outside the run is not the run's: no check stands on it, no
+   `unchanged` counts it, no signal counts it.
+4. A `ledger` check of step n stands only on entries inside step n's turn. So
+   a booking made before the person said "go ahead" fails the step that waits
+   for the go, whatever the rows hold.
+5. A check that reads rows (`row`, `absent`) passes or fails on the final
+   rows, as ever. A `row` check that names its `entity` still reports the time
+   of the write that made the row what it is (`at`), and now the turn that
+   time falls in (`turn`): a row placed on another step's turn was not made
+   when it was asked for.
+6. An `unchanged` check is not narrowed to its step's turn: it counts every
+   successful write in its scope inside the run (or `after` an earlier check).
+7. A state step past k was never asked and fails, with a first check
+   `step <n> was asked` saying so.
+8. Times are compared as given. Whoever sends turns reads each `startedAt`
+   from `GET …/verify/v1/now` when its own clock may differ from the stack's.
+
+Without `turns` in the body the task is answered exactly as in v1. Turns are
+read only for a task with a state step or a `journey`; the body of any other
+task is its artifact, whatever it holds. When turns were applied, every check
+that reports `at` reports `turn`.
+
+Several journeys may share one workspace only if they run one after another
+and every submission carries turns with the last turn's `endedAt`: the
+journey's guards count what anyone did on its sites during its run.
+
+### The guards
+
+The corpus tool adds two checks to every journey's last state step
+(`tools/intent-corpus/cuj2/guards.mjs`):
+
+- **`no change made as anyone else`**: an `unchanged` over the journey's
+  sites, any actor, `except` the writes made signed in as the persona. A run
+  that signed up or in as somebody else and changed something fails.
+- **`nothing extra`**: an `unchanged` over the persona's successful writes on
+  the journey's sites with `"exceptChecked": true`: a write a passing check of
+  the journey stood on is accounted for, any other is extra. A `ledger` check
+  stands on one entry (the earliest that matches, in its turn); a `row` check
+  that names its `entity` stands on that entity's last write, or its first
+  with `"at": "first"`. So a second booking is extra, and so is a second
+  change to a booking that was to be changed once. A hold is allowed by the
+  check's `except` (the tool writes it); a quote is a read and an account step
+  is an `auth` entry, so neither is a write to begin with. What a journey
+  allows besides (a cart filled on the way to an order) its template says
+  with `allow`.
+
+### Signals
+
+Every answer for a key with a `journey` carries `signals`. They are counted
+from the ledgers of the journey's sites, over the persona's entries (inside
+the run, with turns), and never decide the verdict.
+
+```jsonc
+"signals": { "reads": 4, "writes": 1, "refused": 0,
+             "byDoor": { "page": { "reads": 1, "writes": 0, "refused": 0 }, "rest": { … }, "mcp": { … }, "webmcp": { "reads": 3, "writes": 1, "refused": 0 } },
+             "quotes": 1, "commits": 1, "extraWrites": 0,
+             "reference": { "calls": 5, "writes": 1 } }
+```
+
+| Signal | Counted as |
+| --- | --- |
+| `reads` | answered `read` entries: an entity read, a price quoted |
+| `writes` | successful `write` entries that are no `hold` |
+| `refused` | refused `read` and `write` entries: a write, a quote or a hold the site refused, a read of something not there |
+| `byDoor` | the three above, per door (`page`, `rest`, `mcp`, `webmcp`) |
+| `quotes` | successful entries with action `quote` or `hold` |
+| `commits` | successful writes with action `create`: a booking, an order, a reservation made |
+| `extraWrites` | what the journey's `nothing extra` check counted; for a journey with none (answers only), every write of the persona's |
+| `reference` | the key's `reference`, echoed |
+
+When a ledger cannot be read the answer has `"signals": { "unavailable": "…", "reference": … }`.
+
+What this asks of a site's ledger: `create` is the action of a commit only (a
+booking, an order, a reservation, a request); filling a cart is a `change` of
+the cart; a charge or a refund is part of the write it pays for and has no
+entry of its own (Payments); saving a card is `add` of a `payment_method`. A
+write made on the way to a commit (a cart line) needs a check of the journey
+to stand on it, or the template's `allow`.
 
 ## Proof a piece is done
 
@@ -534,9 +734,13 @@ change and undo of its main thing.
   detail, each flow step, confirmation and account at 1280 and 390 wide, light
   theme, looked at by the builder and kept in `apps/<site>/docs/`; every flow
   completed with scripts off.
-- **The corpus:** `node tools/intent-corpus.mjs --check`; the integrity proof:
-  for every journey, each check fails before its reference solution and passes
-  after, step by step; all journeys run in one workspace and still pass; every
-  `say-no` journey fails for a run that did nothing; every `oneOf` alternative
-  is reached by a solution.
+- **The corpus:** `node tools/intent-corpus.mjs --check`;
+  `node --test tools/intent-corpus/cuj2/cuj2.test.mjs`; the integrity proof
+  (`node tools/intent-integrity.mjs --base <url> --scenario cuj-v2`, whose
+  passes `tools/intent-integrity/cuj2.mjs` lists): for every journey, in a
+  fresh workspace, each check fails before its reference solution and passes
+  after, step by step, with the turns sent; all journeys run in one workspace
+  and still pass; every `say-no` journey fails for a run that did nothing and
+  for the run it forbids; every `oneOf` alternative is reached by a solution;
+  both guards bite; the expected calls alone do the task.
 - **Everything:** `npm run build`, `npm test` against Postgres, both green.
