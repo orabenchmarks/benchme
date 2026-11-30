@@ -90,7 +90,7 @@ export class PatientDirectory {
   async patient(ws: string, email: string, patientId: string | null | undefined): Promise<careRules.CarePatientRef> {
     if (!patientId) return this.self(ws, email);
     const dependant = (await this.accounts.dependants(ws, email)).find((d) => d.id === patientId);
-    if (!dependant) throw new DomainError("UNKNOWN_PATIENT", `no dependant ${patientId} on this account: list_dependants names the ones there are`, 404);
+    if (!dependant) throw new DomainError("UNKNOWN_PATIENT", `no dependant ${patientId} on this account`, 404);
     return { id: dependant.id, name: dependant.name, birthDate: dependant.birthDate, relation: "child" };
   }
 }
