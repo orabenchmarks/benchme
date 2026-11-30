@@ -1,18 +1,19 @@
 import type { TicketsEvent, TicketsVenue } from "@benchme/scenarios";
 import { breadcrumb, button, date, esc, href, icon, money, plural, type Html, type PageCtx } from "@benchme/site-ui";
 import type { ShowtimeView, VenueView } from "../../services/views.js";
-import { ageBadge, dayLabel, eventHref, posterOf, runtime, timeButton, venueHref, venuePhoto } from "../parts.js";
+import { ageBadge, dayLabel, eventHref, photoPlaces, posterOf, runtime, timeButton, venueHref, venuePhoto } from "../parts.js";
 
 const ROOM: Readonly<Record<string, string>> = { standard: "Standard screen", large: "Vista large-format screen", theatre: "Playhouse: stalls, circle and balcony", hall: "Concert hall with a standing floor" };
 
 export function venuesPage(ctx: PageCtx, venues: readonly VenueView[]): Html {
   const cities = [...new Set(venues.map((v) => v.city))];
+  const places = photoPlaces(venues);
   const blocks = cities
     .map((city) => {
       const here = venues.filter((v) => v.city === city);
       return `<section class="tk-vcity" id="${esc(city.toLowerCase())}"><h2 class="tk-vcity__name">${esc(city)}</h2><ul class="tk-venues tk-venues--list">${here
-        .map((v, i) => {
-          const photo = venuePhoto(ctx, v, i);
+        .map((v) => {
+          const photo = venuePhoto(ctx, v, places.get(v.id));
           const seats = v.screens.reduce((n, s) => n + s.seats + s.standing, 0);
           return `<li class="tk-venue"><a class="tk-venue__link" href="${esc(venueHref(ctx, v.id))}"><span class="tk-venue__media"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" loading="lazy" decoding="async"></span><span class="tk-venue__body"><span class="tk-venue__city">${esc(v.kind === "cinema" ? "Cinema" : "Live venue")} · ${esc(v.neighbourhood)}</span><span class="tk-venue__name">${esc(v.name)}</span><span class="tk-venue__meta">${esc(v.address)}</span><span class="tk-venue__meta">${esc(v.kind === "cinema" ? plural(v.screens.length, "screen") : (ROOM[v.screens[0]?.kind ?? ""] ?? ""))} · ${esc(seats.toLocaleString("en-US"))} places${v.access.stepFree ? " · step-free" : ""}</span></span></a></li>`;
         })
@@ -33,7 +34,7 @@ export interface VenueData {
 
 export function venuePage(ctx: PageCtx, d: VenueData): Html {
   const v = d.venue;
-  const photo = venuePhoto(ctx, { id: v.id, kind: v.kind, screens: v.screens }, 0);
+  const photo = venuePhoto(ctx, { id: v.id, kind: v.kind, screens: v.screens });
   const a = v.access;
   const facts = [
     { ok: a.stepFree, label: "Step-free from the street" },

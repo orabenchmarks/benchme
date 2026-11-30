@@ -72,10 +72,16 @@ async function shot(name) {
       await page.setViewportSize({ width, height: 844 });
       await page.reload({ waitUntil: "networkidle" });
     }
-    // With scripts off a browser loads lazy pictures at once, and a page's timers do not run: nothing to scroll for,
-    // but the page is shown from its top (a click on the map scrolled it, and the summary beside it is sticky).
-    if (noJs) await page.evaluate(() => window.scrollTo(0, 0));
-    else {
+    // With scripts off a page's timers do not run: the browser itself is scrolled down the page, so every lazy picture
+    // loads, and back to the top (a click on the map scrolled it, and the summary beside it is sticky).
+    if (noJs) {
+      const height = await page.evaluate(() => document.body.scrollHeight);
+      for (let y = 0; y < height; y += 700) {
+        await page.mouse.wheel(0, 700);
+        await page.waitForTimeout(60);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+    } else {
       await page.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += 700) {
           window.scrollTo(0, y);

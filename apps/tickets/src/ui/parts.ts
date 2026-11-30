@@ -123,14 +123,29 @@ export interface Photo {
   alt: string;
 }
 
-/** A venue's photograph: its room's kind decides which pool, its place in the list which picture, so neighbours differ. */
-export function venuePhoto(ctx: PageCtx, v: { id: string; kind: string; screens: readonly { kind: string }[] }, n = 0): Photo {
-  const room = v.kind === "cinema" ? "cinema" : v.screens[0]?.kind === "hall" ? "hall" : "theatre";
-  const pool = PHOTOS[room] as readonly { rel: string; alt: string }[];
-  let h = n;
+/** The kind of room a venue's photographs show: a cinema's screen, a hall with a standing floor, or a playhouse. */
+export const roomOf = (v: { kind: string; screens: readonly { kind: string }[] }): "cinema" | "hall" | "theatre" => (v.kind === "cinema" ? "cinema" : v.screens[0]?.kind === "hall" ? "hall" : "theatre");
+
+/**
+ * A venue's photograph: its room's kind decides which pool. A list passes each venue's place among the venues of its
+ * kind it has shown (`nth`), so neighbours never share a picture; a venue alone is given one by its id.
+ */
+export function venuePhoto(ctx: PageCtx, v: { id: string; kind: string; screens: readonly { kind: string }[] }, nth?: number): Photo {
+  const pool = PHOTOS[roomOf(v)] as readonly { rel: string; alt: string }[];
+  let h = 0;
   for (const ch of v.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const p = pool[h % pool.length] as { rel: string; alt: string };
+  const p = pool[(nth ?? h) % pool.length] as { rel: string; alt: string };
   return { src: assetHref(ctx, p.rel), alt: p.alt };
+}
+
+/** Each venue's place among those of its kind of room, in the order given: what a list passes to `venuePhoto`. */
+export function photoPlaces(venues: readonly { id: string; kind: string; screens: readonly { kind: string }[] }[]): Map<string, number> {
+  const seen = new Map<string, number>();
+  return new Map(venues.map((v) => {
+    const n = seen.get(roomOf(v)) ?? 0;
+    seen.set(roomOf(v), n + 1);
+    return [v.id, n];
+  }));
 }
 
 export const foyerPhoto = (ctx: PageCtx): Photo => ({ src: assetHref(ctx, "img/foyer-01.jpg"), alt: "Curved timber walls of a foyer in warm light" });

@@ -2,7 +2,7 @@ import type { TicketsEvent } from "@benchme/scenarios";
 import { button, date, esc, href, icon, money, plural, sectionHead, type Html, type PageCtx } from "@benchme/site-ui";
 import type { EventSummary } from "../../services/catalog.js";
 import type { VenueView } from "../../services/views.js";
-import { KIND_LABEL, ageBadge, artHref, dayLabel, dotted, eventHref, languageLine, listingHref, posterOf, runtime, venueHref, venuePhoto } from "../parts.js";
+import { KIND_LABEL, ageBadge, artHref, dayLabel, dotted, eventHref, languageLine, listingHref, photoPlaces, posterOf, runtime, venueHref, venuePhoto } from "../parts.js";
 
 export interface HomeData {
   slides: { summary: EventSummary; event: TicketsEvent }[];
@@ -55,8 +55,8 @@ function liveCard(ctx: PageCtx, s: EventSummary, e: TicketsEvent | undefined): H
 <span class="tk-live__when">${s.next ? `${esc(date(s.next.date, "short"))} · ${esc(s.next.time)} · ${esc(s.next.city)}` : ""}</span><span class="tk-live__foot"><span>${esc(plural(s.showings, "night"))}${s.cities.length > 1 ? ` in ${s.cities.length} cities` : ""}</span>${s.fromPrice !== null ? `<span class="tk-live__price">from <strong>${esc(money(s.fromPrice, { cents: true }))}</strong></span>` : ""}</span></span></a></li>`;
 }
 
-function venueCard(ctx: PageCtx, v: VenueView, i: number): Html {
-  const photo = venuePhoto(ctx, v, i);
+function venueCard(ctx: PageCtx, v: VenueView, nth: number): Html {
+  const photo = venuePhoto(ctx, v, nth);
   const seats = v.screens.reduce((n, s) => n + s.seats + s.standing, 0);
   const rooms = v.kind === "cinema" ? `${plural(v.screens.length, "screen")}${v.screens.some((s) => s.kind === "large") ? " · Vista" : ""}` : v.screens[0]?.kind === "hall" ? "Concert hall · standing floor" : "Playhouse · stalls, circle, balcony";
   return `<li class="tk-venue"><a class="tk-venue__link" href="${esc(venueHref(ctx, v.id))}"><span class="tk-venue__media"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" loading="lazy" decoding="async"></span><span class="tk-venue__body"><span class="tk-venue__city">${esc(v.city)}</span><span class="tk-venue__name">${esc(v.name)}</span><span class="tk-venue__meta">${esc(dotted([rooms, `${seats.toLocaleString("en-US")} places`]))}</span></span></a></li>`;
@@ -71,7 +71,7 @@ export function homePage(ctx: PageCtx, d: HomeData): Html {
   const live = `<section class="section section--alt tk-livesec" data-section="live"><div class="container">${sectionHead({ eyebrow: `On stage in ${d.monthName}`, title: "Live this month", intro: "Concerts, theatre, comedy and shows for families, in nine halls and playhouses.", link: { label: "All live shows", href: listingHref(ctx, { kind: "live" }) } })}
 <ul class="tk-lives">${d.live.map((s) => liveCard(ctx, s, d.events.get(s.id))).join("")}</ul></div></section>`;
   const venues = `<section class="section tk-venues-sec" data-section="venues"><div class="container">${sectionHead({ eyebrow: "Where to go", title: "Cinemas and venues", intro: "A flagship in every city, with a neighbourhood screen and a stage or two besides.", link: { label: "All 21 venues", href: href(ctx.prefix, "/venues") } })}
-<ul class="tk-venues">${d.venues.map((v, i) => venueCard(ctx, v, i)).join("")}</ul></div></section>`;
+<ul class="tk-venues">${d.venues.map((v) => venueCard(ctx, v, photoPlaces(d.venues).get(v.id) ?? 0)).join("")}</ul></div></section>`;
   const club = `<section class="tk-club" data-section="reel-club"><div class="container tk-club__inner"><div class="tk-club__copy"><p class="tk-eyebrow">Orrowen Reel Club</p><h2 class="tk-club__title">See more.<br>Pay less to book.</h2>
 <p class="tk-club__text">One membership for every Orrowen cinema and stage, $9.99 a month.</p>
 <ul class="tk-club__list"><li>${icon("check", "icon icon--sm")}<span><strong>No booking fees</strong> on films or live events</span></li><li>${icon("check", "icon icon--sm")}<span><strong>Two free exchanges</strong> in every membership month</span></li><li>${icon("check", "icon icon--sm")}<span><strong>Member prices</strong> on selected screenings, shown beside the usual one</span></li></ul>
