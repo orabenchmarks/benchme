@@ -77,6 +77,11 @@ persona: **`cuj2-corpus.json`** (each record with its answer key),
 focus area by site, every cell as what there is of what the design wants, and
 how each journey was derived), a **`cuj2-<…>.json`** answer key for every
 journey with a state step or a single step, and **`cuj-v2.webmcp-evals.json`**.
+**`cuj2-corpus.local.json`** is `cuj2-corpus.json` with every `{{base}}`
+filled by the shared workspace of the `cuj-v2` stack on one machine,
+`http://127.0.0.1:8080/w/shared-cuj-v2-4242` (`compose.cuj-v2.yaml`'s address,
+read from it), for a platform that cannot fill `{{base}}` itself; a platform
+that serves the sites elsewhere fills `{{base}}` from `cuj2-corpus.json`.
 The corpus is empty until a site's template module is listed
 (`tools/intent-corpus/cuj2/sites/index.mjs`). The record is described in
 `docs/scenarios/cuj-v2-build.md` § The corpus, what a site's module exports in
