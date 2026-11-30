@@ -4,6 +4,7 @@ import type { ScenarioRegistry } from "@benchme/scenarios";
 import { AppRegistry } from "./app-registry.js";
 import type { RateLimiter } from "./rate-limit.js";
 import type { ITaskLists } from "./landing/task-lists.js";
+import { loadBrandIcons, registerBrand, type ServedIcon } from "./routes/brand.js";
 import { registerPortal } from "./routes/portal.js";
 import { registerProxy } from "./routes/proxy.js";
 import { registerRobots } from "./routes/robots.js";
@@ -33,6 +34,8 @@ export type BuildDeps = {
   doors?: DoorSet;
   /** The public task lists the scenario pages show (PUBLIC_TASKS_DIR); default none, and the pages say so. */
   lists?: ITaskLists;
+  /** The icons of the gateway's own pages; default the files in apps/gateway/brand. */
+  icons?: readonly ServedIcon[];
   logLevel?: string;
 };
 
@@ -74,6 +77,7 @@ export async function buildGateway(d: BuildDeps): Promise<{ app: FastifyInstance
   });
   app.addContentTypeParser("*", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
   registerWorkspaceRoutes(app, { service, limiter: d.limiter, operatorKey: d.operatorKey });
+  registerBrand(app, d.icons ?? loadBrandIcons());
   registerPortal(app, { apps: d.apps, scenarios: d.scenarios, service, publicBaseUrl: d.publicBaseUrl, doors: service.defaultDoors, lists: d.lists ?? NO_LISTS });
   // Registered before the /w/ proxy's catch-all so /robots.txt is never
   // swallowed by the "/w/:id/:app/*" route.

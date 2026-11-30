@@ -1,5 +1,7 @@
 # benchme
 
+Built and maintained by [ora](https://ora.ai).
+
 Hosted demo applications, MCP servers and (soon) a verifier for agentic
 benchmarks. A fictional industrial-supply company whose apps agents use as
 *users*: sign up, log in, read and change data through web UIs, REST and MCP.
