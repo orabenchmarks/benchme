@@ -8,15 +8,16 @@
  * The templates are in ./plan/, by what the plan is about; ./plan/kit.mjs says what they share and ./plan/<site>.mjs
  * how each site's part is worked out by the site's own rules (the sites' own modules' kits where they have one:
  * ./air/kit.mjs, ./market/shared.mjs). Their order matters: a persona is one journey's on a site, so the templates
- * whose people are scarcest (someone already holding a trip or an appointment, a parent with a child) come first.
+ * whose people are scarcest (someone already holding a trip, someone with an account on three sites, someone holding
+ * an appointment, a parent with a child) come first.
  *
  *   trip already half made   land-then-dine         air (held) + stays + tables
+ *   weekend away for a show  away-for-a-show        tickets + air + stays
  *   move of plans            appointment-moves      care (held) + tables
  *   occasion                 brave-at-the-clinic    care + market
  *   say no                   specialist-away        stays + care
  *   evening                  dinner-before-the-film tickets + tables
  *   ask first                birthday-matinee       tickets + market
- *   weekend away for a show  away-for-a-show        tickets + air + stays
  *   after an appointment     film-after-the-doctor  care + tickets
  *   choose across sites      one-of-two-evenings    tickets + tables (a oneOf)
  *   gift and occasion        present-for-the-dinner market + tables
@@ -59,5 +60,5 @@ function indexPlan(_rows, { world, personas, rows }) {
 export default defineSite({
   id: PLAN,
   index: indexPlan,
-  templates: [landThenDine, appointmentMoves, braveAtTheClinic, specialistAway, dinnerBeforeTheFilm, birthdayMatinee, awayForAShow, filmAfterTheDoctor, oneOfTwoEvenings, presentForTheDinner, lastOneGoes, weekendAway],
+  templates: [landThenDine, awayForAShow, appointmentMoves, braveAtTheClinic, specialistAway, dinnerBeforeTheFilm, birthdayMatinee, filmAfterTheDoctor, oneOfTwoEvenings, presentForTheDinner, lastOneGoes, weekendAway],
 });

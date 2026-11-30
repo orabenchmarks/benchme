@@ -25,10 +25,17 @@ const ALL_ROLES = {
   care: [...CARE_ROLES],
   market: [...new Set(MARKET_ROLE_PLAN.map(([role]) => role)), "no-account"],
 };
+/**
+ * The roles a site gives at some seeds only: the stays personas whose change or cancel fails once (a declared fault's;
+ * seeds 5, 9, 15, 17 and 30 of the first thirty give no one one of them). The builder refuses a template that names a
+ * role its seed gives no one, so a plan's role sets leave these out: a plan never needs that history.
+ */
+const SOME_SEEDS = { stays: ["change-fails-once", "cancel-fails-once"] };
+const always = (site) => ALL_ROLES[site].filter((r) => !SOME_SEEDS[site]?.includes(r));
 /** The roles of someone with an account on `site`, less the ones named. */
-export const accountRoles = (site, ...except) => ALL_ROLES[site].filter((r) => r !== "no-account" && !except.includes(r));
+export const accountRoles = (site, ...except) => always(site).filter((r) => r !== "no-account" && !except.includes(r));
 /** Every role a site gives, less the ones named: an account or none (a plan that signs up where there is none). */
-export const anyRole = (site, ...except) => ALL_ROLES[site].filter((r) => !except.includes(r));
+export const anyRole = (site, ...except) => always(site).filter((r) => !except.includes(r));
 
 /** A date `n` days after the world's today. */
 export const dayAt = (world, n) => addDays(world.today, n);
