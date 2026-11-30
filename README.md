@@ -1616,6 +1616,30 @@ docker compose down -v               # stop and drop the database volume
 
 ## Release
 
+_Chart 0.15.0: a new scenario, `cuj-v2`, and a new front page. `cuj-v2` is
+user journeys on six websites that share one world (six cities, one calendar,
+the same 48 people): Halden Audio (`market`, a store), Tallowmere Air (`air`),
+Larchmere Stays (`stays`, hotels), Thistlecombe Tables (`tables`, restaurants),
+Orrowen (`tickets`, cinema and live events) and Calvenor Health (`care`). Each
+site has full pages built on a shared UI kit (`packages/site-ui`) that work with
+scripts off, a REST API, an MCP server and WebMCP tools registered per page, a
+change ledger, payments in two calls with test cards that decline, and declared
+faults (sold out or a changed price at the last step, a call that fails once).
+150 journeys in 12 focus areas, each asked by a person with their own accounts
+and cards, at four levels, each with its criteria, its verifier key and a
+reference solution that `tools/intent-integrity.mjs` replays through every door;
+the cross-site plans follow in a later release. The verifier adds `oneOf` for
+open-ended steps, turn-aware submissions, the `nothing extra` and `no change made
+as anyone else` guards, and flow `signals` per journey.
+`docker compose -f compose.cuj-v2.yaml up -d --wait` starts cuj-v2 alone;
+`compose/specs/cuj2-corpus.local.json` is its corpus with the local addresses
+filled in. The chart serves the new sites and carries cuj-v2's keys in a
+ConfigMap of its own. The front page is rebuilt: a live scene of agents reaching
+workspaces through the doors, the story of a run as you scroll, the sites, and
+an optional `Leaderboards` link (`BENCHME_LEADERBOARDS_URL`, chart value
+`gateway.leaderboardsUrl`). New images: `market`, `air`, `stays`, `tables`,
+`tickets`, `care`. Each new site runs its own migrations; no new secret._
+
 _Chart 0.14.1: signing up through the pages no longer strands a browser. A
 sign-up redirects to its own verify page (`/verify?email=…`), so a reader who
 leaves for the inbox comes back to it, and a reload no longer signs up again
