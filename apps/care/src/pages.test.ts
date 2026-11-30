@@ -34,8 +34,15 @@ describe.skipIf(!DB)("Calvenor Health's pages (real Postgres)", () => {
     const provider = await jar.get(`/clinicians/${regular}?visit=video-consult~video`);
     const slot = slotsOn(provider.text)[0]!;
     const review = `/book?clinicianId=${regular}&appointmentType=video-consult&visitType=video&slot=${slot.date}T${slot.time}&joiningFrom=${persona.homeCity}`;
-    const quote = quoteOn((await jar.get(review)).text);
+    const reviewed = await jar.get(review);
+    const quote = quoteOn(reviewed.text);
     expect(quote).toMatch(/^q_/);
+    // The price the profile shows before any time is chosen (priceGuide), the estimate the review makes, and the one
+    // the payment step shows again (peekEstimate) are the same amount: the rules' own, as REST estimates it.
+    const viaRest = (await ws.rest("POST", "/api/v1/estimates", await ws.browser(persona), { clinicianId: regular, date: slot.date, time: slot.time, appointmentType: "video-consult", visitType: "video", joiningFrom: persona.homeCity })).body;
+    const total = `$${(viaRest.total as number).toFixed(2)}`;
+    const yourCost = (html: string) => /<dt>Your cost<\/dt><dd>([^<]+)<\/dd>/.exec(html)?.[1];
+    expect([yourCost(provider.text), yourCost(reviewed.text), yourCost((await jar.get(`/book/pay?quote=${quote}`)).text)]).toEqual([total, total, total]);
 
     const pages: [PageKind, string][] = [
       ["home", "/"],
