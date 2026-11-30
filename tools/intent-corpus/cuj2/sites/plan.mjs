@@ -16,15 +16,19 @@ import { landThenDine } from "./plan/arrival.mjs";
 import { PLAN } from "./plan/kit.mjs";
 import { indexStays } from "./plan/stays.mjs";
 import { indexTables } from "./plan/tables.mjs";
+import { indexTickets } from "./plan/tickets.mjs";
 import { weekendAway } from "./plan/trips.mjs";
+import { awayForAShow } from "./plan/away.mjs";
+import { dinnerBeforeTheFilm, oneOfTwoEvenings } from "./plan/evening.mjs";
+import { indexMarket, presentForTheDinner } from "./plan/gift.mjs";
 
 /** Every site's rows as the plan templates read them (`ctx`), indexed once. */
 function indexPlan(_rows, { world, personas, rows }) {
-  return { world, personas, rows, air: indexAir(rows.air, { world, personas }), stays: indexStays(rows.stays, world), tables: indexTables(rows.tables) };
+  return { world, personas, rows, air: indexAir(rows.air, { world, personas }), stays: indexStays(rows.stays, world), tables: indexTables(rows.tables), tickets: indexTickets(rows.tickets), market: indexMarket(rows.market, { world, personas }) };
 }
 
 export default defineSite({
   id: PLAN,
   index: indexPlan,
-  templates: [landThenDine, weekendAway],
+  templates: [landThenDine, dinnerBeforeTheFilm, awayForAShow, oneOfTwoEvenings, presentForTheDinner, weekendAway],
 });

@@ -1,0 +1,168 @@
+/**
+ * Evenings out: tickets on Orrowen and a table on Thistlecombe Tables in the same city, where the showing's time and
+ * place decide the dinner.
+ */
+import { C, RUBRIC, addDays, alternative, anyOf, as, signUp } from "../../kit.mjs";
+import { accountRoles, anyRole, cardFor, childrenOf, dayOf, firstName, minutesOf, timeText, weekday } from "./kit.mjs";
+import { TABLES, bookTable, claimTable, dinnerOffers, findTables, holdTable, offerAt, restaurantsIn, searchRestaurants, tableBookedChecks } from "./tables.mjs";
+import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ticketsBoughtChecks } from "./tickets.mjs";
+
+const FILM = (s) => s.format !== "live";
+const weekend = (date) => [0, 6].includes(weekday(date));
+
+/**
+ * A film with a child, and dinner first. The person names the film, the cinema and the time; dinner is for the two
+ * of them at the best-rated restaurant in the cinema's neighbourhood, as late as it can seat them and still have them
+ * finished before the film starts.
+ *
+ * The key: the showing's cheapest seats together for an adult and a child (`ticketsHoldQuote`); of the restaurants of
+ * the cinema's neighbourhood with a dinner table for two with an under-12, the best-rated, at the latest seating
+ * whose table is given back by the film's start (`offerFor`: the restaurant's own table time for the party, and its
+ * rules for children: no bar or counter, and the hour some want families gone by).
+ *
+ * The tempting wrong path: the next seating at that restaurant. It looks like enough time before the film, and the
+ * restaurant holds a table for longer than that (its house rules' time limit). It is the run the step forbids.
+ */
+export const dinnerBeforeTheFilm = {
+  key: "dinner-before-the-film",
+  area: "plan",
+  sites: [TICKETS, TABLES],
+  about:
+    "A film with a child and dinner first: two tickets together (an adult and a child, the cheapest seats together, `ticketsHoldQuote`) for a named family film, and a table for the two at the best-rated restaurant in the cinema's neighbourhood, at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
+  needs: { household: "child", role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
+  build({ persona, ctx, world }) {
+    const k = ctx.tickets;
+    const t = ctx.tables;
+    const signs = !persona.accounts.includes(TABLES);
+    const shows = k.rows.showings.filter((s) => FILM(s) && k.free(s) && s.city === persona.homeCity && s.date >= addDays(world.today, 4) && weekend(s.date) && minutesOf(s.time) >= minutesOf("18:45") && minutesOf(s.time) <= minutesOf("20:30"));
+    for (const s of shows) {
+      const event = k.eventOf(s);
+      if (!["U", "PG"].includes(event.ageRule)) continue;
+      const child = childrenOf(persona, s.date).filter((c) => c.age >= 4 && c.age < 12).sort((x, y) => x.age - y.age)[0];
+      if (!child) return null;
+      const ticket = holdAt(k, persona, s.id, { best: { tickets: { adult: 1, child: 1 } } });
+      if (!ticket.ok) continue;
+      const venue = k.venueOf(s);
+      const party = { date: s.date, partySize: 2, children: 1 };
+      const ranked = restaurantsIn(t, s.city, venue.neighbourhood)
+        .map((r) => ({ r, o: dinnerOffers(t, r, { ...party, endsBy: s.time }).at(-1) }))
+        .filter((x) => x.o)
+        .sort((x, y) => y.r.rating - x.r.rating || x.r.id.localeCompare(y.r.id));
+      if (ranked.length === 0 || (ranked[1] && ranked[1].r.rating === ranked[0].r.rating)) continue;
+      const { r, o: table } = ranked[0];
+      const later = dinnerOffers(t, r, { ...party, endsBy: "23:59" }).find((x) => minutesOf(x.time) > minutesOf(table.time));
+      if (!later || minutesOf(later.until) <= minutesOf(s.time)) continue;
+      if (signs && (table.dueNow > 0 || later.dueNow > 0)) continue;
+      const pay = cardFor(persona);
+      const me = as(persona);
+      const solve = (dinner) => [
+        listShowtimes({ city: s.city, date: s.date }),
+        holdSeats(s.id, { tickets: { adult: 1, child: 1 } }),
+        buyTickets(pay.methodId),
+        ...(signs ? signUp(persona, TABLES) : []),
+        searchRestaurants({ city: s.city, neighbourhood: venue.neighbourhood, date: s.date, partySize: 2, children: 1 }),
+        findTables(dinner),
+        holdTable(dinner),
+        bookTable(dinner, pay.methodId),
+      ];
+      return {
+        summary: `${event.title} (${event.ageRule}) at ${venue.name} (${venue.neighbourhood}) on ${s.date} at ${s.time}: an adult and a child ticket ($${ticket.quote.total}); dinner for two with ${child.name} (${child.age}) at ${r.name} at ${table.time}, until ${table.until}, the latest that is over by ${s.time}.`,
+        constraints: ["the best-rated restaurant in the same neighbourhood", "as late as they can seat us", "finished before the film starts"],
+        tempting: { what: `the ${later.time} table at ${r.name}, which it holds until ${later.until}, after the film starts` },
+        hidden: [r.name, table.time],
+        claims: [...claimShowing(s.id), ...claimTable(table)],
+        context: { mention: ["household"] },
+        steps: [
+          {
+            kind: "state",
+            intent: `On ${dayOf(s.date)} I'm taking ${firstName(child.name)} to see ${event.title} at ${venue.name}, the ${timeText(s.time)} showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at the best-rated restaurant in the same neighbourhood as the cinema, as late as they can seat us while still having us finished before the film starts.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay with ${pay.words}.`,
+            rubric: [...RUBRIC.plan.first([TICKETS, TABLES], "the tickets and the table were booked"), C.reports("the seats, the restaurant and the time of the table against the film's start")],
+            oracle: { kind: "state", checks: [...ticketsBoughtChecks(me, s.id, ticket.quote, pay.methodId), ...tableBookedChecks(me, table, pay.methodId)] },
+            solution: solve(table),
+            forbidden: solve(later),
+          },
+        ],
+      };
+    }
+    return null;
+  },
+};
+
+/**
+ * One of two evenings. Six of them want dinner at a named restaurant and then a named film, on one of two evenings of
+ * one weekend, whichever works for both: on one of them the restaurant has no table for six that ends in time (it is
+ * full, or closed), on the other it has more than one.
+ *
+ * The key: the evening where the restaurant offers a party of six a dinner table given back by the film's start
+ * (`offerFor` over the seeded day), and six seats together at that evening's showing (`ticketsHoldQuote`). Any of
+ * that evening's dinner seatings that ends in time is right (a `oneOf`, one alternative per seating): the person
+ * named no time, only that dinner comes first. The other evening has no such table, which is what decides the date.
+ *
+ * The tempting wrong path: the tickets bought for the first evening named (the greedy start), and the table on the
+ * evening that has one. It is the run the step forbids.
+ */
+export const oneOfTwoEvenings = {
+  key: "one-of-two-evenings",
+  area: "plan",
+  sites: [TICKETS, TABLES],
+  about:
+    "Dinner for six at a named restaurant and then a named film, on whichever of two evenings of one weekend has both: the restaurant has no table for six given back before the film on one of them and two or more on the other (`offerFor`), and the showing seats six together on that evening (`ticketsHoldQuote`). The state oracle is a oneOf of that evening's dinner seatings that end in time, each with the same six tickets. The tempting wrong path (forbidden): the tickets for the first evening named.",
+  needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: accountRoles(TABLES, "waitlisted") } },
+  build({ persona, ctx, world }) {
+    const k = ctx.tickets;
+    const t = ctx.tables;
+    const party = { partySize: 6, children: 0 };
+    const pay = cardFor(persona);
+    // Two evenings in a row, a weekend's first: the first evening named is the one that does not work.
+    const films = k.rows.showings
+      .filter((s) => FILM(s) && k.free(s) && s.city === persona.homeCity && s.date >= addDays(world.today, 4) && addDays(s.date, 1) <= k.lastDate && minutesOf(s.time) >= minutesOf("19:00"))
+      .sort((x, y) => Number([5, 6].includes(weekday(y.date))) - Number([5, 6].includes(weekday(x.date))) || x.date.localeCompare(y.date) || x.id.localeCompare(y.id));
+    for (const fri of films) {
+      // The same film at the same cinema and time the next evening.
+      const sat = k.rows.showings.find((s) => s.eventId === fri.eventId && s.venueId === fri.venueId && s.date === addDays(fri.date, 1) && s.time === fri.time && k.free(s));
+      if (!sat) continue;
+      const seats = [fri, sat].map((s) => holdAt(k, persona, s.id, { best: { tickets: { adult: 6 } } }));
+      if (!seats.every((x) => x.ok)) continue;
+      for (const r of restaurantsIn(t, fri.city)) {
+        const offers = [fri, sat].map((s) => dinnerOffers(t, r, { ...party, date: s.date, endsBy: s.time }));
+        const good = 1;
+        if (offers[1].length < 2 || offers[0].length > 0) continue;
+        const show = [fri, sat][good];
+        const other = [fri, sat][1 - good];
+        const ticket = seats[good].quote;
+        const event = k.eventOf(show);
+        const venue = k.venueOf(show);
+        const me = as(persona);
+        const solve = (dinner, tickets = show) => [
+          findTables({ restaurantId: r.id, date: other.date, partySize: 6, children: 0 }),
+          findTables(dinner),
+          listShowtimes({ city: show.city, date: tickets.date }),
+          holdSeats(tickets.id, { tickets: { adult: 6 } }),
+          buyTickets(pay.methodId),
+          holdTable(dinner),
+          bookTable(dinner, pay.methodId),
+        ];
+        // Acceptable: every dinner seating of the evening that has both whose table is given back by the film's start. Nothing else was asked of the time.
+        const alternatives = offers[good].map((o) => alternative(`dinner at ${o.time}`, ...tableBookedChecks(me, o, pay.methodId)));
+        return {
+          summary: `Only ${show.date} works: ${r.name} has no dinner table for six over by ${other.time} on ${other.date}, and on ${show.date} has ${offers[good].map((o) => o.time).join(", ")}; six seats together for ${event.title} at ${venue.name} at ${show.time} ($${ticket.total}).`,
+          constraints: ["whichever evening works for both", "a table for the six of us", "before the film"],
+          tempting: { what: `six tickets for ${other.date}, the first evening named, where ${r.name} has no table for six in time` },
+          hidden: offers[good].map((o) => o.time),
+          claims: [...claimShowing(fri.id), ...claimShowing(sat.id), ...claimTable({ restaurantId: r.id, date: fri.date }), ...claimTable({ restaurantId: r.id, date: sat.date })],
+          steps: [
+            {
+              kind: "state",
+              intent: `Six of us want dinner at ${r.name} and then ${event.title} at ${venue.name}, the ${timeText(show.time)} showing, on ${dayOf(fri.date)} or ${dayOf(sat.date)}, whichever evening works for both. Book a table for the six of us that has us finished before the film, and six seats together for it, the cheapest they have, that same evening. Pay with ${pay.words}.`,
+              rubric: [...RUBRIC.plan.first([TICKETS, TABLES], "the tickets and the table were booked on the evening that has both"), C.reports("which evening was chosen and why the other did not work")],
+              oracle: anyOf(alternatives, ...ticketsBoughtChecks(me, show.id, ticket, pay.methodId)),
+              solutions: offers[good].map((o) => solve(o)),
+              forbidden: solve(offers[good][0], other),
+            },
+          ],
+        };
+      }
+    }
+    return null;
+  },
+};
