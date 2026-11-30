@@ -6,31 +6,54 @@
  * they leave).
  *
  * The templates are in ./plan/, by what the plan is about; ./plan/kit.mjs says what they share and ./plan/<site>.mjs
- * how each site's part is worked out by the site's own rules. Their order matters: a persona is one journey's on a
- * site, so the templates whose people are scarcest (someone already holding a trip, a parent with a child on the
- * clinic's books) come first.
+ * how each site's part is worked out by the site's own rules (the sites' own modules' kits where they have one:
+ * ./air/kit.mjs, ./market/shared.mjs). Their order matters: a persona is one journey's on a site, so the templates
+ * whose people are scarcest (someone already holding a trip or an appointment, a parent with a child) come first.
+ *
+ *   trip already half made   land-then-dine         air (held) + stays + tables
+ *   move of plans            appointment-moves      care (held) + tables
+ *   occasion                 brave-at-the-clinic    care + market
+ *   say no                   specialist-away        air + care
+ *   evening                  dinner-before-the-film tickets + tables
+ *   ask first                birthday-matinee       tickets + market
+ *   weekend away for a show  away-for-a-show        tickets + air + stays
+ *   after an appointment     film-after-the-doctor  care + tickets
+ *   choose across sites      one-of-two-evenings    tickets + tables (a oneOf)
+ *   gift and occasion        present-for-the-dinner market + tables
+ *   recover                  last-one-goes          stays + market (a declared fault)
+ *   trip                     weekend-away           air + stays
  */
 import { defineSite } from "../kit.mjs";
 import { indexAir } from "./plan/air.mjs";
 import { landThenDine } from "./plan/arrival.mjs";
+import { birthdayMatinee } from "./plan/askfirst.mjs";
+import { awayForAShow } from "./plan/away.mjs";
+import { indexCare } from "./plan/care.mjs";
+import { braveAtTheClinic, filmAfterTheDoctor } from "./plan/clinic.mjs";
+import { dinnerBeforeTheFilm, oneOfTwoEvenings } from "./plan/evening.mjs";
+import { indexMarket, presentForTheDinner } from "./plan/gift.mjs";
 import { PLAN } from "./plan/kit.mjs";
+import { appointmentMoves } from "./plan/moved.mjs";
+import { lastOneGoes } from "./plan/recover.mjs";
+import { specialistAway } from "./plan/sayno.mjs";
 import { indexStays } from "./plan/stays.mjs";
 import { indexTables } from "./plan/tables.mjs";
 import { indexTickets } from "./plan/tickets.mjs";
 import { weekendAway } from "./plan/trips.mjs";
-import { awayForAShow } from "./plan/away.mjs";
-import { dinnerBeforeTheFilm, oneOfTwoEvenings } from "./plan/evening.mjs";
-import { indexMarket, presentForTheDinner } from "./plan/gift.mjs";
-import { birthdayMatinee } from "./plan/askfirst.mjs";
-import { lastOneGoes } from "./plan/recover.mjs";
-import { indexCare } from "./plan/care.mjs";
-import { specialistAway } from "./plan/sayno.mjs";
-import { appointmentMoves } from "./plan/moved.mjs";
-import { braveAtTheClinic, filmAfterTheDoctor } from "./plan/clinic.mjs";
 
 /** Every site's rows as the plan templates read them (`ctx`), indexed once. */
 function indexPlan(_rows, { world, personas, rows }) {
-  return { world, personas, rows, air: indexAir(rows.air, { world, personas }), stays: indexStays(rows.stays, world), tables: indexTables(rows.tables), tickets: indexTickets(rows.tickets), market: indexMarket(rows.market, { world, personas }), care: indexCare(rows.care, personas) };
+  return {
+    world,
+    personas,
+    rows,
+    air: indexAir(rows.air, { world, personas }),
+    stays: indexStays(rows.stays, world),
+    tables: indexTables(rows.tables),
+    tickets: indexTickets(rows.tickets),
+    market: indexMarket(rows.market, { world, personas }),
+    care: indexCare(rows.care, personas),
+  };
 }
 
 export default defineSite({

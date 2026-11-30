@@ -49,6 +49,11 @@ export function timeText(time) {
   const part = h < 12 ? "in the morning" : h < 18 ? "in the afternoon" : "in the evening";
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${part}`;
 }
+/** "6:30": a time as a person says it when the part of the day is already said. */
+export const clockText = (time) => {
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")}`;
+};
 /** "Friday 9 April": a day as a person says it. */
 export { dayOf };
 
