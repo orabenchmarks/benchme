@@ -27,7 +27,7 @@ export const awayForAShow = {
   sites: [TICKETS, AIR, STAYS],
   about:
     "A live night in another city: one ticket (the cheapest general tier, `ticketsHoldQuote`), the cheapest round trip that lands at least an hour before the doors open and comes back the next day after 11:00 (`priceTrip`, Basic), and the cheapest room that night in the venue's neighbourhood (`priceStay`), under a budget the next $25 above the three. The showing is a live one no journey of the ticket site is about, on a day whose cheapest flight lands after the doors: that flight is the tempting wrong path (forbidden).",
-  needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), air: accountRoles(AIR, "imminent"), stays: accountRoles(STAYS) } },
+  needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), air: accountRoles(AIR), stays: accountRoles(STAYS) } },
   build({ persona, ctx, world, claimed }) {
     const a = ctx.air;
     const k = ctx.tickets;

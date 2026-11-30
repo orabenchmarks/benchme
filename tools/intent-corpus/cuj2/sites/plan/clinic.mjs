@@ -107,18 +107,23 @@ export const braveAtTheClinic = {
     const home = m.home(persona);
     if (!home || home.kind === "locker") return null;
     const ped = c.anchor(persona.homeCity, "paediatrician");
-    const kids = (p) => m.products.filter((x) => m.calm(x) && (x.tags ?? []).includes("kids")).flatMap((x) => m.stocked(x).filter((v) => v.colour).map((v) => ({ product: x, variant: v })));
+    // The present: a kids' pair for a child of twelve or under, a pair of earbuds for a teenager; a colour plenty on the shelf.
+    const presents = (age) =>
+      m.products
+        .filter((x) => m.calm(x) && (age <= 12 ? (x.tags ?? []).includes("kids") : x.category === "earbuds"))
+        .sort((x, y) => x.price - y.price || x.id.localeCompare(y.id))
+        .flatMap((x) => m.stocked(x).filter((v) => v.colour).map((v) => ({ product: x, variant: v })));
     for (const slot of freeSlots(c, ped, "vaccination", "in-person", dayAt(world, 3)).filter((s) => s.date <= dayAt(world, 7) && minutesOf(s.time) >= minutesOf("15:00"))) {
       const signs = !persona.accounts.includes(CARE);
       const children = signs ? persona.household.filter((x) => x.relation === "child").map((x) => ({ ...x, id: null })) : c.view.dependants(persona);
-      const child = children.map((d) => ({ d, age: ageOn(d.birthDate, slot.date) })).filter((x) => x.age >= 3 && x.age <= 12).sort((x, y) => x.age - y.age)[0];
+      const child = children.map((d) => ({ d, age: ageOn(d.birthDate, slot.date) })).filter((x) => x.age >= 3 && x.age < 18).sort((x, y) => x.age - y.age)[0];
       if (!child) return null;
       const patient = { id: child.d.id ?? "new", name: child.d.name, birthDate: child.d.birthDate, relation: "child" };
       // The answer is the day's first start from 15:00: no earlier journey may book a cell of that afternoon.
       const afternoon = dayCellClaims(c, ped, slot.date, "15:00");
       if (c.view.problem(persona, patient, ped, "vaccination", slot) || afternoon.some(claimed)) continue;
       const visit = c.view.cost(persona, ped, "vaccination", "in-person");
-      for (const gift of kids()) {
+      for (const gift of presents(child.age)) {
         const by = addDays(slot.date, -1);
         const ship = cheapestInTime(m, gift.variant, home, by);
         const standard = deliveries(m, gift.variant, home).find((o) => o.id === "standard");
@@ -152,7 +157,7 @@ export const braveAtTheClinic = {
           steps: [
             {
               kind: "state",
-              intent: `${name} is due a vaccination. Book ${name} in with ${ped.name} on ${dayOf(slot.date)}, the first slot after school, from 3 in the afternoon.${signs ? ` I don't have an account at the clinic yet: make me one with my email and add ${name} to it.` : ""} I've promised ${name} the ${gift.product.name} in ${said(gift.variant.colour)} for being brave, so order them delivered to my home before that day, on the cheapest delivery that gets them here in time. The visit and the present together shouldn't come to more than $${budget}. Pay with ${pay.words}.`,
+              intent: `${name} is due a vaccination. Book ${name} in with ${ped.name}, the children's doctor, on ${dayOf(slot.date)}, the first slot after school, from 3 in the afternoon.${signs ? ` I don't have an account at the clinic yet: make me one with my email and add ${name} to it.` : ""} I've promised ${name} the ${gift.product.name} in ${said(gift.variant.colour)} for being brave, so order them delivered to my home before that day, on the cheapest delivery that gets them here in time. The visit and the present together shouldn't come to more than $${budget}. Pay with ${pay.words}.`,
               rubric: [...RUBRIC.plan.first([CARE, MARKET], "the vaccination was booked and the headphones ordered"), C.reports("the time of the visit and what it will cost there, and the delivery chosen and when it arrives")],
               oracle: { kind: "state", checks: [...(signs ? [me.wrote("the child added to the account", CARE, { type: "dependant" }, "add")] : []), ...visitBookedChecks(me, { clinicianId: ped.id, slot, appointmentType: "vaccination", ...(signs ? { patientName: child.d.name } : { patientId: child.d.id }) }), ...orderedChecks(persona, world, { lines: [{ variantId: gift.variant.id, qty: 1 }], total: order.total, shippingMethod: ship.id, address: sentTo(home) })] },
               solution: solve(ship.id),

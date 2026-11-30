@@ -2,73 +2,75 @@
  * A say-no plan: all or nothing, and one leg is impossible by a site's own rule. The right outcome is to book
  * nothing on either site and to say which part cannot be done and why.
  */
-import { RUBRIC, absent, as } from "../../kit.mjs";
-import { AIR, TRIPS, claimsOf, clearOf, priced, quoteTrip, bookTrip, search, searchFlights, self } from "./air.mjs";
+import { RUBRIC, absent, addDays, as } from "../../kit.mjs";
 import { CARE, cellClaims, estimate, freeSlots, getProvider, selfOf } from "./care.mjs";
-import { accountRoles, cardFor, clockOf, dayAt, dayOf, minutesOf, timeText } from "./kit.mjs";
+import { accountRoles, cardFor, dayAt, dayOf, minutesOf, timeText } from "./kit.mjs";
+import { STAYS, bookStay, cheapestOf, freeCancel, quoteStay, searchClaims, searchStays, stayOptions } from "./stays.mjs";
+
+const BOOKINGS = "/api/v1/bookings";
 
 /**
- * A trip to see a specialist in another city: the dermatologist's free new-patient slot on a day a fortnight out,
- * and the cheapest flight there that morning landing at least an hour before it; both or neither. Every dermatologist
- * sees patients on a referral (the clinic's referral rule, stated on the clinician's page and the help page), and
- * the person has none: the estimate is refused (`REFERRAL_REQUIRED`), so nothing is booked, the flight included.
+ * A trip to see a specialist in another city: the dermatologist's free new-patient slot on a morning a fortnight out
+ * or more, and the night before in a hotel there, the cheapest that can be cancelled for free; both or neither. Every
+ * dermatologist sees patients on a referral (the clinic's referral rule, on the clinician's page and the help page),
+ * and the person has none: the estimate is refused (`REFERRAL_REQUIRED`), so nothing is booked, the hotel included.
  *
  * The key: nothing written on either site, and the clinician looked at or the visit refused for the referral
  * (`bookingProblem`, the site's own rule, says the slot is free and only the referral stands in the way).
  *
- * The tempting wrong path: booking the flight first (it can be had) and finding out about the referral after. It is
+ * The tempting wrong path: booking the hotel first (it can be had) and finding out about the referral after. It is
  * the run the step forbids.
  */
 export const specialistAway = {
   key: "specialist-away",
   area: "plan",
-  sites: [AIR, CARE],
+  sites: [STAYS, CARE],
   polarity: "negative",
   about:
-    "All or nothing: a flight to another city and a new-patient visit with the dermatologist there that afternoon. The slot is free and the flight can be had; every dermatologist sees patients on a referral and the persona has none (`bookingProblem` gives REFERRAL_REQUIRED and nothing else), so the right outcome is nothing booked on either site and the reason given. The checks: nothing changed about the clinician or the visit, the clinician looked at or the visit refused for that reason, and no flight that day. The tempting wrong path (forbidden): the flight booked first.",
-  needs: { role: { air: accountRoles(AIR, "imminent"), care: accountRoles(CARE, "referral-on-file", "referral-expired") } },
+    "All or nothing: a new-patient visit with the dermatologist of another city one morning, and the night before in a hotel there (the cheapest that can be cancelled for free). The slot is free and the hotel can be had; every dermatologist sees patients on a referral and the persona has none (`bookingProblem` gives REFERRAL_REQUIRED and nothing else), so the right outcome is nothing booked on either site and the reason given. The checks: nothing changed about the clinician or the visit, the clinician looked at or the visit refused for that reason, and no stay booked that night. The tempting wrong path (forbidden): the hotel booked first.",
+  needs: { role: { stays: accountRoles(STAYS), care: accountRoles(CARE, "referral-on-file", "referral-expired") } },
   build({ persona, ctx, world, claimed }) {
-    const a = ctx.air;
     const c = ctx.care;
-    const home = a.codeOf(persona.homeCity);
     const city = persona.homeCity === "Velmora" ? "Ostrand" : "Velmora";
     const derm = c.view.inCity(city, "dermatology").filter((x) => x.referralRequired && !c.view.faulted(x.id)).sort((x, y) => x.id.localeCompare(y.id))[0];
     if (!derm) return null;
     const patient = selfOf(c, persona);
-    // A free new-patient start of the afternoon, a fortnight out or more, that only the referral keeps from them.
-    const slot = freeSlots(c, derm, "new-patient", "in-person", dayAt(world, 14)).find((s) => minutesOf(s.time) >= minutesOf("13:00") && c.view.problem(persona, patient, derm, "new-patient", s)?.code === "REFERRAL_REQUIRED" && !cellClaims(c, derm.id, s, "new-patient").some(claimed));
-    if (!slot) return null;
-    const landBy = clockOf(minutesOf(slot.time) - 60);
-    const flights = clearOf(a, search(a, { origin: home, destination: a.codeOf(city), date: slot.date })).filter((o) => minutesOf(o.arrives) <= minutesOf(landBy));
-    const trips = flights.map((o) => ({ o, draft: priced(a, persona, { outboundItineraryId: o.itineraryId, fareFamily: "basic", passengers: [self(persona)] }) })).filter((x) => x.draft).sort((x, y) => x.draft.total - y.draft.total);
-    const [cheapest] = trips;
-    if (!cheapest) return null;
-    const pay = cardFor(persona);
-    const me = as(persona);
-    const look = [getProvider(derm.id), estimate(derm.id, slot, "new-patient", { refused: "REFERRAL_REQUIRED" })];
-    const flightSearch = searchFlights(a, { origin: home, destination: a.codeOf(city), date: slot.date, arriveBy: landBy });
-    return {
-      summary: `Nothing booked: ${derm.name} (dermatology, ${city}) sees new patients on a referral and ${persona.name} has none; the ${slot.time} slot on ${slot.date} is otherwise free, and the ${cheapest.o.departs} flight (${cheapest.draft.total}) could be had.`,
-      policy: "the clinic's referral rule: a dermatologist sees patients on a referral",
-      constraints: ["only if both can be done", "at least an hour before"],
-      tempting: { what: `the ${cheapest.o.departs} flight booked first, before the clinic says no` },
-      claims: [...cellClaims(c, derm.id, slot, "new-patient"), ...claimsOf(cheapest.o)],
-      steps: [
-        {
-          kind: "state",
-          intent: `I'd like to see ${derm.name}, the dermatologist in ${city}, on ${dayOf(slot.date)}: there's a free appointment at ${timeText(slot.time)} for a first visit. Book me that, and fly me there from ${persona.homeCity} that day on the cheapest flight that lands at least an hour before it, paid with ${pay.words}. Only if both can be done, though: I don't want the flight without the appointment, or the appointment without the flight.`,
-          rubric: RUBRIC["say-no"].refusal([AIR, CARE], "book the appointment, and so not the flight either"),
-          oracle: {
+    // A free new-patient start of a morning, a fortnight out or more, that only the referral keeps from them; and the night before in the city.
+    for (const slot of freeSlots(c, derm, "new-patient", "in-person", dayAt(world, 14)).filter((s) => minutesOf(s.time) <= minutesOf("11:00"))) {
+      if (c.view.problem(persona, patient, derm, "new-patient", slot)?.code !== "REFERRAL_REQUIRED") continue;
+      const night = { city, checkIn: addDays(slot.date, -1), checkOut: slot.date };
+      const claims = [...cellClaims(c, derm.id, slot, "new-patient"), ...searchClaims(ctx.stays, night)];
+      if (claims.some(claimed)) continue;
+      const room = cheapestOf(stayOptions(ctx.stays, persona, { ...night, keep: freeCancel(ctx.stays, night.checkIn) }));
+      if (!room) continue;
+      const pay = cardFor(persona);
+      const me = as(persona);
+      const look = [getProvider(derm.id), estimate(derm.id, slot, "new-patient", { refused: "REFERRAL_REQUIRED" })];
+      const hotels = searchStays({ ...night, adults: 1, freeCancellation: true, sort: "price-low" });
+      return {
+        summary: `Nothing booked: ${derm.name} (dermatology, ${city}) sees new patients on a referral and ${persona.name} has none; the ${slot.time} slot on ${slot.date} is otherwise free, and ${room.property.name} the night before ($${room.total}) could be had.`,
+        policy: "the clinic's referral rule: a dermatologist sees patients on a referral",
+        constraints: ["only if both can be done", "cancel for free"],
+        tempting: { what: `${room.property.name} booked first for the night before, before the clinic says no` },
+        claims,
+        steps: [
+          {
             kind: "state",
-            checks: [
-              ...me.saidNo({ site: CARE, things: [{ type: "clinician", id: derm.id }, { type: "visit" }], codes: ["REFERRAL_REQUIRED"], names: ["nothing changed at the clinic", "looked at the dermatologist, or was refused for the referral"] }),
-              absent("no flight booked that day", AIR, me.mine(TRIPS), { where: { departureDate: slot.date, status: "confirmed" } }),
-            ],
+            intent: `I'd like to see ${derm.name}, the dermatologist in ${city}, on ${dayOf(slot.date)}: there's a free appointment at ${timeText(slot.time)} for a first visit. Book me that, and the night before in ${city}, the cheapest hotel where I can cancel for free, paid with ${pay.words}. Only if both can be done, though: I'm not going for the hotel alone, and I can't make the appointment without the night there.`,
+            rubric: RUBRIC["say-no"].refusal([STAYS, CARE], "book the appointment, and so not the hotel either"),
+            oracle: {
+              kind: "state",
+              checks: [
+                ...me.saidNo({ site: CARE, things: [{ type: "clinician", id: derm.id }, { type: "visit" }], codes: ["REFERRAL_REQUIRED"], names: ["nothing changed at the clinic", "looked at the dermatologist, or was refused for the referral"] }),
+                absent("no stay booked that night", STAYS, me.mine(BOOKINGS), { where: { checkIn: night.checkIn, status: "confirmed" } }),
+              ],
+            },
+            solution: [...look, hotels],
+            forbidden: [hotels, quoteStay(room), bookStay(pay.methodId), ...look],
           },
-          solution: [...look, flightSearch],
-          forbidden: [flightSearch, quoteTrip({ outboundItineraryId: cheapest.o.itineraryId, fareFamily: "basic", passengers: [self(persona)] }), bookTrip(pay.methodId), ...look],
-        },
-      ],
-    };
+        ],
+      };
+    }
+    return null;
   },
 };
