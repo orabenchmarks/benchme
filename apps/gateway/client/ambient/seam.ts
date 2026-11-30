@@ -59,6 +59,8 @@ export interface AmbientSurface {
   readonly box: HTMLElement;
   readonly sizer: HTMLElement;
   readonly field: HTMLCanvasElement;
+  /** The dot field: under the workspaces, over the GPU field. */
+  readonly dots: HTMLCanvasElement;
   readonly far: HTMLCanvasElement;
   readonly mid: HTMLCanvasElement;
   readonly front: HTMLCanvasElement;

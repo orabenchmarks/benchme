@@ -1,4 +1,5 @@
 import { LEDGER, VERDICT_AT, WS_H, WS_W, bandOf, onScene, portOf, tileOf, type DepthBand, type Pt, type SceneLayout, type WorkspaceBox } from "./layout";
+import type { Light } from "./dots";
 import { hexRgb, mix, rgba } from "./palette";
 import { ACTIONS, doneBy, effectAt, leaveStart, phaseOf, rowAt, runsAt, verdictStart, type Counts, type Phase, type Run } from "./schedule";
 import type { AmbientPalette, AmbientScene, Rgb } from "./seam";
@@ -64,6 +65,8 @@ function at(s: Float32Array, u: number, out: Pt): Pt {
 }
 
 export class SceneDrawer {
+  /** What lit the scene this frame (the badges, the doors at work, the tiles touched, the rings): the dot field reads it. */
+  lights: Light[] = [];
   private readonly arc = new Float32Array((ARC_SAMPLES + 1) * 2);
   private readonly pa: Pt = { x: 0, y: 0 };
   private readonly pb: Pt = { x: 0, y: 0 };
@@ -138,6 +141,13 @@ export class SceneDrawer {
     this.lock(ctx, -WS_W / 2 + 22, -WS_H / 2 + 19, p);
     // the tiles
     const touched = run && effect ? run.tiles[effect.i] : -1;
+    if (run && effect && touched !== undefined && touched >= 0) {
+      const lift = Math.sin(Math.PI * clamp01((effect.p - 0.38) / 0.45));
+      const tile = tileOf(touched);
+      const at0 = onScene(ws, tile.x + tile.s / 2, tile.y + tile.s / 2);
+      const door = ink.doors[run.doors[effect.i] ?? 0];
+      if (door && lift > 0.01) this.lights.push({ kind: "glow", x: at0.x, y: at0.y, r: 56 * ws.scale, color: door, k: 0.75 * lift * ws.depth });
+    }
     for (let k = 0; k < this.scene.sites.length && k < 7; k++) this.tile(ctx, k, k === touched && effect ? effect.p : -1, run && effect ? (ink.doors[run.doors[effect.i] ?? 0] ?? null) : null, ink);
     // the doors on the left wall
     const n = this.scene.doors.length;
@@ -154,12 +164,22 @@ export class SceneDrawer {
         ctx.fillRect(pt.x - 26, pt.y - 26, 52, 52);
         ctx.globalCompositeOperation = "source-over";
       }
+      // the port: softly lit at rest, glowing in its colour while its door is at work
+      ctx.save();
+      ctx.shadowColor = rgba(c, p.dark ? 0.9 : 0.75);
+      ctx.shadowBlur = 5 + 16 * on;
       this.rr(ctx, pt.x - 4.5, pt.y - 11, 9, 22, 4.5);
-      ctx.fillStyle = rgba(c, 0.38 + 0.6 * on);
+      ctx.fillStyle = rgba(c, 0.45 + 0.55 * on);
       ctx.fill();
+      ctx.restore();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = rgba(c, 0.9);
+      ctx.strokeStyle = rgba(c, 0.95);
+      this.rr(ctx, pt.x - 4.5, pt.y - 11, 9, 22, 4.5);
       ctx.stroke();
+      if (on > 0.05) {
+        const s = onScene(ws, pt.x, pt.y);
+        this.lights.push({ kind: "glow", x: s.x, y: s.y, r: 70 * ws.scale, color: c, k: 0.9 * on * ws.depth });
+      }
       if (ws.depth >= 1 && !l.compact) {
         ctx.font = `650 9px ui-sans-serif, system-ui, sans-serif`;
         ctx.textAlign = "right";
@@ -386,6 +406,17 @@ export class SceneDrawer {
       badge = 1 - clamp01((phase.p - 0.88) / 0.12);
     }
     // the agent's badge, over its trail: docked at its door while it acts, gently breathing
+    if (badge > 0.01) this.lights.push({ kind: "glow", x: head.x, y: head.y, r: 64 * Math.max(0.6, ws.scale), color: hue, k: 0.75 * badge * depthA });
+    if (phase.kind !== "arrive" && u < ARRIVE_S + 1.2) {
+      const q = (u - ARRIVE_S) / 1.2;
+      this.lights.push({ kind: "ring", x: first.x, y: first.y, r: 8 + 150 * q * Math.max(0.6, ws.scale), w: 14, color: ink.doors[run.doors[0] ?? 0] ?? hue, k: (1 - q) * 0.9 * ws.depth });
+    }
+    const v = u - verdictStart();
+    if (v > 0 && v < 1.6) {
+      const vp = onScene(ws, VERDICT_AT.x, VERDICT_AT.y);
+      const q = v / 1.6;
+      this.lights.push({ kind: "ring", x: vp.x, y: vp.y, r: 10 + 220 * q * Math.max(0.6, ws.scale), w: 18, color: ink.p.dark ? OK_DARK : OK, k: (1 - q) * ws.depth });
+    }
     if (sprite && badge > 0.01) {
       const bob = phase.kind === "act" || phase.kind === "verdict" ? Math.sin(u * 3.1) * 1.4 : 0;
       const scale = (0.55 + 0.45 * badge) * (0.62 + 0.38 * ws.depth);
@@ -436,7 +467,7 @@ export class SceneDrawer {
           const q = j / TRAIL_STEPS;
           at(this.arc, tail + span * q, pb);
           const a = Math.pow(q, 1.5) * (1 - retract * 0.6) * alpha;
-          ctx.globalAlpha = pass === 0 ? a * (ink.p.dark ? 0.32 : 0.2) : a;
+          ctx.globalAlpha = pass === 0 ? a * (ink.p.dark ? 0.36 : 0.26) : a;
           ctx.lineWidth = (pass === 0 ? 12 * (0.3 + q) : 1.1 + 2.8 * q) * k;
           ctx.beginPath();
           ctx.moveTo(pa.x, pa.y);

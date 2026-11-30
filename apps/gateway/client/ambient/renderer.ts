@@ -1,3 +1,4 @@
+import { drawDots } from "./dots";
 import { SceneDrawer, inkOf, type Ink } from "./draw";
 import type { FieldFrame, GpuField } from "./field-gpu";
 import { FrameLoop, Governor, browserClock } from "./frame-loop";
@@ -23,7 +24,8 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions): AmbientHandle {
   const bands: { band: DepthBand; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D | null }[] = (["far", "mid", "front"] as const).map((band) => ({ band, canvas: surface[band], ctx: surface[band].getContext("2d") }));
-  if (bands.some((b) => !b.ctx)) {
+  const dots = surface.dots.getContext("2d");
+  if (bands.some((b) => !b.ctx) || !dots) {
     queueMicrotask(() => options.onFailure("unsupported"));
     return NOOP;
   }
@@ -64,9 +66,9 @@ export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions
     const chipChanged = !layout || layout.chip !== next.chip || ratio !== dpr;
     layout = next;
     dpr = ratio;
-    for (const b of bands) {
-      b.canvas.width = Math.round(next.w * dpr);
-      b.canvas.height = Math.round(next.h * dpr);
+    for (const c of [...bands.map((b) => b.canvas), surface.dots]) {
+      c.width = Math.round(next.w * dpr);
+      c.height = Math.round(next.h * dpr);
     }
     if (chipChanged) buildSprites();
     return true;
@@ -101,7 +103,8 @@ export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions
 
   function drawFrame(): number {
     const started = performance.now();
-    if (!layout) return 0;
+    if (!layout || !dots) return 0;
+    drawer.lights = [];
     for (const b of bands) {
       const c = b.ctx as CanvasRenderingContext2D;
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -109,6 +112,10 @@ export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawer.draw(c, t, layout, ink, sprites, b.band);
     }
+    dots.setTransform(1, 0, 0, 1, 0, 0);
+    dots.clearRect(0, 0, surface.dots.width, surface.dots.height);
+    dots.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawDots(dots, layout.w, layout.h, t, drawer.lights, palette);
     field?.draw(fieldFrame(layout));
     return performance.now() - started;
   }
