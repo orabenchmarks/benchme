@@ -1,0 +1,197 @@
+{
+  "id": "cuj2-plan-last-one-goes-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "stay booked",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=leif.ivanova%40inbox.example",
+        "expect": {
+          "roomId": "single-room",
+          "ratePlan": "flexible",
+          "checkOut": "2027-03-15",
+          "adults": 1,
+          "total": 200.5
+        },
+        "where": {
+          "stayId": "the-laurel-inn",
+          "checkIn": "2027-03-12",
+          "status": "confirmed"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "stay booked by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@stay booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "leif.ivanova@inbox.example"
+        }
+      },
+      {
+        "name": "stay booked: paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=leif.ivanova%40inbox.example",
+        "expect": {
+          "amount": 200.5,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p004c1"
+          }
+        }
+      },
+      {
+        "name": "ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=leif.ivanova%40inbox.example",
+        "expect": {
+          "total": 150.12,
+          "shippingMethod": "standard",
+          "address": {
+            "id": "addr_p004_home"
+          },
+          "lines": {
+            "variantId": "HA-EB-GALE-LAGOON-BLUE",
+            "qty": 1
+          }
+        },
+        "where": {
+          "placedOn": "2027-03-01",
+          "status": "processing"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ordered by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "@ordered"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "leif.ivanova@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "market",
+        "path": "/api/v1/charges?email=leif.ivanova%40inbox.example",
+        "expect": {
+          "amount": 150.12,
+          "refunded": 0
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "no black one ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=leif.ivanova%40inbox.example",
+        "where": {
+          "placedOn": "2027-03-01"
+        },
+        "expect": {
+          "lines": {
+            "variantId": "HA-EB-GALE-BLACK"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays",
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "leif.ivanova@inbox.example"
+          },
+          {
+            "app": "market",
+            "actor": "leif.ivanova@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays",
+              "market"
+            ],
+            "actor": "leif.ivanova@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "cart"
+            }
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "leif.ivanova@inbox.example",
+    "sites": [
+      "stays",
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 12,
+    "writes": 5
+  }
+}

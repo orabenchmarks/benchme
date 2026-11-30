@@ -1,0 +1,260 @@
+{
+  "id": "cuj2-plan-away-for-a-show-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "tickets bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "showing": {
+            "id": "sh-20057"
+          },
+          "fare": "standard",
+          "total": 34.75,
+          "tickets": {
+            "type": "adult",
+            "tier": "balcony"
+          }
+        },
+        "where": {
+          "status": "confirmed"
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "tickets bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@tickets bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "farrah.valdis@inbox.example"
+        }
+      },
+      {
+        "name": "tickets bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "amount": 34.75,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p032c2"
+          }
+        }
+      },
+      {
+        "name": "flights booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "fareFamily": "basic",
+          "tripType": "round-trip",
+          "total": 224.08,
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM302-20270309"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "BNM",
+          "destination": "VLM",
+          "departureDate": "2027-03-09"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "flights booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@flights booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "farrah.valdis@inbox.example"
+        }
+      },
+      {
+        "name": "flights booked: paid",
+        "app": "air",
+        "path": "/api/v1/charges?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "amount": 224.08,
+          "method": {
+            "id": "pm_p032c2"
+          }
+        }
+      },
+      {
+        "name": "flights booked: the return",
+        "app": "air",
+        "path": "/api/v1/trips?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "itineraries": {
+            "direction": "return",
+            "itineraryId": "IT-TM303-20270310"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "BNM",
+          "departureDate": "2027-03-09"
+        }
+      },
+      {
+        "name": "stay booked",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "roomId": "single-room",
+          "ratePlan": "flexible",
+          "checkOut": "2027-03-10",
+          "adults": 1,
+          "total": 84
+        },
+        "where": {
+          "stayId": "gorse-lodge",
+          "checkIn": "2027-03-09",
+          "status": "confirmed"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "stay booked by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@stay booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "farrah.valdis@inbox.example"
+        }
+      },
+      {
+        "name": "stay booked: paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=farrah.valdis%40inbox.example",
+        "expect": {
+          "amount": 84,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p032c2"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets",
+              "air",
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "farrah.valdis@inbox.example"
+          },
+          {
+            "app": "air",
+            "actor": "farrah.valdis@inbox.example"
+          },
+          {
+            "app": "stays",
+            "actor": "farrah.valdis@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets",
+              "air",
+              "stays"
+            ],
+            "actor": "farrah.valdis@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          },
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          },
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "farrah.valdis@inbox.example",
+    "sites": [
+      "tickets",
+      "air",
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 10,
+    "writes": 3
+  }
+}

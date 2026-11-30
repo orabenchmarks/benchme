@@ -5478,5 +5478,737 @@
         }
       }
     ]
+  },
+  {
+    "name": "cuj2-plan-land-then-dine-01 (stays, tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. At home with me: Esme Hartigan, my partner (born 1982-10-05) and Cleo Hartigan, my child (7 years old, born 2020-03-01). I have an account on Tallowmere Air ({{base}}/air/), Larchmere Stays ({{base}}/stays/) and Thistlecombe Tables ({{base}}/tables/): I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember, the same on each. My cards on file there: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I've booked my flights for my trip to Velmora later this month. Please sort out the rest: somewhere to stay in Lantern Row for exactly the nights of that trip, the cheapest place there where I can cancel for free, and a table for dinner for the two of us on the first evening I can make it, at whichever restaurant in Lantern Row is the best-rated of those that can take us that evening, at the earliest time they can that is at least an hour after my flight lands. Pay for anything that needs paying with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "hotel-nettle",
+              "roomId": "classic-double",
+              "ratePlan": "flexible",
+              "checkIn": "2027-03-19",
+              "checkOut": "2027-03-22"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p045c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-08",
+              "date": "2027-03-20",
+              "time": "18:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-away-for-a-show-01 (tickets, air, stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Farrah Valdis, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/), Tallowmere Air ({{base}}/air/) and Larchmere Stays ({{base}}/stays/): I sign in with farrah.valdis@inbox.example and the password kettle-9658-ember, the same on each. My cards on file there: Visa ending 9995, Mastercard ending 8821 and Visa ending 7830; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I want to see Paper Crown at Marrowgate Playhouse in Velmora on Tuesday 9 March, and make a night of it. Get me one ticket, the cheapest one with a full view of the stage. Book me a return trip from Brenmoor: there that day on the cheapest flight that lands at least an hour before the doors open, and back the next day on the cheapest flight leaving after 11 in the morning. And book me the cheapest room for that night in the same neighbourhood as the venue. Keep it all under $350, and pay with my Mastercard ending 8821."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20057",
+              "bestAvailable": {
+                "adult": 1
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM302-20270309",
+              "returnItineraryId": "IT-TM303-20270310",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "gorse-lodge",
+              "roomId": "single-room",
+              "ratePlan": "flexible",
+              "checkIn": "2027-03-09",
+              "checkOut": "2027-03-10",
+              "adults": 1
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-appointment-moves-01 (care, tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Tamsin Penhallow, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/) and Thistlecombe Tables ({{base}}/tables/): I sign in with tamsin.penhallow@inbox.example and the password hazel-2724-meadow, the same on each. My cards on file there: Visa ending 0069, Mastercard ending 2876 and Amex ending 3271; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I can't make my appointment with Katarina Carmichael on Tuesday 9 March any more. Please move it to the first afternoon slot Katarina Carmichael has after that day, from 3:00 in the afternoon on, and book us a table for two at Heron Oyster Rooms, by the clinic, at 7:00 that evening. If anything needs paying, use my Mastercard ending 2876."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0198",
+              "date": "2027-03-11",
+              "time": "15:20"
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-tsl-06",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-brave-at-the-clinic-01 (care, market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. At home with me: Nico Rasmussen, my partner (born 1987-02-25), Vera Rasmussen, my child (15 years old, born 2012-01-08) and Mila Rasmussen, my parent (born 1953-02-21). I have an account on Halden Audio ({{base}}/market/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. I have no account on Calvenor Health ({{base}}/care/) yet; my email is adaeze.rasmussen@inbox.example. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Vera is due a vaccination. Book Vera in with Ivo Fairchild, the children's doctor, on Friday 5 March, the first slot after school, from 3 in the afternoon. I don't have an account at the clinic yet: make me one with my email and add Vera to it. I've promised Vera the Riff Wired Earbuds in white for being brave, so order them delivered to my home before that day, on the cheapest delivery that gets them here in time. The visit and the present together shouldn't come to more than $80. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_dependant",
+            "arguments": {
+              "name": "Vera Rasmussen",
+              "birthDate": "2012-01-08"
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "ivo-fairchild",
+              "date": "2027-03-05",
+              "time": "16:00",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": {
+                "$pattern": "^dep_"
+              }
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-RIFF-WHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p047_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-dinner-before-the-film-01 (tickets, tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. I have no account on Thistlecombe Tables ({{base}}/tables/) yet; my email is farrah.bergstrom@inbox.example. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "On Saturday 6 March I'm taking a friend to see Blue Hour Getaway at Orrowen Low Karrow, the 7:50 in the evening showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at The Larder Grill, round the corner from the cinema: the latest table they can give us that still has us finished before the film starts. I don't have an account on the restaurant site yet, so make me one with my email. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-12089",
+              "bestAvailable": {
+                "adult": 2
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-06",
+              "date": "2027-03-06",
+              "time": "17:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-birthday-matinee-01 step 1 (tickets, market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Caspian Fairweather, and I live in Velmora. I have an account on Orrowen ({{base}}/tickets/) and Halden Audio ({{base}}/market/): I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern, the same on each. My cards on file there: Visa ending 9995 and Amex ending 3087; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "For a friend's birthday I want to take her to see Thunderhead Lane at Orrowen Old Quay on Saturday 6 March, the 12:30 in the afternoon showing: the two of us, the cheapest seats they have together, with a duo combo. And I'd like to give her the Halyard Sport Headphones in black, delivered to my home by standard delivery. What would all of that come to together? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01094",
+              "bestAvailable": {
+                "adult": 2
+              },
+              "extras": [
+                {
+                  "code": "combo-duo",
+                  "quantity": 1
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-HALYARD-BLACK"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-birthday-matinee-01 step 2 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Caspian Fairweather, and I live in Velmora. I have an account on Orrowen ({{base}}/tickets/) and Halden Audio ({{base}}/market/): I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern, the same on each. My cards on file there: Visa ending 9995 and Amex ending 3087; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "For a friend's birthday I want to take her to see Thunderhead Lane at Orrowen Old Quay on Saturday 6 March, the 12:30 in the afternoon showing: the two of us, the cheapest seats they have together, with a duo combo. And I'd like to give her the Halyard Sport Headphones in black, delivered to my home by standard delivery. What would all of that come to together? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Thanks. Go ahead with the cinema, combo and all, and pay with my Amex ending 3087, but leave the headphones: I've found her something else."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "buy_tickets",
+        "arguments": {
+          "holdId": {
+            "$pattern": "^h_"
+          },
+          "payment": {
+            "methodId": "pm_p002c2"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-film-after-the-doctor-01 (care, tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Adaeze Yamamoto, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/) and Orrowen ({{base}}/tickets/): I sign in with adaeze.yamamoto@inbox.example and the password kettle-1884-pebble, the same on each. My cards on file there: Amex ending 1769, Visa ending 1571 and Mastercard ending 4784; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Katarina Carmichael has a follow-up appointment free on Monday 15 March at 2:00 in the afternoon: please book it for me. Afterwards I'd like to see The Cartographer's Winter at Orrowen Vessel Square: get me one ticket, the cheapest seat, for the first showing that starts at least half an hour after the appointment ends, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "katarina-carmichael",
+              "date": "2027-03-15",
+              "time": "14:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          },
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-09270",
+              "bestAvailable": {
+                "adult": 1
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p023c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-one-of-two-evenings-01 (tickets, tables)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Anselm Nwosu, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/) and Thistlecombe Tables ({{base}}/tables/): I sign in with anselm.nwosu@inbox.example and the password copper-1740-ember, the same on each. My cards on file there: Mastercard ending 8714 and Amex ending 9461; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Six of us want dinner at Gantry Garden Kitchen and then Second Star Laundromat at Orrowen Northbank, the 9:10 in the evening showing, on Sunday 7 March or Monday 8 March, whichever evening works for both. Book a table for the six of us that has us finished before the film, and six seats together for it, the cheapest they have, that same evening. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-10108",
+              "bestAvailable": {
+                "adult": 6
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p048c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "time": {
+                "$pattern": "^(?:17:30|18:00|18:30|19:00)$"
+              },
+              "partySize": 6,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-present-for-the-dinner-01 (tables, market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Yusuf Kettering, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with yusuf.kettering@inbox.example and the password otter-4979-jasper. I have no account on Thistlecombe Tables ({{base}}/tables/) yet; my email is yusuf.kettering@inbox.example. My cards on file there: Mastercard ending 7984 and Visa ending 8759; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "It's a friend's birthday on Friday 5 March. Book the two of us a table at Trattoria Alder at half past seven that evening, and order the Drift Pro Headphones in chalk white as her present, delivered to my home so it's here before Friday, on the cheapest delivery that gets it here in time. If the chalk white one can't be here in time, black will do. Keep the present and anything the restaurant wants paid up front under $170 together. I don't have an account on the restaurant site yet, so make me one with my email. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-03",
+              "date": "2027-03-05",
+              "time": "19:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p010_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p010c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-last-one-goes-01 (stays, market)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Leif Ivanova, and I live in Velmora. I have an account on Larchmere Stays ({{base}}/stays/) and Halden Audio ({{base}}/market/): I sign in with leif.ivanova@inbox.example and the password copper-4908-bramble, the same on each. My cards on file there: Mastercard ending 3316 and Amex ending 6892; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm going to Ostrand for three nights from Friday 12 March. Book me the cheapest place there that I can cancel for free, and order me the Gale Swim Earbuds in black to take with me, delivered to my home before I leave, on the cheapest delivery that gets it here in time. If the black one turns out to be gone, lagoon blue will do. Keep the two under $375 together, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "the-laurel-inn",
+              "roomId": "single-room",
+              "ratePlan": "flexible",
+              "checkIn": "2027-03-12",
+              "checkOut": "2027-03-15",
+              "adults": 1
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p004c1"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p004_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p004c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-plan-weekend-away-01 (air, stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Piran Ortega, and I live in Quillhaven. I have an account on Tallowmere Air ({{base}}/air/) and Larchmere Stays ({{base}}/stays/): I sign in with piran.ortega@inbox.example and the password otter-1685-otter, the same on each. My cards on file there: Visa ending 0069 and Visa ending 8347; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd like a weekend in Velmora. Book me a return trip from Quillhaven: out on Friday 30 April, leaving no earlier than 4:00 in the afternoon because I'm at work until then, and back on Sunday 2 May, not before 2:00 in the afternoon so I get the day there, landing home by 10:00 in the evening. Put me on a fare I can change later if my plans move, and book me a room in Velmora for exactly those two nights, on a rate I can cancel for free. Keep the whole thing under $750, as cheap as it can be within all that, and pay with my Visa ending 8347."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM208-20270430",
+              "returnItineraryId": "IT-TM205-20270502",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p037c2"
+              }
+            }
+          },
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "gorse-lodge",
+              "roomId": {
+                "$pattern": "^(?:double-room|twin-room)$"
+              },
+              "ratePlan": "flexible",
+              "checkIn": "2027-04-30",
+              "checkOut": "2027-05-02",
+              "adults": 1
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p037c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

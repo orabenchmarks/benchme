@@ -1,0 +1,152 @@
+{
+  "id": "cuj2-plan-birthday-matinee-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 135.32,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "tickets bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=caspian.fairweather%40inbox.example",
+            "expect": {
+              "showing": {
+                "id": "sh-01094"
+              },
+              "fare": "standard",
+              "total": 50,
+              "tickets": {
+                "type": "adult",
+                "tier": "standard"
+              }
+            },
+            "where": {
+              "status": "confirmed"
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "tickets bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@tickets bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "caspian.fairweather@inbox.example"
+            }
+          },
+          {
+            "name": "tickets bought: paid",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=caspian.fairweather%40inbox.example",
+            "expect": {
+              "amount": 50,
+              "refunded": 0,
+              "method": {
+                "id": "pm_p002c2"
+              }
+            }
+          },
+          {
+            "kind": "absent",
+            "name": "nothing ordered from the store",
+            "app": "market",
+            "path": "/api/v1/orders?email=caspian.fairweather%40inbox.example",
+            "where": {
+              "placedOn": "2027-03-01"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "market"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "caspian.fairweather@inbox.example"
+              },
+              {
+                "app": "market",
+                "actor": "caspian.fairweather@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets",
+                  "market"
+                ],
+                "actor": "caspian.fairweather@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "action": "hold"
+              },
+              {
+                "app": "market",
+                "action": "quote"
+              },
+              {
+                "app": "market",
+                "entity": {
+                  "type": "cart"
+                }
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "caspian.fairweather@inbox.example",
+    "sites": [
+      "tickets",
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 2
+  }
+}

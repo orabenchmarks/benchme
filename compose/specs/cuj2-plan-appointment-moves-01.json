@@ -1,0 +1,142 @@
+{
+  "id": "cuj2-plan-appointment-moves-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "visit moved",
+        "app": "care",
+        "path": "/api/v1/appointments/apt_0198?email=tamsin.penhallow%40inbox.example",
+        "expect": {
+          "status": "booked",
+          "date": "2027-03-11",
+          "time": "15:20"
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "apt_0198"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "visit moved by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "apt_0198"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "tamsin.penhallow@inbox.example"
+        }
+      },
+      {
+        "name": "table booked",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=tamsin.penhallow%40inbox.example",
+        "expect": {
+          "time": "19:00",
+          "partySize": 2,
+          "children": 0,
+          "area": "dining-room",
+          "paid": 0
+        },
+        "where": {
+          "restaurantId": "r-tsl-06",
+          "date": "2027-03-11",
+          "status": "confirmed"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "table booked by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@table booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "tamsin.penhallow@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care",
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "tamsin.penhallow@inbox.example"
+          },
+          {
+            "app": "tables",
+            "actor": "tamsin.penhallow@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care",
+              "tables"
+            ],
+            "actor": "tamsin.penhallow@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          },
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "tamsin.penhallow@inbox.example",
+    "sites": [
+      "care",
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 2
+  }
+}
