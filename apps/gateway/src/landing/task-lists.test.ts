@@ -33,6 +33,10 @@ describe("the public task lists", () => {
       veryHard: true,
       steps: [step("Book it.", "state", ["One."]), step("And?", "json", ["Two."])],
     });
+    // cuj-v2's records name their sites `sites`, and carry a vertical, a level of four and no very hard flag.
+    expect(
+      publicTaskOf({ id: "e", vertical: "travel", verticals: ["travel", "dining"], sites: ["air", "tables"], area: "plan", level: "very-hard", start: "on-site", polarity: "positive", tags: [], user: "p-007", context: "Today is …", intent: "Plan it.", rubric: ["One."], steps: [{ intent: "Book it.", kind: "state", rubric: ["Two."] }], kind: "json" }),
+    ).toEqual({ id: "e", sites: ["air", "tables"], area: "plan", level: "very-hard", veryHard: false, steps: [step("Plan it.", "json", ["One."]), step("Book it.", "state", ["Two."])] });
     // A list's summary is never carried: some name the right outcome outright.
     expect(Object.keys(publicTaskOf({ id: "d", intent: "x", summary: "the answer" }))).not.toContain("summary");
   });

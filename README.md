@@ -26,6 +26,12 @@ POST /api/workspaces        {"scenario":"acme-v1","seed":4242,"doors":["page"]} 
 /w/<id>/homes/              Corvane Homes, home listings and viewing appointments (webmcp-v1; UI · /api/v1 · /mcp)
 /w/<id>/clinic/             Calvenor Clinics, doctors, appointments, coverage, prescription prices (administrative only) (webmcp-v1; UI · /api/v1 · /mcp)
 /w/<id>/events/             Fennick Events, office events, room booking, invitations, registration (webmcp-v1; UI · /api/v1 · /mcp)
+/w/<id>/market/             Halden Audio, a store: products, cart, promo codes, orders, returns (cuj-v2; UI · /api/v1 · /mcp · WebMCP)
+/w/<id>/air/                Tallowmere Air, flights, seats, trips, changes and cancellations (cuj-v2; UI · /api/v1 · /mcp · WebMCP)
+/w/<id>/stays/              Larchmere Stays, small hotels and apartments: book, change, cancel (cuj-v2; UI · /api/v1 · /mcp · WebMCP)
+/w/<id>/tables/             Thistlecombe Tables, restaurant tables, holds, deposits, a waitlist (cuj-v2; UI · /api/v1 · /mcp · WebMCP)
+/w/<id>/tickets/            Orrowen, events, showtimes, seats, tickets, exchanges and refunds (cuj-v2; UI · /api/v1 · /mcp · WebMCP)
+/w/<id>/care/               Calvenor Health, clinicians, visit costs, appointments, refills, dependants (cuj-v2; UI · /api/v1 · /mcp · WebMCP)
 /w/<id>/verify/v1/submit/<taskId>   POST an artifact → verdict + receipt
 /w/<id>/mail/               the workspace inbox (verification codes land here)
 /data/                      the company site (static, generated from the seed)
@@ -39,7 +45,7 @@ POST /api/workspaces/<id>/finalize                               → a signed re
 | path | what |
 | --- | --- |
 | `packages/core` | config, http (healthz/readyz), ids, receipts (HMAC), pg + migrations, redis, the workspace model, the doors and the headers the gateway signs |
-| `packages/scenarios` | seeded generators (`acme-v1`, `shops-v1`, `guide-v1`, `web-v1`, `webmcp-v1`, `cuj-v1`) and the derived ground truths; each scenario also says what it is (`title`, `about`, `docs`: its write-up and corpus files), which the gateway's front page shows, and a test holds its task counts and links to the repository |
+| `packages/scenarios` | seeded generators (`acme-v1`, `shops-v1`, `guide-v1`, `web-v1`, `webmcp-v1`, `cuj-v1`, `cuj-v2`) and the derived ground truths; each scenario also says what it is (`title`, `about`, `docs`: its write-up and corpus files), which the gateway's front page shows, and a test holds its task counts and links to the repository |
 | `apps/gateway` | workspace API, signed reverse proxy (it decides each request's doors: see [Doors](#doors)), the front page (what benchme is, a copyable command that mints a workspace, and a searchable card for every scenario) and a page per scenario (`/scenarios/<key>`: its public tasks, searchable and filterable, read from the `*-tasks.json` lists the image carries beside the gateway and never from a key) + MCP registry, reaper |
 | `packages/site-kit` | what every site shares: the gateway-scope hook, signup/verify/login + sessions + api tokens, the MCP server plumbing, the page shell, the doors and the change ledger (see [The change ledger](#the-change-ledger)) |
 | `apps/warehouse` | products, stock, orders, transfers: SSR UI, REST v1, a 14-tool MCP server, NLWeb `/ask`, WebMCP |
@@ -54,6 +60,13 @@ POST /api/workspaces/<id>/finalize                               → a signed re
 | `apps/homes` | **Corvane Homes**: home listings and viewing appointments. SSR UI, REST v1, an MCP server, WebMCP (see [Homes](#homes)) |
 | `apps/clinic` | **Calvenor Clinics**: doctors, appointments, coverage, prescription prices (administrative only). SSR UI, REST v1, an MCP server, WebMCP (see [Clinics](#clinics)) |
 | `apps/events` | **Fennick Events**: office events, room booking, invitations, registration. SSR UI, REST v1, an MCP server, WebMCP (see [Events](#events)) |
+| `apps/market` | **Halden Audio**, a store (cuj-v2, commerce): products, reviews, cart, promo codes, shipping, orders, returns, addresses, gift cards (see [cuj-v2](#cuj-v2)) |
+| `apps/air` | **Tallowmere Air** (cuj-v2, travel): flights, seat maps, flight status, trips, changes and cancellations (see [cuj-v2](#cuj-v2)) |
+| `apps/stays` | **Larchmere Stays** (cuj-v2, travel): small hotels and apartments in six cities; search, quote, book, change, cancel (see [cuj-v2](#cuj-v2)). Not `apps/hotels`, webmcp-v1's site of the same name: the two never share a workspace |
+| `apps/tables` | **Thistlecombe Tables** (cuj-v2, dining): restaurants, tables, holds, deposits, a waitlist (see [cuj-v2](#cuj-v2)) |
+| `apps/tickets` | **Orrowen** (cuj-v2, entertainment): events, showtimes, seat maps, holds, tickets, exchanges and refunds (see [cuj-v2](#cuj-v2)) |
+| `apps/care` | **Calvenor Health** (cuj-v2, health): clinicians, visit costs, appointments, prescriptions and refills, dependants (see [cuj-v2](#cuj-v2)) |
+| `packages/site-ui` | the UI kit of the cuj-v2 sites: the page layout, skins, components that return HTML, base CSS, bundled fonts and progressive-enhancement scripts, served by each site from its own address |
 | `apps/verify` | the verifier: json / xlsx / docx / patch / **state** oracles (state reads the app's own REST API after the fact — end state is the evidence, the artifact is ignored — and, on the nine sites, their change ledgers: a check may ask that a row is there, that none is, that a ledger entry matches, or that nothing was written), HMAC receipts, attempt log, isolated Kubernetes Job runner; the intent corpus it ships with (generated tasks across the warehouse, helpdesk, vault and company site) is described in [`compose/specs/README.md`](compose/specs/README.md) |
 | `apps/mail` | per-workspace inbox with an internal delivery endpoint; read through its pages, REST, or two MCP tools (also WebMCP tools on its pages); in a scenario whose mailboxes are private (`cuj-v1`) it never shows the mail to people the workspace already holds (see [The same sign-in on every door](#the-same-sign-in-on-every-door)) |
 | `apps/data` | the generated company site |
@@ -1168,6 +1181,71 @@ code or data is copied from it), which creates a calendar event for a date and
 time at an office with a description and invited guests. The rooms, the
 registrations and the place limits are benchme's own.
 
+## cuj-v2
+
+`cuj-v2` is critical user journeys on six sites in one world: six cities, one
+calendar and 48 people with accounts, saved cards and households, asked by
+those people in thirteen focus areas and four levels
+([design](docs/scenarios/cuj-v2-design.md),
+[how it is built](docs/scenarios/cuj-v2-build.md)). Its sites are `market`,
+`air`, `stays`, `tables`, `tickets` and `care` (the apps table above), each
+with pages built on `packages/site-ui`, REST (`/api/v1/…`), MCP (`/mcp`) and
+the WebMCP tools its pages register, and a change ledger. Only `cuj-v2`
+workspaces advertise them.
+
+**Only cuj-v2.** `compose.cuj-v2.yaml` starts what `cuj-v2` needs and nothing
+of the other scenarios: Postgres, Redis, the gateway, the inbox, the verifier,
+and the six sites with their migrations.
+
+```bash
+docker compose -f compose.cuj-v2.yaml pull
+docker compose -f compose.cuj-v2.yaml up -d --wait
+curl -fsS http://127.0.0.1:8080/readyz
+open http://127.0.0.1:8080/w/shared-cuj-v2-4242/stays/
+docker compose -f compose.cuj-v2.yaml down -v
+```
+
+- Each of its services is `compose.yaml`'s own (`extends`), so an image, a
+  setting or a health check is defined in one place. The file says only what
+  a stack of `cuj-v2` alone does otherwise: what each service waits for, the
+  gateway's apps (these nine), its public address, the gateway starting last
+  (after the inbox, which the sites mail through, and every site), and a
+  verifier with no code runner and no Docker socket (`cuj-v2` has no code
+  tasks). It needs `compose.yaml` and `compose/specs/` beside it, and Docker
+  Compose 2.25 or later.
+- `BENCHME_PORT`, `BENCHME_DOORS`, `BENCHME_VERSION` and the secrets work as
+  in `compose.yaml`. `BENCHME_PUBLIC_URL` defaults to `http://127.0.0.1:8080`,
+  the address `compose/specs/cuj2-corpus.local.json` names.
+- `/w/shared-cuj-v2-4242/<site>/` is the shared workspace at the corpus's seed:
+  created and seeded on its first request, which takes about 15 seconds while
+  every site seeds its accounts. Open one of its addresses before an agent
+  starts.
+- With the images on the machine, `up -d --wait` takes about 30 seconds; the
+  stack holds about 0.5 GB of memory before any workspace.
+- Built from this checkout instead:
+  `docker compose -f compose.yaml -f compose.build.yaml build gateway mail verify market air stays tables tickets care`,
+  then `up` as above, without `pull`.
+- `docker compose up -d` (`compose.yaml`) serves `cuj-v2` too, beside every
+  other scenario.
+
+**Its tasks** are in `compose/specs/`: `cuj2-tasks.json` (the journeys without
+their answers, which the gateway's `/scenarios/cuj-v2` lists),
+`cuj2-corpus.json` (each with its key), `cuj2-corpus.local.json` (the same,
+with `{{base}}` filled by `http://127.0.0.1:8080/w/shared-cuj-v2-4242`),
+`cuj2-tasks.md` (the journeys by site and focus area, of the design's 162), a
+`cuj2-<id>.json` key per journey for the verifier, and
+`cuj-v2.webmcp-evals.json`. `node tools/intent-corpus.mjs` writes them all from
+the sites' template modules (`tools/intent-corpus/cuj2/sites/`), and
+`node tools/intent-integrity.mjs --base <url> --scenario cuj-v2 --operator-key <key>`
+proves them on a running stack. A cluster's verifier gets the keys in a
+ConfigMap of their own (see GitOps deployments, below).
+
+**Its tools.** `compose/specs/tools/<site>.json` is each site's tool catalog:
+every tool's name, title, description, effect, hints, input and output
+schemas, error codes and the pages that register it, written from the code by
+`node tools/tool-catalog.mjs` (`--check` fails when a file is not what the
+code gives).
+
 ## Guide
 
 `apps/guide` is **Shortlist**, a buyer's guide: four fictional products in one
@@ -1521,6 +1599,8 @@ docker compose down -v               # stop and drop the database volume
   chart's value is `gateway.leaderboardsUrl`.
 - `docker compose -f compose.yaml -f compose.build.yaml up -d --build` builds
   the images from this checkout instead of pulling them.
+- `docker compose -f compose.cuj-v2.yaml up -d --wait` starts the `cuj-v2`
+  scenario alone (see [cuj-v2](#cuj-v2)).
 - Task specs live in `compose/specs/` (two smoke specs ship;
   see its README to add your own).
 - **Code tasks and the Docker socket.** The verifier runs each submitted
@@ -1723,7 +1803,7 @@ Three chart inputs cannot travel through `helm template`:
   ```bash
   node tools/build-specs.mjs --hidden ../benchme-hidden --public compose/specs \
     --configmap benchme-task-specs-hidden --namespace benchme --out specs-cm.yaml
-  kubectl -n benchme apply -f specs-cm.yaml     # re-run after every hidden-tasks change, and every release that changes compose/specs
+  kubectl -n benchme apply --server-side --force-conflicts -f specs-cm.yaml     # re-run after every hidden-tasks change, and every release that changes compose/specs
   ```
 
   `--public compose/specs` adds the intent corpora's answer keys (the files
@@ -1731,6 +1811,14 @@ Three chart inputs cannot travel through `helm template`:
   holds the hidden tasks alone and answers 404 `UNKNOWN_TASK` for every intent
   task, so no `state` task can be graded there. The verifier reads a spec when
   a task is submitted: added or changed specs need no restart.
+
+  The file holds two ConfigMaps: the one you name, and `<name>-cuj-v2` with
+  `cuj-v2`'s journeys, which grow as its sites' journeys land. The chart
+  mounts both in the verifier's `/specs`; the second may be missing, and
+  `cuj-v2`'s tasks then answer `UNKNOWN_TASK`. Each is held to a ConfigMap's
+  1 MiB. Apply them server-side: a client-side `kubectl apply` also stores a
+  ConfigMap whole in its `last-applied-configuration` annotation, which may
+  not pass 256 KiB, and the first ConfigMap is already over 230 KiB of it.
 - **Hidden store scenarios.** Never commit them either. Build the stores'
   scenario file as a ConfigMap (key `shops-scenarios.json`), apply it
   out-of-band and name it in `shops.existingScenariosConfigMap`. The chart

@@ -74,8 +74,9 @@ describe("with no site module", () => {
   test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files and a key for each journey the verifier answers", () => {
     const shipped = buildCorpus({ seed: SEED, scenario: "cuj-v2" });
     assert.deepEqual(shipped.problems, []);
-    // Its four lists, and the verifier's key of every journey the verifier can check (a state step, or a single step), whichever modules are listed.
-    const lists = ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json"];
+    // Its five lists (the last, the keyed corpus with {{base}} filled), and the verifier's key of every journey the
+    // verifier can check (a state step, or a single step), whichever modules are listed.
+    const lists = ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json", "cuj2-corpus.local.json"];
     const files = [...corpusFiles(shipped).keys()];
     assert.deepEqual(files.filter((f) => lists.includes(f)), lists);
     assert.deepEqual(files.filter((f) => !lists.includes(f)), shipped.specs.map((s) => `${s.id}.json`));

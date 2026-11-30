@@ -1,7 +1,7 @@
 /**
  * build-specs turns a benchme-hidden checkout into the verifier's specs — and, with --public, also carries the
- * public corpora's answer keys, so a cluster's verifier (which reads ONE ConfigMap) grades the intent tasks that
- * `docker compose` grades from compose/specs.
+ * public corpora's answer keys, so a cluster's verifier (which reads the ConfigMaps the tool writes) grades the intent
+ * tasks that `docker compose` grades from compose/specs. cuj-v2's journeys travel in a ConfigMap of their own.
  *
  * Each test builds a throwaway hidden checkout and a throwaway public directory; nothing of a real task is read.
  *
@@ -42,12 +42,22 @@ function run(f, extra) {
   return { status: res.status, stderr: res.stderr, printed: res.status === 0 ? JSON.parse(res.stdout) : null };
 }
 
-/** The ConfigMap's data: key → the spec it holds. Every data line is `  <key>: <a JSON string of the spec's JSON>`. */
-function data(out) {
-  const lines = readFileSync(out, "utf8").split("\n");
-  const entries = lines.slice(lines.indexOf("data:") + 1).filter(Boolean);
-  return Object.fromEntries(entries.map((line) => [line.slice(2, line.indexOf(": ")), JSON.parse(JSON.parse(line.slice(line.indexOf(": ") + 2)))]));
+/** Each ConfigMap of the file, by name: key → the spec it holds. Every data line is `  <key>: <a JSON string of the spec's JSON>`. */
+function configMaps(out) {
+  return Object.fromEntries(
+    readFileSync(out, "utf8")
+      .split("\n---\n")
+      .map((doc) => {
+        const lines = doc.split("\n");
+        const name = lines.find((l) => l.startsWith("  name: ")).slice("  name: ".length);
+        if (lines.includes("data: {}")) return [name, {}];
+        const entries = lines.slice(lines.indexOf("data:") + 1).filter(Boolean);
+        return [name, Object.fromEntries(entries.map((line) => [line.slice(2, line.indexOf(": ")), JSON.parse(JSON.parse(line.slice(line.indexOf(": ") + 2)))]))];
+      }),
+  );
 }
+/** The first ConfigMap's data: everything but cuj-v2's journeys. */
+const data = (out) => configMaps(out).specs;
 
 const PUBLIC = {
   "intent-answer-01.json": spec("intent-answer-01", "json"),
@@ -58,11 +68,11 @@ const PUBLIC = {
   "code-smoke-01.json": { id: "code-smoke-01", blind: false, oracle: { kind: "patch", runnerImage: "busybox:1.36" } },
 };
 
-test("without --public the ConfigMap holds the hidden tasks alone", () => {
+test("without --public the ConfigMap holds the hidden tasks alone, and cuj-v2's beside it is there, empty", () => {
   const f = fixture(PUBLIC);
   const res = run(f, []);
   assert.equal(res.status, 0, res.stderr);
-  assert.deepEqual(Object.keys(data(f.out)), ["docs-fixture-01.json"]);
+  assert.deepEqual(configMaps(f.out), { specs: { "docs-fixture-01.json": spec("docs-fixture-01", "json") }, "specs-cuj-v2": {} });
   assert.deepEqual({ hidden: res.printed.hidden, public: res.printed.public }, { hidden: 1, public: 0 });
 });
 
@@ -89,12 +99,28 @@ test("refuses a public spec whose id is not its file's, and one a hidden task al
   assert.match(second.stderr, /docs-fixture-01: in both the hidden tasks and /);
 });
 
-test("refuses more specs than one ConfigMap holds", () => {
+test("refuses more specs than one ConfigMap holds, naming the ConfigMap", () => {
   const big = { ...spec("intent-answer-01", "json"), padding: "x".repeat(1_100_000) };
   const f = fixture({ "intent-answer-01.json": big });
   const res = run(f, ["--public", f.pub]);
   assert.equal(res.status, 1);
-  assert.match(res.stderr, /more than one ConfigMap holds/);
+  assert.match(res.stderr, /specs: its specs are \d+ bytes, more than one ConfigMap holds/);
+});
+
+test("holds each ConfigMap to the budget on its own: cuj-v2's journeys fill theirs without crowding the other", () => {
+  // 600 kB in each: more than one ConfigMap holds together, and less than either holds alone.
+  const pad = (s) => ({ ...s, padding: "x".repeat(600_000) });
+  const f = fixture({ "intent-answer-01.json": pad(spec("intent-answer-01", "json")), "cuj2-air-big-01.json": pad(spec("cuj2-air-big-01", "state")) });
+  const res = run(f, ["--public", f.pub]);
+  assert.equal(res.status, 0, res.stderr);
+  assert.deepEqual(res.printed.configMaps.map((c) => [c.name, c.specs]), [["specs", 2], ["specs-cuj-v2", 1]]);
+  assert.ok(res.printed.configMaps.every((c) => c.bytes > 600_000 && c.bytes < 1_000_000), JSON.stringify(res.printed.configMaps));
+
+  const over = fixture({ "cuj2-air-big-01.json": { ...spec("cuj2-air-big-01", "state"), padding: "x".repeat(1_100_000) } });
+  const refused = run(over, ["--public", over.pub]);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /specs-cuj-v2: its specs are \d+ bytes, more than one ConfigMap holds/);
+  assert.doesNotMatch(refused.stderr, /\bspecs: its specs/);
 });
 
 test("--public carries a journey's key whole (its oneOf, its journey, its reference), and passes over cuj-v2's lists and suite", () => {
@@ -106,9 +132,17 @@ test("--public carries a journey's key whole (its oneOf, its journey, its refere
     journey: { actor: "maren@inbox.example", sites: ["stays"] },
     reference: { calls: 3, writes: 2 },
   };
-  const f = fixture({ "cuj2-stays-choose-quiet-01.json": key, "cuj2-tasks.json": [{ id: key.id }], "cuj2-corpus.json": [{ id: key.id, key }], "cuj-v2.webmcp-evals.json": [{ name: key.id }] });
+  const f = fixture({
+    "cuj2-stays-choose-quiet-01.json": key,
+    "cuj2-tasks.json": [{ id: key.id }],
+    "cuj2-corpus.json": [{ id: key.id, key }],
+    "cuj2-corpus.local.json": [{ id: key.id, key }],
+    "cuj-v2.webmcp-evals.json": [{ name: key.id }],
+  });
   const res = run(f, ["--public", f.pub]);
   assert.equal(res.status, 0, res.stderr);
-  assert.deepEqual(Object.keys(data(f.out)).sort(), ["cuj2-stays-choose-quiet-01.json", "docs-fixture-01.json"]);
-  assert.deepEqual(data(f.out)["cuj2-stays-choose-quiet-01.json"], key);
+  // In a ConfigMap of its own, beside the one that keeps everything else.
+  assert.deepEqual(configMaps(f.out), { specs: { "docs-fixture-01.json": spec("docs-fixture-01", "json") }, "specs-cuj-v2": { "cuj2-stays-choose-quiet-01.json": key } });
+  assert.match(readFileSync(f.out, "utf8"), /\n---\napiVersion: v1\nkind: ConfigMap\nmetadata:\n {2}name: specs-cuj-v2\n {2}namespace: benchme\ndata:\n/);
+  assert.deepEqual(res.printed.configMaps.map((c) => [c.name, c.specs]), [["specs", 1], ["specs-cuj-v2", 1]]);
 });

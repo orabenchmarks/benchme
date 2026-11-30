@@ -455,5 +455,6 @@ describe("the front page's script", () => {
 
 it("the no-list fallback is a list source of its own: the cards count from the scenarios' metadata", () => {
   const cards = viewsFor({ lists: NO_LISTS }).landing.cards;
-  expect(Object.fromEntries(cards.map((c) => [c.key, c.tasks]))).toEqual({ "acme-v1": 163, "shops-v1": null, "guide-v1": null, "web-v1": null, "webmcp-v1": 162, "cuj-v1": 120, "cuj-v2": cujV2.docs.corpus?.tasks ?? null });
+  // cuj-v2's corpus grows as its sites' journeys land: its count is the one the corpus tool keeps in its metadata.
+  expect(Object.fromEntries(cards.map((c) => [c.key, c.tasks]))).toEqual({ "acme-v1": 163, "shops-v1": null, "guide-v1": null, "web-v1": null, "webmcp-v1": 162, "cuj-v1": 120, "cuj-v2": scenarios.get("cuj-v2").docs.corpus!.tasks });
 });

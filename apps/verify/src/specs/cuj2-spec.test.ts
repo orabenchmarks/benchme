@@ -93,7 +93,8 @@ describe("compose/specs/cuj2-corpus.json", () => {
       expect(readFileSync(file, "utf8")).not.toContain('"expectedCall"');
     }
     const ids = new Set(corpus.map((r) => `${r.id}.json`));
-    const lists = ["cuj2-tasks.json", "cuj2-corpus.json"];
+    // The corpus files themselves; cuj2-corpus.local.json is cuj2-corpus.json with {{base}} filled.
+    const lists = ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-corpus.local.json"];
     for (const file of readdirSync(SPECS_DIR).filter((f) => f.startsWith("cuj2-") && f.endsWith(".json") && !lists.includes(f))) expect([file, ids.has(file)]).toEqual([file, true]);
   });
 

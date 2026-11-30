@@ -67,6 +67,10 @@ spec:
       benchme.dev/role: runner
   policyTypes: [Egress]
   egress: []
+{{- /*
+The specs as tools/build-specs.mjs --configmap splits them: cuj-v2's journeys (ids `cuj2-*`) in a ConfigMap of their
+own, everything else in the first. apps.yaml mounts both in the verifier's one /specs.
+*/}}
 {{- if not .Values.verify.existingSpecsConfigMap }}
 ---
 apiVersion: v1
@@ -77,6 +81,21 @@ metadata:
     {{- include "benchme.labels" . | nindent 4 }}
 data:
   {{- range $id, $spec := .Values.verify.specs }}
+  {{- if not (hasPrefix "cuj2-" $id) }}
   {{ $id }}.json: {{ toJson $spec | quote }}
+  {{- end }}
+  {{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-task-specs-cuj-v2
+  labels:
+    {{- include "benchme.labels" . | nindent 4 }}
+data:
+  {{- range $id, $spec := .Values.verify.specs }}
+  {{- if hasPrefix "cuj2-" $id }}
+  {{ $id }}.json: {{ toJson $spec | quote }}
+  {{- end }}
   {{- end }}
 {{- end }}

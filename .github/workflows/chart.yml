@@ -15,7 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
       - run: helm lint charts/benchme
-      - run: helm template benchme charts/benchme --namespace benchme > /dev/null
+      # A printf with fewer arguments than places (the gateway's APP_TARGETS) renders "%!s(MISSING)" and still lints.
+      - run: |
+          helm template benchme charts/benchme --namespace benchme > rendered.yaml
+          ! grep -n '%!' rendered.yaml
   publish:
     needs: lint
     if: startsWith(github.ref, 'refs/tags/v')
