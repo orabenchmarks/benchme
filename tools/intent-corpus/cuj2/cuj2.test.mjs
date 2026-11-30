@@ -71,10 +71,12 @@ describe("with no site module", () => {
     assert.match(empty.md, /\| \*\*total\*\* \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| \*\*0 of 162\*\* \|/);
   });
 
-  test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files", () => {
+  test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files and a key for each journey the verifier answers", () => {
     const shipped = buildCorpus({ seed: SEED, scenario: "cuj-v2" });
     assert.deepEqual(shipped.problems, []);
-    assert.deepEqual([...corpusFiles(shipped).keys()], ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json"]);
+    // The sites' modules are listed one by one (./sites/index.mjs): one key file per journey with a state step or a single step.
+    assert.deepEqual([...corpusFiles(shipped).keys()], [...shipped.specs.map((s) => `${s.id}.json`), "cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json"]);
+    assert.ok(shipped.specs.every((s) => /^cuj2-[a-z0-9-]+$/.test(s.id)));
   });
 });
 
@@ -400,7 +402,9 @@ describe("a template's mistakes refuse the corpus, by name", () => {
   });
 
   test("a module for a site the scenario generates no rows for", () => {
-    assert.ok(buildCuj2Corpus(cujV2.generate(SEED), { seed: SEED, modules: [fixtureModule] }).problems.some((p) => /the scenario generates no rows for stays/.test(p)));
+    // Every site of cuj-v2 has its rows now: take one site's away, as a scenario without its generator would give them.
+    const { stays: _stays, ...without } = cujV2.generate(SEED);
+    assert.ok(buildCuj2Corpus(without, { seed: SEED, modules: [fixtureModule] }).problems.some((p) => /the scenario generates no rows for stays/.test(p)));
   });
 });
 

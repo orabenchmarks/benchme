@@ -15,4 +15,6 @@
  * Empty until the first site lands: the corpus is then empty, and
  * compose/specs/cuj2-tasks.md shows every cell as 0 of its target.
  */
-export const SITE_MODULES = [];
+import stays from "./stays.mjs";
+
+export const SITE_MODULES = [stays];
