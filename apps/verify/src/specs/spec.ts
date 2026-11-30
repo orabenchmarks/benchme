@@ -8,12 +8,25 @@ import { z } from "zod";
  * (baked into the image from benchme-hidden) and never served. Each kind has
  * its own config shape; the oracle registry dispatches on `kind`.
  */
+/** Expected top-level fields of an answer; numbers may carry a tolerance. Never empty — see `stateSpec.checks.expect`. */
+const jsonExpect = z
+  .record(z.string(), z.union([z.string(), z.boolean(), z.number(), z.object({ value: z.number(), tolerance: z.number().min(0) })]))
+  .refine((o) => Object.keys(o).length > 0, "expect must name at least one field");
+
+/** An alternative's own name, for the answer to say which one decided ("the harbour hotel"). Optional: its index is always given. */
+const alternativeName = z.string().min(1).max(120).optional();
+
 export const jsonSpec = z.object({
   kind: z.literal("json"),
-  /** Expected top-level fields; numbers may carry a tolerance. Never empty — see `stateSpec.checks.expect`. */
-  expect: z
-    .record(z.string(), z.union([z.string(), z.boolean(), z.number(), z.object({ value: z.number(), tolerance: z.number().min(0) })]))
-    .refine((o) => Object.keys(o).length > 0, "expect must name at least one field"),
+  /** Fields every right answer has. Optional only beside a `oneOf` (taskSpecSchema refuses an oracle with neither). */
+  expect: jsonExpect.optional(),
+  /**
+   * An open question's right answers: sets of expected fields, of which the
+   * FIRST one the answer satisfies decides (with `expect`, when both are
+   * given). The same shape as a state oracle's `oneOf`, so a platform that
+   * grades a reply itself reads one key.
+   */
+  oneOf: z.array(z.object({ name: alternativeName, expect: jsonExpect }).strict()).min(1).optional(),
 });
 
 export const xlsxSpec = z.object({
@@ -214,6 +227,13 @@ const unchangedCheck = z
     /** One scope, or several: a write in any of them counts (what was done TO an order, and what was made FROM it). */
     scope: z.union([unchangedScope, z.array(unchangedScope).min(1)]),
     except: z.array(ledgerMatch).optional(),
+    /**
+     * Also allowed: every write a passing check of the task before this one
+     * stood on. With it the check says "nothing extra": no successful write
+     * in the scope that no other check accounts for. A second write of the
+     * kind a check asked for once is extra; so is one no check asked for.
+     */
+    exceptChecked: z.literal(true).optional(),
     /** An earlier check of the task: only writes later than the entry it stood on count ("nothing changed since the booking"). */
     after: z.string().min(1).optional(),
   })
@@ -261,28 +281,96 @@ function referencesOf(check: StateCheckSpec): string[] {
 
 /**
  * The names an `after` or an `@<check name>` id may point at are the checks
- * before it; a name two of them share points at neither.
+ * before it; a name two of them share points at neither. `partial` are names
+ * only some alternatives of an earlier `oneOf` have: whichever alternative
+ * decides, a check that leans on one may find nothing there.
  */
-export function afterProblems(checks: readonly StateCheckSpec[], earlier: readonly string[] = []): string[] {
-  const seen = [...earlier];
+function referenceProblems(checks: readonly StateCheckSpec[], seen: string[], partial: ReadonlySet<string>): string[] {
   const problems: string[] = [];
   const named = (name: string) => seen.filter((n) => n === name).length;
-  const which = (n: number) => (n === 0 ? "no earlier check is called" : "more than one earlier check is called");
+  const which = (name: string) => (partial.has(name) ? "only some alternatives of a oneOf have" : named(name) === 0 ? "no earlier check is called" : "more than one earlier check is called");
+  const usable = (name: string) => named(name) === 1 && !partial.has(name);
   for (const check of checks) {
-    if ((check.kind === "ledger" || check.kind === "unchanged") && check.after !== undefined && named(check.after) !== 1) {
-      problems.push(`check "${check.name}" comes after "${check.after}", which ${which(named(check.after))}`);
+    if ((check.kind === "ledger" || check.kind === "unchanged") && check.after !== undefined && !usable(check.after)) {
+      problems.push(`check "${check.name}" comes after "${check.after}", which ${which(check.after)}`);
     }
-    for (const ref of referencesOf(check)) if (named(ref) !== 1) problems.push(`check "${check.name}" names the entity of "${ref}", which ${which(named(ref))}`);
+    for (const ref of referencesOf(check)) if (!usable(ref)) problems.push(`check "${check.name}" names the entity of "${ref}", which ${which(ref)}`);
     seen.push(check.name);
   }
   return problems;
 }
 
+export function afterProblems(checks: readonly StateCheckSpec[], earlier: readonly string[] = []): string[] {
+  return referenceProblems(checks, [...earlier], new Set());
+}
+
+/**
+ * One alternative of a step's `oneOf`: a list of checks that must all pass,
+ * and optionally its name. Alternatives of one `oneOf` may name a check alike
+ * ("booked" in each): a later check then leans on whichever decided.
+ */
+const stateAlternative = z.object({ name: alternativeName, checks: z.array(stateCheck).min(1) }).strict();
+
 export const stateSpec = z.object({
   kind: z.literal("state"),
-  /** At least one check; each is a `row` check unless it names another kind. */
-  checks: z.array(stateCheck).min(1),
+  /**
+   * The checks that must all pass; each is a `row` check unless it names
+   * another kind. At least one, unless the step has a `oneOf` (taskSpecSchema
+   * refuses an oracle with neither). A spec written before there was a
+   * `oneOf` parses to exactly what it was.
+   */
+  checks: z.array(stateCheck).default([]),
+  /**
+   * An open-ended step's acceptable end states: the FIRST alternative whose
+   * checks all pass decides the step, and the answer says which. It is
+   * decided before `checks` run, so those may lean on the deciding
+   * alternative's checks (`after`, `@<check name>`) and count what it stood on.
+   */
+  oneOf: z.array(stateAlternative).min(1).optional(),
 });
+
+type AnyOracle = { kind: string; checks?: readonly unknown[] | undefined; expect?: unknown; oneOf?: readonly unknown[] | undefined };
+/** Why an oracle checks nothing at all, or null. */
+function emptyOracleProblem(oracle: AnyOracle): string | null {
+  if (oracle.kind === "state" && (oracle.checks ?? []).length === 0 && !oracle.oneOf) return "a state oracle has at least one check, or a oneOf";
+  if (oracle.kind === "json" && oracle.expect === undefined && !oracle.oneOf) return "a json oracle names what it expects: expect, a oneOf, or both";
+  return null;
+}
+
+/**
+ * Why a state oracle's checks cannot be told apart or lean on nothing, in the
+ * order they run: each alternative of the `oneOf` (on what came before it,
+ * and on itself), then `checks`. `seen` and `partial` are carried from step
+ * to step; `stepped` holds a task with steps to naming each check once.
+ */
+function stateOracleProblems(oracle: z.infer<typeof stateSpec>, seen: string[], partial: Set<string>, stepped: boolean): string[] {
+  const problems: string[] = [];
+  const twice = (name: string) => `check "${name}" is named twice in the task; a task with steps names each check once`;
+  const alternatives = oracle.oneOf ?? [];
+  const inAll = (name: string) => alternatives.every((a) => a.checks.some((c) => c.name === name));
+  const fromAlternatives = new Set<string>();
+  for (const alternative of alternatives) {
+    problems.push(...referenceProblems(alternative.checks, [...seen], partial));
+    const names = alternative.checks.map((c) => c.name);
+    for (const [i, name] of names.entries()) if (stepped && (seen.includes(name) || names.indexOf(name) !== i)) problems.push(twice(name));
+    for (const name of names) fromAlternatives.add(name);
+  }
+  for (const name of fromAlternatives) {
+    seen.push(name);
+    if (!inAll(name)) partial.add(name);
+  }
+  const before = [...seen];
+  problems.push(...referenceProblems(oracle.checks, seen, partial));
+  for (const [i, check] of oracle.checks.entries()) {
+    if (stepped && (before.includes(check.name) || oracle.checks.findIndex((c) => c.name === check.name) !== i)) problems.push(twice(check.name));
+  }
+  return problems;
+}
+
+/** Whose journey a task is, for what the answer says besides the verdict (signals.ts): the person asking, as the ledgers name them, and the sites they were sent to. */
+const journeySpec = z.object({ actor: z.string().min(1), sites: z.array(z.string().min(1)).min(1) }).strict();
+/** What the task's reference solution took, to compare a run against. Echoed in the answer's signals, never judged. */
+const referenceSpec = z.object({ calls: z.number().int().min(0), writes: z.number().int().min(0) }).strict();
 
 /** A follow-up step's oracle: an answer (`json`, graded by whoever holds the reply) or the sites' state. */
 const stepSpec = z.object({ oracle: z.discriminatedUnion("kind", [jsonSpec, stateSpec]) }).strict();
@@ -304,6 +392,13 @@ export const taskSpecSchema = z
      * is answered as it always was.
      */
     steps: z.array(stepSpec).max(MAX_FOLLOW_UP_STEPS).optional(),
+    /**
+     * The journey the task is: who asks, and on which sites. With it the
+     * answer carries `signals` (what that person's sessions did there), which
+     * never decide the verdict.
+     */
+    journey: journeySpec.optional(),
+    reference: referenceSpec.optional(),
   })
   .superRefine((spec, ctx) => {
     const stepped = spec.steps !== undefined;
@@ -313,20 +408,23 @@ export const taskSpecSchema = z
     }
     // Every state step's checks, in the order they run: an `after` may reach back into an earlier step.
     const seen: string[] = [];
+    const partial = new Set<string>();
     for (const [i, oracle] of [spec.oracle, ...(spec.steps ?? []).map((s) => s.oracle)].entries()) {
+      const path = i === 0 ? ["oracle"] : ["steps", i - 1, "oracle"];
+      const empty = emptyOracleProblem(oracle);
+      if (empty) ctx.addIssue({ code: "custom", path, message: empty });
       if (oracle.kind !== "state") continue;
-      const path = i === 0 ? ["oracle", "checks"] : ["steps", i - 1, "oracle", "checks"];
-      for (const message of afterProblems(oracle.checks, seen)) ctx.addIssue({ code: "custom", path, message });
       // A stepped answer names every check: two of one name could not be told apart, in the answer or by an `after`.
-      for (const check of oracle.checks) {
-        if (stepped && seen.includes(check.name)) ctx.addIssue({ code: "custom", path, message: `check "${check.name}" is named twice in the task; a task with steps names each check once` });
-        seen.push(check.name);
-      }
+      for (const message of stateOracleProblems(oracle, seen, partial, stepped)) ctx.addIssue({ code: "custom", path: [...path, "checks"], message });
     }
   });
 
 export type TaskSpec = z.infer<typeof taskSpecSchema>;
 export type OracleSpec = TaskSpec["oracle"];
+export type JourneySpec = z.infer<typeof journeySpec>;
+export type ReferenceSpec = z.infer<typeof referenceSpec>;
+/** Every step's oracle, in order: the task's own, then its follow-ups'. Step n is `[n - 1]`. */
+export const stepOracles = (spec: TaskSpec): OracleSpec[] => [spec.oracle, ...(spec.steps ?? []).map((s) => s.oracle)];
 
 export interface SpecRegistry {
   get(taskId: string): Promise<TaskSpec | null>;
