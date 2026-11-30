@@ -75,6 +75,12 @@
     });
   });
 
+  /* The filter rail is open beside a list on a wide screen and folded above it on a phone: the page is sent open, and folds here. */
+  ui.register("filters", function (rail) {
+    var details = rail.querySelector("details");
+    if (details && window.matchMedia && window.matchMedia("(max-width: 1023px)").matches) details.removeAttribute("open");
+  });
+
   /* A small form of one select (sort by): choosing is submitting. */
   ui.register("auto-submit", function (form) {
     form.addEventListener("change", function () {

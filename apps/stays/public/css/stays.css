@@ -174,7 +174,7 @@
 .ls-room__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ls-room__name { font-size: 1.5rem; font-weight: 400; }
 .ls-room__facts { display: flex; flex-wrap: wrap; gap: 2px 0; color: var(--muted); font-size: 0.9rem; }
-.ls-room__facts li + li::before { content: "·"; margin-inline: 8px; }
+.ls-room__facts li:not(:last-child)::after { content: "·"; margin-inline: 8px; }
 .ls-room__note { color: var(--warn); font-size: 0.9rem; font-weight: 500; }
 @media (min-width: 620px) { .ls-room__top { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 20px 24px 0; } .ls-room .ls-rates { margin-inline: 24px; } }
 .ls-rates { display: grid; margin: 16px 16px 0; border-top: 1px solid var(--border); }
@@ -277,7 +277,7 @@
 
 /* ---------- beside the sign-in card */
 .ls-auth-aside { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius); }
-.ls-auth-aside img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.ls-auth-aside img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 24% 50%; }
 .ls-auth-aside figcaption { position: absolute; right: 0; bottom: 0; left: 0; padding: 72px 28px 28px; background: linear-gradient(180deg, transparent, rgba(23, 51, 40, 0.92)); color: var(--dark-fg); }
 .ls-auth-aside .eyebrow { color: color-mix(in srgb, var(--highlight) 55%, var(--dark-fg)); }
 .ls-auth-aside__line { font-family: var(--font-display); font-size: 1.5rem; font-weight: 380; line-height: 1.2; letter-spacing: -0.015em; }

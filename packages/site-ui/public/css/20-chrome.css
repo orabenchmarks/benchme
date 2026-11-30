@@ -49,6 +49,8 @@
 
 .site-header--flow .site-header__bar { gap: 20px; }
 .secure-note { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+.site-header--flow .header-link span { display: inline; }
+@media (max-width: 559px) { .secure-note span { display: none; } .site-header--flow .site-header__bar { gap: 12px; } }
 .chrome-flow .site-header, .chrome-plain .site-header { position: static; }
 
 /* ---------- flash and toasts */

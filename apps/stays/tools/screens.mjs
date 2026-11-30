@@ -10,7 +10,7 @@
  * The walk: sign-in page, home, results, a place, sign in, review your stay, payment (a card typed in), the
  * confirmation, the trips list, the booking, its change quote (new dates, not confirmed), its cancellation page, a
  * policy page, the offers, the profile, the saved cards, a page that is not there. Each is saved as
- * <name>-1280.png and <name>-390.png. With --no-js the same walk is made with scripts off (forms and links only),
+ * <name>-1280.jpg and <name>-390.jpg. With --no-js the same walk is made with scripts off (forms and links only),
  * into <out>/no-js: every step must still be reachable.
  *
  * Prints one line a picture, with how far the page scrolls sideways at that width (0 is right), and at the end
@@ -63,23 +63,17 @@ page.on("request", (r) => (new URL(r.url()).origin !== new URL(base).origin && !
 async function shot(name) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
-    // Walk down the page so every lazy photograph has loaded before the picture is taken.
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += 500) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 50));
-      }
-      window.scrollTo(0, 0);
-    }).catch(() => {});
-    if (noJs) {
-      await page.mouse.wheel(0, 20000);
-      await page.waitForTimeout(250);
-      await page.mouse.wheel(0, -20000);
+    // Walk down the page so every lazy photograph has loaded before the picture is taken: by the wheel, which works
+    // with scripts off too.
+    for (let turned = 0; turned < 40; turned++) {
+      await page.mouse.wheel(0, 700);
+      await page.waitForTimeout(40);
     }
+    await page.mouse.wheel(0, -40000);
     await page.waitForLoadState("networkidle");
     const sideways = noJs ? 0 : await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    await page.screenshot({ path: join(out, `${name}-${width}.png`), fullPage: true });
-    console.log(`${name}-${width}.png  sideways ${sideways}px`);
+    await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 80 });
+    console.log(`${name}-${width}.jpg  sideways ${sideways}px`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 }
@@ -160,7 +154,7 @@ try {
   console.log(`walked: booked ${bookingId} at ${t.stayId}, ${t.checkIn} to ${t.checkOut}${noJs ? ", scripts off" : ""}`);
 } catch (err) {
   console.error(`screens: ${err.message}`);
-  await page.screenshot({ path: join(out, "failed.png"), fullPage: true }).catch(() => {});
+  await page.screenshot({ path: join(out, "failed.jpg"), fullPage: true, type: "jpeg", quality: 80 }).catch(() => {});
   process.exitCode = 1;
 } finally {
   if (problems.size) console.log([...problems].join("\n"));

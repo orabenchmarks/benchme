@@ -74,13 +74,14 @@ function filterGroup(g: FilterGroup): Html {
  * The filters beside a list: one GET form. `hidden` carries what the search already holds (where, when, who), so
  * applying a filter keeps it. With scripts on the kit submits on every change and swaps the results in place
  * (`data-ui="live-filter"`, the region marked `data-live-region`); with scripts off, the Apply button does it.
- * On a phone the rail is a <details> that opens over the list.
+ * The rail is a <details>, sent open: beside the list on a wide screen, and folded above it on a phone by the kit's
+ * script (with scripts off it stays open there, long but whole).
  */
 export function filterRail(o: { action: string; groups: readonly FilterGroup[]; hidden?: Readonly<Record<string, string | readonly string[]>>; clearHref: string; applied?: number; title?: string }): Html {
   const hidden = Object.entries(o.hidden ?? {})
     .flatMap(([k, v]) => (Array.isArray(v) ? v : [v]).map((x) => `<input type="hidden" name="${esc(k)}" value="${esc(x as string)}">`))
     .join("");
-  return `<aside class="filters" aria-label="Filters"><details class="filters__details" open><summary class="filters__summary">${icon("filter", "icon icon--sm")}<span>${esc(o.title ?? "Filters")}</span>${o.applied ? `<span class="filters__count">${o.applied}</span>` : ""}</summary>
+  return `<aside class="filters" aria-label="Filters" data-ui="filters"><details class="filters__details" open><summary class="filters__summary">${icon("filter", "icon icon--sm")}<span>${esc(o.title ?? "Filters")}</span>${o.applied ? `<span class="filters__count">${o.applied}</span>` : ""}</summary>
 <form class="filters__form" method="get" action="${esc(o.action)}" data-ui="live-filter">${hidden}${o.groups.map(filterGroup).join("")}
 <div class="filters__actions"><button class="btn btn--primary btn--sm" type="submit">Apply filters</button><a class="link" href="${esc(o.clearHref)}">Clear all</a></div></form></details></aside>`;
 }

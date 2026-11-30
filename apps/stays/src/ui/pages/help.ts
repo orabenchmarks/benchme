@@ -38,7 +38,7 @@ export const HELP_TOPICS: readonly Topic[] = [
 <h2>Once the stay has begun</h2>
 <p>You can cancel up to and including the day of check-in. From the day after check-in a booking can no longer be cancelled here.</p>
 <h2>Refunds</h2>
-<p>Refunds go back to the card the booking was paid with, the same day. A cancelled booking cannot be restored: to stay after all, book again at the price of the day.</p>
+<p>Refunds go back to the card that was charged, the same day. A cancelled booking cannot be restored: to stay after all, book again at the price of the day.</p>
 <p>See also ${a(ctx, "/help/changes", "changing a booking")}.</p>`,
   },
   {
@@ -67,7 +67,7 @@ export const HELP_TOPICS: readonly Topic[] = [
 <h2>Prices are held for fifteen minutes</h2><p>When you continue to payment, the price is fixed for fifteen minutes. If it runs out, go back a step for a fresh price. If the last room goes or the rate changes in the meantime, the booking is not made, nothing is charged, and we tell you which it was.</p>
 <h2>Saved cards</h2><p>Members can keep cards on their account under ${a(ctx, "/account/payment-methods", "Payment methods")}. The first one listed is offered first at checkout; you can choose another, or pay with a card you type in, which is not saved.</p>
 <h2>If a card is refused</h2><p>Nothing is charged and nothing is booked. Your price is still held: choose another card and pay again.</p>
-<h2>Refunds</h2><p>Refunds for a cancellation or a cheaper change go back to the card the booking was paid with.</p>`,
+<h2>Refunds</h2><p>Refunds for a cancellation or a cheaper change go back to the card that was charged.</p>`,
   },
   {
     slug: "taxes-and-fees",
@@ -76,7 +76,7 @@ export const HELP_TOPICS: readonly Topic[] = [
     icon: "receipt",
     body: (_ctx, facts) => `<h2>City tax</h2><p>Each city sets a visitor tax per adult, per night. Children under 12 pay none.</p>
 <div class="table-wrap"><table><thead><tr><th>City</th><th>Per adult, per night</th></tr></thead><tbody>${facts.cityTaxes.map((t) => `<tr><td>${esc(t.city)}</td><td>${t.perAdultPerNight > 0 ? esc(money(t.perAdultPerNight, { cents: true })) : "No city tax"}</td></tr>`).join("")}</tbody></table></div>
-<h2>Fees a place may declare</h2><ul><li><strong>Cleaning fee</strong>: apartments, once a stay.</li><li><strong>Service charge</strong>: five-star hotels, each night.</li><li><strong>Pet fee</strong>: once a stay, when a pet comes, where pets are welcome.</li></ul><p>A place's fees are listed on its page under "Good to know".</p>
+<h2>Fees a place may declare</h2><ul><li><strong>Cleaning fee</strong>: apartments, once a stay.</li><li><strong>Service charge</strong>: five-star hotels, each night. Boutique hotels charge none.</li><li><strong>Pet fee</strong>: once a stay, when a pet comes, where pets are welcome.</li></ul><p>A place's fees are listed on its page under "Good to know".</p>
 <h2>Weekends and events</h2><p>Friday and Saturday nights cost more than weekday nights: between 15% and 30% more, by place. While a city has an event on, every place in it costs more on those nights. Both are already in the nightly rates you are shown.</p>
 <h2>VAT and currency</h2><p>Prices are in US dollars and include VAT.</p>`,
   },

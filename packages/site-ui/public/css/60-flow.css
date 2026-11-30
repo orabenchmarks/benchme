@@ -54,11 +54,13 @@
 .summary__rows dd { text-align: right; font-weight: 500; }
 .summary__footer { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
 .summary__footer > * + * { margin-top: 8px; }
+.summary__footer .icon { display: inline-block; margin-right: 4px; vertical-align: -4px; }
 @media (max-width: 479px) { .summary { padding: 20px 16px; } .summary__item { grid-template-columns: 80px minmax(0, 1fr); } }
 
 /* ---------- account and article pages: a side nav and the page */
 .account, .article { display: grid; gap: 24px; padding-block: 32px 24px; }
 @media (min-width: 960px) { .account, .article { grid-template-columns: 232px minmax(0, 1fr); gap: 56px; align-items: start; } }
+.account > *, .article > * { min-width: 0; }
 .side-nav ul { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
 .side-nav__link { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: var(--radius); color: var(--muted); font-size: 0.95rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .side-nav__link:hover { color: var(--fg); background: var(--tint); }
