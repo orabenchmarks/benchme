@@ -477,8 +477,8 @@ export function storySteps(m: StageModel): { title: string; text: string }[] {
     { title: "Its sites come up", text: "Every site of the scenario and an inbox, built from the seed: the same seed gives the same rows. No other run sees them." },
     { title: "One errand, every door", text: `${errand}${how} Each asks for the same sign-in and keeps the same rules.` },
     { title: "Every step on the record", text: "The site's change ledger keeps every read of one thing and every write, made or refused, with the door it came through." },
-    { title: "The end state is checked", text: `${m.verifier ? "The verifier" : "The check"} reads what the sites hold afterwards, not what the agent says, ticks its checks and gives a verdict.` },
-    { title: "One cell of the table", text: "Every journey is one kind of errand in one vertical, so results read as a table, and one table for each agent is the leaderboard." },
+    { title: "The end state is checked", text: `${j.site.key === "stays" ? "The booking" : "The errand"} is checked by what the sites hold afterwards, not by what the agent says. ${m.verifier ? "The verifier ticks its checks and signs its verdict." : "Each check is ticked, then the verdict."}` },
+    { title: "One cell of the table", text: "Every journey has a focus area and a vertical, so results read as a table: focus areas down, verticals across, and agents as the third axis, the leaderboard." },
   ];
 }
 
