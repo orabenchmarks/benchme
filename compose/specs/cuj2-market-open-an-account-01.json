@@ -1,0 +1,102 @@
+{
+  "id": "cuj2-market-open-an-account-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "the account is theirs",
+        "app": "market",
+        "path": "/api/v1/account?email=mireille.ekwueme%40inbox.example",
+        "expect": {
+          "email": "mireille.ekwueme@inbox.example"
+        }
+      },
+      {
+        "name": "address saved",
+        "app": "market",
+        "path": "/api/v1/addresses?email=mireille.ekwueme%40inbox.example",
+        "expect": {
+          "line1": "173 Gantry Row",
+          "isDefault": true
+        },
+        "where": {
+          "city": "Quillhaven",
+          "postcode": "72886"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "address",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "saved by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "address",
+            "id": "@address saved"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "mireille.ekwueme@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "mireille.ekwueme@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "mireille.ekwueme@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "mireille.ekwueme@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 1
+  }
+}

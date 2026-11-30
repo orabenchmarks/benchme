@@ -1,0 +1,133 @@
+{
+  "id": "cuj2-tickets-replace-expired-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "expired card removed",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "payment_method",
+            "id": "pm_p046c1"
+          },
+          "action": "remove",
+          "outcome": "ok",
+          "actor": "emeka.sorensen@inbox.example"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "expired card gone",
+        "app": "tickets",
+        "path": "/api/v1/payment-methods?email=emeka.sorensen%40inbox.example",
+        "where": {
+          "id": "pm_p046c1"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "new card saved",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "payment_method"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "emeka.sorensen@inbox.example"
+        }
+      },
+      {
+        "name": "new card on file",
+        "app": "tickets",
+        "path": "/api/v1/payment-methods?email=emeka.sorensen%40inbox.example",
+        "expect": {
+          "brand": "mastercard",
+          "expMonth": 6,
+          "expYear": 2031
+        },
+        "where": {
+          "last4": "9880"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the cards in date kept",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "entity": {
+              "type": "payment_method",
+              "id": "pm_p046c2"
+            }
+          },
+          {
+            "apps": [
+              "tickets"
+            ],
+            "entity": {
+              "type": "payment_method",
+              "id": "pm_p046c3"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "emeka.sorensen@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "emeka.sorensen@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "emeka.sorensen@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 2
+  }
+}

@@ -2,9 +2,10 @@ import { DOORS, DoorSet, type Door } from "@benchme/core";
 import { appInfo, scenarios, sitesOf } from "@benchme/scenarios";
 import { describe, expect, it } from "vitest";
 import { BRAND_ICONS } from "./brand.js";
-import { DOOR_LABELS, firstSentence, mintCommand, mintsWhat, normalize } from "./cards.js";
+import { CARD_ORDER, DOOR_LABELS, cardFacts, inShowOrder, mintCommand, normalize } from "./cards.js";
 import { landingPage } from "./page.js";
 import { scenarioPage } from "./scenario-page.js";
+import { LANDING_CSS } from "./style.js";
 import { BASE, NO_LISTS, byId, deployment, esc, runScript, serviceFor, unesc, viewsFor } from "./testing.js";
 import { EXAMPLE_ID } from "./visual.js";
 
@@ -37,15 +38,19 @@ describe("the front page's first screen", () => {
     expect(hero).toContain("<b>3. Point your agent at those addresses.</b> It uses the sites through their pages, REST, MCP and WebMCP");
   });
 
-  it("draws the agent reaching its own workspace through the gateway: an image with words, the example's id and apps, the doors open here", () => {
-    const svg = hero.slice(hero.indexOf("<svg"), hero.indexOf("</svg>"));
-    expect(svg).toMatch(/^<svg class="visual" viewBox="[^"]+" role="img" aria-label="Your agent goes through the gateway into its own workspace, ws_3f9c2a71b0d4, a copy of Larchmere Stays, Tallowmere Flights, Thistlecombe Tables, Marlivo Pizza, Orrowen Cinemas, Workspace inbox and 4 more, through Pages, REST, MCP, WebMCP\./);
-    expect(svg).toContain("ws_3f9c2a… · seed 4242");
-    for (const key of ["hotels", "flights", "dining", "pizza", "cinema", "mail"]) expect(svg).toContain(`>/${key}</text>`);
-    expect(svg).toContain("+ 4 more apps");
-    // One moving thing, and only where motion is welcome: complete at rest.
-    expect(html).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\.v-flow\{opacity:1;animation:/);
-    expect(html.match(/animation:/g)).toHaveLength(1);
+  it("shows the live figure: its poster, its canvases for the eye alone, the scene's data with no name in it, and words that name only the open doors", () => {
+    const fig = hero.slice(hero.indexOf('<div class="hs"'), hero.indexOf("</script>", hero.indexOf('id="hero-scene-data"')));
+    expect(fig).toMatch(/^<div class="hs" data-hero-scene data-hero-state="poster" data-workspace="ws_3f9c2a71b0d4" role="img" aria-label="Agents arrive at workspaces of their own, through Pages, REST, MCP and WebMCP\. /);
+    expect(fig).toContain('<svg class="hero-poster" viewBox="0 0 640 560"');
+    expect(fig.match(/<canvas class="hs-(field|front)" data-(field|front) aria-hidden="true"><\/canvas>/g)).toHaveLength(2);
+    const data = JSON.parse(unesc(fig.slice(fig.indexOf('id="hero-scene-data">') + 'id="hero-scene-data">'.length))) as { travelers: unknown[]; sites: { key: string }[]; doors: { key: string }[] };
+    expect(data.sites.map((s) => s.key)).toEqual(["market", "air", "stays", "tables", "tickets", "care", "mail"]);
+    expect(data.doors.map((d) => d.key)).toEqual(["page", "rest", "mcp", "webmcp"]);
+    expect(data.travelers.length).toBeGreaterThan(5);
+    // Nothing of the figure moves without the client: its own style animates nothing.
+    const style = hero.slice(hero.indexOf("<style>"), hero.indexOf("</style>"));
+    expect(style).toContain(".hs{");
+    expect(style).not.toMatch(/animation|@keyframes/);
   });
 
   it("features the next scenario this deployment mints when it cannot mint cuj-v1", () => {
@@ -57,34 +62,99 @@ describe("the front page's first screen", () => {
 });
 
 describe("the front page's scenario cards", () => {
-  it.each(scenarios.list().map((s) => [s.key, s] as const))("%s: its title, its first sentence, its sites by name, its doors, its tasks' page and a Copy curl", (key, s) => {
+  /** A card's facts, each as a person reads it. */
+  const factsOf = (card: string) => [...(card.match(/<ul class="facts"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1] ?? ""));
+  /** What a card shows, its search words (an attribute nobody reads) left out. */
+  const shownOf = (card: string) => card.replace(/\sdata-search="[^"]*"/, "");
+  const escRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  it.each(scenarios.list().map((s) => [s.key, s] as const))("%s: its key and title, the caption and two sentences its docs give, at most three plain facts, and one link to its own page", (key, s) => {
     const card = cardOf(html, key);
-    expect(card).toContain(`<code class="key">${key}</code>`);
-    expect(card).toContain(`<a href="/scenarios/${key}">${esc(s.title)}</a>`);
-    expect(card).toContain(`<p class="about">${esc(firstSentence(s.about))}</p>`);
-    for (const site of sitesOf(s)) expect(card).toContain(`<li title="${site}">`);
-    for (const site of sitesOf(s)) expect(card).toContain(`</i>${esc(appInfo(site).name)}</li>`);
-    const corpus = s.docs.corpus;
-    // The count is the public list's own, which agrees with the scenario's metadata.
-    if (corpus) expect(card).toContain(`<a class="tasks-link" href="/scenarios/${key}"><b>${corpus.tasks}</b> tasks`);
-    else expect(card).toContain(`<a class="tasks-link" href="/scenarios/${key}">About this scenario`);
-    const command = mintCommand(BASE, corpus ? { scenario: key, seed: corpus.seed } : { scenario: key });
-    expect(card).toContain(`<code class="mint-code" id="mint-${key}" hidden>${esc(command)}</code>`);
-    expect(card).toMatch(new RegExp(`<button type="button" class="copy light" data-copy="mint-${key}"[^>]*aria-label="Copy ${mintsWhat(key)}">Copy curl</button>`));
+    expect(card).toContain(`<p class="card-kicker"><code class="key">${key}</code>`);
+    expect(card).toContain(`<h3 id="title-${key}"><a href="/scenarios/${key}">${esc(s.title)}</a></h3>`);
+    expect(card).toContain(`<p class="caption">${esc(s.docs.caption)}</p>\n<p class="summary">${esc(s.docs.summary)}</p>`);
+    // Not its long description: that is its own page's.
+    expect(shownOf(card)).not.toContain(esc(s.about));
+    // Its sites where it is about several (the inbox is no site), its tasks (the public list's own count, which agrees
+    // with its metadata) where it has some, and how it is checked: never more.
+    const sites = sitesOf(s).filter((k) => k !== "mail").length;
+    const tasks = s.docs.corpus?.tasks;
+    expect(factsOf(card)).toEqual([...(sites > 1 ? [`${sites} sites`] : []), ...(tasks ? [`${tasks} tasks`] : []), s.docs.checked]);
+    // The link at its foot is its last part, and it and its title are its only links.
+    expect(card).toMatch(new RegExp(`<div class="card-foot"><a class="tasks-link" href="/scenarios/${key}">${tasks ? "See the tasks" : "About this scenario"}<span class="sr">: ${escRe(esc(s.title))}</span> <span aria-hidden="true">→</span></a></div>\\n</article>$`));
+    expect([...card.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1])).toEqual([`/scenarios/${key}`, `/scenarios/${key}`]);
+    // None of what its own page carries instead: no door, no site tiles, no seed, no command, no copy button, no file.
+    expect(shownOf(card)).not.toMatch(/data-door=|class="doors"|class="tiles"|<li title=|seed|curl|mint|data-copy|\.json|github\.com/i);
   });
 
-  it("gives the search box a label, and each card the words it is found by: its key, title, description, sites and doors", () => {
+  it("is the same five parts, in the same order, on every card, so a row of them shares its lines", () => {
+    for (const c of views.landing.cards) {
+      const parts = [...cardOf(html, c.key).matchAll(/^<(div|p) class="([a-z-]+)"/gm)].map((m) => m[2]);
+      expect([c.key, parts]).toEqual([c.key, ["card-head", "caption", "summary", "card-facts", "card-foot"]]);
+    }
+    // Five rows a card, each a line its row shares, every text clamped to the lines it is given (the scenarios' docs
+    // are held to lengths that fit them: packages/scenarios docs.test.ts).
+    const rules = [...LANDING_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: (m[1] ?? "").trim().split(","), body: m[2] ?? "" }));
+    const clampOf = (selector: string) => rules.filter((r) => r.selectors.includes(selector) && /line-clamp:\d/.test(r.body)).map((r) => r.body.match(/-webkit-line-clamp:(\d+);line-clamp:\1/)?.[1]);
+    expect(rules.find((r) => r.selectors.includes(".card"))?.body).toMatch(/^display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0;/);
+    expect([clampOf(".card h3"), clampOf(".card .caption"), clampOf(".card .summary"), clampOf(".facts .fact-check"), clampOf(".card-note")]).toEqual([["2", "3"], ["2"], ["6", "8"], ["2"], ["2"]]);
+    // And without subgrid, the parts keep those lines (2 of 1.25em, 2 of 1.4em, 6 of 1.55em), and the foot ends the card.
+    expect(LANDING_CSS).toContain("@supports not (grid-template-rows:subgrid){\n.card{display:flex;flex-direction:column;grid-row:auto}\n.card h3{min-height:2.5em}.card .caption{min-height:2.8em}.card .summary{min-height:9.3em}");
+  });
+
+  it("shows cuj-v2 first, marked as the current benchmark, then the older scenarios newest first, then the studies", () => {
+    const order = [...html.matchAll(/<article class="card[^"]*" id="scenario-([^"]+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(["cuj-v2", "cuj-v1", "webmcp-v1", "acme-v1", "shops-v1", "guide-v1", "web-v1"]);
+    expect(order).toEqual([...CARD_ORDER]);
+    expect([...html.matchAll(/<article class="card current" id="scenario-([^"]+)"/g)].map((m) => m[1])).toEqual(["cuj-v2"]);
+    expect(html.match(/Current benchmark/g)).toEqual(["Current benchmark"]);
+    expect(cardOf(html, "cuj-v2")).toContain('<code class="key">cuj-v2</code><span class="current-tag">Current benchmark</span></p>');
+    // The registry keeps its own order: other things read it (robots.txt advertises its first scenario's shared workspace).
+    expect(scenarios.list().map((s) => s.key)).toEqual(["acme-v1", "shops-v1", "guide-v1", "web-v1", "webmcp-v1", "cuj-v1", "cuj-v2"]);
+  });
+
+  it("orders a list by CARD_ORDER, then what it does not know as it came, and leaves the list it was given as it was", () => {
+    const list = [{ key: "zz-v9" }, { key: "web-v1" }, { key: "cuj-v2" }, { key: "aa-v1" }, { key: "acme-v1" }];
+    expect(inShowOrder(list).map((x) => x.key)).toEqual(["cuj-v2", "acme-v1", "web-v1", "zz-v9", "aa-v1"]);
+    expect(list.map((x) => x.key)).toEqual(["zz-v9", "web-v1", "cuj-v2", "aa-v1", "acme-v1"]);
+    expect(inShowOrder([{ key: "b" }, { key: "c" }, { key: "a" }], ["a"]).map((x) => x.key)).toEqual(["a", "b", "c"]);
+  });
+
+  it("counts several sites but names no lone one, never counts the inbox, and says how a run is checked last", () => {
+    const site = (key: string) => ({ key, name: key });
+    const facts = (c: Parameters<typeof cardFacts>[0]) => cardFacts(c).map((f) => [f.kind, f.count, f.text]);
+    expect(facts({ sites: [site("guide")], missing: [], tasks: null, checked: "Every page it reads is recorded" })).toEqual([["checked", null, "Every page it reads is recorded"]]);
+    expect(facts({ sites: [site("a"), site("mail")], missing: [site("b")], tasks: 1, checked: "x" })).toEqual([["sites", 2, "sites"], ["tasks", 1, "task"], ["checked", null, "x"]]);
+    expect(facts({ sites: [], missing: [site("a"), site("b"), site("c")], tasks: 0, checked: "x" })).toEqual([["sites", 3, "sites"], ["tasks", 0, "tasks"], ["checked", null, "x"]]);
+    // And never more than three.
+    for (const c of views.landing.cards) expect(cardFacts(c).length).toBeLessThanOrEqual(3);
+  });
+
+  it.each(scenarios.list().map((s) => [s.key, s] as const))("%s: what its card leaves out is on its own page: its sites by name, its doors, the command that mints it at its seed, its files", (key, s) => {
+    const own = scenarioPage(views.scenarios.get(key)!);
+    const card = views.landing.cards.find((c) => c.key === key)!;
+    expect(own).toContain(`<p class="lede">${esc(s.about)}</p>`);
+    for (const site of sitesOf(s)) expect(own).toContain(`<li title="${site}">`);
+    for (const door of card.doors) expect(own).toContain(`<li data-door="${door}">${DOOR_LABELS[door]}</li>`);
+    const corpus = s.docs.corpus;
+    expect(own).toContain(`<code id="page-mint">${esc(mintCommand(BASE, corpus ? { scenario: key, seed: corpus.seed } : { scenario: key }))}</code>`);
+    expect(own).toMatch(/<button type="button" class="copy" data-copy="page-mint"/);
+    expect(own).toContain(`<a href="https://github.com/orabenchmarks/benchme/blob/main/${s.docs.page}">The write-up</a>`);
+    if (corpus) expect(own).toContain(`<a href="https://github.com/orabenchmarks/benchme/blob/main/${corpus.public}">The task list in the repository</a>`);
+  });
+
+  it("gives the search box a label, and each card the words it is found by: its key, title, caption, summary, description, sites and ways in", () => {
     expect(html).toMatch(/<label for="q">[^<]+<\/label>\s*<input id="q" name="q" type="search"/);
     expect(html).toContain('<p id="count" class="count" aria-live="polite" data-noun="scenarios" data-one="scenario">7 scenarios</p>');
     expect(html).toMatch(/<p id="empty" class="empty" hidden>/);
     for (const card of views.landing.cards) {
       const s = scenarios.get(card.key);
       const searched = cardOf(html, card.key).match(/data-search="([^"]*)"/)?.[1] ?? "";
-      for (const word of [s.key, s.title, s.description, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name]), ...card.doors.map((d) => DOOR_LABELS[d])]) expect(searched).toContain(esc(normalize(word)));
+      for (const word of [s.key, s.title, s.docs.caption, s.docs.summary, s.description, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name]), ...card.doors.map((d) => DOOR_LABELS[d])]) expect(searched).toContain(esc(normalize(word)));
     }
   });
 
-  it("gives a card only the doors one of its sites has: the stores, the guide and the network are pages alone", () => {
+  it("finds a card by only the doors one of its sites has: the stores, the guide and the network are pages alone", () => {
     const cards = Object.fromEntries(views.landing.cards.map((c) => [c.key, c.doors]));
     expect(cards).toEqual({ "acme-v1": [...DOORS], "shops-v1": ["page"], "guide-v1": ["page"], "web-v1": ["page"], "webmcp-v1": [...DOORS], "cuj-v1": [...DOORS], "cuj-v2": [...DOORS] });
   });
@@ -115,10 +185,11 @@ describe("every page of the site", () => {
 describe("the pages and closed doors", () => {
   const SETS: Door[][] = [[], ["rest"], ["mcp"], ["webmcp"], ["rest", "mcp"], ["rest", "webmcp"], ["mcp", "webmcp"], ["rest", "mcp", "webmcp"]];
 
-  it.each(SETS.map((open) => [open.join(",") || "pages alone", open] as const))("with %s open, no page names a closed door", (_name, open) => {
+  it.each(SETS.map((open) => [open.join(",") || "pages alone", open] as const))("with %s open, no page names a closed door, and no card names a door at all", (_name, open) => {
     const doors = DoorSet.of(open);
     const v = viewsFor({ doors });
-    for (const [name, page] of [["/", landingPage(v.landing)] as const, ...[...v.scenarios].map(([key, view]) => [key, scenarioPage(view)] as const)]) {
+    const home = landingPage(v.landing);
+    for (const [name, page] of [["/", home] as const, ...[...v.scenarios].map(([key, view]) => [key, scenarioPage(view)] as const)]) {
       for (const door of DOORS) if (!doors.has(door)) expect([name, door, page.includes(`data-door="${door}"`)]).toEqual([name, door, false]);
       // Where an app's MCP server is: the front page says, and only with the MCP door open.
       expect([name, "/mcp", page.includes("/mcp")]).toEqual([name, "/mcp", name === "/" && doors.has("mcp")]);
@@ -128,9 +199,17 @@ describe("the pages and closed doors", () => {
       if (!doors.has("mcp")) expect([name, "MCP", page.replaceAll("WebMCP", "").includes("MCP")]).toEqual([name, "MCP", false]);
       expect([name, page.includes('href="/registry"')]).toEqual([name, open.length > 0]);
     }
-    // And the front page names each open one.
-    const home = landingPage(v.landing);
-    for (const door of DOORS) expect([door, home.includes(`data-door="${door}"`)]).toEqual([door, doors.has(door)]);
+    // The cards leave doors to each scenario's own page: none names one, open or closed.
+    for (const c of v.landing.cards) {
+      const card = cardOf(home, c.key);
+      expect([c.key, card.includes("data-door="), /\b(REST|MCP|WebMCP)\b/.test(textOf(card))]).toEqual([c.key, false, false]);
+    }
+    // And the front page names each open one, in words.
+    const said = textOf(home);
+    for (const door of DOORS.filter((d) => d !== "page")) {
+      const named = door === "mcp" ? said.replaceAll("WebMCP", "").includes("MCP") : said.includes(DOOR_LABELS[door]);
+      expect([door, named]).toEqual([door, doors.has(door)]);
+    }
   });
 });
 
@@ -138,22 +217,20 @@ describe("a scenario this deployment cannot serve", () => {
   const small = viewsFor({ apps: deployment(["warehouse", "data", "halden", "guide", "web"]) });
   const page = landingPage(small.landing);
 
-  it("says so, names the sites it lacks, and offers no command that would be refused", () => {
-    for (const key of ["webmcp-v1", "cuj-v1"]) {
+  it("says so on its card in one quiet line, still counts what the scenario is, and offers nothing that would be refused", () => {
+    for (const [key, sites] of [["webmcp-v1", 9], ["cuj-v1", 9], ["cuj-v2", 6]] as const) {
       const card = cardOf(page, key);
-      expect(card).toContain("This deployment cannot mint it");
-      expect(card).not.toContain("curl");
-      // None of its sites is here, so none is listed as one of its sites, and nothing but pages is behind its doors.
-      expect(card).toContain('<p class="missing">None of its sites is on this deployment: Larchmere Stays, Tallowmere Flights, ');
-      expect(card).not.toContain('title="hotels"');
-      expect(card.match(/data-door="(\w+)"/g)).toEqual(['data-door="page"']);
+      expect(card).toContain('<p class="card-note">This deployment cannot run it: it does not serve the sites it needs.</p>');
+      expect(card).not.toMatch(/curl|data-copy|data-door/);
+      expect(textOf(card)).toContain(`${sites} sites`);
     }
-    // acme-v1 names no apps of its own (it is minted wherever), so it is offered: with the sites this deployment has
-    // listed as its sites, and the ones it lacks named apart.
-    const acme = cardOf(page, "acme-v1");
-    expect(acme).toContain("curl");
-    expect([...acme.matchAll(/<li title="(\w+)">/g)].map((m) => m[1])).toEqual(["warehouse", "data"]);
-    expect(acme).toContain("Not on this deployment: Helpdesk, Document vault and Workspace inbox.");
+    // acme-v1 and shops-v1 name no apps of their own (they are minted wherever), so they can run here: their cards name
+    // the sites this deployment lacks.
+    expect(cardOf(page, "acme-v1")).toContain('<p class="card-note">Not on this deployment: Helpdesk, Document vault and Workspace inbox.</p>');
+    expect(cardOf(page, "shops-v1")).toContain('<p class="card-note">Not on this deployment: Wrenfield Flowers and Quillfeather Coffee.</p>');
+    // A card this deployment serves whole says nothing of the kind, and on the full deployment none does.
+    expect(cardOf(page, "guide-v1")).not.toContain('class="card-note"');
+    expect(html).not.toContain('class="card-note"');
   });
 
   it("says so on its own page too, and still lists its tasks", () => {
@@ -171,13 +248,13 @@ describe("searching the scenarios", () => {
     // Two businesses carry the name: the store of shops-v1, and cuj-v2's.
     expect(halden).toContain(">2 of 7 scenarios</p>");
     expect(views.landing.cards.map((c) => [c.key, cardOf(halden, c.key).includes(" hidden>\n<div class=\"card-head\">")])).toEqual([
+      ["cuj-v2", false],
+      ["cuj-v1", true],
+      ["webmcp-v1", true],
       ["acme-v1", true],
       ["shops-v1", false],
       ["guide-v1", true],
       ["web-v1", true],
-      ["webmcp-v1", true],
-      ["cuj-v1", true],
-      ["cuj-v2", false],
     ]);
     expect(landingPage(views.landing, "nine journeys")).toContain(">1 of 7 scenarios</p>");
     const none = landingPage(views.landing, "zebra");
@@ -191,7 +268,7 @@ describe("the front page's script", () => {
     const p = runScript(html);
     expect([p.visible().length, p.ids.count?.textContent]).toEqual([7, "7 scenarios"]);
     p.type("hotels");
-    expect(p.visible()).toEqual(["webmcp-v1", "cuj-v1", "cuj-v2"]);
+    expect(p.visible()).toEqual(["cuj-v2", "cuj-v1", "webmcp-v1"]);
     expect(p.ids.count?.textContent).toBe("3 of 7 scenarios");
     p.type("HOTELS   private");
     expect(p.visible()).toEqual(["cuj-v1"]);
@@ -219,14 +296,15 @@ describe("the front page's script", () => {
     expect([button.textContent, p.ids.said?.textContent]).toEqual(["Copied", "Copied the command that mints a cuj-v1 workspace."]);
   });
 
-  it("shows and selects a card's hidden command where the clipboard is refused, so it can be copied by hand", async () => {
+  it("selects the command where the clipboard is refused, so it can be copied by hand", async () => {
     for (const clipboard of ["refused", "none"] as const) {
       const p = runScript(html, { clipboard });
-      expect(p.ids["mint-acme-v1"]?.hidden).toBe(true);
-      const button = await p.copy("mint-acme-v1");
-      expect([clipboard, p.ids["mint-acme-v1"]?.hidden, p.selected.map((n) => n.textContent), button.textContent]).toEqual([clipboard, false, [mintCommand(BASE, { scenario: "acme-v1", seed: 4242 })], "Selected"]);
-      expect(p.ids.said?.textContent).toBe("Selected the command that mints an acme-v1 workspace: copy it with your keyboard.");
+      const button = await p.copy("hero-mint");
+      expect([clipboard, p.ids["hero-mint"]?.hidden, p.selected.map((n) => n.textContent), button.textContent]).toEqual([clipboard, false, [mintCommand(BASE, { scenario: "cuj-v1", seed: 4242 })], "Selected"]);
+      expect(p.ids.said?.textContent).toBe("Selected the command that mints a cuj-v1 workspace: copy it with your keyboard.");
     }
+    // The cards carry no command of their own: the copy buttons are the first screen's and each scenario page's.
+    expect([...html.matchAll(/data-copy="([^"]+)"/g)].map((m) => m[1])).toEqual(["hero-mint"]);
   });
 });
 

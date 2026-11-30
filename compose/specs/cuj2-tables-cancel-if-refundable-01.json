@@ -1,0 +1,91 @@
+{
+  "id": "cuj2-tables-cancel-if-refundable-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=jorun.eze%40inbox.example",
+        "expect": {
+          "status": "cancelled",
+          "refunded": 50,
+          "kept": 0
+        },
+        "where": {
+          "id": "TC-320727"
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@cancelled"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "jorun.eze@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "jorun.eze@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "jorun.eze@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "jorun.eze@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

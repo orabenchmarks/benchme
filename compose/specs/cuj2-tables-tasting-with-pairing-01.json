@@ -1,0 +1,24 @@
+{
+  "id": "cuj2-tables-tasting-with-pairing-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "total": {
+        "value": 371.25,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.quimby@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

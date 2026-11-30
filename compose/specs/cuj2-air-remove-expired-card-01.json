@@ -1,0 +1,94 @@
+{
+  "id": "cuj2-air-remove-expired-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "absent",
+        "name": "the expired card is gone",
+        "app": "air",
+        "path": "/api/v1/payment-methods?email=jorun.eze%40inbox.example",
+        "where": {
+          "id": "pm_p040c1"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "removed by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "payment_method",
+            "id": "pm_p040c1"
+          },
+          "action": "remove",
+          "outcome": "ok",
+          "actor": "jorun.eze@inbox.example"
+        }
+      },
+      {
+        "name": "another card is still there",
+        "app": "air",
+        "path": "/api/v1/payment-methods?email=jorun.eze%40inbox.example",
+        "expect": {
+          "last4": "9983"
+        },
+        "where": {
+          "id": "pm_p040c2"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "jorun.eze@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "jorun.eze@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "jorun.eze@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

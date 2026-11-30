@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-tables-closing-days-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "closedOn": "thursday",
+      "openThatDay": false
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "caspian.fairweather@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

@@ -5,23 +5,30 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node scripts/build-client.mjs",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "migrate": "node dist/migrate.js",
     "reap": "node dist/reap.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:client": "node scripts/build-client.mjs",
+    "typecheck:client": "tsc -p client"
   },
   "dependencies": {
     "@benchme/core": "0.1.0",
     "@benchme/scenarios": "0.1.0",
-    "@fastify/reply-from": "^12.0.0",
     "@fastify/formbody": "^8.0.0",
+    "@fastify/reply-from": "^12.0.0",
     "fastify": "^5.2.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@benchme/site-kit": "0.1.0",
-    "@fastify/cookie": "^11.0.0"
+    "@fastify/cookie": "^11.0.0",
+    "@vgpu/wgsl": "0.6.0",
+    "@webgpu/types": "0.1.74",
+    "esbuild": "0.28.2",
+    "motion": "14.14.0",
+    "vgpu": "0.6.0"
   }
 }

@@ -1,0 +1,21 @@
+{
+  "id": "cuj2-air-no-nonstop-that-day-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": false
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "delphine.uchida@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

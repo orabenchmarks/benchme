@@ -1,0 +1,28 @@
+{
+  "id": "cuj2-market-basket-to-two-cities-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "home": {
+        "value": 220.17,
+        "tolerance": 0.01
+      },
+      "other": {
+        "value": 216.63,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "adaeze.yamamoto@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}

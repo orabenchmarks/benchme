@@ -1,0 +1,21 @@
+{
+  "id": "cuj2-stays-nothing-fits-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": false
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "adaeze.rasmussen@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "cuj2-tickets-night-sells-out-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=nadim.thackeray%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "showing": {
+            "id": "sh-20056"
+          },
+          "fare": "standard",
+          "ticketsTotal": 136,
+          "bookingFee": 5.5,
+          "extrasTotal": 0,
+          "total": 141.5,
+          "tickets": {
+            "tier": "stalls"
+          }
+        },
+        "where": {
+          "placedAt": "2027-03-01T09:00:00Z"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "nadim.thackeray@inbox.example"
+        }
+      },
+      {
+        "name": "bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=nadim.thackeray%40inbox.example",
+        "expect": {
+          "amount": 141.5,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p009c2"
+          }
+        },
+        "where": {
+          "memo": "Moorside: A Musical, 2027-03-21 19:30"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "nadim.thackeray@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "nadim.thackeray@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "nadim.thackeray@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 1
+  }
+}

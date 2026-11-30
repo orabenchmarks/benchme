@@ -25,6 +25,9 @@ and `stays` to the `APP=` list in the comment on line 2. Nothing else: the runti
 (`packages/site-ui/public/{css,js,fonts}` and `apps/stays/public/{css,img}`; both resolved from the compiled
 file's own directory, `../public`). `.dockerignore` must not exclude either `public/` (it does not today).
 
+`.dockerignore` should also gain `apps/*/docs`: the runtime stage copies `apps/${APP}` whole, and
+`apps/stays/docs/screens/` is about 9 MB of pictures no image needs.
+
 ## `compose.yaml`
 
 A service and its migration, as `hotels` has them:

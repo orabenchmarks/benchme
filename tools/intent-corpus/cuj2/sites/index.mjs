@@ -15,6 +15,11 @@
  * Empty until the first site lands: the corpus is then empty, and
  * compose/specs/cuj2-tasks.md shows every cell as 0 of its target.
  */
+import market from "./market.mjs";
+import air from "./air.mjs";
+import tables from "./tables.mjs";
+import tickets from "./tickets.mjs";
+import stays from "./stays.mjs";
 import care from "./care.mjs";
 
-export const SITE_MODULES = [care];
+export const SITE_MODULES = [market, air, tables, tickets, stays, care];

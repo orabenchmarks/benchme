@@ -141,7 +141,8 @@ that week): the builder tries the next persona.
   solution: [ call(…), … ],      // the reference solution: the ordered tool calls that do this step
   answer: (run) => ({ … }),      // json only: the answer the solution's results give (run.result("<label>"))
   solutions: [ [ … ], [ … ] ],   // instead of `solution`, on a oneOf state step: one per alternative, in order
-  forbidden: [ call(…), … ],     // say-no only: the run that must NOT pass (the nearest wrong thing to do)
+  forbidden: [ call(…), … ],     // a state step: the run that must NOT pass (a say-no's nearest wrong thing to do, or any journey's tempting wrong path)
+  wrong: { what: "…", answer: { … } },  // a json step: the tempting wrong answer, which the integrity proof holds its key to refuse
   fact: "Go ahead",              // steps after the first: words of this prompt no earlier prompt has
 }
 ```

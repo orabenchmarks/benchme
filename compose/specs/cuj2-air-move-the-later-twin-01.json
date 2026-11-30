@@ -1,0 +1,118 @@
+{
+  "id": "cuj2-air-move-the-later-twin-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "air",
+        "path": "/api/v1/trips/MENVL3?email=yusuf.kettering%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "version": 2,
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM508-20270323"
+          },
+          "total": 245.38
+        },
+        "entity": {
+          "type": "trip",
+          "id": "MENVL3"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "MENVL3"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "yusuf.kettering@inbox.example"
+        }
+      },
+      {
+        "name": "the change was paid for",
+        "app": "air",
+        "path": "/api/v1/charges?email=yusuf.kettering%40inbox.example",
+        "expect": {
+          "amount": 50
+        },
+        "where": {
+          "memo": "Change to trip MENVL3"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the earlier trip untouched",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "entity": {
+              "type": "trip",
+              "id": "2KCCGJ"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "yusuf.kettering@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "yusuf.kettering@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "yusuf.kettering@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

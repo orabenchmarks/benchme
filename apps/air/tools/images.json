@@ -1,0 +1,8 @@
+[
+  { "file": "wing-01", "query": "intitle:Unsplash airplane wing", "pick": 4, "source": "commons", "edge": 2000 },
+  { "file": "wing-02", "query": "intitle:Unsplash airplane wing", "pick": 1, "source": "commons", "edge": 2000 },
+  { "file": "takeoff-01", "query": "intitle:Unsplash intitle:airport", "pick": 18, "source": "commons", "edge": 1600 },
+  { "file": "terminal-01", "query": "intitle:Unsplash intitle:airport", "pick": 10, "source": "commons", "edge": 1600 },
+  { "file": "gate-01", "query": "intitle:Unsplash intitle:airport", "pick": 0, "source": "commons", "edge": 1600 },
+  { "file": "sky-01", "query": "intitle:Unsplash intitle:airplane", "pick": 1, "source": "commons", "edge": 1600 }
+]

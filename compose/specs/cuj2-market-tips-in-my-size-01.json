@@ -1,0 +1,21 @@
+{
+  "id": "cuj2-market-tips-in-my-size-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": false
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "delphine.marchetti@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 0
+  }
+}
