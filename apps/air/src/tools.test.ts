@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AIR_TOOLS, toolCatalog } from "./mcp/tools.js";
-import { startAir, type Site, type Workspace } from "./testing/harness.js";
+import { SEEDING_CASE_MS, startAir, type Site, type Workspace } from "./testing/harness.js";
 
 /**
  * The site's tools, as the conventions hold them: the contract's list with full metadata, acting as whoever is
@@ -111,7 +111,7 @@ beforeAll(async () => {
   if (!DB) return;
   site = await startAir(DB);
   ws = await site.workspace(4242);
-});
+}, SEEDING_CASE_MS);
 afterAll(async () => {
   await site?.close();
 });

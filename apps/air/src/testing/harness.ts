@@ -13,6 +13,14 @@ import { SESSION_COOKIE } from "../ui/placeholder.js";
  * signed in by tool) and as the verifier does. Nothing here reaches into a repository.
  */
 const SECRET = "gateway-secret-for-tests";
+
+/**
+ * The time a case that seeds workspaces of its own is given. Seeding one hashes 32 passwords, about a second on a
+ * quiet machine and two or three when the suite's other packages are running beside it, and such a case seeds up to
+ * three. The default five seconds is for a case that does not: these say what they need, so the limit still catches
+ * one that hangs.
+ */
+export const SEEDING_CASE_MS = 30_000;
 const here = dirname(fileURLToPath(import.meta.url));
 
 export type Json = Record<string, unknown>;

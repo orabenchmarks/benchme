@@ -67,7 +67,3 @@ export class AirRefusal extends Error {
     this.name = "AirRefusal";
   }
 }
-
-export const refuse = (code: string, message: string, status = 422): never => {
-  throw new AirRefusal(code, message, status);
-};

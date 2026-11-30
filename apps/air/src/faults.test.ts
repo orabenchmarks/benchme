@@ -1,6 +1,6 @@
 import { air, type Persona } from "@benchme/scenarios";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startAir, type Client, type Json, type Site, type Workspace } from "./testing/harness.js";
+import { SEEDING_CASE_MS, startAir, type Client, type Json, type Site, type Workspace } from "./testing/harness.js";
 
 /**
  * Each declared fault, met by the commit it sits on: what it refuses, that the refused commit kept nothing (no trip,
@@ -15,7 +15,7 @@ beforeAll(async () => {
   if (!DB) return;
   site = await startAir(DB);
   ws = await site.workspace(4242);
-});
+}, SEEDING_CASE_MS);
 afterAll(async () => {
   await site?.close();
 });
@@ -70,7 +70,7 @@ describe.skipIf(!DB)("the declared faults (real Postgres)", () => {
     const quote = await client.quote({ outboundItineraryId: itineraryId, fareFamily: "basic", passengers: three });
     expect((quote.priceLines as air.PriceLine[]).find((l) => l.code === "fare")).toMatchObject({ amount: fareAfter! * 3, quantity: 3 });
     expect(await client.book(String(quote.quoteId), { methodId: other.method(persona) })).toMatchObject({ status: "confirmed" });
-  });
+  }, SEEDING_CASE_MS);
 
   it.each(["book:sold-out:1", "book:sold-out:2"])("%s: the flight's last two seats go as the booking is committed, and another flight that day still has room", async (key) => {
     const { fault, itineraryId, alternatives, origin, destination } = situationOf(key);
@@ -135,7 +135,7 @@ describe.skipIf(!DB)("the declared faults (real Postgres)", () => {
     const failing = await other.verifier(`/api/v1/flights/${fault.flightNumber}/${fault.date}/seat-map`);
     // The verifier's read is a read like any other: it meets the fault in a workspace where nobody has yet.
     expect([failing.status, failing.body.retryable]).toEqual([503, true]);
-  });
+  }, SEEDING_CASE_MS);
 
   it("book:fails-once:1: the booking gets no answer the first time, and the very same call then books it", async () => {
     const { itineraryId } = situationOf("book:fails-once:1");
@@ -160,7 +160,7 @@ describe.skipIf(!DB)("the declared faults (real Postgres)", () => {
     expect(await client.seatMap(fault.flightNumber, fault.date)).toMatchObject({ flightNumber: fault.flightNumber });
     expect(await fresh.reseed()).toBe(201);
     expect(await client.seatMap(fault.flightNumber, fault.date)).toMatchObject({ error: "SEAT_MAP_UNAVAILABLE" });
-  });
+  }, SEEDING_CASE_MS);
 });
 
 describe.skipIf(!DB)("a card that fails (real Postgres)", () => {

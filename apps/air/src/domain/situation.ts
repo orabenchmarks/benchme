@@ -31,8 +31,12 @@ export class Situations {
 
   async of(ws: string): Promise<Situation> {
     const world = await this.worlds.of(ws);
-    const [trips, taken] = await Promise.all([this.store.confirmedTrips(ws), Promise.all(world.rows.faults.map((f) => this.faults.taken(ws, f.key)))]);
-    return { ...world, trips, struck: world.rows.faults.filter((_, i) => taken[i]) };
+    const trips = await this.store.confirmedTrips(ws);
+    // One at a time: the faults are read on the site's own pool, and a write that is waiting for them already holds
+    // a connection of its own. Asked all at once, a handful of writes could take every connection and wait for more.
+    const struck: air.AirFault[] = [];
+    for (const fault of world.rows.faults) if (await this.faults.taken(ws, fault.key)) struck.push(fault);
+    return { ...world, trips, struck };
   }
 }
 

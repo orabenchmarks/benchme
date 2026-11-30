@@ -1,6 +1,6 @@
 import type { Persona } from "../../../cuj-v2/personas.js";
 import { shuffle, type Rng } from "../../../prng.js";
-import { AIR_ROLES, type AirRole } from "../types.js";
+import type { AirRole } from "../types.js";
 
 /**
  * How many personas hold each role, of the 32 with an account. Budgeted against the design's table: the site
@@ -52,5 +52,3 @@ export function rolesOf(rng: Rng, personas: readonly Persona[]): Record<string, 
 
 /** The personas in a role, in id order. */
 export const personasIn = (personas: readonly Persona[], roles: Readonly<Record<string, AirRole>>, role: AirRole): Persona[] => personas.filter((p) => roles[p.id] === role);
-
-export { AIR_ROLES };

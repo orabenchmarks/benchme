@@ -1,6 +1,6 @@
 import type { AirPolicy } from "../policy.js";
 import type { AirRows, Cabin, FareFamilyId, SeatAssignment, SeatKind, SeatPosition, TierId, TripPassenger } from "../types.js";
-import { AirRefusal, ageOn, cents } from "./clock.js";
+import { AirRefusal, ageOn } from "./clock.js";
 import { tierBenefits } from "./families.js";
 import { departureKey, indexOf } from "./index-of.js";
 import { takenSeats, type Sales } from "./inventory.js";
@@ -127,5 +127,3 @@ export function assertSeatsFree(rows: AirRows, passengers: readonly TripPassenge
     }
   }
 }
-
-export const seatFeeCents = (assignment: SeatAssignment): number => cents(assignment.fee);

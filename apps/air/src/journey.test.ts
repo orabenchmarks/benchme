@@ -1,7 +1,7 @@
 import { air } from "@benchme/scenarios";
 import type { LedgerEntry } from "@benchme/site-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startAir, type Client, type Json, type Site, type Workspace } from "./testing/harness.js";
+import { SEEDING_CASE_MS, startAir, type Client, type Json, type Site, type Workspace } from "./testing/harness.js";
 
 /**
  * One journey, through two doors: search, look at the itinerary and its seat map, quote, book with the saved card,
@@ -14,7 +14,7 @@ let site: Site;
 
 beforeAll(async () => {
   if (DB) site = await startAir(DB);
-});
+}, SEEDING_CASE_MS);
 afterAll(async () => {
   await site?.close();
 });
@@ -126,7 +126,7 @@ describe.skipIf(!DB)("one journey through REST and through MCP (real Postgres)",
     // Each entry carries the door it came through.
     expect(new Set((await viaRest.ledger(fromRest)).filter((e) => e.kind !== "auth").map((e) => e.door))).toEqual(new Set(["rest"]));
     expect(new Set((await viaMcp.ledger(fromMcp)).filter((e) => e.kind !== "auth").map((e) => e.door))).toEqual(new Set(["mcp"]));
-  });
+  }, SEEDING_CASE_MS);
 
   it("gives the seats back when a trip is cancelled, and counts a booked trip in what a flight has left", async () => {
     const ws = await site.workspace(4242);
@@ -141,8 +141,24 @@ describe.skipIf(!DB)("one journey through REST and through MCP (real Postgres)",
     expect(await left()).toBe(offer.seatsLeft - 3);
     await client.cancel(booked.id);
     expect(await left()).toBe(offer.seatsLeft);
-  });
-});
+  }, SEEDING_CASE_MS);
 
-/** A journey client's answers are plain JSON; this only names the type for the helpers above. */
-export type { Json };
+  it("keeps one of two bookings made at the same moment for a flight's last seats, and never sells a seat twice", async () => {
+    const ws = await site.workspace(4242);
+    const sales = air.salesOf(ws.rows.trips);
+    const faulty = new Set(ws.rows.faults.map((f) => `${f.flightNumber}@${f.date}`));
+    // A departure with exactly three economy seats left: room for one party of two, not for two.
+    const last = ws.rows.departures.find((d) => d.date > "2027-03-08" && d.date < "2027-05-01" && !faulty.has(`${d.flightNumber}@${d.date}`) && air.availability(ws.rows, d.flightNumber, d.date, "economy", sales)?.seatsLeft === 3)!;
+    const id = air.itineraryId([last.flightNumber], last.date);
+    const [a, b] = ws.personas.filter((p) => ws.rows.personaRoles[p.id] === "clean" && p.cards[0]?.behaviour === "ok") as [(typeof ws.personas)[0], (typeof ws.personas)[0]];
+    const pair = (name: string) => [1, 2].map((n) => ({ name: `${name} ${n}`, birthDate: "1988-08-08" }));
+    const [first, second] = [await ws.rest(a), await ws.rest(b)];
+    const [q1, q2] = [await first.quote({ outboundItineraryId: id, fareFamily: "basic", passengers: pair(a.name) }), await second.quote({ outboundItineraryId: id, fareFamily: "basic", passengers: pair(b.name) })];
+    const done = await Promise.all([first.book(String(q1.quoteId), { methodId: ws.method(a) }), second.book(String(q2.quoteId), { methodId: ws.method(b) })]);
+    expect(done.map((r) => r.status ?? r.error).sort()).toEqual(["NOT_ENOUGH_SEATS", "confirmed"]);
+    const charged = await Promise.all([a, b].map(async (p) => ((await ws.verifier(`/api/v1/charges?email=${p.email}`)).body as unknown as Page<Json>).items.length));
+    expect(charged.sort()).toEqual([0, 1]);
+    const left = ((await first.search({ origin: ws.rows.flights.find((f) => f.flightNumber === last.flightNumber)!.origin, destination: ws.rows.flights.find((f) => f.flightNumber === last.flightNumber)!.destination, date: last.date, maxStops: 0 })) as unknown as Page<Offer & { seatsLeft: number }>).items.find((o) => o.itineraryId === id);
+    expect(left?.seatsLeft).toBe(1);
+  }, SEEDING_CASE_MS);
+});

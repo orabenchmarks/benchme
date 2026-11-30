@@ -22,8 +22,3 @@ export function withSold(rows: AirRows, flightNumber: string, date: string, sold
 export function withOperation(rows: AirRows, operation: Operation): AirRows {
   return { ...rows, operations: [...rows.operations.filter((o) => !(o.flightNumber === operation.flightNumber && o.date === operation.date)), operation] };
 }
-
-/** The same rows with nothing from operations about a departure: it runs on time. */
-export function onTime(rows: AirRows, flightNumber: string, date: string): AirRows {
-  return { ...rows, operations: rows.operations.filter((o) => !(o.flightNumber === flightNumber && o.date === date)) };
-}

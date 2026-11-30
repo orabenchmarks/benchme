@@ -1,6 +1,6 @@
 import { air, type Persona } from "@benchme/scenarios";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startAir, type Json, type Site, type Workspace } from "./testing/harness.js";
+import { SEEDING_CASE_MS, startAir, type Json, type Site, type Workspace } from "./testing/harness.js";
 
 /**
  * What the site serves, read through its doors: the seeded history as the generator made it, the rows a verifier
@@ -14,7 +14,7 @@ beforeAll(async () => {
   if (!DB) return;
   site = await startAir(DB);
   ws = await site.workspace(4242);
-});
+}, SEEDING_CASE_MS);
 afterAll(async () => {
   await site?.close();
 });

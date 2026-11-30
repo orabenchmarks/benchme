@@ -1,5 +1,5 @@
 import type { Persona } from "../../../cuj-v2/personas.js";
-import { int, pick, type Rng } from "../../../prng.js";
+import { pick, type Rng } from "../../../prng.js";
 import { AirRefusal, addDays, isoOf, momentOfIso } from "../rules/clock.js";
 import { airportOf } from "../rules/index-of.js";
 import { salesOf } from "../rules/inventory.js";
@@ -133,11 +133,6 @@ export class Booker {
       if (err instanceof AirRefusal) return null;
       throw err;
     }
-  }
-
-  /** A number of hours ago between two bounds, in whole hours. */
-  hoursAgo(min: number, max: number): number {
-    return int(this.rng, min, max);
   }
 }
 
