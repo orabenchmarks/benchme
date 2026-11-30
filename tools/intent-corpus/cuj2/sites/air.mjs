@@ -9,7 +9,6 @@
  * holders; then the bookings anyone clean can make; then the roles nobody else is waiting for.
  */
 import { toolCatalog } from "../../../../apps/air/dist/mcp/tools.js";
-import { KIT_TOOLS } from "../../../../packages/site-kit/dist/index.js";
 import { call, defineSite, toolsFromRegistry } from "../kit.mjs";
 import { bagAddedLater, familyFare, fitsConnection, flightDelay, noNonstopThatDay, tierTotal } from "./air/answers.mjs";
 import { askThenBook, bookFamily, bookFirstFlight, bookWithCredit, chooseMorning, chooseWithinBudget, removeExpiredCard, signUpSaveCard } from "./air/bookings.mjs";
@@ -17,27 +16,41 @@ import { bookAndAdjust, returnRethought } from "./air/conversations.mjs";
 import { SITE, indexAir } from "./air/kit.mjs";
 import { basicNoChange, cancelFresh, cancelTheDuplicate, cancelledFlight, childAlone, flexDayLater, hearThePriceThenNo, lastSeatsThenCard, moveTheLaterTwin } from "./air/trips.mjs";
 
+const id = (v) => encodeURIComponent(String(v ?? ""));
+/** A flight on a date as the itinerary the fare page shows: "IT-TM204-20270305", the same id a search gives it. */
+const flightOn = (a) => `IT-${String(a.flightNumber ?? "").trim().toUpperCase()}-${String(a.date ?? "").replaceAll("-", "")}`;
 /**
- * The page a person is on to make a call, for the proof's pass through the pages' WebMCP bridge: the tools every page
- * registers (the account's, a search, a flight's status, the policy pages) from the home page, and the account's own
- * reads from the account page. The flow's pages (the results, an itinerary, its seats, the review and the payment, a
- * trip and its change) come with the site's pages, and their paths are added here then: until they are, a call made
- * from one is refused by name rather than sent from a page that does not register it.
+ * Tallowmere Air's pages, by the tool a person reaches for on them (apps/air/docs/NOTES.md, Phase B, lists the pages
+ * and their kinds): the results page for an itinerary, the fare page for a seat map and a quote, the payment page
+ * for a booking, a trip's page for what is done to it, the change's own confirmation page (found by its quote) for
+ * making it, the status page, the account and its cards. The tools every page registers (a search, the policy
+ * pages, signing in) from the home page.
  */
-const FROM_HOME = new Set([...KIT_TOOLS, "search_flights", "get_flight_status", "list_policies", "get_policy"]);
-const FROM_ACCOUNT = new Set(["list_trips", "get_trip", "get_membership", "list_travel_credits"]);
-function pageFor(c) {
-  if (FROM_HOME.has(c.functionName)) return "/";
-  if (FROM_ACCOUNT.has(c.functionName)) return "/account";
-  throw new Error(`no page of the site makes ${c.functionName} yet: its path is added here with the pages`);
-}
+const PAGE_FOR = {
+  get_itinerary: () => "/flights",
+  get_seat_map: (a) => `/book/fare?out=${id(flightOn(a))}`,
+  quote_trip: (a) => `/book/fare?out=${id(a.outboundItineraryId)}`,
+  book_trip: (a) => `/book/pay?quote=${id(a.quoteId)}`,
+  get_flight_status: () => "/status",
+  list_trips: () => "/trips",
+  get_trip: (a) => `/trips/${id(a.tripId)}`,
+  quote_trip_change: (a) => `/trips/${id(a.tripId)}`,
+  change_trip: (a) => `/trips/change?quote=${id(a.quoteId)}`,
+  cancel_trip: (a) => `/trips/${id(a.tripId)}`,
+  get_membership: () => "/account",
+  list_travel_credits: () => "/account",
+  list_payment_methods: () => "/account/payment-methods",
+  add_payment_method: () => "/account/payment-methods",
+  remove_payment_method: () => "/account/payment-methods",
+};
 
 export default defineSite({
   id: SITE,
   site: SITE,
   tools: toolsFromRegistry(toolCatalog(), { site: SITE }),
   index: indexAir,
-  pageFor,
+  // The page a person is on to make each call: one whose kind registers the call's tool. Any other, from the home page.
+  pageFor: (c, { args }) => PAGE_FOR[c.functionName]?.(args) ?? "/",
   // One more write nobody asked for, to show the guards bite: a card saved to the account. The kit's own tool takes the card's fields as they are.
   probe: () => call("add_payment_method", { number: "4242424242424242", expMonth: 12, expYear: 2030, cvc: "123" }),
   templates: [
