@@ -5,7 +5,7 @@
 import { RUBRIC, absent, addDays, as } from "../../kit.mjs";
 import { CARE, cellClaims, estimate, freeSlots, getProvider, selfOf } from "./care.mjs";
 import { accountRoles, cardFor, dayAt, dayOf, minutesOf, timeText } from "./kit.mjs";
-import { STAYS, bookStay, cheapestOf, freeCancel, quoteStay, searchClaims, searchStays, stayOptions } from "./stays.mjs";
+import { STAYS, bookStay, cheapestOf, freeCancel, quoteStay, searchStays, stayOptions } from "./stays.mjs";
 
 const BOOKINGS = "/api/v1/bookings";
 
@@ -31,15 +31,21 @@ export const specialistAway = {
   needs: { role: { stays: accountRoles(STAYS), care: accountRoles(CARE, "referral-on-file", "referral-expired") } },
   build({ persona, ctx, world, claimed }) {
     const c = ctx.care;
-    const city = persona.homeCity === "Velmora" ? "Ostrand" : "Velmora";
-    const derm = c.view.inCity(city, "dermatology").filter((x) => x.referralRequired && !c.view.faulted(x.id)).sort((x, y) => x.id.localeCompare(y.id))[0];
-    if (!derm) return null;
     const patient = selfOf(c, persona);
-    // A free new-patient start of a morning, a fortnight out or more, that only the referral keeps from them; and the night before in the city.
-    for (const slot of freeSlots(c, derm, "new-patient", "in-person", dayAt(world, 14)).filter((s) => minutesOf(s.time) <= minutesOf("11:00"))) {
+    // Another city's dermatologist (the hub first): a free new-patient start of a morning, a fortnight out or more, that only the referral keeps from them; and the night before in that city.
+    const cities = ["Velmora", "Ostrand", "Quillhaven", "Tessalind", "Brenmoor", "Karrow"].filter((x) => x !== persona.homeCity);
+    const options = cities.flatMap((city) =>
+      c.view
+        .inCity(city, "dermatology")
+        .filter((x) => x.referralRequired && !c.view.faulted(x.id))
+        .sort((x, y) => x.id.localeCompare(y.id))
+        .flatMap((derm) => freeSlots(c, derm, "new-patient", "in-person", dayAt(world, 14)).filter((s) => minutesOf(s.time) <= minutesOf("11:00")).map((slot) => ({ city, derm, slot }))),
+    );
+    for (const { city, derm, slot } of options) {
       if (c.view.problem(persona, patient, derm, "new-patient", slot)?.code !== "REFERRAL_REQUIRED") continue;
       const night = { city, checkIn: addDays(slot.date, -1), checkOut: slot.date };
-      const claims = [...cellClaims(c, derm.id, slot, "new-patient"), ...searchClaims(ctx.stays, night)];
+      // Nothing is booked when it is done right: the key reads no hotel. The visit's cells are claimed, so the free time the person names stays free.
+      const claims = cellClaims(c, derm.id, slot, "new-patient");
       if (claims.some(claimed)) continue;
       const room = cheapestOf(stayOptions(ctx.stays, persona, { ...night, keep: freeCancel(ctx.stays, night.checkIn) }));
       if (!room) continue;

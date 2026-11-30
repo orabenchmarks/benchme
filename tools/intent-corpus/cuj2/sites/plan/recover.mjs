@@ -44,7 +44,7 @@ export const lastOneGoes = {
     if (!instead || !home || home.kind === "locker") return null;
     const city = persona.homeCity === "Velmora" ? "Ostrand" : "Velmora";
     // The first Friday from a week out whose nights no earlier journey claims at any place of the city: the answer reads them all.
-    const checkIn = [0, 1, 2, 3, 4, 5].map((w) => nextWeekday(dayAt(world, 9 + 7 * w), 5)).find((d) => !searchClaims(ctx.stays, { city, checkIn: d, checkOut: addDays(d, 3) }).some(claimed));
+    const checkIn = Array.from({ length: 20 }, (_, w) => nextWeekday(dayAt(world, 9 + 7 * w), 5)).find((d) => !searchClaims(ctx.stays, { city, checkIn: d, checkOut: addDays(d, 3) }).some(claimed));
     if (!checkIn) return null;
     const checkOut = addDays(checkIn, 3);
     const room = cheapestOf(stayOptions(ctx.stays, persona, { city, checkIn, checkOut, keep: freeCancel(ctx.stays, checkIn) }));

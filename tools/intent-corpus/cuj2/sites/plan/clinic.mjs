@@ -29,7 +29,7 @@ export const filmAfterTheDoctor = {
   sites: [CARE, TICKETS],
   about:
     "A follow-up with the persona's regular clinician at a free start they name (`freeSlots`, `bookingProblem`), and one ticket for a named film at a named cinema, the first showing that starts at least 30 minutes after the appointment ends: when it ends is the appointment type's length, read off the clinic (`ticketsHoldQuote`). The day and film are chosen so that one showing starts in between: the tempting wrong path (forbidden).",
-  needs: { role: { care: accountRoles(CARE, "upcoming-free", "upcoming-inside-24h", "upcoming-video", "twins", "referral-on-file"), tickets: accountRoles(TICKETS, "upcoming-inside-2h") } },
+  needs: { role: { care: accountRoles(CARE, "twins"), tickets: accountRoles(TICKETS, "upcoming-inside-2h") } },
   build({ persona, ctx, world, claimed }) {
     const c = ctx.care;
     const k = ctx.tickets;

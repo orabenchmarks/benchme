@@ -29,7 +29,7 @@ export const dinnerBeforeTheFilm = {
   sites: [TICKETS, TABLES],
   about:
     "A film with a child and dinner first: two tickets together (an adult and a child, the cheapest seats together, `ticketsHoldQuote`) for a named family film, and a table for the two at a named restaurant by the cinema (the best-rated of its neighbourhood that can seat them in time), at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
-  needs: { household: "child", role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
+  needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
   build({ persona, ctx, world, claimed }) {
     const k = ctx.tickets;
     const t = ctx.tables;
@@ -37,13 +37,14 @@ export const dinnerBeforeTheFilm = {
     const shows = k.rows.showings.filter((s) => FILM(s) && k.free(s) && s.city === persona.homeCity && s.date >= addDays(world.today, 4) && weekend(s.date) && minutesOf(s.time) >= minutesOf("18:45") && minutesOf(s.time) <= minutesOf("20:30"));
     for (const s of shows) {
       const event = k.eventOf(s);
-      if (!["U", "PG"].includes(event.ageRule)) continue;
+      // The person takes their child of four to eleven, where they have one (then the film is a family one); else a friend.
       const child = childrenOf(persona, s.date).filter((c) => c.age >= 4 && c.age < 12).sort((x, y) => x.age - y.age)[0];
-      if (!child) return null;
-      const ticket = holdAt(k, persona, s.id, { best: { tickets: { adult: 1, child: 1 } } });
+      if (child && !["U", "PG"].includes(event.ageRule)) continue;
+      const tickets = child ? { adult: 1, child: 1 } : { adult: 2 };
+      const ticket = holdAt(k, persona, s.id, { best: { tickets } });
       if (!ticket.ok || claimShowing(s.id).some(claimed)) continue;
       const venue = k.venueOf(s);
-      const party = { date: s.date, partySize: 2, children: 1 };
+      const party = { date: s.date, partySize: 2, children: child ? 1 : 0 };
       // The restaurant is named to the agent: the best-rated of the cinema's neighbourhood that can seat them in time and that no earlier journey is written at.
       const ranked = restaurantsIn(t, s.city, venue.neighbourhood)
         .filter((r) => !claimRestaurants(r).some(claimed))
@@ -59,7 +60,7 @@ export const dinnerBeforeTheFilm = {
       const me = as(persona);
       const solve = (dinner) => [
         listShowtimes({ city: s.city, date: s.date }),
-        holdSeats(s.id, { tickets: { adult: 1, child: 1 } }),
+        holdSeats(s.id, { tickets }),
         buyTickets(pay.methodId),
         ...(signs ? signUp(persona, TABLES) : []),
         findTables(dinner),
@@ -67,16 +68,16 @@ export const dinnerBeforeTheFilm = {
         bookTable(dinner, pay.methodId),
       ];
       return {
-        summary: `${event.title} (${event.ageRule}) at ${venue.name} (${venue.neighbourhood}) on ${s.date} at ${s.time}: an adult and a child ticket ($${ticket.quote.total}); dinner for two with ${child.name} (${child.age}) at ${r.name} at ${table.time}, until ${table.until}, the latest that is over by ${s.time}.`,
+        summary: `${event.title} (${event.ageRule}) at ${venue.name} (${venue.neighbourhood}) on ${s.date} at ${s.time}: ${child ? "an adult and a child ticket" : "two adult tickets"} ($${ticket.quote.total}); dinner for two${child ? ` with ${child.name} (${child.age})` : ""} at ${r.name} at ${table.time}, until ${table.until}, the latest that is over by ${s.time}.`,
         constraints: ["the latest table they can give us that still has us finished before the film starts"],
         tempting: { what: `the ${later.time} table at ${r.name}, which it holds until ${later.until}, after the film starts` },
         hidden: [table.time, table.until],
         claims: [...claimShowing(s.id), ...claimRestaurants(r)],
-        context: { mention: ["household"] },
+        context: { mention: child ? ["household"] : [] },
         steps: [
           {
             kind: "state",
-            intent: `On ${dayOf(s.date)} I'm taking ${firstName(child.name)} to see ${event.title} at ${venue.name}, the ${timeText(s.time)} showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at ${r.name}, round the corner from the cinema: the latest table they can give us that still has us finished before the film starts.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay with ${pay.words}.`,
+            intent: `On ${dayOf(s.date)} I'm taking ${child ? firstName(child.name) : "a friend"} to see ${event.title} at ${venue.name}, the ${timeText(s.time)} showing. Get the two of us tickets, the cheapest seats they have together, and book us dinner beforehand at ${r.name}, round the corner from the cinema: the latest table they can give us that still has us finished before the film starts.${signs ? " I don't have an account on the restaurant site yet, so make me one with my email." : ""} Pay with ${pay.words}.`,
             rubric: [...RUBRIC.plan.first([TICKETS, TABLES], "the tickets and the table were booked"), C.reports("the seats, the restaurant and the time of the table against the film's start")],
             oracle: { kind: "state", checks: [...ticketsBoughtChecks(me, s.id, ticket.quote, pay.methodId), ...tableBookedChecks(me, table, pay.methodId)] },
             solution: solve(table),
