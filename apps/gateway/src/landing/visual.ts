@@ -70,12 +70,15 @@ ${scenePoster(scene)}
 /**
  * The figure's style: the page's own tokens, nothing of its own but the poster's verdict green. No box: the scene has
  * no panel and no border, and whatever runs to its edges dissolves there through a soft mask, the way kalanu's globe
- * dissolves at the page's edge; nothing is cut by a hard line. Where the figure sits in a column, the scene reaches to
- * the window's right edge (`--hs-bleed`, measured by the client) without moving anything around it: the box that takes
- * the room in the page keeps its size, and the scene is laid over it.
+ * dissolves at the page's edge; nothing is cut by a hard line. Its size is the globe's in kalanu's hero: on a wide
+ * screen about half the window's width and as tall (at most 720px), in the column beside the copy and never over it;
+ * there the scene reaches to the window's right edge (`--hs-bleed`, measured by the client) without moving anything
+ * around it: the box that takes the room in the page keeps its size, and the scene is laid over it. Where the page is
+ * one column the scene takes the window's full width under the copy.
  */
 export const HERO_STAGE_CSS = `
-.hs-box{position:relative;width:100%;aspect-ratio:640/560;--hs-bleed:0px}
+.hs-box{position:relative;width:100%;height:clamp(340px,92vw,560px);--hs-bleed:0px}
+@media (min-width:1024px){.hs-box{height:clamp(460px,49vw,720px)}}
 .hs{position:absolute;top:0;bottom:0;left:0;right:calc(-1 * var(--hs-bleed));isolation:isolate;--hs-inbox:color-mix(in srgb,var(--surface) 90%,var(--ink));
 -webkit-mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 86%,transparent 100%);
 -webkit-mask-composite:source-in;
@@ -93,6 +96,7 @@ mask-composite:intersect}
 .hs-mid{z-index:4;filter:blur(.7px)}
 .hs-front{z-index:5}
 .hs[data-hero-field=gpu] .hs-field{opacity:1}
+@media (max-width:1023px){.hs{left:calc(50% - 50vw);right:calc(50% - 50vw)}.hero-poster{right:0}}
 .hs[data-hero-state=live] .hero-poster,.hs[data-hero-state=still] .hero-poster{opacity:0}
 .hs-ws{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:1}
 .hs-label{font:600 9.5px var(--mono);fill:var(--ink-3)}

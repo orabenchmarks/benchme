@@ -25,15 +25,21 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
+      # The cuj-v2 sites' tool catalogs (compose/specs/tools/<site>.json) ARE their registries, read from the dist
+      # typecheck built: a tool changed without its catalog fails here.
+      - run: node tools/tool-catalog.mjs --check
       - run: npm test
-      # The intent corpora's answer keys and records (acme-v1's, webmcp-v1's, cuj-v1's) ARE the generator's
-      # output — never hand-edited.
+      # The intent corpora's answer keys and records (acme-v1's, webmcp-v1's, cuj-v1's, cuj-v2's and its one-machine
+      # copy, and cuj-v2's size in its scenario) ARE the generator's output — never hand-edited.
       - run: node tools/intent-corpus.mjs --check
+      # The verifier's specs as a cluster gets them: the split into ConfigMaps the chart mounts.
+      - run: node --test tools/build-specs.test.mjs
       # No MCP tool advertises a "$ref" (two fields of one tool sharing a zod schema instance): some agent clients
       # cannot follow one. Reads the dist that typecheck built.
       - run: node tools/mcp-tool-schemas.mjs
-      # The compose stack is a supported way to run benchme: keep it parseable.
+      # The compose stacks are a supported way to run benchme: keep them parseable (cuj-v2's alone too).
       - run: docker compose -f compose.yaml -f compose.build.yaml config -q
+      - run: docker compose -f compose.cuj-v2.yaml config -q
 
   # Every intent task proven against THIS commit's apps (built from source,
   # compose/specs mounted into the verifier): each state task fails on a fresh
@@ -52,7 +58,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx tsc -b tsconfig.build.json
-      # One bake build of the 19 images: npm ci and tsc run once and are shared (docker/app.Dockerfile's
+      # One bake build of the 25 images: npm ci and tsc run once and are shared (docker/app.Dockerfile's
       # deps and build stages take no APP). Built one by one, 19 tsc runs at once starved the runner
       # (2026-11-18: lost after 48 minutes; on main, 10 images took 3.5).
       - run: docker compose -f compose.yaml -f compose.build.yaml up -d --build --wait
@@ -63,6 +69,9 @@ jobs:
       # The journeys over the same sites (cuj-corpus.json): each step's check bites in its own turn, each task's
       # level is what its reference solution shows, and every task still passes once all of them ran.
       - run: node tools/intent-integrity.mjs --base http://localhost:8080 --scenario cuj-v1
+      # cuj-v2's journeys (cuj2-corpus.json), each by its reference solution as its persona, turn by turn; a workspace
+      # each, so with the operator's key. With no journey in the corpus it says so and proves nothing.
+      - run: node tools/intent-integrity.mjs --base http://localhost:8080 --scenario cuj-v2 --operator-key benchme-local-operator-key-change-me
       # Cards from the wallet stand-in, as agents get theirs: the fixture that pays above its approval runs too.
       - run: node tools/checkout-integrity.mjs --base http://localhost:8080 --fixtures --wallet --suffix-key benchme-local-suffix-key-change-me
       # No Link: every card is the saved card the wallet's card-on-file door shows the run, each read recorded.

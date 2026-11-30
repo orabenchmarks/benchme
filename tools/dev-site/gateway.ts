@@ -8,6 +8,7 @@ import { ScenarioRegistry, scenarios as shipped } from "@benchme/scenarios";
 import { AppRegistry } from "../../apps/gateway/src/app-registry.js";
 import { buildGateway } from "../../apps/gateway/src/build-app.js";
 import { readConfig } from "../../apps/gateway/src/config.js";
+import { DirectoryTaskLists, defaultTaskListsDir } from "../../apps/gateway/src/landing/task-lists.js";
 import { MemoryRateLimiter } from "../../apps/gateway/src/rate-limit.js";
 import { HttpWorkspaceSeeder, seedTargetsFor } from "../../apps/gateway/src/seeder.js";
 
@@ -39,6 +40,8 @@ const { app } = await buildGateway({
   sharedSeed: cfg.SHARED_SEED,
   services: cfg.SERVICE_TARGETS,
   doors: cfg.BENCHME_DOORS,
+  lists: new DirectoryTaskLists(cfg.PUBLIC_TASKS_DIR ?? defaultTaskListsDir()),
+  leaderboardsUrl: cfg.BENCHME_LEADERBOARDS_URL ?? null,
   logLevel: cfg.LOG_LEVEL,
 });
 const shutdown = async () => {

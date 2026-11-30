@@ -42,10 +42,29 @@ describe("apps that belong to the scenarios that name them", () => {
 
   // The gateway keeps an app out of other scenarios' workspaces by its own UNLISTED_APPS, not by the catalog. So every
   // deployment file is held to the catalog: an app it serves is in its UNLISTED_APPS exactly when the catalog says so.
-  it.each(["compose.yaml", "charts/benchme/templates/apps.yaml"])("%s lists as unlisted exactly the served apps the catalog marks so", (path) => {
+  it.each(["compose.yaml", "compose.cuj-v2.yaml", "charts/benchme/templates/apps.yaml"])("%s lists as unlisted exactly the served apps the catalog marks so", (path) => {
     const { served, unlisted } = gatewayLists(path);
     expect(served).toContain("mail");
     const known = served.filter((key) => Object.hasOwn(APP_INFO, key));
     expect(known.filter((key) => unlisted.includes(key)).sort()).toEqual(known.filter((key) => APP_INFO[key]?.unlisted === true).sort());
+  });
+});
+
+// The stack a cuj-v2 run starts (compose.cuj-v2.yaml) is cuj-v2's alone: a site added to the scenario and left out of
+// it could not be minted there, and an app of another scenario would only cost the run memory.
+describe("the stack of cuj-v2 alone", () => {
+  const PATH = "compose.cuj-v2.yaml";
+  const text = readFileSync(join(ROOT, PATH), "utf8");
+  const { served } = gatewayLists(PATH);
+
+  it("serves exactly the apps cuj-v2 names, and the verifier", () => {
+    expect([...served].sort()).toEqual([...(scenarios.get("cuj-v2").apps ?? []), "verify"].sort());
+  });
+
+  it("runs every app it serves as compose.yaml defines it, after its own migration", () => {
+    for (const app of served) {
+      expect([app, text]).toEqual([app, expect.stringMatching(new RegExp(`^  ${app}:\\n    extends: \\{ file: compose\\.yaml, service: ${app} \\}`, "m"))]);
+      expect([app, text]).toEqual([app, expect.stringMatching(new RegExp(`^  migrate-${app}:\\n    extends: \\{ file: compose\\.yaml, service: migrate-${app} \\}`, "m"))]);
+    }
   });
 });

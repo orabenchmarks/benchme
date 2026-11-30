@@ -33,6 +33,8 @@ export type ScenarioCard = {
   doors: Door[];
   /** How many tasks its corpus holds, where it has one: the public list's own count when this deployment carries it. */
   tasks: number | null;
+  /** How many focus areas its tasks are in, where this deployment carries a list whose tasks have them. */
+  areas: number | null;
   /** The seed its corpus is written against, where it has one: the seed its command mints. */
   seed: number | null;
   /**
@@ -42,8 +44,6 @@ export type ScenarioCard = {
   links: LinkView[];
   /** The command that mints a workspace of it here (at its corpus's seed, where it has one), or null where this deployment cannot. */
   mint: string | null;
-  /** What the search box matches: its key, title, caption, summary, descriptions, sites and doors, in lower case. */
-  search: string;
 };
 
 /** One plain fact on a card: a number and what it counts ("6 sites", "120 tasks"), or a few words alone (how it is checked). */
@@ -62,6 +62,12 @@ export type CardDeps = {
 
 /** What a person sees a door called. */
 export const DOOR_LABELS: Readonly<Record<Door, string>> = { page: "Pages", rest: "REST", mcp: "MCP", webmcp: "WebMCP" };
+
+/** "their pages", "their pages and MCP", "their pages, REST, MCP and WebMCP": the ways in, said in a sentence. */
+export const waysIn = (doors: readonly Door[]): string => {
+  const names = ["their pages", ...doors.filter((d) => d !== "page").map((d) => DOOR_LABELS[d])];
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+};
 
 /**
  * The order the cards are shown in: the current benchmark first, then the older ones, newest first, then the studies.
@@ -105,8 +111,8 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
   const corpus = s.docs.corpus;
   const links: LinkView[] = [{ label: "The write-up", href: blob(s.docs.page) }];
   if (corpus) links.push({ label: "The task list in the repository", href: blob(corpus.public) });
-  const search = [s.key, s.title, s.docs.caption, s.docs.summary, s.about, s.description, ...sites.flatMap((site) => [site.key, site.name]), ...doors.map((door) => DOOR_LABELS[door])].join(" ");
   const list = d.lists?.listOf(s) ?? null;
+  const areas = list ? new Set(list.map((t) => t.area).filter((a): a is string => a !== null)).size : 0;
   return {
     key: s.key,
     title: s.title,
@@ -120,10 +126,10 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
     missing: named.filter((site) => !d.apps.get(site.key)),
     doors,
     tasks: list ? list.length : (corpus?.tasks ?? null),
+    areas: areas > 0 ? areas : null,
     seed: corpus?.seed ?? null,
     links,
     mint: mintable(s, d) ? mintCommand(d.publicBaseUrl, corpus ? { scenario: s.key, seed: corpus.seed } : { scenario: s.key }) : null,
-    search: normalize(search),
   };
 }
 
@@ -141,15 +147,12 @@ export function mintable(s: Scenario, d: Pick<CardDeps, "service">): boolean {
 /** What a copy button copies, said: "the command that mints a cuj-v1 workspace", "… an acme-v1 workspace". */
 export const mintsWhat = (key: string): string => `the command that mints ${/^[aeiou]/i.test(key) ? "an" : "a"} ${key} workspace`;
 
-/** The curl that mints a workspace with `body`, as a person pastes it into a shell: one option a line. */
+/** The curl that mints a workspace with `body`, as a person pastes it into a shell: the address on a line of its own, then one option a line. */
 export const mintCommand = (publicBaseUrl: string, body: Record<string, unknown>): string =>
-  [`curl -s -X POST ${publicBaseUrl.replace(/\/+$/, "")}/api/workspaces`, `-H 'content-type: application/json'`, `-d '${JSON.stringify(body)}'`].join(" \\\n  ");
+  ["curl -s -X POST", `${publicBaseUrl.replace(/\/+$/, "")}/api/workspaces`, `-H 'content-type: application/json'`, `-d '${JSON.stringify(body)}'`].join(" \\\n  ");
 
-/** The words of a query, as the search box reads them. */
+/** The words of a query, as a search box reads them. */
 export const queryTerms = (query: string): string[] => normalize(query).split(/\s+/).filter(Boolean);
-
-/** Whether a card says every word of a query: a query of no words matches every card. The page's script asks the same. */
-export const matches = (card: Pick<ScenarioCard, "search">, terms: readonly string[]): boolean => terms.every((term) => card.search.includes(term));
 
 /** Text as the search box compares it: lower case, accents dropped. The page's script reads a query the same way. */
 export const normalize = (text: string): string =>

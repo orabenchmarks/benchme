@@ -3,10 +3,13 @@ import type { ScenarioCard } from "./cards.js";
 import type { HeroExample } from "./page.js";
 import { EXAMPLE_ID, type VisualApp } from "./visual.js";
 
-/** The scenarios the first screen prefers for its example, in order: the one with the most to show first. */
-const FEATURED = ["cuj-v1", "webmcp-v1", "acme-v1"];
-/** The sites the picture shows first, where the example has them: ones a reader knows at a glance, and the inbox. */
-const PICTURED = ["hotels", "flights", "dining", "pizza", "cinema", "mail"];
+/** The scenarios the first screen prefers for its example, in order: the current benchmark first, then the older ones. */
+const FEATURED = ["cuj-v2", "cuj-v1", "webmcp-v1", "acme-v1"];
+/**
+ * The sites the picture shows first, where the example has them: the current benchmark's, the hotels first (the stage
+ * walks its search), then the older sites a reader knows at a glance, and the inbox.
+ */
+const PICTURED = ["stays", "air", "market", "tables", "tickets", "care", "hotels", "flights", "dining", "pizza", "cinema", "mail"];
 /** How many of the answer's app addresses the excerpt shows before it says there are more. */
 const SHOWN = 2;
 

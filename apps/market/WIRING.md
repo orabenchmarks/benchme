@@ -12,9 +12,13 @@ noted at the end); this is the list for whoever integrates.
   `MAIL_INTERNAL_SECRET`, `SESSION_TTL_SECONDS`, `LOG_LEVEL`. Nothing else: the payments are the
   kit's test cards, no payment provider is called.
 - Mail: the sign-up code is sent from `no-reply@market.benchme` through `MAIL_URL`.
-- Static files: `apps/market/public/img/` (22 photographs and `manifest.json`). Phase A serves none
-  of them; phase B mounts `/img` (and its CSS and JS), and will add `@fastify/static` to the app's
-  dependencies then. The Dockerfile's runtime stage already copies the whole app directory.
+- Static files: served by the UI kit's asset route (`registerSiteAssets`), nothing else to mount:
+  `apps/market/public/{css,js,img}` at `/assets/…` (41 photographs, `manifest.json` never served) and
+  `packages/site-ui/public/{css,js,fonts}` at `/assets/kit/…`, both resolved from the compiled modules'
+  own paths. The app depends on `@benchme/site-ui` (its `package.json`, `tsconfig.json`, and the one
+  line in `package-lock.json`); the image's `deps` stage needs `COPY packages/site-ui/package.json
+  packages/site-ui/` if `stays` has not already added it (`apps/stays/WIRING.md`). No
+  `@fastify/static`.
 - Seeding: `POST /internal/workspaces/:id/seed` with `{ scenario, seed }`, as every site. It seeds
   from `cujV2.generate(seed).market`; a scenario without a `market` key seeds nothing and answers 201.
   Seeding a workspace takes about a second (32 accounts' passwords are hashed).

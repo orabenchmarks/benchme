@@ -478,10 +478,10 @@ describe.skipIf(!DB)("gateway (real Postgres + stub app)", () => {
     // A card names no site: its scenario's own page lists them, a path-based target among them.
     expect(home).not.toContain('<li title="halden">');
     expect((await gateway.inject("/scenarios/shops-v1")).body).toContain('<li title="halden">');
-    // A card for every registered scenario, and the search over them, opened filtered by ?q=.
+    // A card for every registered scenario; no search over seven, and an address's ?q= changes nothing.
     for (const s of scenarios.list()) expect(home).toContain(`data-scenario="${s.key}"`);
-    expect(home).toContain('<input id="q" name="q" type="search"');
-    expect((await gateway.inject("/?q=Halden%20Audio")).body).toContain(`>1 of ${scenarios.list().length} scenarios</p>`);
+    expect(home).not.toContain('<input id="q"');
+    expect((await gateway.inject("/?q=Halden%20Audio")).body).toBe(home);
     // Each scenario's own page, and none for a scenario there is not.
     const cuj = await gateway.inject("/scenarios/cuj-v1");
     expect([cuj.statusCode, cuj.body.includes("<h1 id=\"page-h\">Critical user journeys</h1>")]).toEqual([200, true]);

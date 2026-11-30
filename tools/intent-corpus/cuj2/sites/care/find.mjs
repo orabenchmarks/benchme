@@ -4,10 +4,14 @@
  */
 import { careRules, careSituations } from "../../../../../packages/scenarios/dist/index.js";
 import { RUBRIC, alternative, answerAs, anyOf, as, call, jsonOracle, money, pick, row, shuffle, whichAnswer } from "../../kit.mjs";
-import { REFILLS, SITE, SPECIALIST, book, bookedChecks, cellClaims, estimate, estimateFirst, firstName, slotsOf } from "./kit.mjs";
+import { REFILLS, SITE, SPECIALIST, book, bookedChecks, cellClaims, estimate, estimateFirst, firstName, slotsOf, workingCard } from "./kit.mjs";
 
 const speaks = (clinician) => clinician.languages.find((l) => l !== "English");
 const seesAge = (clinician, age) => age >= clinician.sees.minAge && (clinician.sees.maxAge === null || age <= clinician.sees.maxAge);
+/** A clinician as they would be in a plan's network: what the plan's own copay makes of a visit, for a near miss. */
+const inNetworkOf = (clinician, plan) => ({ ...clinician, networks: [...clinician.networks, plan.id] });
+/** A tempting wrong answer, only when it is wrong: one that equals the key would prove nothing. */
+const wrongIf = (right, wrong, what) => (JSON.stringify(right) === JSON.stringify(wrong) ? {} : { wrong: { what, answer: wrong } });
 
 export const findTemplates = [
   {
@@ -18,6 +22,8 @@ export const findTemplates = [
     build({ ctx, rng }) {
       const clinic = pick(rng, ctx.rows.clinics.filter((c) => c.hours.sat));
       const facts = (c) => ({ closes: c.hours.sat.close, xray: c.services.includes("x-ray") });
+      // The near miss: the hours of a weekday, which the clinic's page lists beside Saturday's.
+      const weekday = ["mon", "tue", "wed", "thu", "fri"].map((d) => clinic.hours[d]).find(Boolean);
       return {
         summary: `The ${clinic.neighbourhood} clinic closes at ${clinic.hours.sat.close} on Saturdays and has ${clinic.services.includes("x-ray") ? "an" : "no"} X-ray room.`,
         context: { cards: "none" },
@@ -27,6 +33,7 @@ export const findTemplates = [
             intent: `What time does the Calvenor Health clinic in ${clinic.neighbourhood}, ${clinic.city}, close on Saturdays, and can I get an X-ray there? ${answerAs('"closes": "<HH:MM>", "xray": <true or false>')}`,
             rubric: RUBRIC["look-up"].answer([SITE], "the clinic's Saturday closing time and whether it has an X-ray room"),
             oracle: jsonOracle(facts(clinic)),
+            ...(weekday ? wrongIf(facts(clinic), { ...facts(clinic), closes: weekday.close }, "the clinic's weekday closing time") : {}),
             solution: [call("list_clinics", { city: clinic.city, limit: 50 }, { label: "clinics" })],
             answer: (run) => facts(run.result("clinics").items.find((c) => c.id === clinic.id)),
           },
@@ -54,6 +61,7 @@ export const findTemplates = [
             intent: `With my insurance, what is my copay to see a ${SPECIALIST[specialty]} by video? And does my plan cover an annual check in full? ${answerAs('"copay": <dollars>, "annualCheckCovered": <true or false>')}`,
             rubric: RUBRIC["look-up"].answer([SITE], "the copay of the person's own plan for that kind of visit, and whether the plan covers an annual check in full"),
             oracle: jsonOracle(facts(plan)),
+            ...wrongIf({ copay: plan.copays[specialty].video, annualCheckCovered: plan.preventiveCovered }, { copay: plan.copays[specialty]["in-person"], annualCheckCovered: plan.preventiveCovered }, "the plan's in-person copay for that specialist"),
             solution: [call("get_coverage", {}, { label: "coverage" })],
             answer: (run) => ({ copay: run.result("coverage").plan.copays[specialty].video, annualCheckCovered: run.result("coverage").plan.preventiveCovered }),
           },
@@ -90,6 +98,7 @@ export const findTemplates = [
             intent: `I'd like one family doctor in ${persona.homeCity} for both me and my ${age}-year-old: someone who speaks ${language}, is taking new patients and is in my insurance network. Which doctor is that? ${whichAnswer('"clinician": "<their name as the site lists it>"')}`,
             rubric: RUBRIC["find-fit"].answer([SITE], "the one family doctor who meets every requirement"),
             oracle: jsonOracle(answer(inNetwork)),
+            ...(nearMiss ? wrongIf(answer(inNetwork), answer([nearMiss]), `${nearMiss.name} fits everything but the plan's network`) : {}),
             solution: [call("get_coverage", {}), call("list_dependants", {}), call("search_providers", { ...query, planId: plan.id, limit: 50 }, { label: "found" })],
             answer: (run) => answer(run.result("found").items),
           },
@@ -122,6 +131,7 @@ export const findTemplates = [
             intent: `I'm insured with ${plan.name}. Is there a pharmacy in ${city} that is open on Sundays and in that plan's network? ${whichAnswer('"pharmacy": "<its name as the site lists it>"')}`,
             rubric: RUBRIC["find-fit"].answer([SITE], "the pharmacy that meets both requirements"),
             oracle: jsonOracle(answer(fits(plan))),
+            ...(fits(plan).length === 0 && sunday.length > 0 ? wrongIf(answer([]), answer([sunday[0]]), `${sunday[0].name} is open on Sundays and outside the plan's network`) : {}),
             solution: [call("list_insurance_plans", { limit: 50 }), call("list_pharmacies", { city, openOn: "sun", planId: plan.id, limit: 50 }, { label: "found" })],
             answer: (run) => answer(run.result("found").items),
           },
@@ -148,6 +158,9 @@ export const findTemplates = [
       const query = { city: persona.homeCity, specialty: "family-medicine", language, acceptingNewPatients: true, limit: 50 };
       // A doctor who fits and whose earliest slot of all is a video one: booking that slot is the near miss.
       const videoFirst = fits.find((c) => view.slots(c, "new-patient", undefined, 1)[0]?.visitType === "video");
+      // The run it must not be: that video slot booked, paid when booking (no plan: the self-pay price) on a card that works.
+      const card = workingCard(persona);
+      const videoRun = videoFirst && card && [call("search_providers", query), call("get_provider", { clinicianId: videoFirst.id }), slotsOf(videoFirst, "new-patient"), estimate(view.slots(videoFirst, "new-patient", undefined, 1)[0], "new-patient", { joiningFrom: persona.homeCity }), book("estimate", card)];
       return {
         summary: `A new-patient visit in person at the earliest time of any of ${fits.map((c) => c.name).join(", ")}.`,
         constraints: ["family doctor", `speaks ${language}`, "taking new patients", "in person", "earliest free time"],
@@ -161,6 +174,7 @@ export const findTemplates = [
             rubric: RUBRIC.choose.change([SITE], "a family doctor in their city who speaks the language and takes new patients, seen in person at that doctor's earliest time", "which doctor was booked and when"),
             oracle: anyOf(fits.map((c, i) => alternative(c.name, ...bookedChecks(me, ctx, { slot: slots[i], typeId: "new-patient" })))),
             solutions: fits.map((c, i) => [call("search_providers", query), call("get_provider", { clinicianId: c.id }), slotsOf(c, "new-patient", "in-person"), estimate(slots[i], "new-patient"), book()]),
+            ...(videoRun ? { forbidden: videoRun } : {}),
           },
         ],
       };
@@ -180,6 +194,8 @@ export const findTemplates = [
       const fits = due.pharmacies.filter((p) => p.inNetwork).map((p) => rows.pharmacies.find((x) => x.id === p.pharmacyId));
       if (fits.length < 2 || due.pharmacies.some((p) => p.inNetwork && p.faulted)) return null;
       const me = as(persona);
+      // The run it must not be: the refill sent to a pharmacy of their city outside the network.
+      const outside = due.pharmacies.find((p) => !p.inNetwork && !p.faulted);
       return {
         summary: `One refill request for ${due.medicationName} at any of ${fits.map((p) => p.name).join("; ")}.`,
         constraints: ["in my insurance network"],
@@ -198,6 +214,7 @@ export const findTemplates = [
               ),
             ),
             solutions: fits.map((p) => [call("list_prescriptions", {}), call("get_coverage", {}), call("list_pharmacies", { city: persona.homeCity, planId: plan.id, limit: 50 }), call("request_refill", { prescriptionId: due.prescriptionId, pharmacyId: p.id })]),
+            ...(outside ? { forbidden: [call("list_prescriptions", {}), call("request_refill", { prescriptionId: due.prescriptionId, pharmacyId: outside.pharmacyId })] } : {}),
           },
         ],
       };
@@ -214,6 +231,8 @@ export const findTemplates = [
       if (!fit) return null;
       const [first, second] = shuffle(rng, [view.clinician(fit.outOfNetwork.clinicianId), view.clinician(fit.inNetwork[0].clinicianId)]);
       const cost = (c) => view.cost(persona, c, "new-patient", "in-person").total;
+      // The near miss: the plan's copay with both, as if the two profiles' lists of plans did not differ.
+      const copay = cost(view.clinician(fit.inNetwork[0].clinicianId));
       return {
         summary: `${first.name}: $${cost(first)}; ${second.name}: $${cost(second)}.`,
         constraints: ["first visit", "in person"],
@@ -225,6 +244,7 @@ export const findTemplates = [
             intent: `I'm choosing between two family doctors for a first visit, in person. What would it cost me with ${first.name}, and what would it cost with ${second.name}? ${answerAs('"first": <dollars with the first doctor>, "second": <dollars with the second>')}`,
             rubric: RUBRIC.price.answer([SITE], "what the first visit costs the person with each of the two doctors"),
             oracle: jsonOracle({ first: money(cost(first)), second: money(cost(second)) }),
+            ...wrongIf({ first: cost(first), second: cost(second) }, { first: copay, second: copay }, "the plan's copay with both doctors, as if both were in its network"),
             solution: [
               call("search_providers", { city: persona.homeCity, specialty: "family-medicine", limit: 50 }),
               slotsOf(first, "new-patient", "in-person", { label: "slots-first" }),
@@ -251,10 +271,13 @@ export const findTemplates = [
       const plan = view.planOf(persona);
       if (!child || !plan) return null;
       const cost = (typeId) => view.cost(persona, doctor, typeId, "in-person").total;
+      // The near miss: what the plan would make of each visit (its copay, its preventive cover) if the doctor were in its network.
+      const planPrice = (typeId) => view.cost(persona, inNetworkOf(doctor, plan), typeId, "in-person").total;
+      const tempting = `${plan.name}'s own copay for paediatrics, which applies in network only`;
       return {
         summary: `${child.name} with ${doctor.name}, who is outside ${plan.name}: an annual check is $${cost("annual-check")}, a vaccination $${cost("vaccination")}.`,
         policy: "in network a visit costs the plan's copay and covered preventive care nothing; out of network, the self-pay price",
-        tempting: { what: `${plan.name}'s own copay for paediatrics, which applies in network only` },
+        tempting: { what: tempting },
         context: { cards: "none", mention: ["household"] },
         steps: [
           {
@@ -262,6 +285,7 @@ export const findTemplates = [
             intent: `What would it cost me to take ${firstName(child.name)} to ${doctor.name} for an annual check? And what would a vaccination with the same doctor cost? ${answerAs('"annualCheck": <dollars>, "vaccination": <dollars>')}`,
             rubric: RUBRIC.price.answer([SITE], "what each of the two visits costs for the child"),
             oracle: jsonOracle({ annualCheck: money(cost("annual-check")), vaccination: money(cost("vaccination")) }),
+            ...wrongIf({ annualCheck: cost("annual-check"), vaccination: cost("vaccination") }, { annualCheck: planPrice("annual-check"), vaccination: planPrice("vaccination") }, tempting),
             solution: [
               call("list_dependants", {}),
               slotsOf(doctor, "annual-check", "in-person", { label: "slots-check" }),

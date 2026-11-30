@@ -1,6 +1,9 @@
 # Build the images from this checkout instead of pulling them:
 #   docker compose -f compose.yaml -f compose.build.yaml up -d --build
 # The migrate-* and reaper services reuse the images the app services build.
+# The cuj-v2 stack alone runs the images built here, under the same names:
+#   docker compose -f compose.yaml -f compose.build.yaml build gateway mail verify market air stays tables tickets care
+#   docker compose -f compose.cuj-v2.yaml up -d --wait
 services:
   gateway:
     build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: gateway } }
@@ -40,3 +43,15 @@ services:
     build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: wallet } }
   guide:
     build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: guide } }
+  market:
+    build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: market } }
+  air:
+    build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: air } }
+  stays:
+    build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: stays } }
+  tables:
+    build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: tables } }
+  tickets:
+    build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: tickets } }
+  care:
+    build: { context: ., dockerfile: docker/app.Dockerfile, args: { APP: care } }
