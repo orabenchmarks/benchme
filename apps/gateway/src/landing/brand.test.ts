@@ -94,7 +94,7 @@ describe("the maker is named on benchme's own frame alone", () => {
 
   it("no scenario, site, task, rubric or check names it", () => {
     for (const s of scenarios.list()) {
-      for (const text of [s.key, s.title, s.about, s.description, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name])]) expect([s.key, text, ORA.test(text)]).toEqual([s.key, text, false]);
+      for (const text of [s.key, s.title, s.about, s.description, s.docs.caption, s.docs.summary, s.docs.checked, ...sitesOf(s).flatMap((k) => [k, appInfo(k).name])]) expect([s.key, text, ORA.test(text)]).toEqual([s.key, text, false]);
     }
     // Every public task as the pages read it: each prompt, each of the judge's criteria.
     const lists = scenarios.list().map((s) => PUBLIC_LISTS.listOf(s) ?? []);

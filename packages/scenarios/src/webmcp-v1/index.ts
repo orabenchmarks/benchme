@@ -21,6 +21,10 @@ export const webmcpV1: Scenario = {
   docs: {
     page: "README.md#sites-from-webmcp-tools",
     corpus: { tasks: 162, seed: 4242, public: "compose/specs/webmcp-tasks.json", keyed: "compose/specs/webmcp-corpus.json", derivations: "compose/specs/webmcp-tasks.md" },
+    caption: "One errand at a time on nine sites",
+    summary:
+      "Tests one errand at a time on nine everyday sites, from hotels and flights to clinics and office events. Often only one option fits, or none does, and every booking or change needs a signed-in account.",
+    checked: "Checked by the answer and the final state",
   },
   apps: [...SITE_APPS, "mail"],
   generate(seed: number): ScenarioRows {
