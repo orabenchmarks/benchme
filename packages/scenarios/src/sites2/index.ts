@@ -1,3 +1,4 @@
+import { airSite } from "./air/generate.js";
 import { marketSite } from "./market/generate.js";
 import type { RowsOf } from "./registry.js";
 
@@ -25,7 +26,9 @@ export * from "./market/index.js";
  * So a site's builder edits this file and no other outside the site's own
  * directory.
  */
-export const SITE_GENERATORS = [marketSite] as const;
+export const SITE_GENERATORS = [marketSite, airSite] as const;
 
 /** The rows of every registered site, by site id: `{ stays: StaysRows, … }`, read off the list. */
 export type Sites2Rows = RowsOf<typeof SITE_GENERATORS>;
+
+export * from "./air/index.js";
