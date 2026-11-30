@@ -36,6 +36,8 @@ export interface Site {
   mcp(persona?: Persona): Promise<Headers>;
   get(url: string, as?: Headers): Promise<Answer>;
   post(url: string, body: unknown, as?: Headers): Promise<Answer>;
+  /** A page of the site, as a browser gets it through the gateway. */
+  page(url: string, as?: Headers): Promise<{ status: number; body: string }>;
   /** A tool's answer as its caller reads it, through MCP. */
   call(name: string, args: Record<string, unknown>, as?: Headers): Promise<Answer>;
   /** A read as the verifier makes it: signed, nobody's session. */
@@ -105,6 +107,10 @@ export async function startSite(seed = 4242): Promise<Site | null> {
       post: async (path, body, as = {}) => {
         const res = await app.inject({ method: "POST", url: path, headers: { ...gateway(), ...as }, payload: (body ?? {}) as Record<string, unknown> });
         return answer(res.statusCode, res.body);
+      },
+      page: async (path, as = {}) => {
+        const res = await app.inject({ url: path, headers: { ...gateway(), ...as } });
+        return { status: res.statusCode, body: res.body };
       },
       call: async (name, args, as = {}) => {
         const { message } = await rpc("tools/call", { name, arguments: args }, as);
