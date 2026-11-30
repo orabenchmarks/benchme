@@ -27,7 +27,7 @@ export function registerUi(app: FastifyInstance, d: UiDeps): { paymentMethodsPag
     auth: d.auth,
     cookie: SESSION_COOKIE,
     signInLine: "Welcome back. Your trips, your Tailwind number and your saved cards are here.",
-    joinLine: "An account keeps your trips in one place and makes you a Tailwind member. We email a code to confirm the address.",
+    joinLine: "An account keeps your trips, travel credit and saved cards in one place. We email a code to confirm the address.",
     render: async (req, part) => {
       const ctx = await ui.ctx(req);
       const which = part.title.startsWith("Create") ? "signUp" : "signIn";

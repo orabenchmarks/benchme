@@ -13,5 +13,5 @@ export function notFoundPage(ctx: PageCtx, what = "That page"): Html {
 /** What sits beside the sign-in and sign-up cards on a wide screen. */
 export function authAside(ctx: PageCtx, which: "signIn" | "signUp"): Html {
   const photo = picture(ctx, which === "signIn" ? WING_SUNSET : TAKEOFF);
-  return `<figure class="tm-auth-aside">${img(photo)}<figcaption><p class="eyebrow">Tallowmere Tailwind</p><p class="tm-auth-aside__line">${which === "signIn" ? "Your trips, your travel credit and your tier, applied to every price before you pay." : "Join free. Every account is a Tailwind membership, and Gale members check a first bag free."}</p></figcaption></figure>`;
+  return `<figure class="tm-auth-aside">${img(photo)}<figcaption><p class="eyebrow">${which === "signIn" ? "Tallowmere Tailwind" : "Your account"}</p><p class="tm-auth-aside__line">${which === "signIn" ? "Your trips, your travel credit and your tier, applied to every price before you pay." : "Every trip you book, your travel credit and your saved cards, in one place. Prices are shown in full before you pay."}</p></figcaption></figure>`;
 }

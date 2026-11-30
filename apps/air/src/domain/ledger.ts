@@ -15,6 +15,7 @@ function quoteAbout<A extends unknown[], T>(entity: string, id: (args: A, result
 export const CATALOG_LEDGER: LedgerRules<AirCatalog> = {
   listAirports: unrecorded,
   listAircraft: unrecorded,
+  listRoutes: unrecorded,
   search: unrecorded,
   listPolicies: unrecorded,
   getItinerary: read("itinerary", ([id]) => upper(id)),
