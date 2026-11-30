@@ -3,21 +3,26 @@
  * may have no network). One set of colour tokens, light and dark; the terminal card stays dark in both, like a
  * terminal. System fonts only, given a real scale: a heavy, tight display size, a calm body size, a mono for what a
  * person copies or reads as an identifier.
+ *
+ * The neutrals and the accent are ora's, benchme's maker, so the page and its wordmark sit together: warm paper
+ * (#F9F7F2, cards on #FCFBF8) under near-black ink (#1A1A1A) in light, warm coal under cream ink in dark, and ink
+ * itself as the accent (ora's emphasis is the inversion, never a hue). What is left in colour is data: a site's
+ * tile, a task's level, the terminal's syntax.
  */
 export const LANDING_CSS = `
 :root{
---bg:#f3f5f9;--bg-2:#e9edf4;--surface:#fff;--ink:#0f1522;--ink-2:#465063;--ink-3:#6b7588;--line:#dbe1ea;
---accent:#2457d6;--accent-2:#1d47b3;--accent-soft:#e7eeff;--focus:#2457d6;
---term:#0e1420;--term-2:#151d2d;--term-edge:transparent;--term-ink:#e7ecf6;--term-dim:#8792a8;--term-key:#86c5ff;--term-str:#a6e3a1;--term-num:#f5c27a;
+--bg:#f9f7f2;--bg-2:#ede9dd;--surface:#fcfbf8;--ink:#1a1a1a;--ink-2:#46433d;--ink-3:#5c5953;--line:#e3dfcf;
+--accent:#1a1a1a;--accent-2:#46433d;--accent-soft:#ede9dd;--focus:#1a1a1a;
+--term:#1e1c19;--term-2:#2a2723;--term-edge:transparent;--term-ink:#f9f7f2;--term-dim:#9a9588;--term-chip:#3a362f;--term-key:#86c5ff;--term-str:#a6e3a1;--term-num:#f5c27a;
 --a0:#2a78d6;--a1:#eb6834;--a2:#1baf7a;--a3:#d9950a;--a4:#d9578b;--a5:#6250d6;
 --easy:#1a8f5c;--medium:#2a78d6;--hard:#c4600f;--very-hard:#b2321f;--impossible:#5b5f6b;
 --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
---radius:14px;--shadow:0 1px 2px rgb(15 21 34/.06),0 8px 24px rgb(15 21 34/.06)}
+--radius:14px;--shadow:0 1px 2px rgb(26 26 26/.05),0 8px 24px rgb(26 26 26/.05)}
 @media (prefers-color-scheme:dark){:root{
---bg:#0a0e16;--bg-2:#0f1521;--surface:#121a27;--ink:#e8edf6;--ink-2:#a9b3c6;--ink-3:#7f8a9e;--line:#222c3c;
---accent:#79a8ff;--accent-2:#9dbdff;--accent-soft:#17243c;--focus:#9dbdff;
---term:#070b12;--term-2:#0d1320;--term-edge:#223049;
+--bg:#1b1815;--bg-2:#2a2723;--surface:#221f1c;--ink:#f7f2e5;--ink-2:#c2bdae;--ink-3:#a6a192;--line:#36322c;
+--accent:#f7f2e5;--accent-2:#c2bdae;--accent-soft:#2f2c28;--focus:#f7f2e5;
+--term:#0d0c0a;--term-2:#161412;--term-edge:#36322c;
 --a0:#3987e5;--a1:#d95926;--a2:#199e70;--a3:#c98500;--a4:#d55181;--a5:#9085e9;
 --easy:#3fbf86;--medium:#5b9cf0;--hard:#e58a3c;--very-hard:#ef6b55;--impossible:#9aa0ad;
 --shadow:0 1px 2px rgb(0 0 0/.3),0 8px 24px rgb(0 0 0/.25);color-scheme:dark}}
@@ -63,13 +68,13 @@ h1{font:800 clamp(32px,3.9vw,48px)/1.06 var(--font);letter-spacing:-.03em;margin
 /* the terminal card */
 .term{background:var(--term);color:var(--term-ink);border:1px solid var(--term-edge);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 .term-head{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;background:var(--term-2);font:600 13px/1 var(--font);color:var(--term-dim)}
-.term-head .step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#26324a;color:var(--term-ink);font:700 12px/1 var(--mono)}
+.term-head .step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--term-chip);color:var(--term-ink);font:700 12px/1 var(--mono)}
 .term-head .title{color:var(--term-ink)}
 .term pre{margin:0;padding:14px 16px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6;white-space:pre}
 @media (max-width:560px){.term pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}}
 .term .k{color:var(--term-key)}.term .s{color:var(--term-str)}.term .n{color:var(--term-num)}.term .d{color:var(--term-dim)}
-.copy{margin-left:auto;font:600 13px/1 var(--font);color:#0e1420;background:#e7ecf6;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
-.copy:hover{background:#fff}.copy.light{color:var(--accent);background:var(--accent-soft)}
+.copy{margin-left:auto;font:600 13px/1 var(--font);color:#1a1a1a;background:#ede9dd;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.copy:hover{background:#fcfbf8}.copy.light{color:var(--accent);background:var(--accent-soft)}
 .term+.term{margin-top:12px}
 .next{margin:16px 0 0;color:var(--ink-2);font-size:15px}
 .next b{color:var(--ink)}
@@ -116,6 +121,8 @@ h2{font:800 30px/1.15 var(--font);letter-spacing:-.02em;margin:0 0 10px;text-wra
 .a0{background:var(--a0)}.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}.a4{background:var(--a4)}.a5{background:var(--a5)}
 /* the scenario page */
 .crumbs{margin:0 0 18px;font-size:14px}.crumbs a{text-decoration:none}
+/* a link that carries no underline says it is one when pointed at: its colour is the text's own */
+.crumbs a:hover,.tasks-link:hover{text-decoration:underline}
 .page-head{padding-block:40px 18px}
 .page-head .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:start}
 @media (max-width:960px){.page-head .wrap{grid-template-columns:minmax(0,1fr)}}
