@@ -65,7 +65,9 @@ export class Ui {
     const c = ctx ?? (await this.ctx(req));
     // The site's own script (the date picker, the seat map) comes before the kit's and registers with it when the page is ready.
     const head = `<script src="${href(c.prefix, `/assets/js/air.js?v=${c.assetVersion}`)}" defer></script>${rest.head ?? ""}`;
-    return reply.code(status ?? 200).type("text/html; charset=utf-8").send(page(airSkin, c, { ...rest, head }));
+    // The footer's fare-alert form comes back to the page it was sent from: that page says it was heard.
+    const subscribed = one(queryOf(req).subscribed) === "1" && !rest.flash ? { flash: { tone: "ok" as const, message: "You are on the list: the first fare alert arrives on Monday." } } : {};
+    return reply.code(status ?? 200).type("text/html; charset=utf-8").send(page(airSkin, c, { ...rest, ...subscribed, head }));
   }
 
   /** The account a page is for, or null after sending the visitor to sign in and come back to this page. */

@@ -236,3 +236,8 @@
 .tm-auth-aside__line { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; line-height: 1.25; }
 .skin-air .not-found { padding-block: 72px; }
 .tm-lost { display: block; width: min(520px, 90%); margin: 40px auto -24px; color: color-mix(in srgb, var(--accent) 45%, var(--bg)); }
+/* The two months of the calendar, each title centred over its own month, the arrows at the outer edges. */
+.skin-air .cal__head { position: relative; justify-content: center; min-height: 36px; }
+.skin-air .cal__head .icon-btn { position: absolute; top: 50%; transform: translateY(-50%); }
+.skin-air .cal__month:first-child .cal__head .icon-btn { left: -6px; }
+.skin-air .cal__month:last-child .cal__head .icon-btn { right: -6px; }

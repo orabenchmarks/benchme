@@ -82,7 +82,5 @@ export function homePage(ctx: PageCtx, d: HomeData): Html {
 <ul class="tm-tiers"><li><span class="tm-tier tm-tier--breeze">Breeze</span><span>Where everyone starts. Your trips and cards in one place.</span></li><li><span class="tm-tier tm-tier--gale">Gale</span><span>First checked bag free. Standard seats free.</span></li></ul>
 <div class="tm-tailwind__actions">${m || ctx.user ? button({ label: "Your membership", href: href(ctx.prefix, "/account") }) : button({ label: "Create an account", href: href(ctx.prefix, "/signup") })}${button({ label: "How Tailwind works", href: href(ctx.prefix, "/tailwind"), variant: "secondary" })}</div></div></div></section>`;
 
-  const thanks = d.subscribed ? `<div class="container"><p class="notice notice--ok tm-subscribed" role="status" id="subscribed">${icon("check")}<span class="notice__body">You are on the list. The first fare alert arrives on Monday.</span></p></div>` : "";
-
-  return `${hero}${promises}${destinations}${families}${status}${tailwind}${thanks}`;
+  return `${hero}${promises}${destinations}${families}${status}${tailwind}`;
 }
