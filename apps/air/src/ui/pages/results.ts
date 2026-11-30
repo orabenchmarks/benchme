@@ -41,12 +41,12 @@ function fareButton(ctx: PageCtx, d: ResultsData, offer: air.FlightOffer, fare: 
 <span class="tm-farebtn__name">${esc(FARE_NAME[fare.fareFamily])}</span>${price(fare.total, "tm-price tm-farebtn__price")}<span class="tm-farebtn__note${scarce ? " is-scarce" : ""}">${scarce ? esc(`${fare.seatsLeftAtPrice} left at this price`) : esc(d.q.adults + d.q.children + d.q.infants > 1 ? "for everyone" : "per person")}</span></a>`;
 }
 
-function offerRow(ctx: PageCtx, d: ResultsData, offer: air.FlightOffer, lowest: number): Html {
+function offerRow(ctx: PageCtx, d: ResultsData, offer: air.FlightOffer, lowestId: string | null): Html {
   const planes = [...new Set(offer.flights.map((f) => d.aircraft.get(f.aircraft) ?? f.aircraft))].join(", ");
   const flights = offer.flights.map((f) => `<span class="tm-flightno">${esc(f.flightNumber)}</span>`).join(`<span class="tm-offer__then" aria-hidden="true">${icon("chevron-right", "icon icon--xs")}</span>`);
   const cheapest = Math.min(...offer.fares.map((f) => f.total));
   return `<article class="tm-offer" data-itinerary="${esc(offer.itineraryId)}">
-<div class="tm-offer__main">${cheapest === lowest ? `<p class="tm-offer__flag">Lowest price this day</p>` : ""}${routeBar(offer, d.places)}
+<div class="tm-offer__main">${offer.itineraryId === lowestId ? `<p class="tm-offer__flag">Lowest price this day</p>` : ""}${routeBar(offer, d.places)}
 <div class="tm-offer__meta"><span class="tm-offer__flights">${flights}</span><span>${esc(planes)}</span>${offer.seatsLeft <= 6 ? `<span class="tm-offer__left">${esc(plural(offer.seatsLeft, "seat"))} left</span>` : ""}</div>
 <details class="tm-offer__details"><summary>Flight details</summary>${segmentList(offer.flights.map((f) => ({ ...f, aircraftName: d.aircraft.get(f.aircraft) ?? f.aircraft })), d.places)}</details></div>
 <div class="tm-offer__fares tm-offer__fares--${offer.fares.length}">${offer.fares.map((f) => fareButton(ctx, d, offer, f, f.total === cheapest && offer.fares.length > 1)).join("")}</div></article>`;
@@ -124,9 +124,11 @@ export function resultsPage(ctx: PageCtx, d: ResultsData): Html {
     return `${head}<div class="container tm-results tm-results--problem">${notice({ tone: "warn", title: "We could not search that", body: `<p>${esc(d.problem)}</p>` })}<div class="tm-results__widget">${bookingWidget(ctx, places, { ...q, trip: q.trip })}</div></div>`;
   }
 
-  const lowest = Math.min(...d.slice.items.map((o) => Math.min(...o.fares.map((f) => f.total))));
+  // The day's lowest price is flagged once, on the first itinerary that has it, among all the day's (not only this page's).
+  const lowest = Math.min(...d.unfiltered.map((o) => Math.min(...o.fares.map((f) => f.total))));
+  const lowestId = d.unfiltered.find((o) => Math.min(...o.fares.map((f) => f.total)) === lowest)?.itineraryId ?? null;
   const list = d.slice.items.length
-    ? `<div class="tm-offers">${d.slice.items.map((o) => offerRow(ctx, d, o, lowest)).join("")}</div>`
+    ? `<div class="tm-offers">${d.slice.items.map((o) => offerRow(ctx, d, o, lowestId)).join("")}</div>`
     : d.total > 0
       ? emptyState({ icon: "filter", title: "No flights match those filters", text: `${plural(d.total, "flight")} on ${day(leg.date)} would without them.`, action: `<a class="btn btn--secondary" href="${esc(resultsHref(ctx, { ...q, stops: undefined, time: undefined, arrive: undefined, max: undefined }))}">Clear the filters</a>` })
       : emptyState({ icon: "plane", title: `No flights on ${day(leg.date)}`, text: `We do not fly ${places.city(leg.origin)} to ${places.city(leg.destination)} that day with seats left for ${partyLine(q)}. Try one of the days above.` });
