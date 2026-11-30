@@ -84,11 +84,16 @@ export interface AddressStep {
   error?: string | undefined;
 }
 
-/** The fields of an address, as every form of the store takes them. */
-export function addressFields(v: Record<string, string | undefined> = {}): Html {
-  return `${field({ label: "Label", name: "label", value: v.label, placeholder: "Home, Work …", required: true, width: "half" })}${field({ label: "Recipient", name: "recipient", value: v.recipient, autocomplete: "name", required: true, width: "half" })}
-${field({ label: "Street and number, or the parcel locker", name: "line1", value: v.line1, autocomplete: "address-line1", required: true })}
-${select({ label: "City", name: "city", value: v.city, width: "third", options: MARKET_DELIVERY_CITIES.map((c) => ({ value: c, label: c })) })}${field({ label: "Postcode", name: "postcode", value: v.postcode, autocomplete: "postal-code", required: true, width: "third" })}${select({ label: "Kind of address", name: "kind", value: v.kind ?? "home", width: "third", options: Object.entries(ADDRESS_KIND).map(([value, label]) => ({ value, label })) })}`;
+/**
+ * The fields of an address, as every form of the store takes them. `when-chosen` for the fields under "a new address"
+ * beside saved ones: never `required` in the markup (a browser would refuse the form for a hidden, empty field), and
+ * required by the kit's choices script only while that choice is chosen; the server says what an address lacks.
+ */
+export function addressFields(v: Record<string, string | undefined> = {}, need: "always" | "when-chosen" = "always"): Html {
+  const req = need === "always" ? { required: true } : { requiredWhenChosen: true };
+  return `${field({ label: "Label", name: "label", value: v.label, placeholder: "Home, Work …", ...req, width: "half" })}${field({ label: "Recipient", name: "recipient", value: v.recipient, autocomplete: "name", ...req, width: "half" })}
+${field({ label: "Street and number, or the parcel locker", name: "line1", value: v.line1, autocomplete: "address-line1", ...req })}
+${select({ label: "City", name: "city", value: v.city, width: "third", options: MARKET_DELIVERY_CITIES.map((c) => ({ value: c, label: c })) })}${field({ label: "Postcode", name: "postcode", value: v.postcode, autocomplete: "postal-code", ...req, width: "third" })}${select({ label: "Kind of address", name: "kind", value: v.kind ?? "home", width: "third", options: Object.entries(ADDRESS_KIND).map(([value, label]) => ({ value, label })) })}`;
 }
 
 export function addressStep(ctx: PageCtx, d: AddressStep): Html {
@@ -96,8 +101,8 @@ export function addressStep(ctx: PageCtx, d: AddressStep): Html {
   const picked = adding ? "new" : (d.chosen.address ?? d.addresses.find((a) => a.isDefault)?.id ?? d.addresses[0]?.id);
   const choices: Choice[] = [
     ...d.addresses.map((a) => ({ value: a.id, title: a.label, detail: [addressLines(a).join(", "), ADDRESS_KIND[a.kind] ?? a.kind], checked: picked === a.id, ...(a.isDefault ? { badge: "Default" } : {}) })),
-    // The fields are native-required only where there is no saved address to choose instead: a browser would otherwise refuse the form for a hidden, empty field.
-    { value: "new", title: "A new address", detail: ["It is saved to your account."], checked: picked === "new", reveal: `<div class="form form--grid hd-address-form"${d.addresses.length ? " data-optional" : ""}>${d.addresses.length ? addressFields(d.typed).replace(/ required/g, "") : addressFields(d.typed)}</div>` },
+    // Beside saved addresses the new one's fields are required only while it is chosen (`addressFields`, when-chosen).
+    { value: "new", title: "A new address", detail: ["It is saved to your account."], checked: picked === "new", reveal: `<div class="form form--grid hd-address-form"${d.addresses.length ? " data-optional" : ""}>${addressFields(d.typed, d.addresses.length ? "when-chosen" : "always")}</div>` },
   ];
   const main = `${d.error ? notice({ tone: "error", title: "That address was not saved", body: `<p>${esc(d.error)}</p>` }) : ""}
 <form class="hd-step" method="post" action="${esc(href(ctx.prefix, "/checkout/address"))}">${panel({ title: "Where is it going?", intro: `We deliver to ${MARKET_DELIVERY_CITIES.slice(0, -1).join(", ")} and ${MARKET_DELIVERY_CITIES.at(-1)}.`, body: choiceCards({ legend: "Delivery address", name: "address", choices, hideLegend: true }) })}
@@ -195,7 +200,7 @@ export function paymentStep(ctx: PageCtx, d: { quote: OrderQuoteView; images: Im
   const picked = d.chosenMethod ?? d.methods[0]?.id ?? "new";
   const choices: Choice[] = [
     ...d.methods.map((m, i) => ({ value: m.id, title: m.label, detail: [`Expires ${String(m.expMonth).padStart(2, "0")}/${m.expYear}`], checked: picked === m.id, ...(i === 0 ? { badge: "First on your account" } : {}) })),
-    { value: "new", title: "Another card", detail: ["Typed in for this order only. It is not saved."], checked: picked === "new", reveal: d.methods.length ? cardFields().replace(/ required/g, "") : cardFields() },
+    { value: "new", title: "Another card", detail: ["Typed in for this order only. It is not saved."], checked: picked === "new", reveal: cardFields() },
   ];
   const free = q.amountDue === 0;
   const body = free

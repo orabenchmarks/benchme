@@ -61,7 +61,7 @@ export function changeConfirm(ctx: PageCtx, d: { order: MarketOrder; quote: Orde
   const picked = d.chosenMethod ?? o.paymentMethodId ?? d.methods[0]?.id ?? "new";
   const choices: Choice[] = [
     ...d.methods.map((m) => ({ value: m.id, title: m.label, detail: [`Expires ${String(m.expMonth).padStart(2, "0")}/${m.expYear}`], checked: picked === m.id, ...(m.id === o.paymentMethodId ? { badge: "Paid for this order" } : {}) })),
-    { value: "new", title: "Another card", detail: ["Typed in for this change only. It is not saved."], checked: picked === "new" || !d.methods.some((m) => m.id === picked), reveal: d.methods.length ? cardFields().replace(/ required/g, "") : cardFields() },
+    { value: "new", title: "Another card", detail: ["Typed in for this change only. It is not saved."], checked: picked === "new" || !d.methods.some((m) => m.id === picked), reveal: cardFields() },
   ];
   const outcome = more
     ? notice({ tone: "info", title: `This change costs ${sum(q.difference)} more`, body: "<p>The difference is charged to a card when you confirm.</p>" })

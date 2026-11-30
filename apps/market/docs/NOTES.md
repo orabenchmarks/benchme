@@ -167,6 +167,10 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
   (then Add to basket again), to the step of the checkout, to the order.
 - **A refusal** is shown on the page it was asked from, in the rule's words, with its reason code in
   `data-refused` (and the code typed, for a promo code).
+- **Fields under a choice** (a new address beside saved ones, another card beside saved cards) are never
+  `required` in the markup, so a browser sends the form when a saved one is chosen; the kit's `choices` script
+  requires them while their choice is chosen, and without scripts the store answers an empty one with the form
+  and what it lacks (`BAD_CARD`, 422). `pages.test.ts` holds the markup, the empty card and a typed one paying.
 - **Photographs**: 41, the storefront's 22 and 19 of the store's own; fourteen products and three colours take
   one of the new ones (the rows' `image`, in the catalogue). An accessory with no photograph of its own shows
   the closest one the store has: ear tips the earbuds they fit, the headphone stand headphones on a stand, the

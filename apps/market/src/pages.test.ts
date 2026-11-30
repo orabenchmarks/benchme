@@ -180,4 +180,31 @@ describe.skipIf(!DB)("the store's pages (real Postgres)", () => {
     // Used now: opened again, it says so.
     expect((await c.get(asked.path)).html).toMatch(/data-refused="QUOTE_[A-Z_]+"/);
   });
+
+  /**
+   * Paying with a card typed in under "another card": the fields are never `required` in the markup (a browser would
+   * refuse to send a saved card's payment with them empty), so another card left empty is answered by the store with
+   * the form and what it lacks, the price still held; typed in, it pays.
+   */
+  it("pays with a card typed in, and answers another card left empty with the form and what it lacks", async () => {
+    const who = shop.cast("clean", "ok")[0]!;
+    const b = await shop.browser(who);
+    const notRequired = (html: string, block: RegExp) => {
+      const fields = block.exec(html)?.[0] ?? "";
+      expect(fields).toContain("data-required-when-chosen");
+      expect(fields).not.toMatch(/\srequired[\s>=]/);
+    };
+    const stand = shop.rows.variants.find((v) => v.productId === "HA-AC-STAND" && v.stock > 3)!;
+    await b.post("/basket/items", { variantId: stand.id, qty: 1, product: "headphone-stand" });
+    const address = shop.rows.addresses.find((a) => a.email === who.email.toLowerCase() && a.isDefault)!;
+    const review = await b.post("/checkout/review", { address: address.id, shipping: "standard" });
+    const quote = new URLSearchParams(review.path.split("?")[1]).get("quote") as string;
+    // The new address's fields beside saved ones, and the card's beside saved cards: required only while chosen.
+    notRequired((await b.get("/checkout/address")).html, /<div class="form form--grid hd-address-form"[\s\S]*?<\/select><\/div>\s*<\/div>/);
+    notRequired((await b.get(`/checkout/payment?quote=${quote}`)).html, /<div class="card-fields">[\s\S]*?<\/div>\s*<\/div>/);
+    const empty = await b.post("/checkout/place", { quote, method: "new" });
+    expect([empty.status, empty.path, /data-refused="BAD_CARD"/.test(empty.html)]).toEqual([422, "/checkout/place", true]);
+    const paid = await b.post("/checkout/place", { quote, method: "new", number: "4242 4242 4242 4242", expMonth: "12", expYear: "2030", cvc: "123" });
+    expect(paid.path).toMatch(/^\/orders\/[A-Z0-9-]+\/confirmed$/);
+  });
 });
