@@ -15,6 +15,7 @@ export interface ProductData {
   shelf: Shelf;
   /** Why the last thing asked of this page was not done (a quantity the shelf does not have). */
   error?: string | undefined;
+  errorCode?: string | undefined;
   /** A line for someone who was sent to sign in on the way to their basket and is back. */
   welcomeBack?: boolean | undefined;
 }
@@ -43,7 +44,19 @@ function photos(ctx: PageCtx, d: ProductData, heroOf: string | undefined) {
   add(p.image, p.name);
   for (const c of p.contents) add(d.shelf.products.find((x) => x.id === c.productId)?.image, c.name);
   add(heroOf, `${CATEGORY_LABEL[p.category] ?? "Halden"} in use`);
-  return shots.slice(0, 5).map((s) => picture(ctx, s.rel, s.alt));
+  // With few photographs, the first is shown again close up, as detail shots are.
+  const details = shots.length < 4 && shots[0] ? [1, 2].slice(0, 4 - shots.length).map((n) => ({ rel: (shots[0] as { rel: string }).rel, alt: `${shots[0]?.alt ?? p.name}, detail`, detail: n })) : [];
+  return [...shots.slice(0, 5).map((s) => ({ ...picture(ctx, s.rel, s.alt), detail: 0 })), ...details.map((s) => ({ ...picture(ctx, s.rel, s.alt), detail: s.detail }))];
+}
+
+/** The gallery, its close-ups marked so the stylesheet crops them. */
+function productGallery(ctx: PageCtx, d: ProductData, heroOf: string | undefined): Html {
+  const shots = photos(ctx, d, heroOf);
+  let html = gallery({ images: shots.map(({ src, alt }) => ({ src, alt })), label: `Photographs of ${d.product.name}` });
+  shots.forEach((s, i) => {
+    if (s.detail) html = html.replace(`class="gallery__cell" href="${esc(s.src)}" data-index="${i}"`, `class="gallery__cell gallery__cell--detail-${s.detail}" href="${esc(s.src)}" data-index="${i}"`);
+  });
+  return html;
 }
 
 function options(d: ProductData): Html {
@@ -83,7 +96,7 @@ ${eyebrow(typeLine(p))}<h1 class="hd-buybox__title">${esc(p.name)}</h1>
 ${chips.length ? `<div class="hd-keyspecs">${chipList(chips, "chips hd-chips", "Key specs")}<a class="hd-keyspecs__link" href="#specs">Full specs</a></div>` : ""}
 <p class="hd-buybox__price"><span data-price>${priceHtml({ price: d.chosen.price, compareAtPrice: p.compareAtPrice }, "hd-price hd-price--lg")}</span>${saving > 0 ? `<span class="hd-buybox__saving">Save ${esc(sum(saving))}</span>` : ""}</p>
 <p class="hd-buybox__summary">${esc(p.summary)}</p>
-${d.welcomeBack ? notice({ tone: "info", body: "<p>You're signed in. Choose Add to basket to put it in your basket.</p>" }) : ""}${d.error ? notice({ tone: "error", title: "That could not be added", body: `<p>${esc(d.error)}</p>` }) : ""}
+${d.welcomeBack ? notice({ tone: "info", body: "<p>You're signed in. Choose Add to basket to put it in your basket.</p>" }) : ""}${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "That could not be added", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 <form class="hd-buy" id="buy-form" method="post" action="${esc(href(ctx.prefix, "/basket/items"))}" data-ui="hd-buy"><input type="hidden" name="product" value="${esc(p.slug)}">
 ${options(d)}
 <div class="hd-buy__row">${counter({ label: "Quantity", name: "qty", value: d.qty, min: 1, max: Math.min(MARKET_MAX_QTY, p.limitPerCustomer ?? MARKET_MAX_QTY) })}${button({ label: soldOut ? "Out of stock" : "Add to basket", icon: "bag", size: "lg", disabled: soldOut, attrs: { "data-add": true } })}</div>
@@ -193,7 +206,7 @@ export function productPage(ctx: PageCtx, d: ProductData, collectionHero: string
   const p = d.product;
   const crumbs = [{ label: "Home", href: href(ctx.prefix, "/") }, { label: CATEGORY_LABEL[p.category] ?? p.category, href: collectionHref(ctx, p.category) }, { label: p.name }];
   return `<div class="container">${breadcrumb(crumbs)}</div>
-<div class="container hd-pdp" data-product-id="${esc(p.id)}"><div class="hd-pdp__gallery">${gallery({ images: photos(ctx, d, collectionHero), label: `Photographs of ${p.name}` })}${badgesHtml(p, "hd-badges hd-pdp__badges")}</div>${buyBox(ctx, d)}</div>
+<div class="container hd-pdp" data-product-id="${esc(p.id)}"><div class="hd-pdp__gallery">${productGallery(ctx, d, collectionHero)}${badgesHtml(p, "hd-badges hd-pdp__badges")}</div>${buyBox(ctx, d)}</div>
 <div class="hd-pdp-band"><div class="container hd-pdp-info"><div class="hd-pdp-info__description"><h2 class="hd-pdp-info__title">About ${esc(p.name)}</h2><p>${esc(p.description)}</p></div>
 <aside class="hd-help" aria-labelledby="help-title"><h2 class="hd-help__title" id="help-title">Questions about ${esc(p.name)}?</h2><p class="hd-help__text">Our support team answers the phone themselves, Monday to Friday, 8 am to 6 pm.</p><a class="hd-arrow-link" href="${esc(helpHref(ctx, "contact"))}">Contact us${ARROW}</a></aside>
 ${specs(ctx, p)}</div></div>

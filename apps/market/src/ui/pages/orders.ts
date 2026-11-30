@@ -61,6 +61,8 @@ export interface OrderData {
   /** What was just done, to say once: "changed", "cancelled", a claim's id. */
   did?: { kind: "changed" | "cancelled" | "claimed"; id?: string } | undefined;
   error?: string | undefined;
+  /** The reason code of the refusal, beside its words. */
+  errorCode?: string | undefined;
 }
 
 function tracker(o: MarketOrder): Html {
@@ -124,7 +126,7 @@ export function orderPage(ctx: PageCtx, d: OrderData): Html {
     ...d.claims.map((c) => `<li data-claim-id="${esc(c.id)}"><strong>Warranty claim ${esc(c.id)}</strong><span>${esc(o.lines.find((l) => l.lineNo === c.lineNo)?.name ?? "")}: “${esc(c.issue)}” · opened ${esc(date(c.openedOn, "short"))} · ${esc(c.status)}</span></li>`),
   ];
   return `<div class="hd-orderpage" data-order-id="${esc(o.id)}" data-order-status="${o.status}" data-total="${o.total.toFixed(2)}">
-${said}${d.error ? `<div data-refused>${notice({ tone: "error", title: "That was not done", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
+${said}${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "That was not done", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 <div class="hd-orderpage__status"><div>${statusBadge(o.status)}<p class="hd-orderpage__where">${esc(whereItIs(o))}</p></div>${tracker(o)}</div>
 <div class="hd-orderpage__grid"><div class="hd-orderpage__main">${panel({ title: "Items", body: `<ul class="hd-lines hd-lines--wide">${items}</ul>` })}${actions(ctx, d)}${after.length ? panel({ title: "Returns and claims", body: `<ul class="hd-after">${after.join("")}</ul>` }) : ""}</div>
 <div class="hd-orderpage__side">${panel({

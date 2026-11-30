@@ -1,7 +1,7 @@
 import { MARKET_CATEGORIES, MARKET_SORTS, type MarketCategory, type MarketProductSummary, type MarketSearchQuery, type MarketSort } from "@benchme/scenarios";
 import { appliedFilters, breadcrumb, button, emptyState, esc, filterRail, href, icon, pager, plural, query, sortBar, type FilterGroup, type Html, type PageCtx, type PageSlice } from "@benchme/site-ui";
 import type { Shelf, StoreView } from "../../db/catalog-repo.js";
-import { CATEGORY_LABEL, eyebrow, price, productGrid } from "../parts.js";
+import { CATEGORY_LABEL, eyebrow, price, productGrid, swatchStyle } from "../parts.js";
 
 /** A list of products as its address asks for it: the search's own filters, and two the page adds (a rating, a page). */
 export interface ListingQuery {
@@ -155,7 +155,9 @@ function rail(ctx: PageCtx, d: ListingData): Html {
   });
   groups.push({ kind: "radios", legend: "Rating", name: "minRating", options: [{ value: "", label: "Any rating", checked: q.minRating === undefined }, ...RATINGS.map((r) => ({ value: String(r), label: `${r.toFixed(1)} and up`, checked: q.minRating === r }))] });
   const keep: Record<string, string> = { ...(q.query ? { query: q.query } : {}), ...(q.fits ? { fits: q.fits } : {}), ...(q.sort !== "relevance" ? { sort: q.sort } : {}) };
-  return filterRail({ action: href(ctx.prefix, d.path), groups, hidden: keep, clearHref: href(ctx.prefix, `${d.path}${query({ query: q.query })}`), applied: applied(ctx, d).length });
+  const html = filterRail({ action: href(ctx.prefix, d.path), groups, hidden: keep, clearHref: href(ctx.prefix, `${d.path}${query({ query: q.query })}`), applied: applied(ctx, d).length });
+  // Each colour with its swatch beside its name, as a shop shows them.
+  return html.replace(/(<input type="radio" name="colour" value="([^"]+)"[^>]*><span class="check__body"><span class="check__label">)/g, (_m, head: string, value: string) => `${head}<span class="hd-dot" style="${swatchStyle(value)}" aria-hidden="true"></span>`);
 }
 
 function applied(ctx: PageCtx, d: ListingData): { label: string; removeHref: string }[] {

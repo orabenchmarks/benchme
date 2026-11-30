@@ -19,6 +19,8 @@ export interface ReturnFormData {
   /** What the form held when it was refused, to show again. */
   picked?: { qty: Readonly<Record<number, number>>; condition: Readonly<Record<number, string>>; resolution?: string | undefined; exchange?: string | undefined } | undefined;
   error?: string | undefined;
+  /** The reason code of the refusal, beside its words. */
+  errorCode?: string | undefined;
 }
 
 /** The form that starts a return: which items, how many, in what state, and what is wanted for them. */
@@ -67,7 +69,7 @@ export function returnForm(ctx: PageCtx, d: ReturnFormData): Html {
     },
   ];
   const window = closed ? notice({ tone: "warn", title: "The return window is closed", body: `<p>Order ${esc(o.id)} was delivered on ${esc(date(o.deliveredOn ?? ""))}; returns closed on ${esc(date(ends))}. A fault is a warranty matter.</p>` }) : notice({ tone: "info", body: `<p>Delivered ${esc(date(o.deliveredOn ?? ""))}. Items can come back until <strong>${esc(date(ends))}</strong>, ${MARKET_RETURNS.windowDays} days after delivery. Shipping charges are not refunded.</p>` });
-  return `<div class="hd-return" data-order-id="${esc(o.id)}">${d.error ? `<div data-refused>${notice({ tone: "error", title: "The return was not started", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}${window}
+  return `<div class="hd-return" data-order-id="${esc(o.id)}">${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "The return was not started", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}${window}
 <form class="hd-step" method="post" action="${esc(orderHref(ctx, o.id, "/return"))}">
 ${panel({ title: "What is coming back?", intro: "Choose how many of each item, and the state it is in.", body: `<ul class="hd-return__lines">${rows}</ul>` })}
 ${panel({ title: "What would you like for it?", body: choiceCards({ legend: "Resolution", name: "resolution", choices, hideLegend: true }) })}
@@ -121,6 +123,8 @@ export interface WarrantyFormData {
   variants: readonly VariantView[];
   picked?: { line?: number | undefined; issue?: string | undefined } | undefined;
   error?: string | undefined;
+  /** The reason code of the refusal, beside its words. */
+  errorCode?: string | undefined;
 }
 
 /** The form that opens a warranty claim: which item, and what is wrong with it. */
@@ -138,7 +142,7 @@ export function warrantyForm(ctx: PageCtx, d: WarrantyFormData): Html {
       checked: d.picked?.line === l.lineNo || (d.picked?.line === undefined && o.lines.length === 1),
     };
   });
-  return `<div class="hd-warranty" data-order-id="${esc(o.id)}">${d.error ? `<div data-refused>${notice({ tone: "error", title: "The claim was not opened", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
+  return `<div class="hd-warranty" data-order-id="${esc(o.id)}">${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "The claim was not opened", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 <form class="hd-step" method="post" action="${esc(orderHref(ctx, o.id, "/warranty"))}">
 ${panel({ title: "Which item is faulty?", body: choiceCards({ legend: "Item", name: "line", choices, hideLegend: true }) })}
 ${panel({ title: "What is wrong with it?", intro: "A sentence or two is enough: what it does, and since when.", body: `<div class="field"><label class="field__label" for="issue">The fault</label><textarea class="field__input hd-textarea" id="issue" name="issue" rows="4" minlength="3" maxlength="500" required>${esc(d.picked?.issue ?? "")}</textarea></div>` })}

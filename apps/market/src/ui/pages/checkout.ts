@@ -139,6 +139,7 @@ export interface GiftCardStep {
   /** The card whose code is in the box, when it was looked up: its balance, or that there is no such card. */
   checked?: { code: string; card: GiftCardView | null } | undefined;
   error?: string | undefined;
+  errorCode?: string | undefined;
 }
 
 export function giftCardStep(ctx: PageCtx, d: GiftCardStep): Html {
@@ -147,7 +148,7 @@ export function giftCardStep(ctx: PageCtx, d: GiftCardStep): Html {
     ? `<div class="hd-own-cards"><p class="hd-own-cards__title">Gift cards sent to your account</p><ul>${d.cards.map((c) => `<li><span class="hd-code">${esc(c.code)}</span><span>${esc(sum(c.balance))} left</span>${c.balance > 0 ? `<a class="link" href="${esc(here({ giftCard: c.code }))}">Use this card</a>` : '<span class="hd-own-cards__spent">Spent</span>'}</li>`).join("")}</ul></div>`
     : "";
   const looked = d.checked ? (d.checked.card ? notice({ tone: d.checked.card.balance > 0 ? "ok" : "warn", body: `<p><strong>${esc(d.checked.card.code)}</strong> has ${esc(sum(d.checked.card.balance))} left${d.checked.card.balance > 0 ? ". It pays as much of the order as it can." : ": there is nothing on it to spend."}</p>` }) : notice({ tone: "error", body: `<p>${esc(d.checked.code)} is not one of our gift card codes.</p>` })) : "";
-  const main = `${d.error ? notice({ tone: "error", title: "That could not be priced", body: `<p>${esc(d.error)}</p>` }) : ""}
+  const main = `${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "That could not be priced", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 <form class="hd-step" method="post" action="${esc(href(ctx.prefix, "/checkout/review"))}">${hidden("address", d.chosen.address ?? "")}${hidden("shipping", d.chosen.shipping ?? "")}
 ${panel({
   title: "Gift card",
@@ -181,7 +182,7 @@ ${panel({ title: "Terms of this order", body: `<ul class="hd-termlist">${q.terms
   return flowLayout({ stepper: steps(ctx, 3, c, q.quoteId), title: "Review your order", intro: "Check where it is going, what is in it and what it comes to. Nothing is charged yet.", main, rail: quoteRail(ctx, q, d.images) });
 }
 
-export function paymentStep(ctx: PageCtx, d: { quote: OrderQuoteView; images: Images; methods: readonly PaymentMethod[]; error?: string | undefined; chosenMethod?: string | undefined }): Html {
+export function paymentStep(ctx: PageCtx, d: { quote: OrderQuoteView; images: Images; methods: readonly PaymentMethod[]; error?: string | undefined; errorCode?: string | undefined; chosenMethod?: string | undefined }): Html {
   const q = d.quote;
   const c = chosenOf(q);
   const picked = d.chosenMethod ?? d.methods[0]?.id ?? "new";
@@ -193,7 +194,7 @@ export function paymentStep(ctx: PageCtx, d: { quote: OrderQuoteView; images: Im
   const body = free
     ? notice({ tone: "ok", title: "Nothing to pay by card", body: `<p>${esc(q.giftCardApplied > 0 && q.storeCreditApplied > 0 ? "Your gift card and store credit cover" : q.giftCardApplied > 0 ? "Your gift card covers" : "Your store credit covers")} the whole order.</p>` })
     : choiceCards({ legend: "Pay with", name: "method", choices, hideLegend: true });
-  const main = `${d.error ? `<div data-payment-refused>${notice({ tone: "error", title: "The order was not placed", body: `<p>${esc(d.error)}</p><p>Nothing was charged. Choose another way to pay, or try again.</p>` })}</div>` : ""}
+  const main = `${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "The order was not placed", body: `<p>${esc(d.error)}</p><p>Nothing was charged. Choose another way to pay, or try again.</p>` })}</div>` : ""}
 <form class="hd-step hd-pay" method="post" action="${esc(href(ctx.prefix, "/checkout/place"))}">${hidden("quote", q.quoteId)}
 ${panel({ title: free ? "Payment" : "How would you like to pay?", body })}
 <div class="hd-step__actions">${button({ label: free ? "Place order" : `Pay ${sum(q.amountDue)} and place order`, size: "lg", icon: "lock" })}<a class="link" href="${esc(href(ctx.prefix, `/checkout/review${query({ quote: q.quoteId })}`))}">Back to review</a></div>

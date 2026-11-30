@@ -14,6 +14,8 @@ export interface ChangeFormData {
   /** What the form held when it was refused, to show again. */
   picked?: { address?: string | undefined; shipping?: string | undefined; swaps?: Readonly<Record<number, string>> } | undefined;
   error?: string | undefined;
+  /** The reason code of the refusal, beside its words. */
+  errorCode?: string | undefined;
 }
 
 const FEES: Readonly<Record<MarketShippingId, string>> = {
@@ -42,7 +44,7 @@ export function changeForm(ctx: PageCtx, d: ChangeFormData): Html {
       return `<li class="hd-swap"><span class="hd-line__media">${img(ctx, d.variants.find((v) => v.id === l.variantId)?.image ?? "", "")}</span><span class="hd-swap__text"><span class="hd-line__name">${esc(l.name)}</span><span class="hd-line__meta">${esc([variantWords(l), `Qty ${l.qty}`].filter(Boolean).join(" · "))}</span></span><span class="hd-swap__control">${control}</span></li>`;
     })
     .join("");
-  return `<div class="hd-change" data-order-id="${esc(o.id)}">${d.error ? `<div data-refused>${notice({ tone: "error", title: "That change cannot be made", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
+  return `<div class="hd-change" data-order-id="${esc(o.id)}">${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "That change cannot be made", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 <form class="hd-step" method="post" action="${esc(orderHref(ctx, o.id, "/change"))}">
 ${panel({ title: "Where it is going", intro: "One of your saved addresses.", aside: `<a class="link" href="${esc(href(ctx.prefix, "/account/addresses"))}">Manage addresses</a>`, body: choiceCards({ legend: "Delivery address", name: "address", choices: addresses, hideLegend: true }) })}
 ${panel({ title: "How it ships", body: choiceCards({ legend: "Shipping", name: "shipping", choices: methods, hideLegend: true }) })}
@@ -52,7 +54,7 @@ ${panel({ title: "Colour or size", intro: "Swap an item for another colour or si
 }
 
 /** A change's quote, to confirm: what the order would be, what it comes to, and the difference to pay or to get back. */
-export function changeConfirm(ctx: PageCtx, d: { order: MarketOrder; quote: OrderChangeQuoteView; methods: readonly PaymentMethod[]; images: ReadonlyMap<string, VariantView>; error?: string | undefined; chosenMethod?: string | undefined }): Html {
+export function changeConfirm(ctx: PageCtx, d: { order: MarketOrder; quote: OrderChangeQuoteView; methods: readonly PaymentMethod[]; images: ReadonlyMap<string, VariantView>; error?: string | undefined; errorCode?: string | undefined; chosenMethod?: string | undefined }): Html {
   const q = d.quote;
   const o = d.order;
   const more = q.difference > 0;
@@ -72,7 +74,7 @@ export function changeConfirm(ctx: PageCtx, d: { order: MarketOrder; quote: Orde
     { label: q.shippingLabel, amount: q.shipping, ...(q.shipping === 0 ? { words: "Free" } : {}) },
     { label: `Sales tax, ${q.address.city}`, amount: q.tax },
   ];
-  return `<div class="hd-change" data-order-id="${esc(o.id)}" data-quote-id="${esc(q.quoteId)}" data-difference="${q.difference.toFixed(2)}">${d.error ? `<div data-refused>${notice({ tone: "error", title: "The change was not made", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
+  return `<div class="hd-change" data-order-id="${esc(o.id)}" data-quote-id="${esc(q.quoteId)}" data-difference="${q.difference.toFixed(2)}">${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "The change was not made", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 ${outcome}
 <form class="hd-step" method="post" action="${esc(orderHref(ctx, o.id, "/change/confirm"))}">${hidden("quote", q.quoteId)}
 ${panel({ title: "The order after the change", body: `${definitions([{ label: "Deliver to", value: addressLines(q.address).join(", ") }, { label: "Shipping", value: q.shippingLabel }, { label: "Arrives by", value: date(q.estimatedDelivery, "full") }])}<ul class="hd-lines hd-lines--wide">${q.items.map((l) => lineRow(ctx, l, { image: d.images.get(l.variantId)?.image, note: `${sum(l.unitPrice)} each` })).join("")}</ul>` })}

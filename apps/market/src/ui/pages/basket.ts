@@ -16,8 +16,9 @@ export interface BasketData {
   cart: CartView;
   shelf: Shelf;
   suggestions: readonly Suggestion[];
-  /** Why the last change to the basket was not made. */
+  /** Why the last change to the basket was not made, and its reason code. */
   error?: string | undefined;
+  errorCode?: string | undefined;
   /** Why the code just typed was refused, and the code. */
   promoError?: { code: string; message: string } | undefined;
 }
@@ -98,7 +99,7 @@ export function basketSignedOut(ctx: PageCtx): Html {
 export function basketPage(ctx: PageCtx, d: BasketData): Html {
   const c = d.cart;
   if (c.items.length === 0) {
-    return `<div class="container hd-page" data-basket-count="0"><header class="hd-page__head"><h1 class="hd-page__title">Your basket</h1></header>${d.error ? notice({ tone: "error", body: `<p>${esc(d.error)}</p>` }) : ""}${emptyState({
+    return `<div class="container hd-page" data-basket-count="0"><header class="hd-page__head"><h1 class="hd-page__title">Your basket</h1></header>${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}${emptyState({
       icon: "bag",
       title: "Your basket is empty",
       text: "Everything we make is tuned to the same curve. Start with the headphones, or look through the whole range.",
@@ -109,7 +110,7 @@ export function basketPage(ctx: PageCtx, d: BasketData): Html {
   const shippingNote = c.freeStandardShipping ? `${icon("check", "icon icon--sm")}<span>Standard shipping is free for this basket.</span>` : `${icon("truck", "icon icon--sm")}<span>Add ${esc(sum(short))} more for free standard shipping.</span>`;
   const lines = [{ label: `Subtotal (${plural(c.itemCount, "item")})`, amount: c.subtotal }, ...(c.promo && c.discount > 0 ? [{ label: `Promo code ${c.promo.code}`, amount: -c.discount, kind: "discount" as const }] : [])];
   return `<div class="container hd-page" data-basket-count="${c.itemCount}" data-subtotal="${c.subtotal.toFixed(2)}" data-discount="${c.discount.toFixed(2)}"><header class="hd-page__head"><h1 class="hd-page__title">Your basket</h1><p class="hd-page__intro">${esc(plural(c.itemCount, "item"))}</p></header>
-${d.error ? notice({ tone: "error", title: "The basket was not changed", body: `<p>${esc(d.error)}</p>` }) : ""}
+${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "The basket was not changed", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 <div class="hd-basket"><div class="hd-basket__main"><ul class="hd-cart">${c.items.map((i) => line(ctx, i, d.shelf)).join("")}</ul>${upsell(ctx, d)}</div>
 <aside class="summary hd-basket__summary" aria-label="Order summary"><h2 class="summary__title">Summary</h2>${promo(ctx, d)}
 ${totals({ lines, total: { label: "Items", amount: c.itemsTotal }, footnote: "Shipping and sales tax are worked out at checkout, for where the order is going." })}

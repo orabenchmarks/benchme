@@ -11,7 +11,7 @@ import { KIND, one, queryOf, whole, type Ui } from "./site.js";
 const HOME_ROW = 8;
 
 /** A product's page, as the address asks for it; `said` is what the last thing asked of it came to. Null when there is no such product. */
-export async function productView(ui: Ui, req: FastifyRequest, ctx: PageCtx, slug: string, said: { variant?: string | undefined; qty?: number | undefined; error?: string | undefined; welcomeBack?: boolean } = {}): Promise<{ title: string; description: string; main: string } | null> {
+export async function productView(ui: Ui, req: FastifyRequest, ctx: PageCtx, slug: string, said: { variant?: string | undefined; qty?: number | undefined; error?: string | undefined; code?: string | undefined; welcomeBack?: boolean } = {}): Promise<{ title: string; description: string; main: string } | null> {
   const { catalog } = ui.d;
   const ws = req.workspaceId;
   const product = await catalog.getProduct(ws, slug);
@@ -21,7 +21,7 @@ export async function productView(ui: Ui, req: FastifyRequest, ctx: PageCtx, slu
   const chosen = product.variants.find((v) => v.id.toLowerCase() === asked) ?? defaultVariant(product);
   const qty = Math.min(MARKET_MAX_QTY, Math.max(1, said.qty ?? whole(queryOf(req).qty) ?? 1));
   const all = reviews ?? { productId: product.id, name: product.name, rating: product.rating, reviewCount: product.reviewCount, ratingCounts: [], reviews: [] };
-  const main = productPage(ctx, { product, chosen, qty, reviews: all, slice: pageOf(all.reviews, one(queryOf(req).reviews), REVIEWS_PER_PAGE), shelf, error: said.error, welcomeBack: said.welcomeBack }, store?.collections.find((c) => c.slug === product.category)?.hero);
+  const main = productPage(ctx, { product, chosen, qty, reviews: all, slice: pageOf(all.reviews, one(queryOf(req).reviews), REVIEWS_PER_PAGE), shelf, error: said.error, errorCode: said.code, welcomeBack: said.welcomeBack }, store?.collections.find((c) => c.slug === product.category)?.hero);
   return { title: product.name, description: product.summary, main };
 }
 
@@ -36,8 +36,14 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
     const [store, shelf, all] = [await catalog.store(ws), await catalog.shelf(ws), await catalog.searchProducts(ws, {})];
     if (!store) return missing(req, reply, ctx, "The shop");
     const loved = (p: MarketProductSummary) => p.badges.includes("Bestseller");
-    const bestsellers = [...all.filter(loved), ...all.filter((p) => !loved(p) && p.category !== "accessories" && p.category !== "bundles" && !p.finalSale)].slice(0, HOME_ROW);
-    const onSale = all.filter((p) => p.onSale && !p.finalSale && !bestsellers.includes(p)).slice(0, 4);
+    // A row shows each photograph once where it can: several products share one, and a row of the same picture reads as a mistake.
+    const seen = new Set<string>();
+    const row = (candidates: readonly MarketProductSummary[], size: number): MarketProductSummary[] => {
+      const fresh = candidates.filter((p) => !seen.has(p.image) && seen.add(p.image));
+      return [...fresh, ...candidates.filter((p) => !fresh.includes(p))].slice(0, size);
+    };
+    const bestsellers = row([...all.filter(loved), ...[...all].filter((p) => !loved(p) && p.category !== "accessories" && p.category !== "bundles" && !p.finalSale).sort((a, b) => b.reviewCount - a.reviewCount)], HOME_ROW);
+    const onSale = row(all.filter((p) => p.onSale && !p.finalSale && !bestsellers.includes(p)), 4);
     const quotes = [];
     for (const product of bestsellers.slice(0, 3)) {
       const found = await catalog.listReviews(ws, product.id);

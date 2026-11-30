@@ -58,7 +58,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     const typed = typedOf(f);
     const done = await attempt(() => storeAccount.addAddress(ws(req), ctx.user.email, { label: typed.label ?? "", recipient: typed.recipient ?? "", line1: typed.line1 ?? "", city: typed.city ?? "", postcode: typed.postcode ?? "", kind: kindOf(typed.kind) ?? "home", makeDefault: ticked(f.makeDefault) || undefined }));
     if (done.ok) return ui.go(req, reply, "/account/addresses?did=added");
-    return showAddresses(req, reply, ctx, { typed, error: done.error, status: done.status });
+    return showAddresses(req, reply, ctx, { typed, error: done.error, errorCode: done.code, status: done.status });
   });
   app.post<{ Params: { id: string } }>("/account/addresses/:id", async (req, reply) => {
     const ctx = await member(req, reply);
@@ -68,21 +68,21 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     const done = await attempt(() => storeAccount.updateAddress(ws(req), ctx.user.email, req.params.id, { ...typed, kind: kindOf(typed.kind), makeDefault: ticked(f.makeDefault) || undefined }));
     if (done.ok) return ui.go(req, reply, "/account/addresses?did=saved");
     const editing = (await storeAccount.listAddresses(ws(req), ctx.user.email)).find((a) => a.id === req.params.id);
-    return showAddresses(req, reply, ctx, { editing, typed, error: done.error, status: done.status });
+    return showAddresses(req, reply, ctx, { editing, typed, error: done.error, errorCode: done.code, status: done.status });
   });
   app.post<{ Params: { id: string } }>("/account/addresses/:id/default", async (req, reply) => {
     const ctx = await member(req, reply);
     if (!ctx) return reply;
     const done = await attempt(() => storeAccount.updateAddress(ws(req), ctx.user.email, req.params.id, { makeDefault: true }));
     if (done.ok) return ui.go(req, reply, "/account/addresses?did=default");
-    return showAddresses(req, reply, ctx, { error: done.error, status: done.status });
+    return showAddresses(req, reply, ctx, { error: done.error, errorCode: done.code, status: done.status });
   });
   app.post<{ Params: { id: string } }>("/account/addresses/:id/remove", async (req, reply) => {
     const ctx = await member(req, reply);
     if (!ctx) return reply;
     const done = await attempt(() => storeAccount.removeAddress(ws(req), ctx.user.email, req.params.id));
     if (done.ok) return ui.go(req, reply, "/account/addresses?did=removed");
-    return showAddresses(req, reply, ctx, { error: done.error, status: done.status });
+    return showAddresses(req, reply, ctx, { error: done.error, errorCode: done.code, status: done.status });
   });
 
   app.get("/account/wallet", async (req, reply) => {

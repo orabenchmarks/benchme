@@ -47,6 +47,8 @@ export interface AddressesData {
   editing?: MarketAddress | undefined;
   typed?: Record<string, string | undefined> | undefined;
   error?: string | undefined;
+  /** The reason code of the refusal, beside its words. */
+  errorCode?: string | undefined;
   did?: string | undefined;
 }
 
@@ -60,7 +62,7 @@ export function addressesPage(ctx: PageCtx, d: AddressesData): Html {
   const form = `<form class="form form--grid" method="post" action="${esc(e ? at(`/${encodeURIComponent(e.id)}`) : at(""))}">${addressFields(values)}
 <label class="check"><input type="checkbox" name="makeDefault" value="1"${e?.isDefault ? " checked" : ""}><span class="check__body"><span class="check__label">Make this my default address</span></span></label>
 <div class="hd-step__actions">${button({ label: e ? "Save changes" : "Add address" })}${e ? `<a class="link" href="${esc(at(""))}">Cancel</a>` : ""}</div></form>`;
-  return `${d.did ? notice({ tone: "ok", body: `<p>${esc(d.did)}</p>` }) : ""}${d.error ? `<div data-refused>${notice({ tone: "error", title: "That address was not saved", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
+  return `${d.did ? notice({ tone: "ok", body: `<p>${esc(d.did)}</p>` }) : ""}${d.error ? `<div data-refused="${esc(d.errorCode ?? "")}">${notice({ tone: "error", title: "That address was not saved", body: `<p>${esc(d.error)}</p>` })}</div>` : ""}
 ${d.addresses.length ? `<ul class="hd-addresses">${d.addresses.map(card).join("")}</ul>` : '<p class="hd-muted">You have no saved addresses.</p>'}
 ${panel({ title: e ? `Edit ${e.label}` : "Add an address", id: "address-form", intro: "We deliver to six cities. Express and next-day delivery need a street address, not a parcel locker.", body: form })}`;
 }

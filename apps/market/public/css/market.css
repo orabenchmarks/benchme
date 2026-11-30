@@ -276,7 +276,7 @@
 .skin-market .site-footer .footer-col__title { font-family: var(--font-display); letter-spacing: 0.14em; }
 .skin-market .site-footer .newsletter input { border-radius: 999px; }
 .skin-market .site-footer .newsletter .btn { border-radius: 999px; }
-.skin-market .site-footer--flow { background: none; }
+.skin-market .site-footer--flow { margin-top: 56px; background: none; }
 .skin-market main + .site-footer:not(.site-footer--flow) { margin-top: 72px; }
 .skin-market.page-home main + .site-footer { margin-top: 0; }
 
@@ -306,6 +306,10 @@
 .skin-market .filters__summary { font-family: var(--font-display); }
 .skin-market .filter-group__legend { color: var(--muted); font: 600 0.75rem/1.2 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; }
 .skin-market .check { font-size: 0.92rem; }
+.skin-market .filter-group:has(input[name="colour"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+.skin-market .filter-group:has(input[name="colour"]) .filter-group__legend { grid-column: 1 / -1; float: none; }
+.skin-market .filter-group:has(input[name="colour"]) .check { padding: 4px 0; font-size: 0.875rem; }
+.skin-market .filter-group:has(input[name="colour"]) .check__label { display: inline-flex; align-items: center; gap: 8px; }
 .skin-market .range__field input { border-radius: var(--r-sm); }
 .skin-market .sort-bar { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
 .skin-market .sort-bar select { padding-left: 16px; border-color: transparent; border-radius: 999px; background-color: var(--well); font-weight: 500; }
@@ -330,6 +334,8 @@
 .hd-pdp .gallery__cell img { mix-blend-mode: multiply; }
 .hd-pdp .gallery__cell--hidden { display: none !important; }
 .hd-pdp .gallery--2 .gallery__cell:nth-child(2) { grid-row: auto; }
+.hd-pdp .gallery__cell--detail-1 img, .hd-pdp .gallery__cell--detail-1:hover img { transform: scale(1.9); transform-origin: 38% 42%; }
+.hd-pdp .gallery__cell--detail-2 img, .hd-pdp .gallery__cell--detail-2:hover img { transform: scale(1.6); transform-origin: 72% 66%; }
 .hd-buybox { display: flex; flex-direction: column; min-width: 0; }
 .hd-buybox > .hd-eyebrow { margin-bottom: 10px; }
 .hd-buybox__title { margin: 0 0 12px; font-size: clamp(2rem, 1.45rem + 1.7vw, 2.875rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; }
@@ -693,6 +699,7 @@ a.hd-line__name:hover { color: var(--accent); }
 .skin-market .side-nav__link[aria-current] .icon { color: inherit; }
 @media (min-width: 960px) { .skin-market .side-nav__link { border-radius: var(--radius); } }
 .skin-market .account__title, .skin-market .article__title { font-weight: 600; letter-spacing: -0.04em; }
+.skin-market .account__main > *, .skin-market .article__main > * { min-width: 0; }
 .hd-account-grid { display: grid; gap: 20px; }
 @media (min-width: 900px) { .hd-account-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .hd-recent { display: grid; margin-bottom: 12px; }

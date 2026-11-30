@@ -37,9 +37,9 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
   const ws = (req: FastifyRequest) => req.workspaceId;
 
   /** The basket page, as it stands, with what the last thing asked of it came to. */
-  async function showBasket(req: FastifyRequest, reply: FastifyReply, ctx: PageCtx & { user: { email: string } }, said: { error?: string; promoError?: { code: string; message: string }; status?: number } = {}) {
+  async function showBasket(req: FastifyRequest, reply: FastifyReply, ctx: PageCtx & { user: { email: string } }, said: { error?: string; code?: string; promoError?: { code: string; message: string }; status?: number } = {}) {
     const [cart, shelf] = [await basket.getCart(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
-    const main = basketPage(ctx, { cart, shelf, suggestions: suggestionsFor(cart, shelf), error: said.error, promoError: said.promoError });
+    const main = basketPage(ctx, { cart, shelf, suggestions: suggestionsFor(cart, shelf), error: said.error, errorCode: said.code, promoError: said.promoError });
     return ui.send(req, reply, { ctx, title: "Your basket", kind: KIND.basket, main, ...(said.status ? { status: said.status } : {}) });
   }
   /** Signed in for a write, or sent to sign in and come back to `next`. */
@@ -68,8 +68,8 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (done.ok) return ui.go(req, reply, "/basket");
     const ctx = await ui.ctx(req);
     // Refused: the page it was asked from, again, saying why.
-    if (one(f.from) === "basket" || !slug) return showBasket(req, reply, ctx as PageCtx & { user: { email: string } }, { error: done.error, status: done.status });
-    const view = await productView(ui, req, ctx, slug, { variant: variantId, qty, error: done.error });
+    if (one(f.from) === "basket" || !slug) return showBasket(req, reply, ctx as PageCtx & { user: { email: string } }, { error: done.error, code: done.code, status: done.status });
+    const view = await productView(ui, req, ctx, slug, { variant: variantId, qty, error: done.error, code: done.code });
     if (!view) return ui.send(req, reply, { ctx, title: "Not found", kind: KIND.help, main: notFoundPage(ctx, "That product"), status: 404 });
     return ui.send(req, reply, { ctx, ...view, kind: KIND.product, bodyClass: "has-buybar", status: done.status });
   });
@@ -80,7 +80,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     const qty = whole(formOf(req).qty);
     const done = await attempt(() => (qty === 0 ? basket.removeFromCart(ws(req), email, req.params.variantId) : basket.updateCartItem(ws(req), email, req.params.variantId, qty ?? -1)));
     if (done.ok) return ui.go(req, reply, "/basket");
-    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { error: done.error, status: done.status });
+    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { error: done.error, code: done.code, status: done.status });
   });
 
   app.post<{ Params: { variantId: string } }>("/basket/items/:variantId/remove", async (req, reply) => {
@@ -88,7 +88,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!email) return reply;
     const done = await attempt(() => basket.removeFromCart(ws(req), email, req.params.variantId));
     if (done.ok) return ui.go(req, reply, "/basket");
-    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { error: done.error, status: done.status });
+    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { error: done.error, code: done.code, status: done.status });
   });
 
   app.post("/basket/promo", async (req, reply) => {
@@ -105,7 +105,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!email) return reply;
     const done = await attempt(() => basket.removePromo(ws(req), email));
     if (done.ok) return ui.go(req, reply, "/basket");
-    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { error: done.error, status: done.status });
+    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { error: done.error, code: done.code, status: done.status });
   });
 
   /** The signed-in shopper and their basket, for a step of the checkout; null after sending them where they must go first (sign in, or a basket with something in it). */
@@ -155,14 +155,14 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     return ui.send(req, reply, { ctx: s.ctx, title: "Checkout: shipping", kind: KIND.checkout, main, ...flow, ...(options.ok ? {} : { status: options.status }) });
   });
 
-  async function showGiftCard(req: FastifyRequest, reply: FastifyReply, chosen: Chosen, said: { error?: string; status?: number } = {}) {
+  async function showGiftCard(req: FastifyRequest, reply: FastifyReply, chosen: Chosen, said: { error?: string; code?: string; status?: number } = {}) {
     const s = await shopper(req, reply);
     if (!s) return reply;
     const address = chosen.address ? await storeAccount.getAddress(ws(req), s.ctx.user.email, chosen.address) : null;
     if (!address || !chosen.shipping) return ui.go(req, reply, `/checkout/${address ? "shipping" : "address"}${chosenQuery(chosen)}`);
     const [cards, credit] = [await storeAccount.listGiftCards(ws(req), s.ctx.user.email), await storeAccount.getStoreCredit(ws(req), s.ctx.user.email)];
     const check = ticked(queryOf(req).check) && chosen.giftCard ? { code: chosen.giftCard, card: await storeAccount.checkGiftCard(ws(req), chosen.giftCard) } : undefined;
-    const main = giftCardStep(s.ctx, { cart: s.cart, images: s.images, address, shippingLabel: MARKET_SHIPPING_LABELS[chosen.shipping as MarketShippingId], chosen, cards, credit: credit.balance, checked: check, error: said.error });
+    const main = giftCardStep(s.ctx, { cart: s.cart, images: s.images, address, shippingLabel: MARKET_SHIPPING_LABELS[chosen.shipping as MarketShippingId], chosen, cards, credit: credit.balance, checked: check, error: said.error, errorCode: said.code });
     return ui.send(req, reply, { ctx: s.ctx, title: "Checkout: gift card and store credit", kind: KIND.checkout, main, ...flow, ...(said.status ? { status: said.status } : {}) });
   }
   app.get("/checkout/gift-card", (req, reply) => showGiftCard(req, reply, chosenOf(queryOf(req))));
@@ -175,7 +175,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!chosen.address || !chosen.shipping) return ui.go(req, reply, `/checkout/address${chosenQuery(chosen)}`);
     const done = await attempt(() => checkout.quoteOrder(ws(req), email, { addressId: chosen.address as string, shippingMethod: chosen.shipping as MarketShippingId, giftCardCode: chosen.giftCard, useStoreCredit: chosen.credit || undefined }));
     if (done.ok) return ui.go(req, reply, `/checkout/review${query({ quote: done.value.quoteId })}`);
-    return showGiftCard(req, reply, chosen, { error: done.error, status: done.status });
+    return showGiftCard(req, reply, chosen, { error: done.error, code: done.code, status: done.status });
   });
 
   /** A quote held for the signed-in shopper, for the review and payment steps; null after saying it is no longer held. */
@@ -195,13 +195,13 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     return ui.send(req, reply, { ctx, title: "Checkout: review your order", kind: KIND.checkout, main: reviewStep(ctx, { quote, images }), ...flow });
   });
 
-  async function showPayment(req: FastifyRequest, reply: FastifyReply, quoteId: string, said: { error?: string; method?: string; status?: number } = {}) {
+  async function showPayment(req: FastifyRequest, reply: FastifyReply, quoteId: string, said: { error?: string; code?: string; method?: string; status?: number } = {}) {
     const ctx = await ui.member(req, reply);
     if (!ctx) return reply;
     const quote = await held(req, reply, ctx, quoteId);
     if (!quote) return reply;
     const [methods, shelf] = [await payments.listMethods(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
-    const main = paymentStep(ctx, { quote, images: imagesOf(shelf), methods, error: said.error, chosenMethod: said.method });
+    const main = paymentStep(ctx, { quote, images: imagesOf(shelf), methods, error: said.error, errorCode: said.code, chosenMethod: said.method });
     return ui.send(req, reply, { ctx, title: "Checkout: payment", kind: KIND.checkout, main, ...flow, ...(said.status ? { status: said.status } : {}) });
   }
   app.get("/checkout/payment", (req, reply) => showPayment(req, reply, one(queryOf(req).quote) ?? ""));
@@ -213,14 +213,14 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     if (!email) return reply;
     // Nothing to pay by card still names a way to pay, as the tool does; the order charges nothing to it.
     const payment = paymentOf(f) ?? (one(f.method) === undefined ? ({ id: "none" } as ChargeWith) : null);
-    if (!payment) return showPayment(req, reply, quoteId, { error: "Check the card details: the number, the expiry month and year, and the security code.", method: "new", status: 422 });
+    if (!payment) return showPayment(req, reply, quoteId, { error: "Check the card details: the number, the expiry month and year, and the security code.", code: "BAD_CARD", method: "new", status: 422 });
     const done = await attempt(() => checkout.placeOrder(ws(req), email, quoteId, payment));
     if (done.ok) return ui.go(req, reply, `/orders/${encodeURIComponent(done.value.id)}/confirmed`);
     if (NOT_HELD.test(done.code)) {
       const ctx = await ui.ctx(req);
       return ui.send(req, reply, { ctx, title: "The order was not placed", kind: KIND.checkout, main: notHeld(ctx, { title: "The order was not placed", message: done.error, code: done.code }), ...flow, status: done.status });
     }
-    return showPayment(req, reply, quoteId, { error: `${done.error}${done.code === "TRY_AGAIN" ? " Nothing was charged: place the order again." : ""}`, method: one(f.method), status: done.status });
+    return showPayment(req, reply, quoteId, { error: `${done.error}${done.code === "TRY_AGAIN" ? " Nothing was charged: place the order again." : ""}`, code: done.code, method: one(f.method), status: done.status });
   });
 
   app.get<{ Params: { id: string } }>("/orders/:id/confirmed", async (req, reply) => {
