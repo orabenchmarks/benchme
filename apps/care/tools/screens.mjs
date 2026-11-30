@@ -59,6 +59,8 @@ async function cast() {
     lateAppointment: g.care.appointments.filter((a) => a.accountEmail === late.email && a.status === "booked").sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0],
     refills: role("refill-due"),
     parent: role("parent"),
+    // Two appointments ahead, a prescription and a child: the account a returning patient has.
+    member: role("twins", (p) => g.care.appointments.filter((a) => a.accountEmail === p.email && a.status === "booked").length >= 2) ?? role("twins"),
   };
 }
 
@@ -82,7 +84,7 @@ async function shot(name) {
     if (!noJs) await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(150);
     const sideways = noJs ? 0 : await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 78 });
+    await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 72 });
     console.log(`${name}-${width}.jpg  ${page.url().replace(base, "")}  sideways ${sideways}px`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -145,8 +147,6 @@ await shot("sign-in");
 
 // The booking flow, from the clinician's page.
 await signIn(c.booker);
-await go("/");
-await shot("home-signed-in");
 await go(`/clinicians/${c.regular}?visit=video-consult~video`);
 await shot("provider");
 const slot = page.locator("button.cv-time").first();
@@ -208,6 +208,16 @@ if (step((await form.count()) > 0, "a prescription that can be refilled")) {
   step(/requested=rfl_/.test(page.url()), "the refill requested");
   await shot("refill-requested");
 }
+
+// A returning patient: home with what is booked, and the appointments of the family.
+await signOut();
+await signIn(c.member);
+await go("/");
+await shot("home-signed-in");
+await go("/appointments");
+await shot("appointments-family");
+await go("/appointments?show=past");
+await shot("appointments-past");
 
 // A parent's family.
 await signOut();

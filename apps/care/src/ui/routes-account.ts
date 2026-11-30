@@ -34,7 +34,7 @@ export function registerAccountPages(app: FastifyInstance, ui: Ui): void {
     const filter = patient ? { patientId: patient } : {};
     const [upcoming, past, names, clinicians] = await Promise.all([appointments.list(ws(req), ctx.user.email, { scope: "upcoming", ...filter }), appointments.list(ws(req), ctx.user.email, { scope: "past", ...filter }), typeNames(req), catalog.searchProviders(ws(req), {})]);
     const main = appointmentsPage(ctx, { show, patient, people, counts: { upcoming: upcoming.length, past: past.length }, slice: pageOf(show === "past" ? past : upcoming, one(q.page), PAGE_SIZE), typeNames: names, credentials: new Map(clinicians.map((c) => [c.id, c.credentials])) });
-    return ui.send(req, reply, { ctx, title: "Your appointments", kind: "account", main: accountFrame(ctx, { title: "Appointments", intro: people.length > 1 ? "Yours and your children's, soonest first." : "Your visits, soonest first.", current: "/appointments", main }) });
+    return ui.send(req, reply, { ctx, title: "Your appointments", kind: "account", main: accountFrame(ctx, { title: "Appointments", intro: `${people.length > 1 ? "Yours and your children's" : "Your visits"}: ${show === "past" ? "the latest first" : "the soonest first"}.`, current: "/appointments", main }) });
   });
 
   /** One of the account's appointments and its clinician, for the pages about one appointment; null after answering that it is not there. */
