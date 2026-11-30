@@ -10,6 +10,7 @@ import { FONT_FILES, loadPageFiles } from "./page-files.js";
 import { scenarioPage } from "./scenario-page.js";
 import { ACCOUNT_TOOLS, EXAMPLE_SITE, STAY_PAGE_TOOLS } from "./sections/doors.js";
 import { HEADLINE, LEDE } from "./sections/hero.js";
+import { VERDICT_EXAMPLE } from "./sections/how.js";
 import { FEATURED_CARDS } from "./sections/scenarios.js";
 import { SITE_LINES } from "./sites.js";
 import { LANDING_CSS } from "./style.js";
@@ -49,6 +50,17 @@ describe("the front page's first screen", () => {
     expect(LEDE.split(/[.!?](\s|$)/).filter((s) => s.trim()).length).toBe(1);
   });
 
+  it("opens with a link to the current benchmark that says, from its data, its key, its journeys and its sites", () => {
+    const withList = heroOf(landingPage(viewsFor({ lists: WITH_CUJ2 }).landing));
+    expect(withList).toContain('<p class="announce"><a href="/scenarios/cuj-v2"><span class="announce-tag">Latest</span><span class="announce-text"><code>cuj-v2</code> · 162 journeys on 6 sites</span>');
+    // Where this deployment does not know its journeys, its sites alone; with no scenario to feature, what benchme is.
+    const tasks = cujV2.docs.corpus?.tasks;
+    expect(hero).toContain(`<span class="announce-text"><code>cuj-v2</code> · ${tasks ? `${tasks} journeys on ` : ""}6 sites</span>`);
+    const none = heroOf(landingPage(viewsFor({ apps: deployment(["data"]) }).landing));
+    expect(none).toContain('<p class="announce"><a href="/scenarios/cuj-v2">');
+    expect(landingPage({ ...views.landing, cards: [] })).toContain('<p class="eyebrow">Benchmark environments for AI agents</p>');
+  });
+
   it("leads on to the current benchmark and to how it works, and the bar's one button to the command", () => {
     expect(hero).toContain('<div class="hero-actions"><a class="btn btn-primary" href="/scenarios/cuj-v2">See the benchmark');
     expect(hero).toContain('<a class="btn btn-line" href="#how">How it works</a>');
@@ -60,7 +72,7 @@ describe("the front page's first screen", () => {
     expect(codeText(hero, "hero-mint")).toBe(mintOf("cuj-v2"));
     expect(hero).toMatch(/<button type="button" class="copy" data-copy="hero-mint"[^>]*aria-label="Copy the command that mints a cuj-v2 workspace">Copy<\/button>/);
     // Coloured as a terminal would, by spans alone: the program, its options, the address, the quoted arguments.
-    expect(hero).toContain('<span class="c">curl</span> <span class="d">-s</span> <span class="d">-X</span> <span class="f">POST</span> <span class="k">https://benchme.test/api/workspaces</span>');
+    expect(hero).toContain('<span class="c">curl</span> <span class="d">-s</span> <span class="d">-X</span> <span class="f">POST</span> <span class="d">\\</span>\n  <span class="k">https://benchme.test/api/workspaces</span> <span class="d">\\</span>\n  <span class="d">-H</span> <span class="s">&#39;content-type: application/json&#39;</span>');
     const details = hero.slice(hero.indexOf("<details>"), hero.indexOf("</details>"));
     expect(details.startsWith("<details><summary>The answer: your workspace&#39;s addresses</summary><pre>")).toBe(true);
     const answer = textOf(details);
@@ -94,8 +106,10 @@ describe("the front page's first screen", () => {
     expect(codeText(heroOf(noCuj2), "hero-mint")).toBe(mintOf("cuj-v1"));
     const small = landingPage(viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data", "verify"]) }).landing);
     expect(codeText(heroOf(small), "hero-mint")).toBe(mintOf("acme-v1"));
-    expect(textOf(heroOf(small))).toContain('"scenario": "acme-v1",');
-    expect(textOf(heroOf(small))).not.toContain("cuj-v");
+    // Its terminal is acme-v1's alone; the link above the headline still names the current benchmark.
+    const term = textOf(heroOf(small).slice(heroOf(small).indexOf('<div class="term term-mint"')));
+    expect(term).toContain('"scenario": "acme-v1",');
+    expect(term).not.toContain("cuj-v");
   });
 });
 
@@ -135,6 +149,13 @@ describe("how it works", () => {
     // The pictures are the example's own: its request, its workspace's sites, a verdict.
     expect(how).toContain(`<span class="w">${EXAMPLE_ID}</span>`);
     for (const site of views.landing.sites) expect(how).toContain(`<span>${esc(site.name)}</span>`);
+  });
+
+  it("pictures a verdict on one of the current benchmark's own journeys, in words its prompt already says", () => {
+    const list = JSON.parse(readFileSync(join(ROOT, "compose/specs/cuj2-tasks.json"), "utf8")) as { id: string; intent: string }[];
+    const task = list.find((t) => t.id === VERDICT_EXAMPLE.task);
+    expect(task?.intent).toMatch(/Cosy Double[\s\S]*two nights from Wednesday 16 June/);
+    expect(how).toContain(`<span class="mono">${VERDICT_EXAMPLE.task}</span><span class="pass">Pass</span>`);
   });
 
   it("says the outcome is checked without naming a verifier where the deployment has none", () => {

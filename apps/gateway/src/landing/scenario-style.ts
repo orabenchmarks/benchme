@@ -27,6 +27,7 @@ export const SCENARIO_PAGE_CSS = `
 .stats li{background:var(--bg);padding:14px 16px;font:500 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .stats b{display:block;font:500 28px/1.05 var(--font);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;text-transform:none;margin-bottom:6px}
 section.block{padding-block:72px}
+@media (min-width:1024px){section.block{padding-block:104px}}
 @media (max-width:640px){section.block{padding-block:56px}}
 .block > .wrap > h2{margin-bottom:10px}
 /* search and filters */
