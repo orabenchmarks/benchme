@@ -751,3 +751,8 @@ label.tk-seat:hover .tk-seat__n { opacity: 0.85; }
 .tk-ev-hero::before { background: linear-gradient(90deg, rgba(5, 5, 8, 0.97) 0%, rgba(5, 5, 8, 0.92) 42%, rgba(5, 5, 8, 0.6) 70%, rgba(5, 5, 8, 0.5) 100%), linear-gradient(0deg, #0b0b10 0%, rgba(11, 11, 16, 0) 40%); }
 @media (max-width: 819px) { .tk-ev-hero::before { background: linear-gradient(0deg, #0b0b10 8%, rgba(11, 11, 16, 0.8) 60%, rgba(11, 11, 16, 0.55) 100%); } }
 @media (max-width: 640px) { .tk-ev-hero__facts { gap: 8px 14px; } .tk-ev-hero__facts > span:not(.tk-age) { padding-left: 0; border-left: 0; } }
+@media (max-width: 959px) { .side-nav__link { white-space: nowrap; } }
+@media (max-width: 1079px) {
+  .js .tk-mbar { position: sticky; left: auto; right: auto; bottom: 0; margin: 8px calc(-1 * var(--gutter)) 0; }
+  .js .tk-seats { padding-bottom: 40px; }
+}
