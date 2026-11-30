@@ -36,7 +36,7 @@ export const airSkin: Skin = {
   },
   radius: "8px",
   type: { display: "outfit", body: "inter", mono: "jetbrains-mono" },
-  stylesheets: ["css/air.css", "css/air-book.css", "css/air-trips.css"],
+  stylesheets: ["css/air.css", "css/air-book.css", "css/air-trips.css", "css/air-info.css"],
   voice: {
     announcement: "Change of plans? Every fare can be cancelled free for 24 hours after you book.",
     cookieNotice: "We use cookies to keep you signed in and to hold your search while you book. With your say-so, also to see which pages are useful.",

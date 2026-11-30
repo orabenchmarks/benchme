@@ -6,6 +6,8 @@ import { authAside } from "./pages/misc.js";
 import { accountFrame, registerAccountPages } from "./routes-account.js";
 import { registerBookingFlow } from "./routes-book.js";
 import { registerBrowsePages } from "./routes-browse.js";
+import { registerInfoPages } from "./routes-info.js";
+import { registerSearchPages } from "./routes-search.js";
 import { registerTripPages } from "./routes-trips.js";
 import { PAGES, SESSION_COOKIE, Ui, type UiDeps } from "./site.js";
 
@@ -35,6 +37,8 @@ export function registerUi(app: FastifyInstance, d: UiDeps): { paymentMethodsPag
     },
   });
   registerBrowsePages(app, ui);
+  registerSearchPages(app, ui);
+  registerInfoPages(app, ui);
   registerBookingFlow(app, ui);
   registerTripPages(app, ui);
   registerAccountPages(app, ui);
