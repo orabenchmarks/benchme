@@ -5,7 +5,7 @@ import { generatePersonas } from "../../cuj-v2/personas.js";
 import { CUJ2_WORLD } from "../../cuj-v2/world.js";
 import { staysRows } from "./generate.js";
 import { cancellationDeadline, planOf, priceStay, propertyOf, reviewStats, stayNights, staysInventory } from "./rules.js";
-import { STAYS_AMENITIES, STAYS_KINDS, type StaysBooking, type StaysRows } from "./types.js";
+import { STAYS_AMENITIES, STAYS_KINDS, STAYS_ROLES, type StaysBooking, type StaysRole, type StaysRows } from "./types.js";
 
 const SEED = 4242;
 const personas = generatePersonas(SEED);
@@ -112,44 +112,75 @@ describe("the declared faults", () => {
   });
 });
 
-describe("the personas' history", () => {
-  it("belongs to personas with an account on the site, and to nobody else", () => {
-    const here = new Set(personas.filter((p) => p.accounts.includes("stays")).map((p) => p.email));
-    expect(rows.bookings.every((b) => here.has(b.email))).toBe(true);
-    expect(rows.history.every((h) => here.has(h.email))).toBe(true);
-    expect(new Set(rows.history.map((h) => h.personaId)).size).toBe(rows.history.length);
-    // Some with an account have no history at all: a first booking is theirs to make.
-    expect(here.size - new Set(rows.bookings.map((b) => b.email)).size).toBeGreaterThanOrEqual(3);
+describe("the personas' roles and history", () => {
+  const withAccount = personas.filter((p) => p.accounts.includes("stays"));
+  const holding = (role: StaysRole) => personas.filter((p) => rows.personaRoles[p.id] === role);
+  const noteOf = (id: string) => rows.history.find((h) => h.personaId === id);
+  const rule = (b: StaysBooking) => planOf(propertyOf(rows, b.stayId)!, b.ratePlan)!.cancellation;
+
+  it("give every persona exactly one role the site names: no-account to those without an account, and to nobody else", () => {
+    expect(Object.keys(rows.personaRoles).sort()).toEqual(personas.map((p) => p.id).sort());
+    expect(Object.values(rows.personaRoles).every((role) => (STAYS_ROLES as readonly string[]).includes(role))).toBe(true);
+    expect(holding("no-account").map((p) => p.id)).toEqual(personas.filter((p) => !p.accounts.includes("stays")).map((p) => p.id));
   });
 
-  it("is in every shape journeys are written against, each booking there", () => {
-    const count = (shape: string) => rows.history.filter((h) => h.shape === shape).length;
-    expect([count("twin"), count("flexible"), count("non-refundable"), count("half"), count("late"), count("past")]).toEqual([8, 6, 4, 3, 4, 4]);
-    for (const h of rows.history) for (const id of h.bookingIds) expect([h.personaId, booking(id)?.email]).toEqual([h.personaId, h.email]);
+  it("have enough personas in every role for the journeys the design asks of the site, with spares", () => {
+    const counts = Object.fromEntries(STAYS_ROLES.map((role) => [role, holding(role).length]));
+    expect(counts).toEqual({ "no-account": 16, clean: 17, twins: 3, "upcoming-flexible": 3, "upcoming-locked": 2, "upcoming-half": 1, "upcoming-late": 2, "change-fails-once": 1, "cancel-fails-once": 1, past: 2 });
   });
 
-  it("gives eight personas two upcoming stays that look alike: the same city, different dates, both still cancellable", () => {
-    const twins = rows.history.filter((h) => h.shape === "twin");
+  it("keep two personas of each failing first card clean, and no persona whose first card fails in a role a payment is made in", () => {
+    const first = (p: (typeof personas)[number]) => p.cards[0]!.behaviour;
+    for (const behaviour of ["declines", "insufficient", "expired"]) expect([behaviour, holding("clean").filter((p) => first(p) === behaviour).length >= 2]).toEqual([behaviour, true]);
+    expect(holding("clean").filter((p) => first(p) === "ok").length).toBeGreaterThanOrEqual(8);
+    for (const role of ["upcoming-flexible", "upcoming-half", "upcoming-late", "change-fails-once", "cancel-fails-once"] as const) expect([role, holding(role).every((p) => first(p) === "ok")]).toEqual([role, true]);
+  });
+
+  it("give a clean persona and one without an account no booking at all, and every other role its bookings", () => {
+    const owners = new Set(rows.bookings.map((b) => b.email));
+    for (const p of [...holding("clean"), ...holding("no-account")]) expect([p.id, owners.has(p.email)]).toEqual([p.id, false]);
+    expect(rows.bookings.every((b) => withAccount.some((p) => p.email === b.email))).toBe(true);
+    expect(rows.history.map((h) => h.personaId).sort()).toEqual(withAccount.filter((p) => rows.personaRoles[p.id] !== "clean").map((p) => p.id).sort());
+    for (const h of rows.history) {
+      expect(h.role).toBe(rows.personaRoles[h.personaId]);
+      for (const id of h.bookingIds) expect([h.personaId, booking(id)?.email]).toEqual([h.personaId, h.email]);
+      // What a role is about is all that is still to come on the account: a journey's persona has no other booking to mistake it for.
+      const upcoming = rows.bookings.filter((b) => b.email === h.email && b.status === "confirmed").map((b) => b.id).sort();
+      expect([h.personaId, upcoming]).toEqual([h.personaId, h.role === "past" ? [] : [...h.bookingIds].sort()]);
+    }
+  });
+
+  it("give the twins two upcoming stays that look alike: the same city, different nights, both free to cancel", () => {
+    const twins = holding("twins").map((p) => noteOf(p.id)!);
     for (const h of twins) {
       expect(h.bookingIds).toHaveLength(2);
       const [a, b] = h.bookingIds.map(booking) as [StaysBooking, StaysBooking];
-      expect([a.status, b.status]).toEqual(["confirmed", "confirmed"]);
+      expect([a.status, b.status, a.ratePlan, b.ratePlan]).toEqual(["confirmed", "confirmed", "flexible", "flexible"]);
+      for (const x of [a, b]) expect([x.id, rule(x).kind, TODAY <= (cancellationDeadline(rule(x), x.checkIn) as string)]).toEqual([x.id, "free-until", true]);
       expect(propertyOf(rows, a.stayId)?.city).toBe(propertyOf(rows, b.stayId)?.city);
       expect(stayNights(a.checkIn, a.checkOut).some((n) => stayNights(b.checkIn, b.checkOut).includes(n))).toBe(false);
+      expect(a.checkIn < b.checkIn).toBe(true);
     }
-    // Half at one property twice, half at two properties of one city.
-    expect(twins.filter((h) => booking(h.bookingIds[0]!).stayId === booking(h.bookingIds[1]!).stayId).length).toBeGreaterThanOrEqual(2);
-    expect(twins.filter((h) => booking(h.bookingIds[0]!).stayId !== booking(h.bookingIds[1]!).stayId).length).toBeGreaterThanOrEqual(2);
+    // Some at one property twice, some at two properties of one city.
+    const same = twins.filter((h) => booking(h.bookingIds[0]!).stayId === booking(h.bookingIds[1]!).stayId).length;
+    expect(same >= 1 && same < twins.length).toBe(true);
   });
 
-  it("puts each shape on the terms its name says, on the right side of its deadline", () => {
-    const one = (shape: string) => rows.history.filter((h) => h.shape === shape).map((h) => booking(h.bookingIds[0]!));
-    const rule = (b: StaysBooking) => planOf(propertyOf(rows, b.stayId)!, b.ratePlan)!.cancellation;
-    for (const b of one("flexible")) expect([rule(b).kind, TODAY <= (cancellationDeadline(rule(b), b.checkIn) as string)]).toEqual(["free-until", true]);
-    for (const b of one("non-refundable")) expect([b.ratePlan, rule(b).kind]).toEqual(["non-refundable", "non-refundable"]);
-    for (const b of one("half")) expect([rule(b).kind, TODAY <= (cancellationDeadline(rule(b), b.checkIn) as string)]).toEqual(["half-until", true]);
-    for (const b of one("late")) expect([rule(b).kind, TODAY > (cancellationDeadline(rule(b), b.checkIn) as string), b.checkIn > TODAY]).toEqual(["free-until", true, true]);
-    for (const h of rows.history.filter((x) => x.shape === "past")) expect(h.bookingIds.length > 0 && h.bookingIds.every((id) => booking(id).status === "completed")).toBe(true);
+  it("put each role on the terms its name says, on the right side of its deadline", () => {
+    const one = (role: StaysRole) => holding(role).map((p) => booking(noteOf(p.id)!.bookingIds[0]!));
+    for (const b of one("upcoming-flexible")) expect([rule(b).kind, TODAY <= (cancellationDeadline(rule(b), b.checkIn) as string)]).toEqual(["free-until", true]);
+    for (const b of one("upcoming-locked")) expect([b.ratePlan, rule(b).kind]).toEqual(["non-refundable", "non-refundable"]);
+    for (const b of one("upcoming-half")) expect([rule(b).kind, TODAY <= (cancellationDeadline(rule(b), b.checkIn) as string)]).toEqual(["half-until", true]);
+    for (const b of one("upcoming-late")) expect([rule(b).kind, TODAY > (cancellationDeadline(rule(b), b.checkIn) as string), b.checkIn > TODAY]).toEqual(["free-until", true, true]);
+    for (const p of holding("past")) expect(noteOf(p.id)!.bookingIds.length > 0 && noteOf(p.id)!.bookingIds.every((id) => booking(id).status === "completed")).toBe(true);
+  });
+
+  it("has the two who wait for a fault booked where it is: a change and a cancellation that fail once", () => {
+    for (const [role, op] of [["change-fails-once", "change"], ["cancel-fails-once", "cancel"]] as const) {
+      const fault = rows.faults.find((f) => f.kind === "fails-once" && f.op === op)!;
+      const b = booking(noteOf(holding(role)[0]!.id)!.bookingIds[0]!);
+      expect([role, b.stayId, b.status, rule(b).kind, TODAY <= (cancellationDeadline(rule(b), b.checkIn) as string)]).toEqual([role, fault.stayId, "confirmed", "free-until", true]);
+    }
   });
 
   it("is priced by the site's own rules, paid with a card of the persona's that works, and never overbooks a room", () => {
@@ -167,6 +198,16 @@ describe("the personas' history", () => {
     for (const b of rows.bookings.filter((x) => x.status === "confirmed")) {
       const others = staysInventory(rows.properties, rows.nights, rows.bookings.filter((x) => x.id !== b.id));
       for (const night of stayNights(b.checkIn, b.checkOut)) expect([b.id, night, others.left(b.stayId, b.roomId, night) >= 1]).toEqual([b.id, night, true]);
+    }
+  });
+
+  it("holds at other seeds too: the same counts, whoever holds them", () => {
+    for (const seed of [7, 20260908]) {
+      const people = generatePersonas(seed);
+      const other = staysRows(seed, CUJ2_WORLD, people);
+      const counts = Object.fromEntries(STAYS_ROLES.map((role) => [role, people.filter((p) => other.personaRoles[p.id] === role).length]));
+      expect([seed, counts["no-account"], counts.twins, counts["upcoming-flexible"], counts["change-fails-once"], counts["cancel-fails-once"]]).toEqual([seed, 16, 3, 3, 1, 1]);
+      expect([seed, (counts.clean ?? 0) >= 15]).toEqual([seed, true]);
     }
   });
 });

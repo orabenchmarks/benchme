@@ -225,12 +225,19 @@ export type StaysFault =
   | (DeclaredFault & { kind: "price-changes-on-commit"; stayId: string; roomId: string; upliftPct: number })
   | (DeclaredFault & { kind: "fails-once"; stayId: string; op: "book" | "change" | "cancel" });
 
-/** Why a persona was given the history they have, for whoever writes journeys against it. Never shown by the site. */
+/**
+ * The role a persona has on the site: what their history there is for (docs/scenarios/cuj-v2-build.md, Personas;
+ * apps/stays/docs/situations.md says what each is for and how many hold it). Every persona has exactly one.
+ */
+export const STAYS_ROLES = ["no-account", "clean", "twins", "upcoming-flexible", "upcoming-locked", "upcoming-half", "upcoming-late", "change-fails-once", "cancel-fails-once", "past"] as const;
+export type StaysRole = (typeof STAYS_ROLES)[number];
+
+/** The bookings a role is about, for whoever writes journeys against it. Never shown by the site. */
 export interface StaysHistoryNote {
   personaId: string;
   email: string;
-  /** "twin": two upcoming bookings that look alike; "flexible", "non-refundable", "half": one upcoming on those terms; "late": one past its free-cancellation deadline; "past": past stays only. */
-  shape: "twin" | "flexible" | "non-refundable" | "half" | "late" | "past";
+  role: StaysRole;
+  /** `twins`: the two that look alike, the earlier first. `past`: the completed stays. Every other role: its one upcoming booking. */
   bookingIds: string[];
 }
 
@@ -243,5 +250,8 @@ export interface StaysRows {
   promos: StaysPromo[];
   bookings: StaysBooking[];
   faults: StaysFault[];
+  /** Every persona's role on the site, by persona id. */
+  personaRoles: Record<string, StaysRole>;
+  /** The bookings each role with history is about. */
   history: StaysHistoryNote[];
 }

@@ -3,6 +3,7 @@ import type { World } from "../../cuj-v2/world.js";
 import { shuffle, substream } from "../../prng.js";
 import { siteGenerator } from "../registry.js";
 import { cityTaxes, generateEvents, generateNights, generatePromos } from "./gen/calendar.js";
+import { generateFaults } from "./gen/faults.js";
 import { generateHistory } from "./gen/history.js";
 import { NAME_WORDS } from "./gen/places.js";
 import { generateProperties } from "./gen/properties.js";
@@ -25,8 +26,9 @@ export function staysRows(seed: number, world: World, personas: readonly Persona
   const taxes = cityTaxes(world.cities);
   const promos = generatePromos(world.cities, world.today, rngFor("promos"));
   const nights = generateNights(properties, events, world.today, rngFor);
-  const { bookings, faults, history } = generateHistory({ properties, cityTaxes: taxes, events, promos }, nights, personas, world.today, rngFor);
-  return { properties, cityTaxes: taxes, events, nights, reviews: generateReviews(properties, world.today, rngFor), promos, bookings, faults, history };
+  const faults = generateFaults(properties, world.today, rngFor("faults"));
+  const { bookings, personaRoles, history } = generateHistory({ properties, cityTaxes: taxes, events, promos }, nights, personas, faults, world.today, rngFor);
+  return { properties, cityTaxes: taxes, events, nights, reviews: generateReviews(properties, world.today, rngFor), promos, bookings, faults, personaRoles, history };
 }
 
 /** The stays site's generator, as the scenario registers it (../index.ts). */

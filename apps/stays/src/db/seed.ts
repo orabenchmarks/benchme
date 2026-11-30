@@ -32,7 +32,7 @@ function methodOf(personas: readonly Persona[], email: string, methodId: string)
  * so a cancellation has something to refund. A re-seed replaces everything but the ledger.
  */
 export async function seedStays(pool: Pool, ws: string, rows: StaysRows | undefined, personas: readonly Persona[]): Promise<{ properties: number; bookings: number; accounts: number }> {
-  const s: StaysRows = rows ?? { properties: [], cityTaxes: [], events: [], nights: [], reviews: [], promos: [], bookings: [], faults: [], history: [] };
+  const s: StaysRows = rows ?? { properties: [], cityTaxes: [], events: [], nights: [], reviews: [], promos: [], bookings: [], faults: [], personaRoles: {}, history: [] };
   await withTx(pool, async (c) => {
     for (const t of TABLES) await c.query(`DELETE FROM stays.${t} WHERE workspace_id = $1`, [ws]);
     await bulk(c, "stays.properties", ["workspace_id", "id", "position", "doc"], s.properties.map((p, i) => [ws, p.id, i, JSON.stringify(p)]));

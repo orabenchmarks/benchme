@@ -4,8 +4,7 @@ import { staysRoomsLeft, staysInventory, type StaysHeld } from "../availability.
 import { addDays } from "../dates.js";
 import { cancellationDeadline } from "../policies.js";
 import { planOf, priceStay, type StaysCatalog } from "../pricing.js";
-import type { StaysBooking, StaysExtraId, StaysFault, StaysHistoryNote, StaysNight, StaysPlan, StaysPlanId, StaysProperty, StaysRoom } from "../types.js";
-import { NIGHTS_AHEAD } from "./calendar.js";
+import type { StaysBooking, StaysExtraId, StaysFault, StaysHistoryNote, StaysNight, StaysPlan, StaysPlanId, StaysProperty, StaysRole, StaysRoom } from "../types.js";
 
 /**
  * The id a persona's card has as a saved method on a site: "pm_p014c1". The site kit derives the same
@@ -13,13 +12,9 @@ import { NIGHTS_AHEAD } from "./calendar.js";
  */
 export const staysMethodId = (personaId: string, cardId: string): string => `pm_${personaId.replace(/[^a-z0-9]/gi, "")}${cardId.replace(/^card-/, "c").replace(/[^a-z0-9]/gi, "")}`;
 
-type Shape = StaysHistoryNote["shape"];
-/** How the personas with an account are spread over the shapes of history, in the seed's order of them; the rest have none. */
-const SPREAD: readonly (readonly [Shape, number])[] = [["twin", 8], ["flexible", 6], ["non-refundable", 4], ["half", 3], ["late", 4], ["past", 4]];
-
 const ageOn = (birthDate: string, date: string): number => Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (date.slice(5) < birthDate.slice(5) ? 1 : 0);
 
-type Want = { plan: StaysPlanId; property?: StaysProperty; city?: string; notCity?: string; checkIn: string; nights: number };
+type Want = { plan: StaysPlanId; property?: StaysProperty; city?: string; notCity?: string; checkIn: string; nights: number; /** Only at these properties. */ among?: readonly StaysProperty[] };
 
 class History {
   readonly bookings: StaysBooking[] = [];
@@ -43,7 +38,7 @@ class History {
     const inventory = staysInventory(this.catalog.properties, this.nights, this.held);
     const fits = (p: StaysProperty, r: StaysRoom) =>
       r.plans.includes(want.plan) && adults <= r.maxAdults && adults + (p.children.welcome ? children : 0) <= r.sleeps && want.nights >= p.minNights && staysRoomsLeft(inventory, p.id, r.id, want.checkIn, checkOut) >= 1;
-    const pool = want.property ? [want.property] : this.catalog.properties.filter((p) => !this.reserved.has(p.id) && (!want.city || p.city === want.city) && p.city !== want.notCity);
+    const pool = want.property ? [want.property] : (want.among ?? this.catalog.properties).filter((p) => !this.reserved.has(p.id) && (!want.city || p.city === want.city) && p.city !== want.notCity);
     for (const property of shuffle(rng, pool)) {
       // The smallest room that takes them: one person is not put in a family room when a double is free.
       const room = [...property.rooms].sort((a, b) => a.sleeps - b.sleeps || a.baseNightly - b.baseNightly).find((r) => fits(property, r));
@@ -70,87 +65,114 @@ class History {
     }
     return null;
   }
+
+  /** Takes bookings back: the rooms they held are free again. */
+  forget(gone: readonly StaysBooking[]): void {
+    for (const b of gone) {
+      this.bookings.splice(this.bookings.indexOf(b), 1);
+      this.held.splice(this.held.indexOf(b), 1);
+    }
+  }
 }
 
 /** The properties with a plan whose cancellation is of `kind`. */
 const withRule = (properties: readonly StaysProperty[], plan: StaysPlanId, kind: string) => properties.filter((p) => planOf(p, plan)?.cancellation.kind === kind);
 
+/** How many personas hold each role that comes with history, in the order the roles are filled. Everyone else with an account is `clean`. */
+const HISTORY_ROLES: readonly (readonly [StaysRole, number])[] = [["twins", 3], ["upcoming-flexible", 3], ["upcoming-locked", 2], ["upcoming-half", 1], ["upcoming-late", 2], ["change-fails-once", 1], ["cancel-fails-once", 1], ["past", 2]];
+/** The roles a persona whose first card fails is put in, when they are not kept `clean`: ones where nothing has to be paid for. */
+const NO_PAYMENT_ROLES: readonly StaysRole[] = ["upcoming-locked", "past", "twins"];
+/** How many personas of each failing first card are kept `clean`, for the journeys where a payment fails and is recovered from. */
+const CLEAN_PER_FAILING_CARD = 2;
+
 /**
- * The declared faults (two or more of each kind), on properties nothing else in the history touches, and the
- * personas' history on the site: past and upcoming bookings for those with an account, in the shapes journeys are
- * written against (./types.ts `StaysHistoryNote`). Everything is drawn from the seed; a persona's bookings come from
- * a stream of their own.
+ * Who gets which role: every persona one. Without an account, `no-account`. With one, the roles with history are
+ * filled first and whoever is left is `clean`. A persona whose first card fails is kept `clean` (two of each kind
+ * of failure) or given a role where nothing has to be paid for, so that the roles a change or a booking is paid in
+ * are held by people whose first card works.
  */
-export function generateHistory(catalog: StaysCatalog, nights: readonly StaysNight[], personas: readonly Persona[], today: string, rngFor: (key: string) => Rng): { bookings: StaysBooking[]; faults: StaysFault[]; history: StaysHistoryNote[] } {
-  const spread = rngFor("history");
-  const hotels = shuffle(spread, catalog.properties.filter((p) => p.kind === "hotel" || p.kind === "boutique"));
-  // Seven faulted properties in at least five cities: the first of each city, then on down the shuffled list.
-  const faulted = [...new Map(hotels.map((p) => [p.city, p])).values(), ...hotels].filter((p, i, all) => all.indexOf(p) === i).slice(0, 7);
-  const [soldA, soldB, priceA, priceB, failBook, failChange, failCancel] = faulted as [StaysProperty, StaysProperty, StaysProperty, StaysProperty, StaysProperty, StaysProperty, StaysProperty];
-  const until = addDays(today, NIGHTS_AHEAD);
-  const firstRoom = (p: StaysProperty) => p.rooms[0] as StaysRoom;
-  const faults: StaysFault[] = [
-    { key: `sold-out:${soldA.id}:${firstRoom(soldA).id}`, kind: "sold-out-on-commit", stayId: soldA.id, roomId: firstRoom(soldA).id, from: today, to: until },
-    { key: `sold-out:${soldB.id}:${firstRoom(soldB).id}`, kind: "sold-out-on-commit", stayId: soldB.id, roomId: firstRoom(soldB).id, from: today, to: until },
-    { key: `price-change:${priceA.id}:${firstRoom(priceA).id}`, kind: "price-changes-on-commit", stayId: priceA.id, roomId: firstRoom(priceA).id, upliftPct: 8 },
-    { key: `price-change:${priceB.id}:${firstRoom(priceB).id}`, kind: "price-changes-on-commit", stayId: priceB.id, roomId: firstRoom(priceB).id, upliftPct: 12 },
-    { key: `fails-once:book:${failBook.id}`, kind: "fails-once", stayId: failBook.id, op: "book" },
-    { key: `fails-once:change:${failChange.id}`, kind: "fails-once", stayId: failChange.id, op: "change" },
-    { key: `fails-once:cancel:${failCancel.id}`, kind: "fails-once", stayId: failCancel.id, op: "cancel" },
-  ];
+function assignRoles(personas: readonly Persona[], order: readonly Persona[]): Map<string, StaysRole> {
+  const roles = new Map<string, StaysRole>(personas.filter((p) => !p.accounts.includes("stays")).map((p) => [p.id, "no-account"]));
+  const left = new Map<StaysRole, number>(HISTORY_ROLES);
+  const take = (persona: Persona, among: readonly StaysRole[]): boolean => {
+    const role = among.find((r) => (left.get(r) ?? 0) > 0);
+    if (!role) return false;
+    left.set(role, (left.get(role) ?? 0) - 1);
+    roles.set(persona.id, role);
+    return true;
+  };
+  const keptClean = new Map<string, number>();
+  for (const persona of order) {
+    const behaviour = persona.cards[0]?.behaviour ?? "ok";
+    if (behaviour === "ok") continue;
+    if ((keptClean.get(behaviour) ?? 0) < CLEAN_PER_FAILING_CARD) {
+      keptClean.set(behaviour, (keptClean.get(behaviour) ?? 0) + 1);
+      roles.set(persona.id, "clean");
+    } else if (!take(persona, NO_PAYMENT_ROLES)) roles.set(persona.id, "clean");
+  }
+  for (const persona of order) if (!roles.has(persona.id) && !take(persona, HISTORY_ROLES.map(([r]) => r))) roles.set(persona.id, "clean");
+  return roles;
+}
 
-  const made = new History(catalog, nights, today, new Set(faulted.map((p) => p.id)));
+/**
+ * The personas' history on the site, and the role it gives each (./types.ts `StaysRole`; apps/stays/docs/situations.md
+ * says what each is for): past and upcoming bookings for those whose role has some, on properties no declared fault
+ * touches, but for the two who wait at the properties where a change and a cancellation fail once. Everything is
+ * drawn from the seed; a persona's bookings come from a stream of their own. A persona whose history could not be
+ * drawn (no room free for their household on the day) is `clean`, and has none.
+ */
+export function generateHistory(catalog: StaysCatalog, nights: readonly StaysNight[], personas: readonly Persona[], faults: readonly StaysFault[], today: string, rngFor: (key: string) => Rng): { bookings: StaysBooking[]; personaRoles: Record<string, StaysRole>; history: StaysHistoryNote[] } {
+  const faulted = new Set(faults.map((f) => f.stayId));
+  const waiting = (op: "change" | "cancel") => catalog.properties.find((p) => faults.some((f) => f.kind === "fails-once" && f.op === op && f.stayId === p.id));
+  const made = new History(catalog, nights, today, faulted);
+  const free = catalog.properties.filter((p) => !faulted.has(p.id));
+  const order = shuffle(rngFor("history"), personas.filter((p) => p.accounts.includes("stays")));
+  const roles = assignRoles(personas, order);
   const history: StaysHistoryNote[] = [];
-  const here = shuffle(spread, personas.filter((p) => p.accounts.includes("stays")));
-  const shapes: Shape[] = SPREAD.flatMap(([shape, n]) => Array.from({ length: n }, () => shape));
-  const free = catalog.properties.filter((p) => !faulted.includes(p));
-  let flexible = 0;
 
-  for (const [i, persona] of here.entries()) {
-    const shape = shapes[i];
-    if (!shape) break;
+  for (const [i, persona] of order.entries()) {
+    const role = roles.get(persona.id) as StaysRole;
+    if (role === "clean") continue;
     const rng = rngFor(`history:${persona.id}`);
     const away = { notCity: persona.homeCity };
     const soon = () => addDays(today, int(rng, 12, 70));
-    const kept: (StaysBooking | null)[] = [];
-    // A stay or two already taken, so an account's list is never only what a journey is about.
-    const before: (StaysBooking | null)[] = [];
-    for (let k = int(rng, shape === "past" ? 2 : 0, 2); k > 0; k--) before.push(made.book(rng, persona, { plan: "flexible", ...away, checkIn: addDays(today, -int(rng, 20, 200)), nights: int(rng, 2, 4) }));
-    if (shape === "past") kept.push(...before);
+    const flexibleAt = (property: StaysProperty | undefined) => (property ? made.book(rng, persona, { plan: "flexible", property, checkIn: soon(), nights: int(rng, 2, 4) }) : null);
+    const kept: StaysBooking[] = [];
+    const keep = (b: StaysBooking | null) => (b ? kept.push(b) : 0);
 
-    if (shape === "twin") {
-      // Two upcoming stays that look alike: the same city, three to six weeks apart; every other pair at the same property.
-      const first = made.book(rng, persona, { plan: "flexible", ...away, checkIn: addDays(today, int(rng, 12, 30)), nights: int(rng, 2, 3) });
+    if (role === "twins") {
+      // Two upcoming stays that look alike: the same city, three to six weeks apart, both on terms that give everything
+      // back today; every other pair at the same property.
+      const among = withRule(free, "flexible", "free-until");
+      const first = made.book(rng, persona, { plan: "flexible", among, ...away, checkIn: addDays(today, int(rng, 12, 30)), nights: int(rng, 2, 3) });
       const property = first && catalog.properties.find((p) => p.id === first.stayId);
-      if (first && property) {
-        kept.push(first);
-        // A week further out each time the draw finds no room, until the second of the pair is made.
-        for (let weeks = int(rng, 3, 6), tries = 0; tries < 8 && kept.length < 2; weeks++, tries++) {
-          const second = made.book(rng, persona, { plan: "flexible", ...(i % 2 === 0 ? { property } : { city: property.city }), checkIn: addDays(first.checkIn, weeks * 7), nights: int(rng, 2, 3) });
-          if (second) kept.push(second);
-        }
+      keep(first);
+      // A week further out each time the draw finds no room, until the second of the pair is made.
+      for (let weeks = int(rng, 3, 6), tries = 0; first && property && tries < 8 && kept.length < 2; weeks++, tries++) {
+        keep(made.book(rng, persona, { plan: "flexible", ...(i % 2 === 0 ? { property } : { among: among.filter((p) => p.id !== property.id), city: property.city }), checkIn: addDays(first.checkIn, weeks * 7), nights: int(rng, 2, 3) }));
       }
-    } else if (shape === "flexible") {
-      // The first two of these are the ones the change and cancel faults wait for, at the faulted properties.
-      const waiting = [failChange, failCancel][flexible++];
-      kept.push(made.book(rng, persona, { plan: "flexible", ...(waiting ? { property: waiting } : { property: pick(rng, withRule(free, "flexible", "free-until")) }), checkIn: soon(), nights: int(rng, 2, 4) }));
-    } else if (shape === "non-refundable") {
-      kept.push(made.book(rng, persona, { plan: "non-refundable", ...away, checkIn: soon(), nights: int(rng, 2, 4) }));
-    } else if (shape === "half") {
-      kept.push(made.book(rng, persona, { plan: "flexible", property: pick(rng, withRule(free, "flexible", "half-until")), checkIn: addDays(today, int(rng, 21, 60)), nights: int(rng, 3, 5) }));
-    } else if (shape === "late") {
+    } else if (role === "upcoming-flexible") keep(flexibleAt(pick(rng, withRule(free, "flexible", "free-until"))));
+    else if (role === "change-fails-once") keep(flexibleAt(waiting("change")));
+    else if (role === "cancel-fails-once") keep(flexibleAt(waiting("cancel")));
+    else if (role === "upcoming-locked") keep(made.book(rng, persona, { plan: "non-refundable", ...away, checkIn: soon(), nights: int(rng, 2, 4) }));
+    else if (role === "upcoming-half") keep(made.book(rng, persona, { plan: "flexible", property: pick(rng, withRule(free, "flexible", "half-until")), checkIn: addDays(today, int(rng, 21, 60)), nights: int(rng, 3, 5) }));
+    else if (role === "upcoming-late") {
       // Tomorrow, on terms whose free cancellation ended at least a day ago: cancelling keeps the first night, changing costs the late fee.
       const late = withRule(free, "flexible", "free-until").filter((p) => (cancellationDeadline((planOf(p, "flexible") as StaysPlan).cancellation, addDays(today, 1)) ?? today) < today);
-      for (const property of shuffle(rng, late)) {
-        const booked = made.book(rng, persona, { plan: "flexible", property, checkIn: addDays(today, 1), nights: int(rng, 2, 3) });
-        if (booked) {
-          kept.push(booked);
-          break;
-        }
-      }
+      for (const property of shuffle(rng, late)) if (kept.length === 0) keep(made.book(rng, persona, { plan: "flexible", property, checkIn: addDays(today, 1), nights: int(rng, 2, 3) }));
     }
-    const bookingIds = kept.filter((b): b is StaysBooking => b !== null).map((b) => b.id);
-    if (shape === "past" || bookingIds.length > 0) history.push({ personaId: persona.id, email: persona.email.toLowerCase(), shape, bookingIds });
+
+    const whole = role === "past" || kept.length === (role === "twins" ? 2 : 1);
+    // A stay or two already taken, so an account's list is never only what a journey is about; for `past`, it is all there is.
+    const before: StaysBooking[] = [];
+    if (whole) for (let k = int(rng, role === "past" ? 2 : 0, 2); k > 0; k--) before.push(...[made.book(rng, persona, { plan: "flexible", ...away, checkIn: addDays(today, -int(rng, 20, 200)), nights: int(rng, 2, 4) })].filter((b): b is StaysBooking => b !== null));
+    if (!whole || (role === "past" && before.length === 0)) {
+      // What was drawn of a history that could not be finished is taken back: a role is whole or it is not held.
+      made.forget(kept);
+      roles.set(persona.id, "clean");
+      continue;
+    }
+    history.push({ personaId: persona.id, email: persona.email.toLowerCase(), role, bookingIds: (role === "past" ? before : kept).map((b) => b.id) });
   }
-  return { bookings: made.bookings.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)), faults, history };
+  return { bookings: made.bookings.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)), personaRoles: Object.fromEntries(personas.map((p) => [p.id, roles.get(p.id) ?? "clean"])), history };
 }
