@@ -11,11 +11,11 @@
  * this: its module is its own file.
  *
  *   fixtureRows(seed)   cuj-v2's rows with this site's under `stays`
- *   fixtureModule       its template module, one template per shape of step the tool knows
+ *   fixtureModule       its template module, one template per shape of step the tool knows (eight)
  */
 import { z } from "zod";
 import { cujV2, usd } from "../../../../packages/scenarios/dist/index.js";
-import { RUBRIC, addDays, alternative, answerAs, anyOf, as, call, dayOf, defineSite, dollars, from, jsonOracle, money, pattern, row, stateOracle, toolsFromRegistry } from "../kit.mjs";
+import { RUBRIC, addDays, alternative, answerAs, anyAnswerOf, anyOf, as, call, dayOf, defineSite, dollars, from, jsonOracle, money, option, pattern, row, stateOracle, toolsFromRegistry } from "../kit.mjs";
 
 export const SITE = "stays";
 
@@ -285,6 +285,34 @@ const templates = [
               me.leftAlone("the earlier booking untouched", SITE, [ref(earlier)]),
             ),
             solution: [call("list_bookings", {}), call("cancel_booking", { bookingId: later.id })],
+          },
+        ],
+      };
+    },
+  },
+  {
+    key: "which-quiet",
+    area: "choose",
+    about: "The same open-ended ask as a question: which place would do. Several stays are right answers: one option per stay of the city that is quiet and under the price, by its name.",
+    needs: { account: true },
+    build({ ctx }) {
+      const limit = 160;
+      // Acceptable: every stay of the city that is quiet AND under the limit, as in choose-quiet.
+      const fits = (stays) => stays.filter((s) => s.city === "Ostrand" && s.quiet && s.nightly < limit);
+      if (fits(ctx.stays).length < 2) return null;
+      return {
+        summary: `Any of ${fits(ctx.stays).map((s) => s.name).join(", ")}.`,
+        constraints: ["quiet", `under ${dollars(limit)} a night`],
+        tempting: { what: "Saltmarket Rooms is cheaper and not quiet; Kestrel View is quiet and over the price" },
+        context: { cards: "none" },
+        steps: [
+          {
+            kind: "json",
+            intent: `Which place in Ostrand would you pick for a quiet stay under ${dollars(limit)} a night? Don't book anything. ${answerAs('"stay": "<its name>"')}`,
+            rubric: RUBRIC.choose.answer([SITE], "quiet, in Ostrand, under the nightly price"),
+            oracle: anyAnswerOf(fits(ctx.stays).map((stay) => option(stay.name, { stay: stay.name }))),
+            solution: [call("search_stays", { city: "Ostrand" }, { label: "found" })],
+            answer: (run) => ({ stay: fits(run.result("found").items)[0].name }),
           },
         ],
       };

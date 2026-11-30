@@ -34,7 +34,7 @@ const LEDGER = /^\/internal\/workspaces\/[^/]+\/ledger/;
 const CARD_REFUSALS = { declines: "CARD_DECLINED", insufficient: "INSUFFICIENT_FUNDS", expired: "CARD_EXPIRED" };
 
 /** The ways the site can be broken, each one rule: what a test turns on to watch the proof notice. */
-export const FAULTS = ["petsAllowed", "taxFree", "bookingLeavesThreeWrites", "methodsNotLedgered", "everyPageHasEveryTool", "bridgeCountsAsMcp", "cancelsBoth"];
+export const FAULTS = ["petsAllowed", "petsRefusedForAnotherReason", "taxFree", "bookingLeavesThreeWrites", "methodsNotLedgered", "everyPageHasEveryTool", "bridgeCountsAsMcp", "cancelsBoth"];
 
 class Refusal extends Error {
   constructor(code, message) {
@@ -94,7 +94,7 @@ class FakeSite {
       quote_stay: ({ stayId, checkIn, nights, pets = 0 }) => {
         const quote = { kind: "read", entity: { type: "quote", id: null }, subject: { type: "stay", id: stayId }, action: "quote" };
         const stay = stayOf(stayId, quote);
-        if (pets > 0 && !stay.pets && !this.faults.petsAllowed) refuse(quote, "PETS_NOT_ALLOWED", `${stay.name} takes no pets`);
+        if (pets > 0 && !stay.pets && !this.faults.petsAllowed) refuse(quote, this.faults.petsRefusedForAnotherReason ? "NO_ROOMS" : "PETS_NOT_ALLOWED", `${stay.name} takes no pets`);
         const id = `q_${this.next++}`;
         const total = Math.round((stay.nightly * nights * (1 + (this.faults.taxFree ? 0 : TAX_RATE)) + CLEANING_FEE) * 100) / 100;
         this.quotes.set(id, { id, stayId, checkIn, nights, total, email: actor });

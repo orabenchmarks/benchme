@@ -67,9 +67,9 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     assert.deepEqual(sound.surprises, []);
     assert.equal(sound.code, 0);
     const checked = Object.fromEntries(sound.passes.map((l) => [/^pass (\d)/.exec(l)[1], Number(/: (\d+) checked, all as expected$/.exec(l)?.[1])]));
-    // 7 journeys; 1 say-no; 2 alternatives of one oneOf; both guards on the one site; 5 state steps with calls; 1 journey through the pages.
-    assert.deepEqual(checked, { 1: 7, 2: 7, 3: 1, 4: 2, 5: 2, 6: 5, 7: 1 });
-    assert.match(sound.said.at(-1), /all 7 cuj-v2 journeys bite: 3 easy, 4 medium, 0 hard, 0 very hard/);
+    // 8 journeys; 1 say-no; 2 alternatives of each of two oneOfs (a booking's, an answer's); both guards on the one site; 5 state steps with calls; 1 journey through the pages.
+    assert.deepEqual(checked, { 1: 8, 2: 8, 3: 1, 4: 4, 5: 2, 6: 5, 7: 1 });
+    assert.match(sound.said.at(-1), /all 8 cuj-v2 journeys bite: 3 easy, 5 medium, 0 hard, 0 very hard/);
   });
 
   test("says so and proves nothing when the corpus is empty, without a stack to talk to", async () => {
@@ -94,6 +94,10 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
 
     test("a refusal the site does not make: the stay takes the dog after all", async () => {
       assert.match(await broken("petsAllowed"), /cuj2-stays-no-pets-01: its reference solution failed at step 1: quote_stay was to be refused \(PETS_NOT_ALLOWED\), and was made/);
+    });
+
+    test("a refusal the site makes for another reason than the one the journey is about", async () => {
+      assert.match(await broken("petsRefusedForAnotherReason"), /cuj2-stays-no-pets-01: its reference solution failed at step 1: quote_stay was refused with NO_ROOMS, not PETS_NOT_ALLOWED/);
     });
 
     test("a price the site works out another way: the key no longer matches what it answers", async () => {
@@ -168,6 +172,12 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
         return key;
       };
       assert.match(await wrong("cuj2-stays-choose-quiet-01", anyStay), /cuj2-stays-choose-quiet-01: alternative 1 \(Quay Lodge\) of step 1: its solution is taken for alternative 0 \(Harbour House\)/);
+    });
+
+    test("an open question with one answer listed twice: the second option is never reached", async () => {
+      // "Quay Lodge" now expects the first option's answer: whatever is answered, the first option takes it.
+      const sameAnswer = (key) => ((key.oracle.oneOf[1].expect = { ...key.oracle.oneOf[0].expect }), key);
+      assert.match(await wrong("cuj2-stays-which-quiet-01", sameAnswer), /cuj2-stays-which-quiet-01: alternative 1 \(Quay Lodge\) of step 1 is not reached by its own answer/);
     });
 
     test("an answer key that is wrong: the live site's answer is refused", async () => {

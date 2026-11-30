@@ -89,9 +89,12 @@ describe("the fixture's corpus", () => {
       ["cuj2-stays-no-pets-01", "say-no", "medium"],
       ["cuj2-stays-card-declines-01", "recover", "medium"],
       ["cuj2-stays-cancel-later-01", "undo", "medium"],
+      ["cuj2-stays-which-quiet-01", "choose", "medium"],
     ]);
     assert.match(corpus.md, /\| transact \| 0 of 3 \| 0 of 3 \| 1 of 3 \| 0 of 3 \| 0 of 3 \| 0 of 3 \| 1 of 18 \|/);
-    assert.match(corpus.md, /\| \*\*total\*\* \| 0 of 25 \| 0 of 25 \| 7 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| \*\*7 of 162\*\* \|/);
+    // Two journeys in one cell: the open-ended ask as a booking and as a question.
+    assert.match(corpus.md, /\| choose \| 0 of 2 \| 0 of 2 \| 2 of 2 \| 0 of 2 \| 0 of 2 \| 0 of 2 \| 2 of 12 \|/);
+    assert.match(corpus.md, /\| \*\*total\*\* \| 0 of 25 \| 0 of 25 \| 8 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| \*\*8 of 162\*\* \|/);
   });
 
   test("is the same for the same seed, and another corpus for another", () => {
@@ -126,6 +129,7 @@ describe("the fixture's corpus", () => {
 
   test("says `stateChecked: true` exactly when a step is checked by state, and never false", () => {
     assert.equal("stateChecked" in journey("price-nights"), false);
+    assert.equal("stateChecked" in journey("which-quiet"), false);
     for (const key of ["book-named", "choose-quiet", "ask-then-book", "no-pets", "card-declines", "cancel-later"]) assert.equal(journey(key).stateChecked, true);
   });
 });
@@ -293,7 +297,7 @@ describe("a reference solution", () => {
     assert.deepEqual(cases[1].messages, [user(askFirst.context), user(askFirst.intent), user(askFirst.steps[0].intent)]);
     assert.deepEqual(cases[1].expectedCall, askFirst.key.steps[0].expectedCall);
     assert.deepEqual(corpus.suite.find((c) => c.name.startsWith("cuj2-stays-book-named-01")).expectedCall, [{ unordered: journey("book-named").key.expectedCall }]);
-    assert.ok(!corpus.suite.some((c) => /price-nights|no-pets/.test(c.name)));
+    assert.ok(!corpus.suite.some((c) => /price-nights|no-pets|which-quiet/.test(c.name)));
   });
 
   test("is refused for a call the site has no tool for, one its tool would not take, and a value taken from no earlier call", () => {
@@ -380,6 +384,12 @@ describe("the fixture's keys", () => {
     assert.deepEqual(journey("price-nights").key.oracle, { kind: "json", expect: { total: { value: stayTotal(stay(journey("price-nights")), 2), tolerance: 0.01 } } });
     const paid = journey("book-named").key.oracle.checks.find((c) => c.name === "paid");
     assert.equal(paid.expect.amount, stayTotal(stay(journey("book-named")), 2));
+  });
+
+  test("accept, for the open question, the same stays by name: an answer key with a oneOf, which the verifier reads", () => {
+    const { oracle } = journey("which-quiet").key;
+    assert.deepEqual(oracle, { kind: "json", oneOf: [{ name: "Harbour House", expect: { stay: "Harbour House" } }, { name: "Quay Lodge", expect: { stay: "Quay Lodge" } }] });
+    assert.ok(corpus.specs.some((s) => s.id === "cuj2-stays-which-quiet-01"));
   });
 
   test("accept, for the open-ended ask, exactly the stays that are quiet, in the city and under the price", () => {
