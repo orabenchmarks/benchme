@@ -1,6 +1,7 @@
 import type { Door } from "@benchme/core";
-import { DOOR_LABELS, matches, mintsWhat, queryTerms, type ScenarioCard } from "./cards.js";
-import { esc, spoken, tiles } from "./html.js";
+import { agentsStrip } from "./agents.js";
+import { DOOR_LABELS, cardFacts, matches, mintsWhat, queryTerms, type ScenarioCard } from "./cards.js";
+import { esc, spoken } from "./html.js";
 import { bar, shell, terminal } from "./layout.js";
 import { EXAMPLE_ID, workspaceVisual, type VisualApp } from "./visual.js";
 
@@ -84,25 +85,33 @@ function how(v: LandingView): string {
 </ol></div></section>`;
 }
 
+/** A card's plain facts (cardFacts: how many sites, how many tasks, how its outcome is known), and a quiet line where this deployment cannot run it whole. */
+function cardFactsBlock(c: ScenarioCard): string {
+  const items = cardFacts(c).map((f) =>
+    f.kind === "checked" ? `<li class="fact-check" data-fact="checked">${esc(f.text)}</li>` : `<li data-fact="${f.kind}">${f.count === null ? esc(f.text) : `<b>${f.count}</b> ${esc(f.text)}`}</li>`,
+  );
+  const note = !c.mint
+    ? "This deployment cannot run it: it does not serve the sites it needs."
+    : c.missing.length
+      ? `Not on this deployment: ${spoken(c.missing.map((s) => s.name))}.`
+      : "";
+  return `<div class="card-facts"><ul class="facts" aria-label="In short">${items.join("")}</ul>${note ? `<p class="card-note">${esc(note)}</p>` : ""}</div>`;
+}
+
+/**
+ * One scenario's card, in plain words: its key, its title, a caption and two sentences (from its `docs`), at most three
+ * facts, and one link to its own page. Its doors, its seed, its command and its files are on that page. Every card has
+ * the same five parts in the same order, so a row of cards shares their lines (style.ts: the cards' subgrid).
+ */
 function card(c: ScenarioCard, shown: boolean): string {
-  const lacking = esc(spoken(c.missing.map((s) => s.name)));
-  const sites = c.sites.length ? tiles(c.sites, undefined, false) : `<p class="missing">None of its sites is on this deployment: ${lacking}.</p>`;
-  const missing = c.missing.length && c.sites.length ? `<p class="missing">Not on this deployment: ${lacking}.</p>` : "";
-  const doors = `<ul class="doors" aria-label="Ways in">${c.doors.map((d) => `<li data-door="${d}">${DOOR_LABELS[d]}</li>`).join("")}</ul>`;
-  const tasks =
-    c.tasks === null
-      ? `<a class="tasks-link" href="${esc(c.page)}">About this scenario <span aria-hidden="true">→</span></a>`
-      : `<a class="tasks-link" href="${esc(c.page)}"><b>${c.tasks}</b> tasks <span aria-hidden="true">→</span></a>`;
-  const id = `mint-${c.key}`;
-  const mint = c.mint
-    ? `<code class="mint-code" id="${id}" hidden>${esc(c.mint)}</code><button type="button" class="copy light" data-copy="${id}" data-label="Copy curl" data-what="${esc(mintsWhat(c.key))}" aria-label="Copy ${esc(mintsWhat(c.key))}">Copy curl</button>`
-    : `<p class="unavailable">This deployment cannot mint it: it does not serve the sites it needs.</p>`;
-  return `<article class="card" id="scenario-${esc(c.key)}" data-scenario="${esc(c.key)}" data-search="${esc(c.search)}" aria-labelledby="title-${esc(c.key)}"${shown ? "" : " hidden"}>
-<div class="card-head"><h3 id="title-${esc(c.key)}"><a href="${esc(c.page)}">${esc(c.title)}</a></h3><code class="key">${esc(c.key)}</code></div>
-<p class="about">${esc(c.lead)}</p>
-${sites}${missing}
-${doors}
-<div class="card-foot">${tasks}${mint}</div>
+  const key = esc(c.key);
+  const link = c.tasks === null ? "About this scenario" : "See the tasks";
+  return `<article class="card${c.current ? " current" : ""}" id="scenario-${key}" data-scenario="${key}" data-search="${esc(c.search)}" aria-labelledby="title-${key}"${shown ? "" : " hidden"}>
+<div class="card-head"><p class="card-kicker"><code class="key">${key}</code>${c.current ? `<span class="current-tag">Current benchmark</span>` : ""}</p><h3 id="title-${key}"><a href="${esc(c.page)}">${esc(c.title)}</a></h3></div>
+<p class="caption">${esc(c.caption)}</p>
+<p class="summary">${esc(c.summary)}</p>
+${cardFactsBlock(c)}
+<div class="card-foot"><a class="tasks-link" href="${esc(c.page)}">${link}<span class="sr">: ${esc(c.title)}</span> <span aria-hidden="true">→</span></a></div>
 </article>`;
 }
 
@@ -125,15 +134,16 @@ export function landingPage(v: LandingView, query = ""): string {
 ${bar(v.registry, true)}
 <main>
 ${hero(v)}
+${agentsStrip()}
 ${how(v)}
 <section class="block" aria-labelledby="scenarios-h"><div class="wrap">
 <h2 id="scenarios-h">Scenarios</h2>
-<p class="section-lede">Each scenario is its own set of apps and data, most with a corpus of tasks and their checks. Open one to read its tasks.</p>
+<p class="section-lede">Each scenario is a set of sites with their own people and data, most with tasks and a way to check each one. The first is the current benchmark; open one to read its tasks.</p>
 <form class="search" role="search" action="/" method="get">
 <div class="field grow"><label for="q">Search the scenarios</label>
 <input id="q" name="q" type="search" value="${esc(query)}" autocomplete="off" spellcheck="false" placeholder="a site, a word, a scenario…" aria-describedby="count" aria-controls="scenarios" aria-keyshortcuts="/"></div>
 </form>
-<p class="hint">Matches each scenario's key, title, description, sites and ways in. Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</p>
+<p class="hint">Finds a scenario by its name, its sites or any word that describes it. Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</p>
 <p id="count" class="count" aria-live="polite" data-noun="scenarios" data-one="scenario">${terms.length ? `${left} of ${total}` : total} ${total === 1 ? "scenario" : "scenarios"}</p>
 <p id="empty" class="empty"${terms.length && left === 0 ? "" : " hidden"}>No scenario matches “<span id="empty-q">${esc(query.trim())}</span>”. Try a site’s name or a word from a description.</p>
 <div id="scenarios" class="cards">

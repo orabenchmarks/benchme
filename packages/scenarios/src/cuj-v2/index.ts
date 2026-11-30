@@ -44,6 +44,10 @@ export const cujV2: CujV2Scenario = {
   docs: {
     page: "docs/scenarios/cuj-v2-design.md",
     corpus: { tasks: CUJ2_CORPUS_SIZE, seed: 4242, public: "compose/specs/cuj2-tasks.json", keyed: "compose/specs/cuj2-corpus.json", derivations: "compose/specs/cuj2-tasks.md" },
+    caption: "Real errands on six lifelike sites",
+    summary:
+      "Tests whether an agent can run people's errands at an audio store, an airline, hotels, restaurants, a ticket seller and a health group. Everyone has their own accounts and cards, and some plans span several sites.",
+    checked: "Checked by the answer and the final state",
   },
   apps: [...CUJ2_SITES, "mail"],
   mailboxes: "private",

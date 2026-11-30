@@ -74,7 +74,10 @@ describe("with no site module", () => {
   test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files", () => {
     const shipped = buildCorpus({ seed: SEED, scenario: "cuj-v2" });
     assert.deepEqual(shipped.problems, []);
-    assert.deepEqual([...corpusFiles(shipped).keys()], ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json", "cuj2-corpus.local.json"]);
+    // Its five files, after a verifier key for each journey of the site modules listed that has one: none while no
+    // module is listed, and whichever journeys the listed ones make once they are, so a module added breaks nothing here.
+    assert.deepEqual([...corpusFiles(shipped).keys()], [...shipped.specs.map((s) => `${s.id}.json`), "cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json", "cuj2-corpus.local.json"]);
+    assert.ok(shipped.specs.every((s) => s.id.startsWith("cuj2-")));
   });
 });
 
@@ -400,7 +403,9 @@ describe("a template's mistakes refuse the corpus, by name", () => {
   });
 
   test("a module for a site the scenario generates no rows for", () => {
-    assert.ok(buildCuj2Corpus(cujV2.generate(SEED), { seed: SEED, modules: [fixtureModule] }).problems.some((p) => /the scenario generates no rows for stays/.test(p)));
+    // The sites have generators now (stays among them): the scenario's rows with the stays site's taken out.
+    const { stays: _stays, ...without } = cujV2.generate(SEED);
+    assert.ok(buildCuj2Corpus(without, { seed: SEED, modules: [fixtureModule] }).problems.some((p) => /the scenario generates no rows for stays/.test(p)));
   });
 });
 
