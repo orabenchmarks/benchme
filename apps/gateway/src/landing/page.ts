@@ -9,6 +9,7 @@ import { countersSection, heroSection } from "./sections/hero.js";
 import { howSection } from "./sections/how.js";
 import { scenariosSection } from "./sections/scenarios.js";
 import { sitesSection } from "./sections/sites.js";
+import { storySection } from "./stage.js";
 import type { SiteTile } from "./sites.js";
 import { EXAMPLE_ID, heroStage, type VisualApp } from "./visual.js";
 
@@ -55,12 +56,14 @@ function heroFigure(v: LandingView): string {
 }
 
 /**
- * The slot for the scroll-told story of one run (a self-contained section with its own style), between the numbers
- * and How it works: empty until it lands, when it is
- *   import { storySection } from "./stage.js";
- *   storySection(v.hero, v.apps.some((a) => a.key === "verify"))
+ * How it works: the scroll-told story of one run (stage.ts: a section of its own, with its own style), from the first
+ * screen's example; where there is no example to tell it with, the three steps in pictures (sections/how.ts). The bar's
+ * and the first screen's "How it works" lead here either way.
  */
-const storySlot = (_v: LandingView): string => "";
+function howItWorks(v: LandingView): string {
+  const told = storySection(v.hero, v.apps.some((a) => a.key === "verify"));
+  return told ? `<div class="how-told" id="how">${told}</div>` : howSection(v);
+}
 
 /**
  * The deployment's front page, for people choosing a scenario, and readable whole by an agent or a script with no
@@ -77,8 +80,7 @@ ${bar(v.nav, true)}
 ${heroSection(v, heroFigure(v))}
 ${agentsRoster()}
 ${countersSection(v)}
-${storySlot(v)}
-${howSection(v)}
+${howItWorks(v)}
 ${doorsSection(v)}
 ${sitesSection(v)}
 ${scenariosSection(v)}
