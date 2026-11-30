@@ -48,6 +48,12 @@ export class PgTablesRepo implements TablesRepo {
   getRestaurant(ws: string, id: string) {
     return this.reads.getRestaurant(ws, id);
   }
+  restaurantRows(ws: string) {
+    return this.reads.restaurantRows(ws);
+  }
+  restaurantRow(ws: string, id: string) {
+    return this.reads.restaurantRow(ws, id);
+  }
   listMenu(ws: string, restaurantId: string, filter: MenuFilter) {
     return this.reads.listMenu(ws, restaurantId, filter);
   }

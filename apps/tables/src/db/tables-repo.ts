@@ -39,6 +39,14 @@ export type PrivateDiningAsk = Omit<rules.PartyAsk, "children"> & { restaurantId
 export interface TablesRepo {
   searchRestaurants(ws: string, query: rules.RestaurantQuery): Promise<rules.RestaurantCard[]>;
   getRestaurant(ws: string, id: string): Promise<rules.RestaurantView | null>;
+  /**
+   * Every restaurant as it is kept, in the site's order: what the pages build their own views from (the structured
+   * policy a page states in plain words, the areas, the set menus of a whole city). Never recorded, and never a door's
+   * answer: a door answers `getRestaurant`'s view.
+   */
+  restaurantRows(ws: string): Promise<T.Restaurant[]>;
+  /** One restaurant as it is kept, as `restaurantRows`; null when there is none. */
+  restaurantRow(ws: string, id: string): Promise<T.Restaurant | null>;
   /** A restaurant's à la carte menu, in menu order; null when there is no such restaurant. */
   listMenu(ws: string, restaurantId: string, filter: MenuFilter): Promise<T.MenuItem[] | null>;
   /** A restaurant's day for a party: every seating time and what is free at it. */

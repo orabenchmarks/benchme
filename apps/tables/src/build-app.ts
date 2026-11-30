@@ -107,7 +107,7 @@ export async function buildTables(d: BuildDeps): Promise<FastifyInstance> {
   const tools = registerKitTools(tablesTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
   registerApi(app, { tables, callers: doors.callers });
   registerAccountRoutes(app, { account, callers: doors.callers });
-  const page = registerUi(app, { tables, auth: doors.auth, tools });
+  const page = registerUi(app, { tables, auth: doors.auth, tools, account, payments: pay.account });
   registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: (req, part) => page(req, "account", part) });
   await app.register(async (scope) => registerMcp(scope, { serverName: "benchme-tables", version: "0.1.0", tools, context: (workspaceId) => ({ workspaceId, tables, callers: doors.callers }), sessions: true }));
   return app;

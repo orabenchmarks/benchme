@@ -55,8 +55,11 @@ edits the same lines: the merge keeps all of them.
 `compose/specs/tools/tables.json` is generated (`node tools/tool-catalog.mjs`)
 and committed; `--check` passes.
 
-## Phase B will add
+## Phase B added
 
-Static files under `apps/tables/public/` (the skin's CSS, photographs with
-their manifest), which the image must carry, and the dependency on
-`@benchme/site-ui`. Nothing else in the wiring changes.
+Static files under `apps/tables/public/` (`css/tables.css`, `js/tables.js`,
+`img/*.jpg` with `img/manifest.json` and `img/captions.json`, which the app
+reads when it starts), which the image must carry: the Dockerfile's
+`COPY apps ./apps` already does, as for stays. The app now depends on
+`@benchme/site-ui` (`package.json`, the `tsconfig.json` reference and the
+lockfile's one line for the workspace). Nothing else in the wiring changes.
