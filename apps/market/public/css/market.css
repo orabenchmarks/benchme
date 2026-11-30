@@ -504,9 +504,10 @@
 
 /* phones: one bar at the bottom of the screen with the name, the price of the chosen option and Add to basket */
 .hd-buybar { display: none; }
-/* With scripts on, the bar shows once the buy box's own button has scrolled out of sight above. */
-.js .hd-buybar { transform: translateY(110%); transition: transform 0.2s var(--ease); }
-.js .hd-buybar.is-shown { transform: none; }
+/* With scripts on, the bar shows once the buy box's own button has scrolled out of sight above. Hidden, it is out of
+   the tab order too: visibility follows the slide, so its button cannot be reached below the screen's edge. */
+.js .hd-buybar { visibility: hidden; transform: translateY(110%); transition: transform 0.2s var(--ease), visibility 0s linear 0.2s; }
+.js .hd-buybar.is-shown { visibility: visible; transform: none; transition: transform 0.2s var(--ease), visibility 0s; }
 @media (max-width: 899px) {
   .hd-buybar {
     position: fixed; right: 0; bottom: 0; left: 0; z-index: 61; display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -613,6 +614,8 @@
 .skin-market .field__input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .hd-textarea { height: auto; min-height: 120px; padding: 12px 14px; resize: vertical; }
 .hd-step { display: grid; gap: 20px; }
+/* A notice above an order's form (a refusal, what the change costs, the return window) keeps the form's spacing from it. */
+.hd-change, .hd-return, .hd-warranty { display: grid; gap: 20px; }
 .hd-step__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .hd-step__hint { color: var(--muted); font-size: 0.875rem; }
 .hd-step__hint a { color: var(--fg); font-weight: 600; }

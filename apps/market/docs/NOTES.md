@@ -168,7 +168,12 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
 - **A refusal** is shown on the page it was asked from, in the rule's words, with its reason code in
   `data-refused` (and the code typed, for a promo code).
 - **Photographs**: 41, the storefront's 22 and 19 of the store's own; fourteen products and three colours take
-  one of the new ones (the rows' `image`, in the catalogue). Several accessories and earbuds still share one.
+  one of the new ones (the rows' `image`, in the catalogue). An accessory with no photograph of its own shows
+  the closest one the store has: ear tips the earbuds they fit, the headphone stand headphones on a stand, the
+  isolation pads the desktop speakers they go under, the speaker stands the speakers, the charging pad a charger,
+  the boom microphone a microphone. Free photographs of these were looked for (Openverse, CC0 and public
+  domain) and none fitted. The six ear cushions share one, the cables and the airline adapter another, the two
+  hard cases the soft case's; a few earbuds and speakers of one family share their family's.
 - **The checkout's address step adds an address** to the account (`add_address`'s write), as the account's
   page does.
 - **The upsell** is the basket's "Goes with your basket": accessories made for what is in it, never added for the
