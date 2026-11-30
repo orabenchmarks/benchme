@@ -60,7 +60,7 @@ async function cast() {
     refills: role("refill-due"),
     parent: role("parent"),
     // Two appointments ahead, a prescription and a child: the account a returning patient has.
-    member: role("twins", (p) => g.care.appointments.filter((a) => a.accountEmail === p.email && a.status === "booked").length >= 2) ?? role("twins"),
+    member: g.personas.find((p) => g.care.appointments.filter((a) => a.accountEmail === p.email && a.status === "booked").length >= 2 && g.care.dependants.some((d) => d.accountEmail === p.email)) ?? role("twins"),
   };
 }
 
@@ -209,13 +209,13 @@ if (step((await form.count()) > 0, "a prescription that can be refilled")) {
   await shot("refill-requested");
 }
 
-// A returning patient: home with what is booked, and the appointments of the family.
+// A returning patient with a child: home with what is booked, and the family's appointments.
 await signOut();
 await signIn(c.member);
 await go("/");
 await shot("home-signed-in");
 await go("/appointments");
-await shot("appointments-family");
+await shot("appointments-upcoming");
 await go("/appointments?show=past");
 await shot("appointments-past");
 
