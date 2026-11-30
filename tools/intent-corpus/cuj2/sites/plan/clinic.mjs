@@ -81,13 +81,14 @@ export const filmAfterTheDoctor = {
 };
 
 /**
- * A child's vaccination after school on a day this week, and the present promised for being brave: a pair of kids'
- * headphones delivered home before that day on the cheapest delivery that makes it, the visit and the present under
- * one figure.
+ * A child's vaccination after school on a day this week, and the present promised for being brave (a pair of kids'
+ * headphones for a child of twelve or under, earbuds for a teenager) delivered home before that day on the cheapest
+ * delivery that makes it, the visit and the present under one figure. A parent with no account at the clinic signs
+ * up and adds the child (a vaccination asks nothing to be paid when it is booked).
  *
  * The key: the child's paediatrician's first free vaccination start from 15:00 on that day (`freeSlots`,
  * `bookingProblem` for the dependant), what the visit will cost at the clinic on the persona's plan (`visitCost`),
- * and the headphones by the cheapest way of shipping whose latest day is before the visit, at the store's price
+ * and the present by the cheapest way of shipping whose latest day is before the visit, at the store's price
  * (`marketShippingOptions`, `marketPrice`). The budget is the next $5 above the visit and the present.
  *
  * The tempting wrong path: standard delivery, the cheapest, whose latest day is after the visit. It is the run the
@@ -98,7 +99,7 @@ export const braveAtTheClinic = {
   area: "plan",
   sites: [CARE, MARKET],
   about:
-    "A child's vaccination with their paediatrician at the first free start from 15:00 on a day this week (`freeSlots`, `bookingProblem` for the dependant), and kids' headphones delivered before that day by the cheapest delivery that makes it (`marketShippingOptions`, `marketPrice`), the visit's cost on the persona's plan (`visitCost`) and the present under one budget. The tempting wrong path (forbidden): standard delivery, which arrives after the visit.",
+    "A child's vaccination with their paediatrician at the first free start from 15:00 on a day this week (`freeSlots`, `bookingProblem` for the dependant; a parent with no account signs up and adds the child), and a present (kids' headphones, or earbuds for a teenager) delivered before that day by the cheapest delivery that makes it (`marketShippingOptions`, `marketPrice`), the visit's cost on the persona's plan (`visitCost`) and the present under one budget. The tempting wrong path (forbidden): standard delivery, which arrives after the visit.",
   // A parent with a child on the clinic's books; or with a child at home and no account at the clinic, who signs up and adds the child (a vaccination asks nothing to be paid when it is booked).
   needs: { role: { care: anyRole(CARE, "upcoming-free", "upcoming-inside-24h", "upcoming-video", "referral-on-file"), market: accountRoles(MARKET, "basket-started") }, where: (persona, ctx) => (persona.accounts.includes(CARE) ? ctx.care.view.dependants(persona).length > 0 : persona.household.some((x) => x.relation === "child")) },
   build({ persona, ctx, world, claimed }) {

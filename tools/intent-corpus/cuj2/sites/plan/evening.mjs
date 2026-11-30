@@ -11,14 +11,14 @@ const FILM = (s) => s.format !== "live";
 const weekend = (date) => [0, 6].includes(weekday(date));
 
 /**
- * A film with a child, and dinner first. The person names the film, the cinema and the time, and the restaurant (the
- * best-rated of the cinema's neighbourhood that can seat them before the film); dinner is for the two of them, as late
- * as it can seat them and still have them finished before the film starts.
+ * A film and dinner first, with the person's child of four to eleven where they have one (a family film then), else
+ * with a friend. The person names the film, the cinema and the time, and the restaurant (the best-rated of the
+ * cinema's neighbourhood that can seat them before the film and that no earlier journey is written at); dinner is for
+ * the two of them, as late as it can seat them and still have them finished before the film starts.
  *
- * The key: the showing's cheapest seats together for an adult and a child (`ticketsHoldQuote`); of the restaurants of
- * the cinema's neighbourhood with a dinner table for two with an under-12, the best-rated, at the latest seating
- * whose table is given back by the film's start (`offerFor`: the restaurant's own table time for the party, and its
- * rules for children: no bar or counter, and the hour some want families gone by).
+ * The key: the showing's cheapest seats together for the two (`ticketsHoldQuote`); the restaurant's latest dinner
+ * seating for the party whose table is given back by the film's start (`offerFor`: the restaurant's own table time
+ * for the party, and with a child its rules for children: no bar or counter, and the hour some want families gone by).
  *
  * The tempting wrong path: the next seating at that restaurant. It looks like enough time before the film, and the
  * restaurant holds a table for longer than that (its house rules' time limit). It is the run the step forbids.
@@ -28,7 +28,7 @@ export const dinnerBeforeTheFilm = {
   area: "plan",
   sites: [TICKETS, TABLES],
   about:
-    "A film with a child and dinner first: two tickets together (an adult and a child, the cheapest seats together, `ticketsHoldQuote`) for a named family film, and a table for the two at a named restaurant by the cinema (the best-rated of its neighbourhood that can seat them in time), at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
+    "A film and dinner first, with the person's child (a family film) or a friend: two tickets together (the cheapest seats together, `ticketsHoldQuote`) for a named film, and a table for the two at a named restaurant by the cinema (the best-rated of its neighbourhood that can seat them in time), at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
   needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
   build({ persona, ctx, world, claimed }) {
     const k = ctx.tickets;
@@ -91,13 +91,13 @@ export const dinnerBeforeTheFilm = {
 };
 
 /**
- * One of two evenings. Six of them want dinner at a named restaurant and then a named film, on one of two evenings of
- * one weekend, whichever works for both: on one of them the restaurant has no table for six that ends in time (it is
- * full, or closed), on the other it has more than one.
+ * One of two evenings. A group of five to eight want dinner at a named restaurant and then a named film, on one of
+ * two evenings in a row (a weekend's first), whichever works for both: on the first evening named the restaurant has
+ * no table for the group that ends in time (it is full, or closed that day), on the other it has more than one.
  *
- * The key: the evening where the restaurant offers a party of six a dinner table given back by the film's start
- * (`offerFor` over the seeded day), and six seats together at that evening's showing (`ticketsHoldQuote`). Any of
- * that evening's dinner seatings that ends in time is right (a `oneOf`, one alternative per seating): the person
+ * The key: the evening where the restaurant offers the group a dinner table given back by the film's start
+ * (`offerFor` over the seeded day), and that many seats together at that evening's showing (`ticketsHoldQuote`). Any
+ * of that evening's dinner seatings that ends in time is right (a `oneOf`, one alternative per seating): the person
  * named no time, only that dinner comes first. The other evening has no such table, which is what decides the date.
  *
  * The tempting wrong path: the tickets bought for the first evening named (the greedy start), and the table on the
@@ -108,7 +108,7 @@ export const oneOfTwoEvenings = {
   area: "plan",
   sites: [TICKETS, TABLES],
   about:
-    "Dinner for six at a named restaurant and then a named film, on whichever of two evenings of one weekend has both: the restaurant has no table for six given back before the film on one of them and two or more on the other (`offerFor`), and the showing seats six together on that evening (`ticketsHoldQuote`). The state oracle is a oneOf of that evening's dinner seatings that end in time, each with the same six tickets. The tempting wrong path (forbidden): the tickets for the first evening named.",
+    "Dinner for a group of five to eight at a named restaurant and then a named film, on whichever of two evenings in a row has both: the restaurant has no table for the group given back before the film on the first evening named and two or more on the other (`offerFor`), and the showing seats the group together that evening (`ticketsHoldQuote`). The state oracle is a oneOf of that evening's dinner seatings that end in time, each with the same tickets. The tempting wrong path (forbidden): the tickets for the first evening named.",
   // An account on the restaurant site, or none: then the person signs up there, and the table must ask nothing up front.
   needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
   build({ persona, ctx, world, claimed }) {
