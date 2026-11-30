@@ -14,6 +14,8 @@ export type LedgerOutcome = (typeof LEDGER_OUTCOMES)[number];
 
 /** The action of every `read` entry. A write's action is the site's own verb (create, cancel, change …). */
 export const READ_ACTION = "read";
+/** The action of a `read` entry that fixed a price (a quote, an estimate): a read, since it changes nothing the site sells. */
+export const QUOTE_ACTION = "quote";
 /** The code of a read that found nothing. */
 export const NOT_FOUND_CODE = "NOT_FOUND";
 

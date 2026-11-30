@@ -227,11 +227,20 @@ interface PersonaCard {
 
 ## Quotes
 
-`packages/site-kit/src/quotes/`. `create({ ws, email, kind, payload, total, ttlSeconds })`
-→ `{ id: "q_…", expiresAt }`; `consume(ws, email, id, kind)` returns the
-payload once, or refuses with `QUOTE_NOT_FOUND`, `QUOTE_EXPIRED`,
-`QUOTE_USED`. A commit tool takes a quote id; the site recomputes nothing the
-quote fixed. A quote lasts 15 minutes of wall time.
+`packages/site-kit/src/quotes/`. `quotes.create({ ws, email, kind, payload, total, ttlSeconds? })`
+→ `{ id: "q_…", expiresAt }`; `quotes.consume(ws, email, id, kind)` returns
+the quote once (`{ id, kind, email, payload, total, expiresAt }`: the payload
+and the total it fixed), or refuses with `QUOTE_NOT_FOUND` (404; also another
+account's quote, or one of another kind), `QUOTE_EXPIRED`, `QUOTE_USED` (409)
+(`QUOTE_ERRORS`). `quotes.peek(...)` reads one without using it, for a page
+that shows what is about to be paid. A commit tool takes a quote id; the site
+recomputes nothing the quote fixed. A quote lasts 15 minutes of wall time
+(`now` is injected).
+
+Consumed inside the site's write, a quote is used up only if the write is
+kept: a commit refused for another reason (a declined card, a fault) leaves it
+good for another try. In the ledger a quote is a `read` with action `quote`:
+`quote(entity, id)` beside `read` and `write`.
 
 ## Faults
 
