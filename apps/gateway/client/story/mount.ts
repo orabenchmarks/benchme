@@ -16,6 +16,8 @@ import { render, SCENES, SCENE_SECONDS, Styler } from "./scenes";
 const BACK = 2.6;
 /** How much faster it runs to catch up when it is more than a scene behind. */
 const CATCH_UP = 3;
+/** The longest step one frame may take, in seconds: a slow device keeps time; a tab coming back does not leap. */
+const MAX_STEP = 0.25;
 
 export function mountStory(): void {
   const section = document.querySelector<HTMLElement>("[data-story]");
@@ -65,7 +67,7 @@ export function mountStory(): void {
   };
 
   const tick = () => {
-    const dt = Math.min(0.1, frameData.delta / 1000);
+    const dt = Math.min(MAX_STEP, frameData.delta / 1000);
     if (time < target) {
       const scene = Math.min(SCENES - 1, Math.floor(time));
       const speed = (1 / (SCENE_SECONDS[scene] ?? 3)) * (target - time > 1.05 ? CATCH_UP : 1);
