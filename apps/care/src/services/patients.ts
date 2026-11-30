@@ -9,6 +9,9 @@ export type DependantView = CareDependant & { age: number };
 /** A referral on file, and whether it is in force today. */
 export type ReferralView = CareReferral & { patientName: string; inForce: boolean };
 
+/** Someone an account can book for: its holder (`id` null) or a child on it, with their age today where a date of birth is on file. */
+export type PersonView = { id: string | null; name: string; relation: "self" | "child"; birthDate: string | null; age: number | null };
+
 /** What an account holds about its people: its insurance, the children on it, their referrals. Every method is the account's own. */
 export interface CarePatients {
   coverage(ws: string, email: string): Promise<CoverageView>;
@@ -17,13 +20,31 @@ export interface CarePatients {
   addDependant(ws: string, email: string, input: { name: string; birthDate: string }): Promise<DependantView>;
   removeDependant(ws: string, email: string, id: string): Promise<DependantView>;
   referrals(ws: string, email: string): Promise<ReferralView[]>;
+  /** Everyone the account can book for, its holder first: what a page's "who is this for" lists. */
+  people(ws: string, email: string): Promise<PersonView[]>;
+  /** The plan on the account, by id and name, or null: what a list of clinicians marks in network or not. */
+  planOf(ws: string, email: string): Promise<{ id: string; name: string } | null>;
 }
 
 export class PatientsService implements CarePatients {
   constructor(
     private readonly world: CareWorld,
-    private readonly selfName: (ws: string, email: string) => Promise<string>,
+    private readonly self: (ws: string, email: string) => Promise<{ name: string; birthDate: string | null }>,
   ) {}
+
+  private selfName = async (ws: string, email: string): Promise<string> => (await this.self(ws, email)).name;
+
+  async planOf(ws: string, email: string): Promise<{ id: string; name: string } | null> {
+    const plan = (await this.coverage(ws, email)).plan;
+    return plan ? { id: plan.id, name: plan.name } : null;
+  }
+
+  async people(ws: string, email: string): Promise<PersonView[]> {
+    const { today } = (await this.world.site(ws)).clock;
+    const [holder, dependants] = [await this.self(ws, email), await this.world.accounts.dependants(ws, email)];
+    const age = (birthDate: string | null) => (birthDate ? careRules.ageOn(birthDate, today) : null);
+    return [{ id: null, name: holder.name, relation: "self", birthDate: holder.birthDate, age: age(holder.birthDate) }, ...dependants.map((d): PersonView => ({ id: d.id, name: d.name, relation: "child", birthDate: d.birthDate, age: age(d.birthDate) }))];
+  }
 
   async coverage(ws: string, email: string): Promise<CoverageView> {
     const held = await this.world.accounts.coverage(ws, email);

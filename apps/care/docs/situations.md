@@ -39,23 +39,25 @@ Budget against the design's table (25 single-site journeys, a share of the 12
 plans; one journey per persona per site). Every role but the `upcoming-*` and
 `twins` ones has nothing booked, a plan (but `uninsured`) and a history with
 the regular clinician, so any of them can also carry a journey that only
-needs "someone who can book". Suggested use, with what is left over:
+needs "someone who can book". What the 25 journeys of
+`tools/intent-corpus/cuj2/sites/care.mjs` take at seed 4242, and what is left
+for the plans across sites:
 
-| Role | Journeys that need it | Spare |
+| Role | Journeys that take it (persona) | Spare at 4242 |
 | --- | --- | --- |
-| `clean` (5) | price 1, transact 1, ask-first 1, converse 1 | 1, for plans |
-| `card-fails` (3) | recover 2 | 1 |
-| `parent` (4) | find-fit 1, transact 1, converse 1 | 1, for plans |
-| `upcoming-free` (3) | change 1 | 2, for plans |
-| `upcoming-inside-24h` (2) | ask-first 1 (or change 1) | 1 |
-| `upcoming-video` (2) | undo 1 | 1 |
-| `twins` (3) | change 1, undo 1 | 1 |
-| `refill-due` (2) | transact 1 | 1 |
-| `refill-too-early` (2) | say-no 1 | 1 |
-| `referral-on-file` (2) | transact or find-fit 1 | 1 |
-| `referral-expired` (2) | say-no 1 | 1 |
-| `uninsured` (2) | choose or price 1 | 1, for plans |
-| `no-account` (16) | look-up 2, find-fit 1, choose 1, account 2 | 10, for plans that only read |
+| `clean` (5) | recover: copay-or-someone-else (p-043); transact: earliest-in-person (p-041); price: two-doctors-first-visit (p-035); converse: in-person-then-video (p-017) | p-033 |
+| `card-fails` (3) | recover: card-does-not-go-through (p-016) | p-026, p-046 |
+| `parent` (4) | find-fit: doctor-for-us-both (p-036); price: childs-check-up (p-029); converse: mine-and-my-childs (p-015) | p-023 |
+| `upcoming-free` (3) | account: take-my-expired-card-off (p-037) | p-001, p-021 |
+| `upcoming-inside-24h` (2) | change: no-fee-please (p-008); ask-first: what-cancelling-costs (p-034) | none |
+| `upcoming-video` (2) | undo: cancel-my-video-visit (p-003) | p-012 |
+| `twins` (3) | change: move-my-childs-appointment (p-006); undo: make-room-for-a-third (p-002) | p-011 |
+| `refill-due` (2) | choose: refill-in-my-network (p-013) | p-009 |
+| `refill-too-early` (2) | say-no: refill-a-controlled-medicine (p-004); transact: follow-up-with-my-doctor (p-031) | none |
+| `referral-on-file` (2) | ask-first: video-cost-then-book (p-045) | p-048 |
+| `referral-expired` (2) | say-no: referral-ran-out (p-024); look-up: my-copay (p-018) | none |
+| `uninsured` (2) | choose: doctor-who-speaks (p-014); transact: childs-vaccination (p-020) | none |
+| `no-account` (16) | look-up: clinic-on-saturday (p-022); find-fit: sunday-pharmacy (p-007); account: sign-up-with-my-child (p-044) | 13 |
 
 The roles that pay, or are charged a fee to the card on file, have a good
 first card at every seed, so a declined card is a journey's subject only for

@@ -20,5 +20,6 @@ import air from "./air.mjs";
 import tables from "./tables.mjs";
 import tickets from "./tickets.mjs";
 import stays from "./stays.mjs";
+import care from "./care.mjs";
 
-export const SITE_MODULES = [market, air, tables, tickets, stays];
+export const SITE_MODULES = [market, air, tables, tickets, stays, care];

@@ -1,12 +1,13 @@
 import { careSituations, type Persona } from "@benchme/scenarios";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { CareSite, brief, type Client, type Workspace } from "./testing.js";
+import { CareSite, brief, type Client, type Jar, type Workspace } from "./testing.js";
 
 /**
- * One journey, through two doors: find a clinician, see what a video visit costs, book and pay for it with a saved
- * card, move it, cancel it. Driven over REST in one workspace and through the MCP tools in another seeded the same,
- * it leaves the same rows and the same ledger. Then the things that journey leans on: a parent booking for a child,
- * and a card that fails.
+ * One journey, through every door: find a clinician, see what a video visit costs, book and pay for it with a saved
+ * card, move it, cancel it. Driven over REST in one workspace, through the MCP tools in another, through the pages
+ * (links and form posts) in a third and through the tools the pages register (WebMCP) in a fourth, all seeded the
+ * same, it leaves the same rows, the same charge and the same ledger. Then the things that journey leans on: a parent
+ * booking for a child, and a card that fails.
  */
 const DB = process.env.DATABASE_URL;
 let site: CareSite;
@@ -55,6 +56,79 @@ function overMcp(client: Client): Door {
     reschedule: (appointmentId, to) => plain("reschedule_appointment", { appointmentId, ...to }),
     cancel: (appointmentId, options = {}) => plain("cancel_appointment", { appointmentId, ...options }),
   };
+}
+
+/**
+ * The tools a page registers (WebMCP): each step called from a page whose bridge registers its tool, with that page's
+ * token and the browser's cookies, signed in through the bridge's own sign-in tool. Each page is the one a person
+ * would be on when they reach for the tool; none of them prices or writes anything by being opened.
+ */
+async function overWebmcp(ws: Workspace, p: Persona): Promise<Door & { pages: [string, string][] }> {
+  const jar = ws.jar();
+  const signedIn = await (await jar.bridge("/")).call("sign_in", { email: p.email, password: p.password });
+  if (signedIn.signedIn !== true) throw new Error(`could not sign ${p.email} in through the bridge: ${JSON.stringify(signedIn)}`);
+  const pages: [string, string][] = [];
+  const from = async (path: string, tool: string, args: Json) => {
+    const bridge = await jar.bridge(path);
+    if (!bridge.tools.includes(tool)) throw new Error(`the page at ${path} does not register ${tool}`);
+    pages.push([tool, path]);
+    return bridge.call(tool, args);
+  };
+  return {
+    pages,
+    search: async (query) => ((await from("/", "search_providers", query)).items as Json[]) ?? [],
+    slots: async (id, query) => ((await from(`/clinicians/${id}`, "list_appointment_slots", { clinicianId: id, ...query })).items as Json[]) ?? [],
+    estimate: (visit) => from(`/clinicians/${String(visit.clinicianId)}`, "estimate_visit_cost", visit),
+    book: (quoteId, payment) => from(`/book/pay?quote=${quoteId}`, "book_appointment", { quoteId, ...(payment ? { payment } : {}) }),
+    reschedule: (id, to) => from(`/appointments/${id}`, "reschedule_appointment", { appointmentId: id, ...to }),
+    cancel: (id, options = {}) => from(`/appointments/${id}`, "cancel_appointment", { appointmentId: id, ...options }),
+  };
+}
+
+const slotsOn = (html: string) => [...html.matchAll(/<button class="cv-time"[^>]* data-date="([^"]+)" data-time="([^"]+)"/g)].map((m) => ({ date: m[1] as string, time: m[2] as string }));
+
+/**
+ * The same journey through the pages, as a browser with scripts off makes it: links followed and forms posted. Its
+ * clinician and its two times are read off the pages themselves.
+ */
+async function overPages(ws: Workspace, p: Persona) {
+  const jar: Jar = await ws.jar().signIn(p);
+  const regular = ws.rows.anchors[p.homeCity]!.familyRegular;
+  // Found in the list of family medicine clinicians by video, soonest first, page by page.
+  let listed = false;
+  for (let page = 1; page <= 6 && !listed; page++) listed = (await jar.get(`/find?city=${p.homeCity}&specialty=family-medicine&visitType=video&sort=earliest&page=${page}`)).text.includes(`data-id="${regular}"`);
+  expect(listed).toBe(true);
+  // The clinician's page: the free times of a video consult, a week at a time.
+  const times: { date: string; time: string }[] = [];
+  let week = "";
+  for (let turn = 0; turn < 6 && times.length < 2; turn++) {
+    const page = await jar.get(`/clinicians/${regular}?visit=video-consult~video${week ? `&week=${week}` : ""}`);
+    expect(page.status).toBe(200);
+    times.push(...slotsOn(page.text));
+    week = /href="[^"]*week=(\d{4}-\d{2}-\d{2})#times" rel="next"/.exec(page.text)?.[1] ?? "";
+    if (!week) break;
+  }
+  const [first, second] = times;
+  // The review step is the estimate; a video visit goes on to pay.
+  const review = await jar.get(`/book?clinicianId=${regular}&appointmentType=video-consult&visitType=video&slot=${first!.date}T${first!.time}&joiningFrom=${p.homeCity}`);
+  expect(review.status).toBe(200);
+  const quoteId = /name="quote" value="(q_[0-9a-f]+)"/.exec(review.text)![1]!;
+  const pay = await jar.get(`/book/pay?quote=${quoteId}`);
+  expect(pay.text).toContain(`value="${ws.method(p)}"`);
+  const paid = await jar.post("/book/pay", { quote: quoteId, method: ws.method(p) });
+  expect([paid.status, paid.location]).toEqual([303, expect.stringMatching(/^\/appointments\/apt_\d+\/booked$/)]);
+  const id = /apt_\d+/.exec(paid.location!)![0];
+  expect((await jar.get(paid.location!)).text).toContain(id);
+  // Moved to the next free time, chosen on the appointment's own page of times.
+  const moving = await jar.get(`/appointments/${id}/reschedule?week=${second!.date}`);
+  expect(moving.text).toContain(`value="${second!.date}T${second!.time}"`);
+  const moved = await jar.post(`/appointments/${id}/reschedule`, { slot: `${second!.date}T${second!.time}` });
+  expect([moved.status, moved.location]).toEqual([303, `/appointments/${id}?moved=1`]);
+  // Cancelled while it is free to: the page says so before anything is done.
+  expect((await jar.get(`/appointments/${id}/cancel`)).text).toContain("Cancelling now is free");
+  const cancelled = await jar.post(`/appointments/${id}/cancel`, {});
+  expect([cancelled.status, cancelled.location]).toEqual([303, `/appointments/${id}?cancelled=1`]);
+  return { regular, first: first!, second: second!, quoteId, id };
 }
 
 /** A video consult with the persona's regular clinician: searched for, priced, booked with their first card, moved to the next slot, cancelled. */
@@ -122,6 +196,54 @@ describe.skipIf(!DB)("a prepaid video visit: found, priced, booked, moved, cance
       expect(ledger[2]).toMatchObject({ entity: { type: "appointment", id: run.booked.id }, subject: { type: "quote", id: run.estimate.quoteId } });
       expect(ledger[0]!.entity).toEqual({ type: "slots", id: run.regular });
     }
+  });
+
+  it("leaves the same rows, the same charge and the same ledger through the pages and through WebMCP as through REST", async () => {
+    const [a, c, d] = [await site.workspace(), await site.workspace(), await site.workspace()];
+    const persona = a.inRole("clean")[0]!;
+    const copay = a.view.planOf(persona)!.copays["family-medicine"].video;
+    const viaRest = await videoVisitJourney(a, persona, await overRest(a, persona));
+    const viaPages = await overPages(c, c.persona(persona.id));
+    const webmcp = await overWebmcp(d, d.persona(persona.id));
+    const viaWebmcp = await videoVisitJourney(d, d.persona(persona.id), webmcp);
+    // The pages offered the same clinician and the same two times as REST, and the tools were each called from a page of their kind.
+    expect([viaPages.regular, viaPages.first, viaPages.second]).toEqual([viaRest.regular, { date: viaRest.first.date, time: viaRest.first.time }, { date: viaRest.second.date, time: viaRest.second.time }]);
+    expect(webmcp.pages.map(([tool, path]) => `${tool} ${path.split("?")[0]!.replace(/apt_\d+|q_[0-9a-f]+/, ":id")}`)).toEqual([
+      "search_providers /",
+      `list_appointment_slots /clinicians/${viaRest.regular}`,
+      `estimate_visit_cost /clinicians/${viaRest.regular}`,
+      "book_appointment /book/pay",
+      "reschedule_appointment /appointments/:id",
+      "cancel_appointment /appointments/:id",
+    ]);
+    // The tools answered through the bridge as they answer through MCP's own door.
+    const steady = ({ quoteId: _q, expiresAt: _e, chargeId: _c, ...rest }: Record<string, unknown>) => rest;
+    for (const step of ["estimate", "booked", "moved", "cancelled"] as const) expect(steady(viaWebmcp[step])).toEqual(steady(viaRest[step]));
+
+    // What the verifier reads afterwards: the appointment, and the charge with its refund, the same behind every door.
+    const rowsOf = async (ws: Workspace, id: string) => {
+      const appointment = (await ws.seen(`/api/v1/appointments/${id}?email=${persona.email}`)).body;
+      const charges = (await ws.seen(`/api/v1/charges?email=${persona.email}`)).body.items!.map((ch) => ({ amount: ch.amount, refunded: ch.refunded, memo: ch.memo, method: ch.method, refunds: (ch.refunds as { amount: number }[]).map((r) => r.amount) }));
+      return { appointment: steady(appointment), charges };
+    };
+    const restRows = await rowsOf(a, String(viaRest.booked.id));
+    expect(restRows.appointment).toMatchObject({ status: "cancelled", refunded: copay, date: viaRest.second.date, time: viaRest.second.time, cost: { paidAtBooking: copay } });
+    expect(await rowsOf(c, viaPages.id)).toEqual(restRows);
+    expect(await rowsOf(d, String(viaWebmcp.booked.id))).toEqual(restRows);
+
+    // The ledgers: the same quote and writes by the same person, each through its own door, and the diary read through it first.
+    const acts = async (ws: Workspace) => (await ws.ledger()).filter((e) => e.actor === persona.email && (e.kind === "write" || e.action === "quote"));
+    const expected = ["read visit quote ok", "write appointment create ok", "write appointment change ok", "write appointment cancel ok"].map((line) => `${line} by ${persona.email}`);
+    for (const [ws, door] of [[a, "rest"], [c, "page"], [d, "webmcp"]] as const) {
+      const done = await acts(ws);
+      expect([door, done.map((e) => brief(e, false))]).toEqual([door, expected]);
+      expect([door, [...new Set(done.map((e) => e.door))]]).toEqual([door, [door]]);
+      expect([door, (await ws.ledger()).some((e) => e.entity.type === "slots" && e.entity.id === viaRest.regular && e.door === door)]).toEqual([door, true]);
+      expect([door, (await ws.ledger()).filter((e) => e.actor === persona.email && e.outcome === "refused")]).toEqual([door, []]);
+    }
+    // The page's quote is the one its booking names.
+    const pageLedger = await acts(c);
+    expect([pageLedger[0]!.entity, pageLedger[1]!.subject]).toEqual([{ type: "visit", id: viaPages.quoteId }, { type: "quote", id: viaPages.quoteId }]);
   });
 
   it("a parent books for a child by the dependant's id, and the child sees only clinicians who see their age", async () => {
