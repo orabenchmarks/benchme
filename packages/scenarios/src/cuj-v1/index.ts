@@ -26,6 +26,10 @@ export const cujV1: Scenario = {
   docs: {
     page: "docs/scenarios/cuj-v1.md",
     corpus: { tasks: 120, seed: 4242, public: "compose/specs/cuj-tasks.json", keyed: "compose/specs/cuj-corpus.json", derivations: "compose/specs/cuj-tasks.md" },
+    caption: "Multi-step errands on nine sites",
+    summary:
+      "Tests the errands people hand an agent on nine everyday sites: find what fits, book it, change it or cancel it. Some take several messages or several sites, and some must use the person's own account.",
+    checked: "Checked by the answer and the final state",
   },
   apps: [...SITE_APPS, "mail"],
   mailboxes: "private",

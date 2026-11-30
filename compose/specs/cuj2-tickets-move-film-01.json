@@ -1,0 +1,112 @@
+{
+  "id": "cuj2-tickets-move-film-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "tickets",
+        "path": "/api/v1/orders/OR-60022?email=rosalind.ashdown%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "showing": {
+            "id": "sh-03356"
+          },
+          "ticketsTotal": 18,
+          "paid": 32,
+          "exchanges": {
+            "fromShowingId": "sh-03073",
+            "toShowingId": "sh-03356",
+            "fee": 5,
+            "difference": 0,
+            "free": false
+          }
+        },
+        "entity": {
+          "type": "order",
+          "id": "OR-60022"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "OR-60022"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "rosalind.ashdown@inbox.example"
+        }
+      },
+      {
+        "name": "moved: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=rosalind.ashdown%40inbox.example",
+        "expect": {
+          "amount": 5,
+          "method": {
+            "id": "pm_p012c1"
+          }
+        },
+        "where": {
+          "memo": "Exchange of order OR-60022"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "rosalind.ashdown@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "rosalind.ashdown@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.ashdown@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 1
+  }
+}

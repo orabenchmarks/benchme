@@ -1,0 +1,101 @@
+{
+  "id": "cuj2-tickets-flex-refund-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "refunded",
+        "app": "tickets",
+        "path": "/api/v1/orders/OR-60029?email=ulla.rahman%40inbox.example",
+        "expect": {
+          "status": "refunded",
+          "refund": {
+            "amount": 28,
+            "reason": "flex-fare"
+          }
+        },
+        "entity": {
+          "type": "order",
+          "id": "OR-60029"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "refunded by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "OR-60029"
+          },
+          "action": "refund",
+          "outcome": "ok",
+          "actor": "ulla.rahman@inbox.example"
+        }
+      },
+      {
+        "name": "refunded: money back",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=ulla.rahman%40inbox.example",
+        "expect": {
+          "refunded": 28
+        },
+        "where": {
+          "memo": "Orrowen order OR-60029"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "ulla.rahman@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "ulla.rahman@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "ulla.rahman@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

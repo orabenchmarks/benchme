@@ -4,6 +4,7 @@
  *
  *   npm run build
  *   DATABASE_URL=postgres://… node tools/dev-site.mjs stays [more sites] --port 18100 [--seed 4242] [--scenario cuj-v2]
+ *                                [--public-url https://benchme.example.com]   # when served behind a proxy
  *   node tools/dev-site.mjs stays --port 18100 --mint-only        # another workspace on a stack already running
  *
  * Runs the migrations (core, the inbox, each named site) against DATABASE_URL, then starts, each as a process of
@@ -55,11 +56,11 @@ function fail(message) {
 /** The command line: site names, and --flag value pairs. */
 export function parseArgs(argv) {
   const sites = [];
-  const flags = { port: "18100", seed: "4242", scenario: "cuj-v2", specs: "compose/specs", mintOnly: false };
+  const flags = { port: "18100", seed: "4242", scenario: "cuj-v2", specs: "compose/specs", mintOnly: false, "public-url": "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--mint-only") flags.mintOnly = true;
-    else if (a === "--port" || a === "--seed" || a === "--scenario" || a === "--specs") {
+    else if (a === "--port" || a === "--seed" || a === "--scenario" || a === "--specs" || a === "--public-url") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("--")) return { error: `${a} needs a value` };
       flags[a.slice(2)] = v;
@@ -73,7 +74,9 @@ export function parseArgs(argv) {
   if (new Set(sites).size !== sites.length) return { error: "each site once" };
   if (!Number.isInteger(port) || port < 1024 || port + sites.length + 2 > 65535) return { error: "--port must be a port number; the stack uses it and the next ones" };
   if (!Number.isInteger(seed) || seed < 1) return { error: "--seed must be a positive whole number" };
-  return { sites, port, seed, scenario: flags.scenario, specs: flags.specs, mintOnly: flags.mintOnly };
+  const publicUrl = flags["public-url"];
+  if (publicUrl !== "" && !/^https?:\/\/[^/]+$/.test(publicUrl)) return { error: "--public-url is an origin, such as https://benchme.example.com (no path, no trailing slash)" };
+  return { sites, port, seed, scenario: flags.scenario, specs: flags.specs, mintOnly: flags.mintOnly, publicUrl };
 }
 
 async function main() {
@@ -205,7 +208,9 @@ async function main() {
     const named = [...sites, "mail", "verify"].join(",");
     start("gateway", "tools/dev-site/gateway.ts", {
       PORT: String(ports.gateway),
-      PUBLIC_BASE_URL: gateway,
+      // The address people open: --public-url when the stack is served behind a proxy, else this machine's port.
+      PUBLIC_BASE_URL: args.publicUrl || gateway,
+      ...(args.publicUrl ? { INTERNAL_BASE_URL: gateway } : {}),
       APP_TARGETS: JSON.stringify(targets),
       SEEDED_APPS: named,
       MCP_APPS: [...sites, "mail"].join(","),

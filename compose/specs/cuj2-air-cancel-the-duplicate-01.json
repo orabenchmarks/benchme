@@ -1,0 +1,116 @@
+{
+  "id": "cuj2-air-cancel-the-duplicate-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "cancelled",
+        "app": "air",
+        "path": "/api/v1/trips/PBKXTY?email=caspian.lachance%40inbox.example",
+        "expect": {
+          "status": "cancelled",
+          "refund": {
+            "method": "none",
+            "amount": 0
+          }
+        },
+        "entity": {
+          "type": "trip",
+          "id": "PBKXTY"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "cancelled by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "PBKXTY"
+          },
+          "action": "cancel",
+          "outcome": "ok",
+          "actor": "caspian.lachance@inbox.example"
+        }
+      },
+      {
+        "name": "nothing went back to the card",
+        "app": "air",
+        "path": "/api/v1/charges?email=caspian.lachance%40inbox.example",
+        "expect": {
+          "refunded": 0
+        },
+        "where": {
+          "memo": "Trip PBKXTY"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the earlier flight untouched",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "entity": {
+              "type": "trip",
+              "id": "4YREPG"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "caspian.lachance@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "caspian.lachance@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "caspian.lachance@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

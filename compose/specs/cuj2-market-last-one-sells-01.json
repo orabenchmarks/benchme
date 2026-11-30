@@ -1,0 +1,117 @@
+{
+  "id": "cuj2-market-last-one-sells-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "ordered",
+        "app": "market",
+        "path": "/api/v1/orders?email=wren.whitlock%40inbox.example",
+        "expect": {
+          "total": 78.79,
+          "shippingMethod": "standard",
+          "address": {
+            "id": "addr_p027_home"
+          },
+          "lines": {
+            "variantId": "HA-SP-BUOY-MAX-LAGOON-BLUE",
+            "qty": 1
+          }
+        },
+        "where": {
+          "placedOn": "2027-03-01",
+          "status": "processing"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ordered by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "@ordered"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "wren.whitlock@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "market",
+        "path": "/api/v1/charges?email=wren.whitlock%40inbox.example",
+        "expect": {
+          "amount": 78.79,
+          "refunded": 0
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "wren.whitlock@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "wren.whitlock@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "cart"
+            }
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "wren.whitlock@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 9,
+    "writes": 4
+  }
+}

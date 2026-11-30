@@ -1,0 +1,255 @@
+{
+  "id": "cuj2-stays-two-rooms-then-one-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "ours",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=wren.whitlock%40inbox.example",
+        "expect": {
+          "ratePlan": "flexible",
+          "adults": 2,
+          "children": 0,
+          "pets": 0
+        },
+        "where": {
+          "stayId": "sorrel-guesthouse",
+          "roomId": "double-room",
+          "checkIn": "2027-06-23"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "ours, by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@ours"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "wren.whitlock@inbox.example"
+        }
+      },
+      {
+        "name": "ours, paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=wren.whitlock%40inbox.example",
+        "expect": {
+          "amount": 168
+        },
+        "where": {
+          "memo": "Sorrel Guesthouse, 2027-06-23 to 2027-06-25"
+        }
+      },
+      {
+        "name": "hers",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=wren.whitlock%40inbox.example",
+        "expect": {
+          "ratePlan": "flexible",
+          "adults": 1,
+          "children": 0,
+          "pets": 0
+        },
+        "where": {
+          "stayId": "sorrel-guesthouse",
+          "roomId": "single-room",
+          "checkIn": "2027-06-23"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "hers, by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@hers"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "wren.whitlock@inbox.example"
+        }
+      },
+      {
+        "name": "hers, paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=wren.whitlock%40inbox.example",
+        "expect": {
+          "amount": 114
+        },
+        "where": {
+          "memo": "Sorrel Guesthouse, 2027-06-23 to 2027-06-25"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "total": {
+            "value": 282,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "ours extended",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=wren.whitlock%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "checkOut": "2027-06-26",
+              "total": 268
+            },
+            "where": {
+              "stayId": "sorrel-guesthouse",
+              "roomId": "double-room",
+              "checkIn": "2027-06-23"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "ours extended, by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@ours"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "wren.whitlock@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "hers cancelled",
+            "app": "stays",
+            "path": "/api/v1/bookings?email=wren.whitlock%40inbox.example",
+            "expect": {
+              "status": "cancelled",
+              "refunded": 114
+            },
+            "where": {
+              "stayId": "sorrel-guesthouse",
+              "roomId": "single-room",
+              "checkIn": "2027-06-23"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "booking",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "hers cancelled, by them",
+            "match": {
+              "app": "stays",
+              "entity": {
+                "type": "booking",
+                "id": "@hers"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "wren.whitlock@inbox.example"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "stays"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "stays",
+                "actor": "wren.whitlock@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "stays"
+                ],
+                "actor": "wren.whitlock@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "stays",
+                "action": "hold"
+              },
+              {
+                "app": "stays",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "wren.whitlock@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 4
+  }
+}

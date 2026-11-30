@@ -14,12 +14,16 @@ function quoteAbout<A extends unknown[], T>(entity: string, id: (args: A, result
 /** What the ledger keeps of what the airline offers: a read of one itinerary, one seat map, one flight's status, one policy page. Searches and lists are not kept. */
 export const CATALOG_LEDGER: LedgerRules<AirCatalog> = {
   listAirports: unrecorded,
+  listAircraft: unrecorded,
+  listRoutes: unrecorded,
   search: unrecorded,
   listPolicies: unrecorded,
   getItinerary: read("itinerary", ([id]) => upper(id)),
   getSeatMap: read("seat_map", ([flightNumber, date]) => departure(flightNumber, date)),
   getFlightStatus: read("flight", ([flightNumber, date]) => departure(flightNumber, date)),
   getPolicy: read("policy", ([id]) => id.trim().toLowerCase()),
+  lowestFares: unrecorded,
+  flightBoard: unrecorded,
 };
 
 /**
@@ -37,4 +41,9 @@ export const TRIPS_LEDGER: LedgerRules<AirTrips> = {
   cancelTrip: write("trip", "cancel", ([, id]) => upper(id)),
   getMembership: read("membership", ([email]) => email),
   listCredits: unrecorded,
+  // What a page shows on the way to a quote or a commit: nothing is held or changed, and the quote that follows is what is kept.
+  previewTrip: unrecorded,
+  peekQuote: unrecorded,
+  previewChanges: unrecorded,
+  peekChange: unrecorded,
 };

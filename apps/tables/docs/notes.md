@@ -117,6 +117,35 @@ under namespaces: `tablesRules`, `tablesSituations`, `TablesTypes`, plus
 - `nothing extra`: holds are `write`/`hold` entries and are not counted; a
   `join_waitlist` or `request_private_dining` nobody asked for is.
 
+## The journeys as built (phase C)
+
+- `tools/intent-corpus/cuj2/sites/tables.mjs` lists the 25 templates in the
+  order of the areas; they live in `sites/tables/` by what they end in:
+  `answers.mjs` (look-up, find-fit, price), `bookings.mjs` (choose, transact,
+  account), `changes.mjs` (change, undo), `asking.mjs` (ask-first, say-no),
+  `conversations.mjs` (recover, converse), and `kit.mjs` (the ctx, the calls,
+  the checks).
+- A journey that picks its own restaurant asks `ctx.venue(key, candidates)`,
+  which never hands one restaurant to two journeys. Never handed out: fault
+  restaurants and the other restaurants of a sold-out fault's kind in its city
+  (the recovery goes there), restaurants with a waiting line, and restaurants
+  with a persona's booking within two days of the journey's date (a candidate
+  without `on` gets none with a persona booking at all: the say-no journeys).
+  Restaurants with a drinks pairing go last, for the two menu journeys.
+- Claims: `tables:restaurant:<id>` for a venue, `tables:reservation:<id>` and
+  `tables:waitlist:<id>` for a persona's own booking or line. A plan journey
+  that books at a restaurant should claim it the same way.
+- Prove on a scratch copy of the specs (never commit `compose/specs/cuj2-*`):
+  `node tools/intent-corpus.mjs --out <dir>`, then `node tools/dev-site.mjs
+  tables --port 18180 --specs <dir>` and `node tools/intent-integrity.mjs
+  --base http://127.0.0.1:18180 --scenario cuj-v2 --operator-key <key> --only
+  tables`. The verifier reads the specs when it starts: restart the stack after
+  regenerating.
+- No `pageFor` yet: pass 7 passes the site over until the pages exist. Once
+  they do, `pageFor(call, { args })` returns the path of a page that
+  registers the call's tool (which kinds of page do, each tool's `pages`
+  metadata says).
+
 ## Not done, or thin
 
 - Pages (phase B) and WebMCP beyond the bridge on the placeholder pages.

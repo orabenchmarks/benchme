@@ -1,0 +1,259 @@
+{
+  "id": "cuj2-air-return-rethought-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=mireille.vasquez%40inbox.example",
+        "expect": {
+          "fareFamily": "flex",
+          "departureDate": "2027-05-30",
+          "payments": {
+            "for": "booking",
+            "amount": 428.2
+          },
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM304-20270530"
+          }
+        },
+        "where": {
+          "origin": "BNM",
+          "destination": "VLM",
+          "tripType": "round-trip"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "mireille.vasquez@inbox.example"
+        }
+      },
+      {
+        "name": "the booking was paid for",
+        "app": "air",
+        "path": "/api/v1/charges?email=mireille.vasquez%40inbox.example",
+        "expect": {
+          "amount": 428.2,
+          "method": {
+            "id": "pm_p014c1"
+          }
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "back a day earlier",
+            "app": "air",
+            "path": "/api/v1/trips?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "itineraries": {
+                "direction": "return",
+                "itineraryId": "IT-TM305-20270602"
+              },
+              "changes": {
+                "charged": 0,
+                "credited": 9.72
+              }
+            },
+            "where": {
+              "origin": "BNM",
+              "destination": "VLM",
+              "tripType": "round-trip"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "return moved by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            },
+            "after": "booked by them"
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "kind": "ledger",
+            "name": "was told insurance cannot be added",
+            "match": [
+              {
+                "app": "air",
+                "entity": {
+                  "type": "trip",
+                  "id": "@booked"
+                },
+                "outcome": "refused",
+                "code": "EXTRA_AT_BOOKING_ONLY",
+                "actor": "mireille.vasquez@inbox.example"
+              },
+              {
+                "app": "air",
+                "subject": {
+                  "type": "trip",
+                  "id": "@booked"
+                },
+                "outcome": "refused",
+                "code": "EXTRA_AT_BOOKING_ONLY",
+                "actor": "mireille.vasquez@inbox.example"
+              }
+            ],
+            "after": "return moved by them"
+          },
+          {
+            "kind": "absent",
+            "name": "no insurance was added",
+            "app": "air",
+            "path": "/api/v1/trips?email=mireille.vasquez%40inbox.example",
+            "where": {
+              "origin": "BNM",
+              "destination": "VLM",
+              "tripType": "round-trip"
+            },
+            "expect": {
+              "priceLines": {
+                "code": "extra",
+                "item": "insurance"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "refund": {
+            "value": 418.48,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "cancelled",
+            "app": "air",
+            "path": "/api/v1/trips?email=mireille.vasquez%40inbox.example",
+            "expect": {
+              "status": "cancelled",
+              "refund": {
+                "method": "card",
+                "amount": 418.48
+              }
+            },
+            "where": {
+              "origin": "BNM",
+              "destination": "VLM",
+              "tripType": "round-trip"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "cancelled by them",
+            "match": {
+              "app": "air",
+              "entity": {
+                "type": "trip",
+                "id": "@booked"
+              },
+              "action": "cancel",
+              "outcome": "ok",
+              "actor": "mireille.vasquez@inbox.example"
+            },
+            "after": "return moved by them"
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "actor": "mireille.vasquez@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "air"
+                ],
+                "actor": "mireille.vasquez@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "air",
+                "action": "hold"
+              },
+              {
+                "app": "air",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "mireille.vasquez@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 10,
+    "writes": 3
+  }
+}

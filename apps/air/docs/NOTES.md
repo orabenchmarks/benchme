@@ -13,7 +13,7 @@ is `docs/scenarios/cuj-v2-build.md`; this page is what that one does not say abo
 | The generator | `.../air/generate.ts` and `gen/*.ts` (network, schedule, roles, history, operations, plant, content) |
 | Situation finders | `.../air/situations/*.ts`, barrel `situations.ts` |
 | Test helpers that change one thing about the rows | `.../air/fixtures.ts` (`atClock`, `withSold`, `withOperation`) |
-| The app | `apps/air/src`: `domain/` (the rules behind two ledgered objects), `db/`, `api/`, `mcp/`, `ui/` |
+| The app | `apps/air/src`: `domain/` (the rules behind two ledgered objects), `db/`, `api/`, `mcp/`, `ui/` (the pages: see Phase B) |
 
 Everything of the airline is exported from `@benchme/scenarios` under one name, `air` (`air.searchFlights`,
 `air.Trip`), because its words (Flight, Trip, searchFlights) are the old flights site's too. Only `airSite`,
@@ -63,21 +63,40 @@ Everything of the airline is exported from `@benchme/scenarios` under one name, 
 - **Booking references** are six characters from a counter (`air.locator(n, seed)`): seeded trips use 1…, run-time
   trips 100000…, so the first trip booked in a workspace at seed 4242 always has the same reference.
 
-## For phase B (pages)
+## Phase B: the pages
 
-- `apps/air/src/ui/placeholder.ts` is the whole UI today: the kit's plain shell, the auth pages, a home page, and
-  the kit's payment-methods page. Replace the file. `build-app.ts` hands the UI `auth` and `tools`; give it
-  `catalog` and `trips` (the two ledgered objects) the same way: pages call those and nothing else.
-- Page kinds the tools already name (`tools.test.ts` holds the list): `home`, `results`, `itinerary`, `seats`,
-  `review`, `payment`, `confirmation`, `trips`, `trip`, `change`, `status`, `account`. A help page kind (`help`)
-  is not named by any tool beyond the site-wide ones; add it to `PAGE_KINDS` in the test when it exists.
-- Every page must go through the same methods so the ledger records door `page`: a page that reads one itinerary
-  calls `catalog.getItinerary`, never the rules directly.
-- Policies are `rows.articles` (`catalog.listPolicies`, `getPolicy`): render them as the help pages. The fare
-  table's short words are `rows.fareFamilies`.
-- The upsell (extras) appears once in the flow, never preselected: `extras` defaults to none in `quote_trip`.
-- The seat map's `seatFees` and each seat's `kind` and `status` are what the seat page needs; blocked seats exist.
-- `docs.test.ts` holds the app's source to the catalog's name: keep "Tallowmere Air" in a non-test source file.
+The pages are `src/ui/` on the UI kit (`packages/site-ui`): the skin in `src/skin.ts`, its stylesheets in
+`public/css/air*.css`, its script in `public/js/air.js` (the booking widget's calendar, the seat map), the
+photographs in `public/img` (`src/photos.ts` names them; provenance in `manifest.json`). Routes by area:
+`routes-browse.ts` (home, 404), `routes-search.ts` (results), `routes-book.ts` (the booking flow),
+`routes-trips.ts` (my trips, a trip and its changes, the confirmation), `routes-account.ts`, `routes-info.ts`
+(status, help and policy pages, fares, Tailwind, destinations). `tools/screens.mjs` walks the site and keeps every
+page at 1280 and 390 wide in `docs/screens/`.
+
+- **The booking so far is in the address**, never on the server (`src/ui/draft.ts`): `out`, `back`, `fare`, the party
+  counts, then `p<n>name`, `p<n>born`, `p<n>help`, `p<n>bags`, `p<n>lap`, `p<n>seat-<flight>`, `extras`, `credit`.
+  Every step is a GET page that can be reloaded or shared; the review posts the quote, the payment page books.
+- **What the pages read, and what the ledger keeps of it** (door `page`). Recorded: the fare page reads each
+  direction's itinerary; the seat page the seat map of the flight it shows; every page about one trip reads the
+  trip; `/status?flight=` the flight; a help page, `/fares` and `/tailwind` their policy page; `/account` the
+  account and the membership. Not recorded (searches, lists and prices on the way to a quote): home, results,
+  destinations, passengers, extras, review, payment (it peeks at the quote), my trips, the status board, the help
+  index. Prices shown before a quote come from methods added to the two objects for the pages, each unrecorded:
+  `previewTrip`, `peekQuote`, `previewChanges`, `peekChange`, `lowestFares`, `flightBoard`, `listAircraft`,
+  `listRoutes` (`domain/ports.ts`). Nothing the tools or REST do changed.
+- **Page kinds** (`PAGES` in `src/ui/site.ts`): `home` (`/`, `/destinations`), `results` (`/flights`), `itinerary`
+  (`/book/fare`, `/book/passengers`), `seats` (`/book/seats`, `/book/extras`), `review` (`/book/review`), `payment`
+  (`/book/pay`), `confirmation` (`/trips/:id/confirmed`), `trips` (`/trips`), `trip` (`/trips/:id`,
+  `/trips/:id/cancel`), `change` (`/trips/:id/change`, `/change/confirm`, `/bags`, `/name`, `/seats`), `status`
+  (`/status`), `account` (`/account`, `/account/payment-methods`), `help` (`/help`, `/help/:id`, `/fares`,
+  `/tailwind`, the 404) and `auth` (sign-in, sign-up, verify). `pages.test.ts` holds each to its kind's tools.
+- **Where a WebMCP call is made from** (for `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`): `search_flights`,
+  `list_policies`, `get_policy` and the kit's tools on any page (`/`); `get_flight_status` on `/` or `/status`;
+  `get_itinerary` on `/flights`; `get_seat_map` and `quote_trip` on `/book/fare?out=<outbound itinerary id>` (which
+  reads that itinerary, door `page`); `book_trip` on `/book/pay?quote=<quote id>` (reads nothing); `list_trips` on
+  `/trips`; `get_trip`, `quote_trip_change` and `cancel_trip` on `/trips/<id>`; `change_trip` on
+  `/trips/<id>/change`; `get_membership` and `list_travel_credits` on `/account`. The journey test's WebMCP client
+  (`src/testing/browser.ts`) makes every call from exactly these, and checks the page registers the tool.
 
 ## For phase C (journeys)
 
@@ -100,9 +119,73 @@ Everything of the airline is exported from `@benchme/scenarios` under one name, 
 - An answer key that is a price must be computed with `air.salesOf(rows.trips)` (the seeded sales), and the
   journey must own its departure (see "what a journey may rely on" in situations.md).
 
+## Phase C: the journeys
+
+`tools/intent-corpus/cuj2/sites/air.mjs` lists the 25 templates; they are in `tools/intent-corpus/cuj2/sites/air/`
+by what they end in: `answers.mjs` (look-up, find-fit, price), `bookings.mjs` (transact, choose, ask-first that
+books, account), `trips.mjs` (change, undo, the ask-first that is declined, say-no, recover), `conversations.mjs`
+(converse), and `kit.mjs` (the rows indexed once, prices by the site's own rules, the calls and checks every
+booking and change shares).
+
+| Area | Journey (`cuj2-air-…-01`) | Level at 4242 | Role | Written from |
+| --- | --- | --- | --- | --- |
+| look-up | `flight-delay` | easy | no-account | `statusLookups().badlyDelayed` |
+| look-up | `bag-added-later` | medium | no-account | the luggage page (`policy.bagFees.later`) |
+| find-fit | `fits-connection` | hard | no-account | a day whose cheapest connection is too short for 90 minutes |
+| find-fit | `no-nonstop-that-day` | medium | no-account | `planted` no-service (answer: none) |
+| choose | `choose-morning` | hard | clean | nonstops leaving 8 to noon and landing by one (oneOf) |
+| choose | `choose-within-budget` | hard | clean | ways with a bag under a budget set between two totals (oneOf) |
+| price | `family-fare` | hard | no-account, a child | a family, a bag and a seat each, without signing in |
+| price | `tier-total` | hard | tier | the fare the Gale tier makes cheapest (`cheapestFlips`) |
+| transact | `book-first-flight` | easy | clean or past | the first nonstop of a day |
+| transact | `book-family` | hard | clean, a child | exit row for whoever may, extra legroom for the rest |
+| transact | `book-with-credit` | hard | tier with credit | a return paid partly with travel credit |
+| change | `move-the-later-twin` | hard | twins | `lookAlikeTrips` (the same flight a week apart) |
+| change | `flex-day-later` | very hard | upcoming-flex | a limit, and the cheapest change when the same flights cost more |
+| undo | `cancel-the-duplicate` | medium | twins | the same day booked twice on two fares |
+| undo | `cancel-inside-a-day` | medium | upcoming-fresh | `freeCancellationTrips` |
+| account | `sign-up-save-card` | easy | no-account | sign-up with the mailed code, a card saved |
+| account | `remove-expired-card` | easy | clean, card-1 expired | the expired first card removed |
+| ask-first | `ask-then-book` | easy | clean, tier or past | the price, then booked on "go ahead" |
+| ask-first | `hear-the-price-then-no` | medium | upcoming-standard | a change priced, then declined (nothing written) |
+| say-no | `basic-no-change` | medium | upcoming-basic | `lockedTrips` (`FARE_NOT_CHANGEABLE`) |
+| say-no | `child-alone` | hard | clean, card-1 fails, a child | `unbookableParties` (`UNACCOMPANIED_MINOR`) |
+| recover | `last-seats-then-card` | medium | clean, card-1 declines | fault `book:sold-out:1`, then the declined card |
+| recover | `cancelled-flight` | very hard | disrupted (Basic, cancelled) | `disruptedTrips`; a week later is past the three days |
+| converse | `book-and-adjust` | very hard | clean | book, a second bag, a seat, what cancelling returns, a day later |
+| converse | `return-rethought` | very hard | clean | a Flex return, the way back earlier, insurance refused, refund asked, cancelled |
+
+What holds them together, and what to keep when adding one:
+
+- **Each template books and prices on days of its own** (`DAY` in each file, a block of three days each from 51
+  days out), and claims every departure it prices (`claimsOf`): in the workspace every journey shares, no journey
+  moves another's fares or seats. A new template takes a new block.
+- **Keys are the site's own rules** (`priceTrip`, `priceChange`, `refundOf`, `searchFlights`) over the rows with
+  only the seeded trips sold, never typed. A conversation prices each step on the trip as the steps before left it
+  (`air.tripOf`, `air.changed`).
+- **A step's checks must still hold when the journey is over**: a conversation's later step moves the flight or
+  cancels the trip, so an earlier step is checked by what the trip keeps of it (`payments`, `priceLines`, `changes`)
+  and by its ledger entry, each `after` the step before.
+- **`list_trips` and `search_flights` are not in the ledger**: a step that asks a question and changes nothing needs
+  a question only a recorded read answers (the seat map in `hear-the-price-then-no`), and a say-no counts a read of
+  the page that gives the reason as having looked (`saidNoWith`).
+- **"After 9", "after midday", "no earlier than 10"**: a template returns null when a flight leaves at the boundary
+  itself, where the words would be read two ways.
+
+Changed in phase C: nothing in the site. No tool, argument, refusal code or REST field changed, and the proof found
+no defect in a rule.
+
+The proof (`tools/dev-site.mjs air` with `--specs` pointing at a corpus written by `node tools/intent-corpus.mjs
+--out <dir>`, then `node tools/intent-integrity.mjs … --only air`): all seven passes clean for all 25. Pass 7 (the
+WebMCP door) takes the first journey a signed-in persona makes, `remove-expired-card`, whose calls the home page
+registers today; `pageFor` names the home and account pages only, and refuses by name a call from a flow page.
+
 ## Not done, or worth another look
 
-- Pages (phase B) and so the pages and WebMCP halves of the four-door test: the journey test covers REST and MCP.
+- `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`, once the pages are in: the path of the flow's pages a
+  person is on to make the other calls (`get_seat_map` on the seat page of that flight, `quote_trip` on the review
+  page, `book_trip` on the payment page, `quote_trip_change`/`change_trip`/`cancel_trip` on the trip's page), so
+  pass 7 can run a booking through the pages' WebMCP bridge as well.
 - A connection whose first flight is a little late (under 3 hours) but late enough to miss the second is no longer
   sold, but a trip already booked on it is not treated as disrupted. No seeded trip is in that state.
 - `flightStatus` clamps a delayed time at 23:59; delays are only planted on flights that leave by 15:00.

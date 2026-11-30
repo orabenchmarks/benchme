@@ -36,7 +36,9 @@ import type { AirCatalog, AirTrips } from "./domain/ports.js";
 import { Situations } from "./domain/situation.js";
 import { Trips } from "./domain/trips.js";
 import { airTools } from "./mcp/tools.js";
-import { SESSION_COOKIE, SITE_NAME, registerPlaceholderUi } from "./ui/placeholder.js";
+import { SITE_NAME } from "./skin.js";
+import { registerUi } from "./ui/routes.js";
+import { SESSION_COOKIE } from "./ui/site.js";
 
 export type BuildDeps = {
   pool: Pool;
@@ -103,9 +105,9 @@ export async function buildAir(d: BuildDeps): Promise<FastifyInstance> {
   const tools = registerKitTools(airTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
   registerApi(app, { catalog, trips, callers: doors.callers });
   registerAccountRoutes(app, { account, callers: doors.callers });
-  // Pages are phase B's: until then the plain shell, with what signing in needs. They are given the same two objects the API has.
-  const page = registerPlaceholderUi(app, { auth: doors.auth, tools });
-  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: (req, part) => page(req, "account", part) });
+  // The pages are given the same two objects the API and the tools have, and nothing behind them.
+  const ui = registerUi(app, { catalog, trips, auth: doors.auth, callers: doors.callers, account, payments: pay.account, tools, today: CUJ2_TODAY });
+  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: ui.paymentMethodsPage });
   await app.register(async (scope) => registerMcp(scope, { serverName: "benchme-air", version: "0.1.0", tools, context: (workspaceId) => ({ workspaceId, catalog, trips, callers: doors.callers }), sessions: true }));
   return app;
 }

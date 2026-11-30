@@ -40,6 +40,20 @@ export type EstimateView = {
   terms: VisitTerms;
 };
 
+/** What one appointment type would cost an account with one clinician, held one way: a guide, not a quote. */
+export type PriceGuideLine = {
+  appointmentType: CareAppointmentTypeId;
+  name: string;
+  minutes: number;
+  visitType: CareVisitType;
+  coverage: CareCost["coverage"];
+  plan: { id: string; name: string } | null;
+  items: careRules.CareCostLine[];
+  total: number;
+  dueNow: number;
+  dueAtVisit: number;
+};
+
 /**
  * An appointment as every door answers it: the row (the field names a validator reads), and beside it what a person
  * reads with it: the names, when it ends, and, while it is still to come, what cancelling it now would do and until

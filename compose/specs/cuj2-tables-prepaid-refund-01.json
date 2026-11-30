@@ -1,0 +1,28 @@
+{
+  "id": "cuj2-tables-prepaid-refund-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "refund": {
+        "value": 0,
+        "tolerance": 0.01
+      },
+      "kept": {
+        "value": 290,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "goran.castellanos@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

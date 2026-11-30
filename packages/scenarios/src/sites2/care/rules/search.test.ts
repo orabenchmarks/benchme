@@ -35,6 +35,21 @@ describe("finding a clinician", () => {
     expect([matchesProvider(fits, query, byId), matchesProvider(clinician(differs), query, byId)]).toEqual([true, false]);
   });
 
+  it("by the day and the part of the day of a session: one session has to be all that is asked of it", () => {
+    // The fixture's week: Tuesday 09:00 to 11:00 in person, Tuesday 17:40 to 18:40 by video, Thursday 09:00 to 11:00 in person.
+    const fits = (q: CareProviderQuery) => matchesProvider(clinician(), q, byId);
+    expect([fits({ weekday: "tue" }), fits({ weekday: "thu" }), fits({ weekday: "wed" })]).toEqual([true, true, false]);
+    expect([fits({ partOfDay: "morning" }), fits({ partOfDay: "evening" }), fits({ partOfDay: "afternoon" })]).toEqual([true, true, false]);
+    // Thursday has a morning and no evening; Tuesday has both.
+    expect([fits({ weekday: "thu", partOfDay: "morning" }), fits({ weekday: "thu", partOfDay: "evening" }), fits({ weekday: "tue", partOfDay: "evening" })]).toEqual([true, false, true]);
+    // The evening session is by video, and there is no video in the morning.
+    expect([fits({ partOfDay: "evening", visitType: "video" }), fits({ partOfDay: "evening", visitType: "in-person" }), fits({ partOfDay: "morning", visitType: "video" })]).toEqual([true, false, false]);
+    // A session that ends at noon is not an afternoon one; one that runs past noon is.
+    const untilNoon = clinician({ sessions: [{ weekday: "mon", start: "08:00", end: "12:00", visitType: "in-person", clinicId: "clinic-1" }] });
+    const pastNoon = clinician({ sessions: [{ weekday: "mon", start: "08:00", end: "12:20", visitType: "in-person", clinicId: "clinic-1" }] });
+    expect([matchesProvider(untilNoon, { partOfDay: "afternoon" }, byId), matchesProvider(pastNoon, { partOfDay: "afternoon" }, byId)]).toEqual([false, true]);
+  });
+
   it("with no filter finds everyone, by name; an age above a limit is not seen", () => {
     const list = [clinician({ id: "b", name: "Blake Example" }), clinician()];
     expect(searchProviders(list, CLINICS, {}, nothing, CLOCK, POLICY).map((h) => h.clinician.name)).toEqual(["Avery Example", "Blake Example"]);

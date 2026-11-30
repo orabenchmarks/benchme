@@ -163,10 +163,23 @@ export type ScenarioCorpus = {
   readonly derivations: string;
 };
 
-/** Where a scenario is written up, as paths in the repository: its page (a docs page, or a README section), and its corpus. */
+/**
+ * How a scenario is documented: where it is written up, as paths in the repository (its page: a docs page, or a
+ * README section; and its corpus), and what a person choosing a benchmark reads of it first, in plain words. The
+ * three texts are for someone who is no engineer: they name no door, seed or file, and no agent, model or platform.
+ */
 export type ScenarioDocs = {
   readonly page: string;
   readonly corpus?: ScenarioCorpus;
+  /** A few words that say what it is (2 to 8 words, 36 characters at most, no full stop): the line under its title on its card. */
+  readonly caption: string;
+  /**
+   * Exactly two sentences: what it measures, then why that is hard (for a study, what makes the comparison clean).
+   * Short enough for its card to show whole: docs.test.ts holds the bound the card's line clamp is sized for.
+   */
+  readonly summary: string;
+  /** How a run's outcome is known, in a few words that stand alone ("Checked by the answer and the sites' final state"): one fact on its card. */
+  readonly checked: string;
 };
 
 /** A scenario is a pure function of its seed: same seed, byte-identical rows. */

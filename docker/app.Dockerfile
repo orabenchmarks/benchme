@@ -48,6 +48,7 @@ COPY apps ./apps
 # image's runtime stage copies it.
 RUN find packages apps -mindepth 2 -maxdepth 2 \( -name dist -o -name '*.tsbuildinfo' \) -exec rm -rf {} + \
  && npx tsc -b tsconfig.build.json \
+ && node apps/gateway/scripts/build-client.mjs \
  && node apps/data/dist/build.js \
  && npm prune --omit=dev --no-audit --no-fund
 # The gateway's scenario pages list each corpus's PUBLIC tasks, read from apps/gateway/tasks

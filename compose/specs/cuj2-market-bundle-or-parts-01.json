@@ -1,0 +1,29 @@
+{
+  "id": "cuj2-market-bundle-or-parts-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "bundle": {
+        "value": 355,
+        "tolerance": 0.01
+      },
+      "separately": {
+        "value": 316.99,
+        "tolerance": 0.01
+      },
+      "bundleIsCheaper": false
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "farrah.valdis@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

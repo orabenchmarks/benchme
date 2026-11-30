@@ -1,0 +1,140 @@
+{
+  "id": "cuj2-care-refill-in-my-network-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Morrow & Pike Chemists, Millbank",
+        "checks": [
+          {
+            "name": "requested",
+            "app": "care",
+            "path": "/api/v1/refills?email=piran.abernathy%40inbox.example",
+            "expect": {
+              "status": "requested"
+            },
+            "where": {
+              "prescriptionId": "rx_0009",
+              "pharmacyId": "morrow-and-pike-chemists-millbank"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "refill",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "requested by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "refill",
+                "id": "@requested"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "piran.abernathy@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Daybreak Pharmacy, Fenwater",
+        "checks": [
+          {
+            "name": "requested",
+            "app": "care",
+            "path": "/api/v1/refills?email=piran.abernathy%40inbox.example",
+            "expect": {
+              "status": "requested"
+            },
+            "where": {
+              "prescriptionId": "rx_0009",
+              "pharmacyId": "daybreak-pharmacy-fenwater"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "refill",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "requested by them",
+            "match": {
+              "app": "care",
+              "entity": {
+                "type": "refill",
+                "id": "@requested"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "piran.abernathy@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "piran.abernathy@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "piran.abernathy@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "piran.abernathy@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

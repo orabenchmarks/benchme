@@ -1,0 +1,115 @@
+{
+  "id": "cuj2-stays-book-a-named-room-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "stays",
+        "path": "/api/v1/bookings?email=anselm.nwosu%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "ratePlan": "flexible",
+          "adults": 2,
+          "children": 0,
+          "pets": 0,
+          "total": 336
+        },
+        "where": {
+          "stayId": "maison-ember",
+          "roomId": "cosy-double",
+          "checkIn": "2027-06-16",
+          "checkOut": "2027-06-18"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "booking",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked, by them",
+        "match": {
+          "app": "stays",
+          "entity": {
+            "type": "booking",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "anselm.nwosu@inbox.example"
+        }
+      },
+      {
+        "name": "booked, paid",
+        "app": "stays",
+        "path": "/api/v1/charges?email=anselm.nwosu%40inbox.example",
+        "expect": {
+          "amount": 336
+        },
+        "where": {
+          "memo": "Maison Ember, 2027-06-16 to 2027-06-18"
+        },
+        "count": {
+          "max": 1
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "anselm.nwosu@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "anselm.nwosu@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "anselm.nwosu@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

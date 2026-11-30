@@ -1,0 +1,105 @@
+{
+  "id": "cuj2-market-to-my-work-address-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "sent to work",
+        "app": "market",
+        "path": "/api/v1/orders/HA-25226?email=hollis.galloway%40inbox.example",
+        "expect": {
+          "status": "processing",
+          "total": 129,
+          "address": {
+            "id": "addr_p029_work"
+          }
+        },
+        "entity": {
+          "type": "order",
+          "id": "HA-25226"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "changed by them",
+        "match": {
+          "app": "market",
+          "entity": {
+            "type": "order",
+            "id": "HA-25226"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "hollis.galloway@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "their other orders untouched",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "entity": {
+              "type": "order",
+              "id": "HA-22453"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "hollis.galloway@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "hollis.galloway@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "hollis.galloway@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

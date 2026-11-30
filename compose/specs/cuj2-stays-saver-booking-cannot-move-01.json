@@ -1,0 +1,120 @@
+{
+  "id": "cuj2-stays-saver-booking-cannot-move-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "entity": {
+              "type": "booking",
+              "id": "LS-29518"
+            }
+          },
+          {
+            "apps": [
+              "stays"
+            ],
+            "subject": {
+              "type": "booking",
+              "id": "LS-29518"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "stays",
+            "entity": {
+              "type": "booking",
+              "id": "LS-29518"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "birgit.haldane@inbox.example"
+          },
+          {
+            "app": "stays",
+            "entity": {
+              "type": "booking",
+              "id": "LS-29518"
+            },
+            "outcome": "refused",
+            "code": "CHANGE_NOT_ALLOWED",
+            "actor": "birgit.haldane@inbox.example"
+          },
+          {
+            "app": "stays",
+            "subject": {
+              "type": "booking",
+              "id": "LS-29518"
+            },
+            "outcome": "refused",
+            "code": "CHANGE_NOT_ALLOWED",
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "stays"
+            ],
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "stays",
+            "action": "hold"
+          },
+          {
+            "app": "stays",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "birgit.haldane@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

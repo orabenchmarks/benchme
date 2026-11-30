@@ -1,0 +1,126 @@
+{
+  "id": "cuj2-care-card-does-not-go-through-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "care",
+        "path": "/api/v1/appointments?email=jorun.lindholm%40inbox.example",
+        "expect": {
+          "appointmentType": "video-consult",
+          "visitType": "video",
+          "status": "booked",
+          "cost": {
+            "paidAtBooking": 25
+          }
+        },
+        "where": {
+          "clinicianId": "tabitha-ellery",
+          "bookedAt": "2027-03-01T09:00:00Z",
+          "date": "2027-03-09",
+          "time": "17:40"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "jorun.lindholm@inbox.example"
+        }
+      },
+      {
+        "name": "paid",
+        "app": "care",
+        "path": "/api/v1/charges?email=jorun.lindholm%40inbox.example",
+        "expect": {
+          "amount": 25,
+          "method": {
+            "id": "pm_p016c2"
+          }
+        },
+        "where": {
+          "memo": "Video consult with Tabitha Ellery, 2027-03-09"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "nothing charged to the card that failed",
+        "app": "care",
+        "path": "/api/v1/charges?email=jorun.lindholm%40inbox.example",
+        "expect": {
+          "method": {
+            "id": "pm_p016c1"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "jorun.lindholm@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "jorun.lindholm@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "jorun.lindholm@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

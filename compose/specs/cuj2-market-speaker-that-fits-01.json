@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-market-speaker-that-fits-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "product": "Buoy Max Speaker"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "caspian.lachance@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}

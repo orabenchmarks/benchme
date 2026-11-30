@@ -1,0 +1,174 @@
+{
+  "id": "cuj2-tables-too-late-to-change-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "entity": {
+              "type": "reservation",
+              "id": "TC-220322"
+            }
+          },
+          {
+            "apps": [
+              "tables"
+            ],
+            "subject": {
+              "type": "reservation",
+              "id": "TC-220322"
+            }
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "tables",
+            "entity": {
+              "type": "reservation",
+              "id": "TC-220322"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "goran.grigoryan@inbox.example"
+          },
+          {
+            "app": "tables",
+            "entity": {
+              "type": "restaurant",
+              "id": "r-ost-09"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "goran.grigoryan@inbox.example"
+          },
+          {
+            "app": "tables",
+            "entity": {
+              "type": "reservation",
+              "id": "TC-220322"
+            },
+            "outcome": "refused",
+            "code": "CHANGE_WINDOW_CLOSED",
+            "actor": "goran.grigoryan@inbox.example"
+          },
+          {
+            "app": "tables",
+            "subject": {
+              "type": "reservation",
+              "id": "TC-220322"
+            },
+            "outcome": "refused",
+            "code": "CHANGE_WINDOW_CLOSED",
+            "actor": "goran.grigoryan@inbox.example"
+          },
+          {
+            "app": "tables",
+            "entity": {
+              "type": "restaurant",
+              "id": "r-ost-09"
+            },
+            "outcome": "refused",
+            "code": "CHANGE_WINDOW_CLOSED",
+            "actor": "goran.grigoryan@inbox.example"
+          },
+          {
+            "app": "tables",
+            "subject": {
+              "type": "restaurant",
+              "id": "r-ost-09"
+            },
+            "outcome": "refused",
+            "code": "CHANGE_WINDOW_CLOSED",
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ]
+      },
+      {
+        "name": "the table stands",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "id": "TC-220322",
+          "status": "confirmed",
+          "time": "19:30",
+          "paid": 120
+        },
+        "where": {
+          "restaurantId": "r-ost-09",
+          "date": "2027-03-01"
+        },
+        "count": {
+          "max": 1
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "goran.grigoryan@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

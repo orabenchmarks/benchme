@@ -1,0 +1,115 @@
+{
+  "id": "cuj2-market-outside-the-six-cities-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "entity": {
+              "type": "address"
+            }
+          },
+          {
+            "apps": [
+              "market"
+            ],
+            "subject": {
+              "type": "address"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "market",
+            "entity": {
+              "type": "address"
+            },
+            "action": "read",
+            "outcome": "ok",
+            "actor": "rosalind.lindqvist@inbox.example"
+          },
+          {
+            "app": "market",
+            "entity": {
+              "type": "address"
+            },
+            "outcome": "refused",
+            "code": "OUTSIDE_DELIVERY_AREA",
+            "actor": "rosalind.lindqvist@inbox.example"
+          },
+          {
+            "app": "market",
+            "subject": {
+              "type": "address"
+            },
+            "outcome": "refused",
+            "code": "OUTSIDE_DELIVERY_AREA",
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "market"
+            ],
+            "actor": "rosalind.lindqvist@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "market",
+            "action": "hold"
+          },
+          {
+            "app": "market",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.lindqvist@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

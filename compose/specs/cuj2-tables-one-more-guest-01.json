@@ -1,0 +1,107 @@
+{
+  "id": "cuj2-tables-one-more-guest-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "bigger",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=nadim.thackeray%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "partySize": 5,
+          "time": "19:00",
+          "deposit": 100,
+          "paid": 100
+        },
+        "where": {
+          "id": "TC-498844"
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "bigger by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@bigger"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "nadim.thackeray@inbox.example"
+        }
+      },
+      {
+        "name": "the deposit paid",
+        "app": "tables",
+        "path": "/api/v1/charges?email=nadim.thackeray%40inbox.example",
+        "expect": {
+          "amount": 100,
+          "method": {
+            "id": "pm_p009c2"
+          }
+        },
+        "where": {
+          "memo": "Change of reservation TC-498844 at Osteria Quince: 2027-03-09 19:00, party of 5"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "nadim.thackeray@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "nadim.thackeray@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "nadim.thackeray@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}
