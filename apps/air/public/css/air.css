@@ -241,3 +241,5 @@
 .skin-air .cal__head .icon-btn { position: absolute; top: 50%; transform: translateY(-50%); }
 .skin-air .cal__month:first-child .cal__head .icon-btn { left: -6px; }
 .skin-air .cal__month:last-child .cal__head .icon-btn { right: -6px; }
+/* A phone's flow header keeps the logo and the way back: the secure note goes, the lock with it. */
+@media (max-width: 480px) { .skin-air .site-header--flow .secure-note { display: none; } .skin-air .site-header--flow .header-link { margin-left: auto; } }
