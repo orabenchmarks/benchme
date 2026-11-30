@@ -74,7 +74,7 @@ describe("with no site module", () => {
   test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files", () => {
     const shipped = buildCorpus({ seed: SEED, scenario: "cuj-v2" });
     assert.deepEqual(shipped.problems, []);
-    assert.deepEqual([...corpusFiles(shipped).keys()], ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json"]);
+    assert.deepEqual([...corpusFiles(shipped).keys()], ["cuj2-tasks.json", "cuj2-corpus.json", "cuj2-tasks.md", "cuj-v2.webmcp-evals.json", "cuj2-corpus.local.json"]);
   });
 });
 

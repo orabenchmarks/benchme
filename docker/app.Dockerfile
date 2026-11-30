@@ -62,7 +62,7 @@ RUN find packages apps -mindepth 2 -maxdepth 2 \( -name dist -o -name '*.tsbuild
 # corpus (*-corpus.json) or an answer key (<id>.json). A gateway test holds this line to the
 # scenarios' own lists. After the compile, so a changed list does not re-run it; only the
 # gateway image's runtime stage copies apps/gateway.
-COPY compose/specs/intent-tasks.json compose/specs/webmcp-tasks.json compose/specs/cuj-tasks.json ./apps/gateway/tasks/
+COPY compose/specs/intent-tasks.json compose/specs/webmcp-tasks.json compose/specs/cuj-tasks.json compose/specs/cuj2-tasks.json ./apps/gateway/tasks/
 
 FROM ${NODE_IMAGE} AS runtime
 ARG APP

@@ -2,6 +2,7 @@ import { acmeV1 } from "../acme-v1/index.js";
 import type { Scenario, ScenarioRows } from "../scenario.js";
 import { noSiteRows } from "../sites/rows.js";
 import { SITE_GENERATORS, SiteGenerators, type Sites2Rows } from "../sites2/index.js";
+import { CUJ2_CORPUS_SIZE } from "./corpus-size.js";
 import { generatePersonas, personaAddresses, type Persona } from "./personas.js";
 import { CUJ2_SITES } from "./sites.js";
 import { CUJ2_WORLD, type World } from "./world.js";
@@ -38,7 +39,12 @@ export const cujV2: CujV2Scenario = {
   title: "Critical user journeys, by vertical",
   about:
     "Six sites a person would take for a business's own, in commerce, travel, dining, entertainment and health, sharing six cities, one calendar and 48 people with accounts, saved cards and households. Its tasks are errands in thirteen focus areas, from looking a policy up to planning a trip over several sites, at four levels and often over several prompts. Money moves in two steps, a quote and then a commit with a payment method; some requests must be refused, and some flows fail midway and have to be recovered. Each step is checked by its reply or by the sites' rows and change ledger, whichever door the agent used.",
-  docs: { page: "docs/scenarios/cuj-v2-design.md" },
+  // The corpus grows as the sites' template modules land, so its size is the corpus tool's to keep (./corpus-size.ts),
+  // written with the files it counts.
+  docs: {
+    page: "docs/scenarios/cuj-v2-design.md",
+    corpus: { tasks: CUJ2_CORPUS_SIZE, seed: 4242, public: "compose/specs/cuj2-tasks.json", keyed: "compose/specs/cuj2-corpus.json", derivations: "compose/specs/cuj2-tasks.md" },
+  },
   apps: [...CUJ2_SITES, "mail"],
   mailboxes: "private",
   inboxOwners: (rows) => personaAddresses(rows.personas ?? []),
