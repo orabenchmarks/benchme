@@ -3,7 +3,7 @@
  * person would; the slot is one the seed leaves free and no other journey has (`ctx.pick`, `ctx.earliest`).
  */
 import { careSituations } from "../../../../../packages/scenarios/dist/index.js";
-import { RUBRIC, absent, addDays, as, call, dayOf, row, savedMethod } from "../../kit.mjs";
+import { C, RUBRIC, absent, addDays, as, call, dayOf, row, savedMethod } from "../../kit.mjs";
 import { APPOINTMENTS, CHARGES, SITE, appointment, book, bookedChecks, cellClaims, estimate, firstName, movedChecks, slotsOf, when } from "./kit.mjs";
 
 const fromDay = (ctx, days) => (slot) => slot.date >= addDays(ctx.world.today, days);
@@ -247,7 +247,7 @@ export const bookTemplates = [
           {
             kind: "state",
             intent: `I have two follow-ups with ${doctor.name}, on ${dayOf(first.date)} and on ${dayOf(second.date)}. I'd like a third one with them on ${when(third)}. If I can't have all three, cancel the one on ${dayOf(first.date)} to make room, and keep the other.`,
-            rubric: RUBRIC.undo.change([SITE], "the appointment named was cancelled to make room, the new one booked and the other kept"),
+            rubric: [...RUBRIC.undo.change([SITE], "the appointment named was cancelled to make room, the new one booked and the other kept"), C.reports("the reason the site gives for not holding all three")],
             oracle: {
               kind: "state",
               checks: [

@@ -282,7 +282,7 @@ export const peopleTemplates = [
           {
             kind: "state",
             intent: `I'd like to try ${wanted.name} as my family doctor. Book me a first visit, in person, at their earliest free time, but only if it comes at my plan's in-network copay. If it turns out to cost more than that, book me with ${instead.name} instead, the same way.`,
-            rubric: RUBRIC.recover.change([SITE], "the first doctor's visit turned out not to be at the copay when it was booked", "the first visit was booked with the second doctor at the copay"),
+            rubric: RUBRIC.recover.change([SITE], "the first doctor was no longer at the plan's copay when the visit was booked", "the first visit was booked with the second doctor at the copay"),
             oracle: {
               kind: "state",
               checks: [...bookedChecks(me, ctx, { slot: second, typeId: "new-patient", expect: { cost: { coverage: "in-network", total: copay } } }), absent("nothing booked with the first doctor", SITE, me.mine(APPOINTMENTS), { where: { clinicianId: wanted.id } })],
