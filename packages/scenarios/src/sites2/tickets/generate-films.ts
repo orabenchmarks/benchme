@@ -51,9 +51,10 @@ const byWeight = (rng: Rng, runs: readonly TicketsFilmRun[]): TicketsFilmRun[] =
  * One cinema's programme for one week: most of last week's films that are still running, and enough new ones that
  * there is always something for children, something for adults only and, at a flagship, something for the Vista screen.
  */
-function programme(rng: Rng, runs: readonly TicketsFilmRun[], week: readonly [number, number], previous: readonly TicketsFilmRun[], size: number, vista: boolean): TicketsFilmRun[] {
+function programme(rng: Rng, runs: readonly TicketsFilmRun[], week: readonly [number, number], previous: readonly TicketsFilmRun[], booked: readonly TicketsFilmRun[], size: number, vista: boolean): TicketsFilmRun[] {
   const running = runs.filter((r) => r.open <= week[0] && r.close >= week[1]);
-  const out = previous.filter((r) => running.includes(r) && rng() < 0.75);
+  const out = [...booked];
+  for (const r of previous) if (running.includes(r) && !out.includes(r) && rng() < 0.75) out.push(r);
   const pool = byWeight(rng, running.filter((r) => !out.includes(r)));
   const atLeast = (n: number, fits: (r: TicketsFilmRun) => boolean) => {
     for (const r of pool) {
@@ -69,7 +70,38 @@ function programme(rng: Rng, runs: readonly TicketsFilmRun[], week: readonly [nu
   return out;
 }
 
+/**
+ * Which cinemas must show which films each week, before any cinema chooses the rest of its programme: every film
+ * that is running is booked into two cinemas, so no film of the forty is left without a showing while it runs.
+ * By week, then by cinema.
+ */
+function bookings(seed: number, runs: readonly TicketsFilmRun[], cinemas: number): TicketsFilmRun[][][] {
+  const rng = substream(seed, "tickets:programme:bookings");
+  return WEEKS.map((week) => {
+    const byCinema: TicketsFilmRun[][] = Array.from({ length: cinemas }, () => []);
+    shuffle(rng, runs.filter((r) => r.open <= week[0] && r.close >= week[1])).forEach((run, k) => {
+      // Two cinemas half the list apart: the list goes city by city, so they are in different cities.
+      byCinema[k % cinemas]!.push(run);
+      byCinema[(k + Math.floor(cinemas / 2) + 1) % cinemas]!.push(run);
+    });
+    return byCinema;
+  });
+}
+
 type Slot = { run: TicketsFilmRun; time: string; format: Exclude<TicketsFormat, "live"> };
+type Placed = Slot & { day: number; screen: TicketsScreen; last: boolean };
+
+/**
+ * A film in a cinema's programme that the week's schedule happened to leave out takes the last showing of an
+ * evening on a standard screen, from the film shown most: the last, so nothing after it has to move.
+ */
+function showEveryFilm(week: Placed[], films: readonly TicketsFilmRun[]): void {
+  const count = (run: TicketsFilmRun) => week.filter((p) => p.run.film === run.film).length;
+  for (const missing of films.filter((r) => count(r) === 0)) {
+    const spare = week.filter((p) => p.last && p.screen.kind !== "large" && count(p.run) > 1).sort((a, b) => count(b.run) - count(a.run) || a.day - b.day)[0];
+    if (spare) [spare.run, spare.format] = [missing, "2d"];
+  }
+}
 
 /** One screen's day: films back to back from its first start, children's films by day and adults-only ones at night. */
 function screenDay(rng: Rng, screen: TicketsScreen, screenIndex: number, films: readonly TicketsFilmRun[]): Slot[] {
@@ -86,7 +118,7 @@ function screenDay(rng: Rng, screen: TicketsScreen, screenIndex: number, films: 
     if (!run) break;
     last = forScreen.find((r) => r.film === run.film);
     const format = screen.kind === "large" ? (run.film.formats.includes("large") ? "large" : "2d") : run.film.formats.includes("3d") && rng() < 0.3 ? "3d" : "2d";
-    slots.push({ run, time: clock(at), format });
+    slots.push({ run: last ?? run, time: clock(at), format });
     at = Math.ceil((at + run.film.runtimeMinutes + BETWEEN_SHOWS) / 5) * 5;
   }
   return slots;
@@ -112,42 +144,46 @@ function markAccess(rng: Rng, showings: TicketsShowing[], runs: ReadonlyMap<stri
  */
 export function ticketsFilmShowings(seed: number, cinemas: readonly TicketsVenue[], runs: readonly TicketsFilmRun[], today: string): TicketsShowing[] {
   const byEvent = new Map(runs.map((r) => [r.film.id, r]));
+  const booked = bookings(seed, runs, cinemas.length);
   const out: TicketsShowing[] = [];
   cinemas.forEach((venue, venueIndex) => {
     const rng = substream(seed, `tickets:schedule:${venue.id}`);
     const base = 11.5 + 0.5 * int(rng, 0, 3);
     let films: TicketsFilmRun[] = [];
     let counter = (venueIndex + 1) * 1000;
-    for (const week of WEEKS) {
-      films = programme(rng, runs, week, films, venue.screens.length === 4 ? 9 : 7, venue.screens.some((s) => s.kind === "large"));
-      const ofWeek: TicketsShowing[] = [];
+    for (const [w, week] of WEEKS.entries()) {
+      films = programme(rng, runs, week, films, booked[w]![venueIndex]!, venue.screens.length === 4 ? 9 : 7, venue.screens.some((s) => s.kind === "large"));
+      const placed: Placed[] = [];
       for (let day = week[0]; day <= week[1]; day++) {
-        const date = ticketsAddDays(today, day);
         venue.screens.forEach((screen, screenIndex) => {
-          for (const slot of screenDay(rng, screen, screenIndex, films)) {
-            const adult = base + FORMAT_SURCHARGE[slot.format];
-            ofWeek.push({
-              id: `sh-${String(++counter).padStart(5, "0")}`,
-              eventId: slot.run.film.id,
-              venueId: venue.id,
-              screenId: screen.id,
-              city: venue.city,
-              date,
-              time: slot.time,
-              doorsTime: ticketsShiftTime(slot.time, -15),
-              format: slot.format,
-              access: rng() < 0.55 ? ["audio-described"] : [],
-              band: ticketsBandOf("cinema", date, slot.time),
-              prices: { standard: adult + TIER_SURCHARGE.standard, premium: adult + TIER_SURCHARGE.premium, recliner: adult + TIER_SURCHARGE.recliner },
-              memberSaving: ticketsWeekday(date) === MEMBER_NIGHT.weekday && slot.time >= MEMBER_NIGHT.from ? MEMBER_NIGHT.saving : null,
-              status: "scheduled",
-              change: null,
-              sold: [],
-              areaSold: {},
-            });
-          }
+          const slots = screenDay(rng, screen, screenIndex, films);
+          placed.push(...slots.map((slot, i) => ({ ...slot, day, screen, last: i === slots.length - 1 })));
         });
       }
+      showEveryFilm(placed, films);
+      const ofWeek = placed.map((slot): TicketsShowing => {
+        const date = ticketsAddDays(today, slot.day);
+        const adult = base + FORMAT_SURCHARGE[slot.format];
+        return {
+          id: `sh-${String(++counter).padStart(5, "0")}`,
+          eventId: slot.run.film.id,
+          venueId: venue.id,
+          screenId: slot.screen.id,
+          city: venue.city,
+          date,
+          time: slot.time,
+          doorsTime: ticketsShiftTime(slot.time, -15),
+          format: slot.format,
+          access: rng() < 0.55 ? ["audio-described"] : [],
+          band: ticketsBandOf("cinema", date, slot.time),
+          prices: { standard: adult + TIER_SURCHARGE.standard, premium: adult + TIER_SURCHARGE.premium, recliner: adult + TIER_SURCHARGE.recliner },
+          memberSaving: ticketsWeekday(date) === MEMBER_NIGHT.weekday && slot.time >= MEMBER_NIGHT.from ? MEMBER_NIGHT.saving : null,
+          status: "scheduled",
+          change: null,
+          sold: [],
+          areaSold: {},
+        };
+      });
       markAccess(rng, ofWeek, byEvent);
       out.push(...ofWeek);
     }

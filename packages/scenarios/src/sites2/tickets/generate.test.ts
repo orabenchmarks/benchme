@@ -96,6 +96,8 @@ describe.each(SEEDS)("at seed %i", (seed) => {
     expect(future.every((s) => s.date <= ticketsAddDays(CUJ2_TODAY, 20))).toBe(true);
     const live = future.filter((s) => s.format === "live");
     expect(new Set(live.map((s) => s.eventId)).size).toBe(30);
+    // Every one of the forty films is on somewhere, in two cities or more.
+    for (const film of rows.events.filter((e) => e.kind === "film")) expect([film.id, new Set(future.filter((s) => s.eventId === film.id).map((s) => s.city)).size >= 2]).toEqual([film.id, true]);
     expect(live.every((s) => s.doorsTime < s.time)).toBe(true);
     expect(new Set(rows.showings.map((s) => s.id)).size).toBe(rows.showings.length);
     // Nobody is in two places: a live venue has one event an evening.
