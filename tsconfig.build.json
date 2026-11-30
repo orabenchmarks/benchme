@@ -35,6 +35,9 @@
       "path": "apps/dining"
     },
     {
+      "path": "apps/tables"
+    },
+    {
       "path": "apps/flights"
     },
     {
@@ -59,6 +62,9 @@
       "path": "apps/clinic"
     },
     {
+      "path": "apps/care"
+    },
+    {
       "path": "apps/vaultdocs"
     },
     {
@@ -81,6 +87,9 @@
     },
     {
       "path": "apps/stays"
+    },
+    {
+      "path": "apps/tickets"
     }
   ]
 }
