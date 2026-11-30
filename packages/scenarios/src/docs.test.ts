@@ -75,7 +75,7 @@ describe("the apps' names", () => {
    * a site's builder takes its key off this list with the commit that adds `apps/<site>`, and its name is then held
    * to its pages like every other's. The test below keeps the list honest in both directions.
    */
-  const NOT_BUILT_YET = ["tickets"];
+  const NOT_BUILT_YET = [];
   const built = (key: string) => existsSync(join(ROOT, "apps", SOURCE[key] ?? key, "src"));
 
   it.each(Object.keys(APP_INFO).filter((key) => !DESCRIBED.includes(key) && !NOT_BUILT_YET.includes(key)))("%s: its name is the one its own pages carry", (key) => {
