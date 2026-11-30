@@ -10,6 +10,22 @@ import { generatePersonas } from "./personas.js";
 import { CUJ2_SITES, CUJ2_SITE_VERTICAL, CUJ2_VERTICALS, isCuj2Site } from "./sites.js";
 import { CUJ2_CITIES, CUJ2_NOW, CUJ2_TODAY, CUJ2_WORLD, cityOf, usd } from "./world.js";
 
+/**
+ * The scenario generated once per seed for this file. A generation of all six sites takes seconds, and every test but
+ * the determinism ones only reads the rows; those generate again on purpose, once, under a timeout of their own.
+ */
+const generated = new Map<number, ReturnType<typeof cujV2.generate>>();
+function rowsOf(seed: number): ReturnType<typeof cujV2.generate> {
+  let rows = generated.get(seed);
+  if (rows === undefined) {
+    rows = cujV2.generate(seed);
+    generated.set(seed, rows);
+  }
+  return rows;
+}
+/** For the tests that generate the scenario again to prove it is the same: each generation is seconds of work. */
+const GENERATES = { timeout: 60_000 };
+
 describe("the cuj-v2 world", () => {
   it("has a fixed clock: Monday 1 March 2027, nine in the morning", () => {
     expect(CUJ2_TODAY).toBe("2027-03-01");
@@ -82,18 +98,18 @@ describe("cuj-v2", () => {
     expect(sitesOf(cujV2)).toEqual(cujV2.apps);
   });
 
-  it("generates the world and the personas of the seed, the same for the same seed", () => {
-    const rows = cujV2.generate(4242);
+  it("generates the world and the personas of the seed, the same for the same seed", GENERATES, () => {
+    const rows = rowsOf(4242);
     expect(rows.world).toBe(CUJ2_WORLD);
     expect(rows.personas).toEqual(generatePersonas(4242));
     expect(cujV2.generate(4242)).toEqual(rows);
-    expect(cujV2.generate(7).personas).not.toEqual(rows.personas);
+    expect(rowsOf(7).personas).not.toEqual(rows.personas);
     // The world is the same whatever the seed.
-    expect(cujV2.generate(7).world).toEqual(rows.world);
+    expect(rowsOf(7).world).toEqual(rows.world);
   });
 
-  it("seeds nothing into the apps it does not use: the acme apps and the older sites are empty", () => {
-    const rows = cujV2.generate(4242);
+  it("seeds nothing into the apps it does not use: the acme apps and the older sites are empty", GENERATES, () => {
+    const rows = rowsOf(4242);
     expect(rows.warehouse).toEqual({ products: [], locations: [], stock: [], customers: [], orders: [], orderLines: [], transfers: [] });
     expect(rows.helpdesk).toEqual({ agents: [], tickets: [], comments: [], slaPolicies: [] });
     expect(rows.vault).toEqual({ documents: [] });
@@ -102,16 +118,18 @@ describe("cuj-v2", () => {
     for (const key of Object.keys(sites) as (keyof typeof sites)[]) expect([key, rows[key]]).toEqual([key, sites[key]]);
   });
 
-  it("carries the rows of every registered site under its id, and of no other", () => {
-    const rows: Record<string, unknown> = cujV2.generate(4242);
+  it("carries the rows of every registered site under its id, and of no other", GENERATES, () => {
+    const rows: Record<string, unknown> = rowsOf(4242);
     const registered = SITE_GENERATORS.map((g: { site: string }) => g.site);
     for (const site of CUJ2_SITES) expect([site, Object.hasOwn(rows, site)]).toEqual([site, registered.includes(site)]);
-    for (const site of registered) expect(rows[site]).toEqual((cujV2.generate(4242) as Record<string, unknown>)[site]);
+    // Each site's rows again, from a second generation of the same seed: the same, site by site.
+    const again = cujV2.generate(4242) as Record<string, unknown>;
+    for (const site of registered) expect([site, rows[site]]).toEqual([site, again[site]]);
   });
 
-  it("keeps mailboxes private, and declares the personas as the inbox's owners: their addresses and nobody else's", () => {
+  it("keeps mailboxes private, and declares the personas as the inbox's owners: their addresses and nobody else's", GENERATES, () => {
     expect(mailboxesOf(cujV2)).toBe("private");
-    const rows = cujV2.generate(4242);
+    const rows = rowsOf(4242);
     expect(inboxOwnersOf(cujV2, rows)).toEqual(rows.personas.map((p) => p.email));
     expect(inboxOwnersOf(cujV2, { ...rows, personas: [] })).toEqual([]);
     // Declared by the scenario, trimmed and lower-cased as a site keys an account; a scenario that declares none has none.
