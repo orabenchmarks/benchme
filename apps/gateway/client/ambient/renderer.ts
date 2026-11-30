@@ -53,16 +53,19 @@ export function mountWorkspaces(surface: AmbientSurface, options: AmbientOptions
   /** The scene runs to the window's right edge where its figure sits in a column: the box reaches past the column by that much. */
   function bleed(): void {
     const room = document.documentElement.clientWidth - surface.sizer.getBoundingClientRect().right;
-    const wide = surface.sizer.getBoundingClientRect().width >= 420;
-    surface.sizer.style.setProperty("--hs-bleed", `${wide ? Math.max(0, Math.floor(room)) : 0}px`);
+    surface.sizer.style.setProperty("--hs-bleed", `${Math.max(0, Math.floor(room))}px`);
   }
 
   function measure(): boolean {
     bleed();
     const rect = surface.front.getBoundingClientRect();
-    const next = layoutOf({ width: rect.width, height: rect.height, inner: surface.sizer.getBoundingClientRect().width });
+    const column = surface.sizer.getBoundingClientRect();
+    // Where the scene runs past its column on the left too (the figure is the page's full width), it has no column to
+    // keep its front workspace in: the whole scene is its room.
+    const inner = rect.left < column.left - 1 ? rect.width : column.width;
+    const next = layoutOf({ width: rect.width, height: rect.height, inner });
     const ratio = Math.min(window.devicePixelRatio || 1, dprCap);
-    if (layout && layout.w === next.w && layout.h === next.h && ratio === dpr) return false;
+    if (layout && layout.w === next.w && layout.h === next.h && layout.inner === next.inner && ratio === dpr) return false;
     const chipChanged = !layout || layout.chip !== next.chip || ratio !== dpr;
     layout = next;
     dpr = ratio;

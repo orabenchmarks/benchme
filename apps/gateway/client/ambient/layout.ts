@@ -30,15 +30,26 @@ export interface WorkspaceBox {
 export interface SceneLayout {
   readonly w: number;
   readonly h: number;
+  /** The width the workspace in front is centred in: the figure's own column, or the whole scene where it has none. */
+  readonly inner: number;
   readonly compact: boolean;
   readonly chip: number;
   readonly workspaces: readonly WorkspaceBox[];
 }
 
-/** The scene is designed in a 640 × 560 space (the figure's own proportions) and scaled to its box as a whole. */
-export const DESIGN = { w: 640, h: 560 } as const;
-/** The workspace in front, at full size in the design space: two thirds of the figure's width. */
-const FRONT = (DESIGN.w * 0.68) / WS_W;
+/**
+ * The scene is designed in a 640 × 680 space and scaled to its box as a whole: the box is about as tall as it is wide,
+ * the size kalanu's globe has in its hero (visual.ts), so the scene is the first screen's picture, not an illustration.
+ */
+export const DESIGN = { w: 640, h: 680 } as const;
+/** The workspace in front, at full size in the design space: three quarters of the figure's width. */
+export const FRONT_SHARE = 0.76;
+/**
+ * Where the workspace in front stands across its room: a little right of the middle where its doors are named on its
+ * left wall, so the names stay clear of the scene's soft left edge; in the middle where they are not (compact).
+ */
+export const FRONT_AT = { named: 0.55, compact: 0.5 } as const;
+const FRONT = (DESIGN.w * FRONT_SHARE) / WS_W;
 
 /**
  * Five workspaces: one in front, with real presence, and four behind it, smaller and further back, some running off
@@ -55,10 +66,11 @@ export function layoutOf(box: { width: number; height: number; inner?: number })
   return {
     w,
     h,
+    inner,
     compact,
     chip: compact ? CHIP_PX[1] : CHIP_PX[0],
     workspaces: [
-      { cx: inner * 0.5, cy: h * 0.56, scale: f, depth: 1, launch: { x: -0.12 * inner, y: 0.08 * h }, exit: { x: 0.24 * inner, y: -0.16 * h } },
+      { cx: inner * (compact ? FRONT_AT.compact : FRONT_AT.named), cy: h * 0.56, scale: f, depth: 1, launch: { x: -0.12 * inner, y: 0.08 * h }, exit: { x: 0.24 * inner, y: -0.16 * h } },
       { cx: w * 0.86, cy: h * 0.14, scale: f * 0.56, depth: 0.5, launch: { x: 0.6 * w, y: -0.16 * h }, exit: { x: 1.14 * w, y: 0.3 * h } },
       { cx: w * 0.88, cy: h * 0.9, scale: f * 0.64, depth: 0.62, launch: { x: 1.16 * w, y: 0.62 * h }, exit: { x: 0.66 * w, y: 1.16 * h } },
       { cx: inner * 0.36, cy: h * 0.05, scale: f * 0.44, depth: 0.34, launch: { x: 0.04 * inner, y: -0.22 * h }, exit: { x: 0.62 * inner, y: -0.22 * h } },
