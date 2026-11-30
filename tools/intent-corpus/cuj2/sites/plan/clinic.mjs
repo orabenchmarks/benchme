@@ -124,6 +124,8 @@ export const braveAtTheClinic = {
       const afternoon = dayCellClaims(c, ped, slot.date, "15:00");
       if (c.view.problem(persona, patient, ped, "vaccination", slot) || afternoon.some(claimed)) continue;
       const visit = c.view.cost(persona, ped, "vaccination", "in-person");
+      // A parent who signs up has no card on the clinic's site: the visit must ask nothing when it is booked.
+      if (signs && visit.dueNow > 0) continue;
       for (const gift of presents(child.age)) {
         const by = addDays(slot.date, -1);
         const ship = cheapestInTime(m, gift.variant, home, by);
