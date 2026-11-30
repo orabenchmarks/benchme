@@ -49,6 +49,17 @@ describe("the front page's first screen", () => {
     expect(LEDE.split(/[.!?](\s|$)/).filter((s) => s.trim()).length).toBe(1);
   });
 
+  it("opens with a link to the current benchmark that says, from its data, its key, its journeys and its sites", () => {
+    const withList = heroOf(landingPage(viewsFor({ lists: WITH_CUJ2 }).landing));
+    expect(withList).toContain('<p class="announce"><a href="/scenarios/cuj-v2"><span class="announce-tag">Latest</span><span class="announce-text"><code>cuj-v2</code> · 162 journeys on 6 sites</span>');
+    // Where this deployment does not know its journeys, its sites alone; with no scenario to feature, what benchme is.
+    const tasks = cujV2.docs.corpus?.tasks;
+    expect(hero).toContain(`<span class="announce-text"><code>cuj-v2</code> · ${tasks ? `${tasks} journeys on ` : ""}6 sites</span>`);
+    const none = heroOf(landingPage(viewsFor({ apps: deployment(["data"]) }).landing));
+    expect(none).toContain('<p class="announce"><a href="/scenarios/cuj-v2">');
+    expect(landingPage({ ...views.landing, cards: [] })).toContain('<p class="eyebrow">Benchmark environments for AI agents</p>');
+  });
+
   it("leads on to the current benchmark and to how it works, and the bar's one button to the command", () => {
     expect(hero).toContain('<div class="hero-actions"><a class="btn btn-primary" href="/scenarios/cuj-v2">See the benchmark');
     expect(hero).toContain('<a class="btn btn-line" href="#how">How it works</a>');
@@ -94,8 +105,10 @@ describe("the front page's first screen", () => {
     expect(codeText(heroOf(noCuj2), "hero-mint")).toBe(mintOf("cuj-v1"));
     const small = landingPage(viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data", "verify"]) }).landing);
     expect(codeText(heroOf(small), "hero-mint")).toBe(mintOf("acme-v1"));
-    expect(textOf(heroOf(small))).toContain('"scenario": "acme-v1",');
-    expect(textOf(heroOf(small))).not.toContain("cuj-v");
+    // Its terminal is acme-v1's alone; the link above the headline still names the current benchmark.
+    const term = textOf(heroOf(small).slice(heroOf(small).indexOf('<div class="term term-mint"')));
+    expect(term).toContain('"scenario": "acme-v1",');
+    expect(term).not.toContain("cuj-v");
   });
 });
 
