@@ -59,6 +59,7 @@ The scripts are progressive enhancement: each dresses markup that already works 
 | `gallery` | a viewer with arrows and Escape | each photograph is a link to itself |
 | `overlay` | opens a `modal` or `drawer` (`data-open="<id>"`) | stays hidden: nothing needed may live only there |
 | `toast`, `cookie-notice` | a toast; the notice answered without a reload | a line of the page; a form post |
+| `choices` | on every `choiceCards`: a choice's fields marked `requiredWhenChosen` are required while it is chosen, and not otherwise | no field is required; the server says what a chosen card lacks |
 
 A site adds its own with `SiteUI.register(name, init)` in a script of its own (a seat map, a cart drawer).
 "Today" for a script is the page's `data-today` (the scenario's clock), never the browser's.
@@ -67,5 +68,11 @@ A site adds its own with `SiteUI.register(name, init)` in a script of its own (a
 
 - Nothing a page loads comes from outside the site: fonts, styles, scripts and images are the app's own files.
 - Every flow works with scripts off: forms and links.
+- No field a form sends is `required` unless it is always shown and always needed. A browser refuses to send a form
+  with an empty required field, even one it hides or the person did not choose: the card under "another card" is
+  `cardFields()` (required only while chosen, `requiredWhenChosen`), and the server reads it only when it was chosen
+  and otherwise answers with the form and a plain message. `cardFields("", { required: "always" })` is for a form
+  that is nothing but a card. `tools/sites-e2e` pays with a saved card and with a new one in a real browser, scripts
+  on and off.
 - Every list is paged; a results page shows `PAGE_SIZE` (12) at most.
 - A photograph comes through `tools/fetch-images.mjs` with a manifest; the asset route never serves the manifest.

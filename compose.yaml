@@ -249,6 +249,8 @@ services:
       WORKSPACE_MAX_TTL_SECONDS: ${WORKSPACE_MAX_TTL_SECONDS:-604800}
       # Your own machine: no need to throttle yourself.
       RATE_CREATE_PER_HOUR: ${RATE_CREATE_PER_HOUR:-1000}
+      # Where the pages' "Leaderboards" link goes: a path on this host (/leaderboards) or an http(s) address; empty, no link.
+      BENCHME_LEADERBOARDS_URL: ${BENCHME_LEADERBOARDS_URL:-}
 
   warehouse:
     <<: *app

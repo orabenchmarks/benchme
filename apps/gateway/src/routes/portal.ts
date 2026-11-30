@@ -4,6 +4,7 @@ import type { AppRegistry } from "../app-registry.js";
 import type { ScenarioRegistry } from "@benchme/scenarios";
 import { openCapabilities } from "../capabilities.js";
 import { ICON_LINKS, MAKER_META } from "../landing/brand.js";
+import type { SitePicture } from "../landing/page-files.js";
 import { landingPage } from "../landing/page.js";
 import { FILTER_NAMES, scenarioPage, unknownScenarioPage, type TaskFilters } from "../landing/scenario-page.js";
 import type { ITaskLists } from "../landing/task-lists.js";
@@ -19,6 +20,10 @@ export type PortalDeps = {
   doors: DoorSet;
   /** The public task lists the scenario pages show: `*-tasks.json` alone, never a keyed corpus or an answer key. */
   lists: ITaskLists;
+  /** The pictures of the sites the front page shows (landing/page-files.ts); none by default. */
+  pictures?: ReadonlyMap<string, SitePicture>;
+  /** Where the pages' "Leaderboards" link goes (BENCHME_LEADERBOARDS_URL); none by default. */
+  leaderboardsUrl?: string | null;
 };
 
 /** A query value as the pages read it: a string, bounded; anything else is no value. */
@@ -42,15 +47,25 @@ export function registerPortal(app: FastifyInstance, d: PortalDeps): void {
   const capable = d.apps.listed().filter((a) => open.some((c) => c.has(a)));
 
   // The front page and the scenario pages: computed once (a deployment's doors, apps and lists do not change while
-  // it runs); the search a person opens one with picks what is shown.
-  const views = portalViews({ apps: d.apps, scenarios: d.scenarios, service: d.service, doors: d.doors, publicBaseUrl: d.publicBaseUrl, lists: d.lists, registry: capable.length > 0 });
-  app.get<{ Querystring: { q?: unknown } }>("/", async (req, reply) => {
-    return reply.type("text/html; charset=utf-8").send(landingPage(views.landing, param(req.query.q) ?? ""));
+  // it runs); the filters a person opens a scenario's page with pick which of its tasks are shown.
+  const views = portalViews({
+    apps: d.apps,
+    scenarios: d.scenarios,
+    service: d.service,
+    doors: d.doors,
+    publicBaseUrl: d.publicBaseUrl,
+    lists: d.lists,
+    registry: capable.length > 0,
+    pictures: d.pictures ?? new Map(),
+    leaderboardsUrl: d.leaderboardsUrl ?? null,
   });
+  // The front page is the same for everyone, whatever its address asks: it is rendered once.
+  const home = landingPage(views.landing);
+  app.get("/", async (_req, reply) => reply.type("text/html; charset=utf-8").send(home));
 
   app.get<{ Params: { key: string }; Querystring: Record<string, unknown> }>("/scenarios/:key", async (req, reply) => {
     const view = views.scenarios.get(req.params.key);
-    if (!view) return reply.code(404).type("text/html; charset=utf-8").send(unknownScenarioPage(req.params.key, views.landing.registry));
+    if (!view) return reply.code(404).type("text/html; charset=utf-8").send(unknownScenarioPage(req.params.key, views.landing.nav));
     const filters: TaskFilters = {};
     for (const name of FILTER_NAMES) {
       const value = param(req.query[name]);
