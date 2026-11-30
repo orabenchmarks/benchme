@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Shelf, VariantView } from "../db/catalog-repo.js";
 import { basketPage, basketSignedOut, suggestionsFor } from "./pages/basket.js";
-import { addressStep, chosenQuery, confirmationPage, giftCardStep, notHeld, paymentStep, reviewStep, shippingStep, type Chosen } from "./pages/checkout.js";
+import { addressStep, chosenQuery, confirmationPage, emptyCheckout, giftCardStep, notHeld, paymentStep, reviewStep, shippingStep, type Chosen } from "./pages/checkout.js";
 import { notFoundPage } from "./pages/help.js";
 import { productView } from "./routes-browse.js";
 import { KIND, attempt, formOf, one, queryOf, text, ticked, whole, type Ui } from "./site.js";
@@ -37,7 +37,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
   const ws = (req: FastifyRequest) => req.workspaceId;
 
   /** The basket page, as it stands, with what the last thing asked of it came to. */
-  async function showBasket(req: FastifyRequest, reply: FastifyReply, ctx: PageCtx & { user: { email: string } }, said: { error?: string; code?: string; promoError?: { code: string; message: string }; status?: number } = {}) {
+  async function showBasket(req: FastifyRequest, reply: FastifyReply, ctx: PageCtx & { user: { email: string } }, said: { error?: string; code?: string; promoError?: { code: string; reason: string; message: string }; status?: number } = {}) {
     const [cart, shelf] = [await basket.getCart(ws(req), ctx.user.email), await catalog.shelf(ws(req))];
     const main = basketPage(ctx, { cart, shelf, suggestions: suggestionsFor(cart, shelf), error: said.error, errorCode: said.code, promoError: said.promoError });
     return ui.send(req, reply, { ctx, title: "Your basket", kind: KIND.basket, main, ...(said.status ? { status: said.status } : {}) });
@@ -97,7 +97,7 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     const code = text(formOf(req).code) ?? "";
     const done = await attempt(() => basket.applyPromo(ws(req), email, code));
     if (done.ok) return ui.go(req, reply, "/basket");
-    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { promoError: { code: code.toUpperCase(), message: done.error }, status: done.status });
+    return showBasket(req, reply, (await ui.ctx(req)) as PageCtx & { user: { email: string } }, { promoError: { code: code.toUpperCase(), reason: done.code, message: done.error }, status: done.status });
   });
 
   app.post("/basket/promo/remove", async (req, reply) => {
@@ -113,8 +113,9 @@ export function registerShopPages(app: FastifyInstance, ui: Ui): void {
     const ctx = await ui.member(req, reply);
     if (!ctx) return null;
     const cart = await basket.getCart(ws(req), ctx.user.email);
+    // Nothing to check out: the checkout says so, and is still the checkout (its tools are still there to ask).
     if (cart.items.length === 0) {
-      reply.redirect(ui.at(req, "/basket"), 303);
+      await ui.send(req, reply, { ctx, title: "Checkout", kind: KIND.checkout, main: emptyCheckout(ctx), chrome: "flow", back: { label: "Back to basket", href: "/basket" } });
       return null;
     }
     return { ctx, cart, images: imagesOf(await catalog.shelf(ws(req))) };

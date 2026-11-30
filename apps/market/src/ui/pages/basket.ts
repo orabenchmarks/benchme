@@ -19,8 +19,8 @@ export interface BasketData {
   /** Why the last change to the basket was not made, and its reason code. */
   error?: string | undefined;
   errorCode?: string | undefined;
-  /** Why the code just typed was refused, and the code. */
-  promoError?: { code: string; message: string } | undefined;
+  /** Why the code just typed was refused: the code typed, the refusal's reason code, and its words. */
+  promoError?: { code: string; reason: string; message: string } | undefined;
 }
 
 /**
@@ -74,7 +74,7 @@ function promo(ctx: PageCtx, d: BasketData): Html {
     return `<div class="hd-promo">${state}<form method="post" action="${esc(at("/remove"))}"><button class="hd-linkbtn" type="submit">Remove code</button></form></div>`;
   }
   return `<div class="hd-promo"><form class="hd-promo__form" method="post" action="${esc(at(""))}">${field({ label: "Promo code", name: "code", value: d.promoError?.code, placeholder: "Enter a code", required: true, attrs: { autocapitalize: "characters", autocomplete: "off" } })}${button({ label: "Apply", variant: "secondary" })}</form>
-${d.promoError ? `<div data-promo-refused="${esc(d.promoError.code)}">${notice({ tone: "error", title: "That code was not applied", body: `<p>${esc(d.promoError.message)}</p>` })}</div>` : ""}<p class="hd-promo__hint">One code per order. <a href="${esc(helpHref(ctx, "promotions"))}">How promo codes work</a></p></div>`;
+${d.promoError ? `<div data-refused="${esc(d.promoError.reason)}" data-promo-code="${esc(d.promoError.code)}">${notice({ tone: "error", title: "That code was not applied", body: `<p>${esc(d.promoError.message)}</p>` })}</div>` : ""}<p class="hd-promo__hint">One code per order. <a href="${esc(helpHref(ctx, "promotions"))}">How promo codes work</a></p></div>`;
 }
 
 function upsell(ctx: PageCtx, d: BasketData): Html {

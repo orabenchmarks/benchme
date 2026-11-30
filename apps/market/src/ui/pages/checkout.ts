@@ -1,6 +1,6 @@
 import { MARKET_DELIVERY_CITIES, type MarketAddress, type MarketOrder, type MarketOrderLine, type MarketShippingOption } from "@benchme/scenarios";
 import type { PaymentMethod } from "@benchme/site-kit";
-import { button, cardFields, check, choiceCards, date, definitions, esc, field, flowLayout, href, icon, notice, panel, plural, query, secureLine, select, stepper, type Choice, type Html, type PageCtx } from "@benchme/site-ui";
+import { button, cardFields, check, choiceCards, date, definitions, emptyState, esc, field, flowLayout, href, icon, notice, panel, plural, query, secureLine, select, stepper, type Choice, type Html, type PageCtx } from "@benchme/site-ui";
 import type { GiftCardView } from "../../db/account-repo.js";
 import type { CartView } from "../../db/cart.js";
 import type { VariantView } from "../../db/catalog-repo.js";
@@ -200,6 +200,16 @@ ${panel({ title: free ? "Payment" : "How would you like to pay?", body })}
 <div class="hd-step__actions">${button({ label: free ? "Place order" : `Pay ${sum(q.amountDue)} and place order`, size: "lg", icon: "lock" })}<a class="link" href="${esc(href(ctx.prefix, `/checkout/review${query({ quote: q.quoteId })}`))}">Back to review</a></div>
 ${secureLine("Payments are encrypted. By placing the order you accept the terms shown on the review step.")}</form>`;
   return flowLayout({ stepper: steps(ctx, 4, c, q.quoteId), title: "Payment", main, rail: quoteRail(ctx, q, d.images) });
+}
+
+/** The checkout of an empty basket: nothing to pay for yet, and the way back to the shop. */
+export function emptyCheckout(ctx: PageCtx): Html {
+  return `<div class="container hd-page hd-page--narrow"><header class="hd-page__head"><h1 class="hd-page__title">Checkout</h1></header>${emptyState({
+    icon: "bag",
+    title: "Your basket is empty",
+    text: "There is nothing to check out yet. Add something to your basket and come back here to choose where it goes and how it ships.",
+    action: `<div class="hd-empty__actions">${button({ label: "Shop headphones", href: href(ctx.prefix, "/collections/headphones") })}${button({ label: "Your basket", href: href(ctx.prefix, "/basket"), variant: "secondary" })}</div>`,
+  })}</div>`;
 }
 
 /** A quote that can no longer be placed (used, out of date, or overtaken by the shelf): said plainly, with the way back. */
