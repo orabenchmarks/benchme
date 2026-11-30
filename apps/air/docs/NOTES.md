@@ -157,15 +157,16 @@ Changed in phase C: nothing in the site. No tool, argument, refusal code or REST
 no defect in a rule.
 
 The proof (`tools/dev-site.mjs air` with `--specs` pointing at a corpus written by `node tools/intent-corpus.mjs
---out <dir>`, then `node tools/intent-integrity.mjs … --only air`): passes 1 to 6 clean for all 25. Pass 7 (the
-WebMCP door) passes air over until the module has `pageFor`, which needs the pages' paths by kind (phase B).
+--out <dir>`, then `node tools/intent-integrity.mjs … --only air`): all seven passes clean for all 25. Pass 7 (the
+WebMCP door) takes the first journey a signed-in persona makes, `remove-expired-card`, whose calls the home page
+registers today; `pageFor` names the home and account pages only, and refuses by name a call from a flow page.
 
 ## Not done, or worth another look
 
-- `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`, once the pages are in: the path of the page a person is on
-  to make each call (`get_seat_map` on the seat page of that flight, `quote_trip` on the review page, `book_trip` on
-  the payment page, `quote_trip_change`/`change_trip`/`cancel_trip` on the trip's page), so pass 7 runs a journey
-  through the pages' WebMCP bridge.
+- `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`, once the pages are in: the path of the flow's pages a
+  person is on to make the other calls (`get_seat_map` on the seat page of that flight, `quote_trip` on the review
+  page, `book_trip` on the payment page, `quote_trip_change`/`change_trip`/`cancel_trip` on the trip's page), so
+  pass 7 can run a booking through the pages' WebMCP bridge as well.
 - Pages (phase B) and so the pages and WebMCP halves of the four-door test: the journey test covers REST and MCP.
 - A connection whose first flight is a little late (under 3 hours) but late enough to miss the second is no longer
   sold, but a trip already booked on it is not treated as disrupted. No seeded trip is in that state.
