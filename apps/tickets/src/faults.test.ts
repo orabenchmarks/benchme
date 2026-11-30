@@ -39,6 +39,8 @@ describe.skipIf(!DB)("the declared faults (real Postgres)", () => {
 
   it("fails once: the seat map does not answer the first time, and does the second", async () => {
     const [fault] = faults("fails-once", "get_seat_map") as [TicketsFault];
+    // The verifier may look first, as often as it likes: its read meets no fault and uses none up.
+    expect((await h.verifier().get(`/api/v1/showtimes/${fault.showingId}/seat-map`)).status).toBe(200);
     const from = await h.ledgerEnd();
     const first = await v.call("get_seat_map", { showingId: fault.showingId });
     expect(first).toEqual({ error: "TRY_AGAIN", message: expect.any(String), retryable: true });

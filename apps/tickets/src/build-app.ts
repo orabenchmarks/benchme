@@ -84,7 +84,7 @@ export async function buildTickets(d: BuildDeps): Promise<FastifyInstance> {
   // Every deadline of the policy is read against the scenario's clock; only a hold's minutes run on the wall clock.
   const wall = d.wall ?? (() => new Date());
   const [catalogStore, sales] = [new CatalogStore(db.pool), new SalesStore(db.pool)];
-  const desk = new FaultDesk({ catalog: catalogStore, faults, ownPool: d.pool });
+  const desk = new FaultDesk({ catalog: catalogStore, faults, ownPool: d.pool, callers: doors.callers });
   const states = new ShowingStates({ catalog: catalogStore, sales, desk, wall, clock: CUJ2_NOW });
   const catalog = doors.ledgered<Catalog>(new CatalogService({ catalog: catalogStore, states, desk, clock: CUJ2_NOW }), CATALOG_LEDGER);
   const boxOffice = doors.ledgered<BoxOffice>(new BoxOfficeService({ catalog: catalogStore, sales, states, desk, payments: pay.payments, mail: new TicketMail(d.mailer), clock: CUJ2_NOW, wall }), BOX_OFFICE_LEDGER);

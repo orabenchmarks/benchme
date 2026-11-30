@@ -1,6 +1,6 @@
 import type { Pool } from "@benchme/core";
 import type { FaultKind, TicketsBand, TicketsFault, TicketsFaultPoint } from "@benchme/scenarios";
-import { DomainError, type Faults } from "@benchme/site-kit";
+import { DomainError, type CallerScope, type Faults } from "@benchme/site-kit";
 import type { CatalogStore } from "../db/catalog-store.js";
 
 /** How a showing differs once a fault on it has happened. */
@@ -48,10 +48,12 @@ export const FAULT_ERRORS = ["TRY_AGAIN", "PRICE_CHANGED", "SOLD_OUT", "SEATS_TA
  * seats it sold, are written on the site's own pool, never the transaction's.
  */
 export class FaultDesk {
-  constructor(private readonly d: { catalog: CatalogStore; faults: Faults; ownPool: Pool }) {}
+  constructor(private readonly d: { catalog: CatalogStore; faults: Faults; ownPool: Pool; callers: Pick<CallerScope, "current"> }) {}
 
   /** Refuses the call if a fault is declared for this showing at this point and has not happened yet. */
   async meet(ws: string, at: TicketsFaultPoint, showingId: string, heldSeats: readonly string[] = []): Promise<void> {
+    // The verifier reads state after the fact: its looking is nobody's errand, and must not use up a fault a journey is written against.
+    if (this.d.callers.current()?.observer) return;
     for (const fault of await this.d.catalog.declaredFaults(ws, [showingId])) {
       if (fault.at !== at || !(await this.d.faults.take(ws, fault.key))) continue;
       throw await FAULT_STRATEGIES[fault.kind].strike({ ws, fault, heldSeats, sellSeats: (seats) => this.sell(ws, fault, seats) });
