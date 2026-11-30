@@ -11,6 +11,8 @@ import { loadAddress, loadPromo, loadShopper, normalize, notFound, ownedUnits, p
  */
 export interface BasketRepo {
   getCart(ws: string, email: string): Promise<CartView>;
+  /** How many units the basket holds, for the count beside the header's basket: the basket itself is not opened, so the ledger keeps nothing of it. */
+  countItems(ws: string, email: string): Promise<number>;
   /** Adds units of a variant: to its line when the basket has one, else as a new line. */
   addToCart(ws: string, email: string, variantId: string, qty: number): Promise<CartView>;
   /** Sets a line's quantity. */
@@ -30,6 +32,11 @@ export class PgBasketRepo implements BasketRepo {
 
   async getCart(ws: string, email: string): Promise<CartView> {
     return this.view(this.pool, ws, normalize(email));
+  }
+
+  async countItems(ws: string, email: string): Promise<number> {
+    const r = await this.pool.query<{ units: number }>("SELECT COALESCE(sum(qty), 0)::int AS units FROM market.basket_items WHERE workspace_id = $1 AND email = $2", [ws, normalize(email)]);
+    return r.rows[0]?.units ?? 0;
   }
 
   private async view(db: Db, ws: string, email: string): Promise<CartView> {

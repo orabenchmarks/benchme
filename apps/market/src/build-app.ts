@@ -2,7 +2,7 @@ import cookie from "@fastify/cookie";
 import formbody from "@fastify/formbody";
 import { createApp, transactions, type Pool } from "@benchme/core";
 import { CUJ2_TODAY, UnknownScenarioError, type ScenarioRegistry } from "@benchme/scenarios";
-import { ACCOUNT_LEDGER, Accounts, AuthService, PgFaults, PgLedger, PgPaymentsRepo, PgProfilesRepo, PgQuotesRepo, PgUsersRepo, Quotes, registerAccountRoutes, registerDoors, registerKitTools, registerMcp, registerWorkspaceScope, seedPersonaAccounts, sitePayments, type AccountReader, type Mailer } from "@benchme/site-kit";
+import { ACCOUNT_LEDGER, Accounts, AuthService, PgFaults, PgLedger, PgPaymentsRepo, PgProfilesRepo, PgQuotesRepo, PgUsersRepo, Quotes, registerAccountRoutes, registerDoors, registerKitTools, registerMcp, registerPaymentRoutes, registerWorkspaceScope, seedPersonaAccounts, sitePayments, type AccountReader, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { registerStoreAccountRoutes } from "./api/account-routes.js";
@@ -90,7 +90,8 @@ export async function buildMarket(d: BuildDeps): Promise<FastifyInstance> {
   registerShopRoutes(app, { basket, checkout, callers: doors.callers });
   registerOrderRoutes(app, { orders, afterSales, callers: doors.callers });
   registerStoreAccountRoutes(app, { account: storeAccount, callers: doors.callers });
-  registerUi(app, { auth: doors.auth, tools, catalog, payments: pay });
+  const ui = registerUi(app, { catalog, basket, checkout, orders, afterSales, storeAccount, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY });
+  registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: ui.paymentMethodsPage });
   await app.register(async (scope) =>
     registerMcp(scope, { serverName: "benchme-market", version: "0.1.0", tools, context: (workspaceId) => ({ workspaceId, catalog, basket, checkout, orders, afterSales, account: storeAccount, callers: doors.callers }), sessions: true }),
   );

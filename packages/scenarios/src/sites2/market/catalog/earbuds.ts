@@ -9,12 +9,12 @@ const LC3 = ["SBC", "AAC", "LC3"];
  * Shoal Lite and Reef share a shell and its tips; Shoal Pro has an oval nozzle and tips of its own.
  */
 export const EARBUDS: CatalogItem[] = [
-  item("earbuds", "HA-EB-PEBBLE", "Pebble Earbuds", "true-wireless", 29, "shoal-black", ["Black", "White", "Blush", "Sky Blue"], "2024-09-02",
+  item("earbuds", "HA-EB-PEBBLE", "Pebble Earbuds", "true-wireless", 29, "pebble-white", ["Black", "White", "Blush", "Sky Blue"], "2024-09-02",
     "Small, simple true wireless earbuds at a price that forgives losing one.",
     "Pebble does the basics: five hours of playback, a case that holds three more charges, and press controls on the stems.",
     { specs: tws(5, 4.2, { waterRating: "IPX4" }), notes: ["Driver: 8 mm dynamic", "20 hours with the case"], tags: ["wireless", "budget"], hygiene: true, limitPerCustomer: 3, clearance: true, popularity: 8,
       flaw: { tag: "battery", title: "Four hours, not five", body: "Fine for the price, but mine last about four hours a charge and the sound is thin at low volume." } }),
-  item("earbuds", "HA-EB-SHOAL-LITE", "Shoal Lite Earbuds", "true-wireless", 49, "shoal-black", ["Black", "White"], "2025-02-17",
+  item("earbuds", "HA-EB-SHOAL-LITE", "Shoal Lite Earbuds", "true-wireless", 49, "shoal-lite-white", ["Black", "White"], "2025-02-17",
     "Our lightest true wireless earbuds, with the Shoal shell and drivers and seven hours of playback per charge.",
     "Shoal Lite shares its shell and 10 mm drivers with Shoal and keeps the parts most people use every day: a secure fit, clear calls and seven hours of playback. It has no active noise cancelling.",
     { specs: tws(7, 4.6, { waterRating: "IPX4" }), notes: ["Passive noise isolation", "Driver: 10 mm dynamic", "28 hours with the case"], tags: ["wireless", "gym"], hygiene: true, family: "shoal", clearance: true, popularity: 7,
@@ -67,11 +67,11 @@ export const EARBUDS: CatalogItem[] = [
     "Each earbud runs its own noise-cancelling processor fed by three microphones, and a balanced-armature tweeter separates the detail single-driver earbuds smear together.",
     { specs: tws(9, 5.9, { noiseCancelling: true, waterRating: "IPX5", multipoint: true, codecs: LC3 }), notes: ["Driver: 10 mm dynamic plus balanced-armature tweeter", "36 hours with the case", "Wireless charging case", "Foam tips in four sizes"], tags: ["wireless", "anc", "travel", "flagship"], hygiene: true, family: "breakwater-earbuds", warrantyMonths: 24, limitPerCustomer: 2, popularity: 8,
       flaw: { tag: "reliability", title: "Left earbud died", body: "The left earbud stopped charging after five weeks. Support replaced it under warranty within a week, so the service is great, but it should not have happened." } }),
-  item("earbuds", "HA-EB-RIFF", "Riff Wired Earbuds", "wired", 19, "shoal-black", ["Black", "White"], "2024-05-06",
+  item("earbuds", "HA-EB-RIFF", "Riff Wired Earbuds", "wired", 19, "riff-white", ["Black", "White"], "2024-05-06",
     "Wired earbuds with a 3.5 mm plug, a remote and a microphone: nothing to charge.",
     "Riff is the pair to keep in a drawer or a coat pocket. It plugs into anything with a headphone socket.",
     { specs: { connector: "3.5mm", weightGrams: 14 }, notes: ["Driver: 9 mm dynamic", "1.2 m cable with remote and mic"], tags: ["wired", "budget"], hygiene: true, popularity: 5 }),
-  item("earbuds", "HA-EB-RIFF-C", "Riff USB-C Earbuds", "wired", 25, "shoal-black", ["Black", "White"], "2025-10-06",
+  item("earbuds", "HA-EB-RIFF-C", "Riff USB-C Earbuds", "wired", 25, "riff-c-black", ["Black", "White"], "2025-10-06",
     "Riff with a USB-C plug, for phones and tablets with no headphone socket.",
     "The same earbuds as Riff with a converter built into the plug. It does not fit a 3.5 mm socket.",
     { specs: { connector: "usb-c", weightGrams: 15 }, notes: ["Driver: 9 mm dynamic", "1.2 m cable with remote and mic", "USB-C plug"], tags: ["wired", "budget"], hygiene: true, family: "riff", popularity: 4 }),

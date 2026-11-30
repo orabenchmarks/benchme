@@ -19,6 +19,9 @@
     },
     {
       "path": "../../packages/site-kit"
+    },
+    {
+      "path": "../../packages/site-ui"
     }
   ]
 }

@@ -17,7 +17,7 @@ journeys; `../WIRING.md` is what integration needs.
 | `apps/market/src/db/` | `store.ts` (the shared reads and locks), one repository per concern (`catalog`, `basket`, `checkout`, `orders`, `after-sales`, `account`), `faults.ts` (what each fault kind does), `ledger.ts` (every method's ledger rule), `seed.ts`. |
 | `apps/market/src/api/` | REST: `inputs.ts` holds the zod shapes REST and the tools share. |
 | `apps/market/src/mcp/` | The tools in four files, `shapes.ts` (output shapes), `context.ts` (hints, page kinds), `tools.ts` (`marketTools`, `toolCatalog`). |
-| `apps/market/src/ui/routes.ts` | The placeholder pages. **Phase B replaces this file and nothing else.** |
+| `apps/market/src/ui/` | The pages (phase B, below). |
 | `apps/market/src/testing.ts` | The test harness: a running store, a workspace, REST / MCP / verifier clients, the ledger. |
 
 Tests: `DATABASE_URL=postgres://benchme:benchme@localhost:55441/benchme_v2_market npx vitest run apps/market packages/scenarios/src/sites2/market`.
@@ -128,25 +128,71 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
   are shaped for `StoreDef`; this store taxes by one of six cities and keeps its basket in Postgres.
   `formatUsd` may serve phase B's pages.
 
-## For phase B (the pages)
+## The pages (phase B)
 
-- Replace `src/ui/routes.ts`. It gets `auth`, `tools`, `catalog` and the payments account today; hand
-  it the other repositories from `build-app.ts` (all are already built and ledgered there). A page
-  handler calls the same repository methods the REST routes do, with `signedIn` / `writerOf` from
-  the kit, so a page's write is ledgered with door `page`.
-- A page registers `webmcpBridge(req, tools, kind)` with its kind from the list above.
-- Images: `public/img/<slug>.jpg`, rows carry `img/<slug>.jpg`. 22 photographs for 74 products: a
-  product without its own uses one of its category's, so several products share a picture (the
-  headphone stand, the chargers and the speaker stands show a cable, cushions or a case). Fetching
-  photographs for those would be the first thing to improve; the manifest must then gain the entries.
-- The brand: the logo SVG, palette and type are in `apps/shops/src/stores/halden.ts` (`LOGO`,
-  `brand.tokens`); copy them into `src/skin.ts`.
-- Content to render: `rows.store`, `rows.collections`, product `details` / `specs` / `badges`,
-  `fitsModels` / `accessories` / `contents`, reviews with `ratingCounts`, the policy bodies (plain
-  text, `## ` subheadings), the cart's `promo.reason`, a quote's `terms`.
-- The proof still owed for the site: the same journey through pages and WebMCP as through REST and
-  MCP (`journey.test.ts` has the driver interface: add a `viaPages` and a `viaWebMcp`), screenshots,
-  and every flow with scripts off.
+The store's site on the UI kit (`packages/site-ui`), in Halden's skin: `src/skin.ts` (the mark, the palette,
+Space Grotesk over Inter, the header with the collections, a search box, the account and the basket's count) and
+`public/css/market.css` (classes `hd-`; everything else is the kit's). `public/js/market.js` adds what a browser
+user expects (the price and photograph of the colour chosen, the basket's quantities sent as they change, the
+checkout's summary folded on a phone, the buy bar at the foot of a phone's screen); every flow works without it.
+
+| Path | What |
+| --- | --- |
+| `src/ui/site.ts` | `Ui`: who is signed in, a page in the skin (with the basket's count), `KIND` (the page kinds), `attempt` (a rule's refusal as words, code and status). |
+| `src/ui/routes.ts` | Assets, the chrome's forms, sign-in, sign-up and verify in the skin, and the four groups of routes below. |
+| `src/ui/routes-browse.ts` | `/`, `/collections/:slug` (`all` too, `?onSale=1`), `/search`, `/products/:slug` (a slug or an id), `/help`, `/help/:topic`, the 404. |
+| `src/ui/routes-shop.ts` | `/basket` and its forms (`/basket/items`, `/basket/items/:variantId[/remove]`, `/basket/promo[/remove]`); the checkout: `/checkout/address` → `/checkout/shipping` → `/checkout/gift-card` → POST `/checkout/review` (the quote) → `/checkout/review?quote=` → `/checkout/payment?quote=` → POST `/checkout/place` → `/orders/:id/confirmed`. |
+| `src/ui/routes-orders.ts` | `/orders`, `/orders/:id` (cancel), `/orders/:id/change` → `/orders/:id/change/confirm?quote=`, `/orders/:id/return` → `/returns/:id` (its label), `/returns`, `/orders/:id/warranty`. |
+| `src/ui/routes-account.ts` | `/account`, `/account/addresses[/:id[/default|/remove]]`, `/account/wallet` (gift cards, store credit, a balance check); the kit's `/account/payment-methods` in the account's frame. |
+| `src/ui/pages/*.ts`, `src/ui/parts.ts` | The pages as functions of their data, and the pieces they share (cards, prices, stars, stock, lines, totals that refuse to print figures that do not add up). |
+| `tools/screens.mjs` | Walks the store in a real browser and keeps every page at 1280 and 390 wide (`docs/screens/`, and `docs/screens/no-js/` with `--no-js`). The committed `no-js/` pictures are the buy flow's (`--only`); the walk without scripts goes through every page either way. |
+| `tools/images.json` | Every photograph and how it was found (`node tools/fetch-images.mjs market`). |
+
+- **Page kinds**: `home` (`/`), `collection`, `search`, `product`, `basket`, `checkout` (every step, an empty
+  basket's too), `order` (an order, its confirmation, its change, return and warranty forms), `returns` (the
+  list and a return), `account` (the orders list, the account, addresses, saved cards, gift cards). Two more
+  register only the site-wide tools: `help` (the help pages and the 404) and `auth` (sign-in, sign-up,
+  verify). No tool names those two, so the catalog did not change. `pages.test.ts` holds every page to its
+  kind's tools.
+- **Every page calls the ledgered repositories**, as REST and the tools do, so a page's read or write is in the
+  ledger with door `page`. What a page reads to show itself is a read the pages make and the other doors do not
+  (the basket after each change, the address and options on the way to a quote, the quote on the review and
+  payment steps): `journey.test.ts` lists the page door's whole ledger. Three reads were added for the pages,
+  none changing anything there was: `catalog.shelf` (every product and variant at once, unrecorded, as a search
+  is), `basket.countItems` (the header's count, unrecorded), and `checkout.peekOrderQuote` /
+  `orders.peekOrderChange` (a quote read without using it, ledgered as a `read` of a `quote`).
+  `pages.test.ts` holds them to that: the count is the cart's, and a quote or a change opened twice leaves
+  only reads in the ledger, is nobody else's to open, and is still placed or made afterwards.
+- **A write by nobody** is sent to sign in and back: to the product page with the colour and quantity chosen
+  (then Add to basket again), to the step of the checkout, to the order.
+- **A refusal** is shown on the page it was asked from, in the rule's words, with its reason code in
+  `data-refused` (and the code typed, for a promo code).
+- **Fields under a choice** (a new address beside saved ones, another card beside saved cards) are never
+  `required` in the markup, so a browser sends the form when a saved one is chosen; the kit's `choices` script
+  requires them while their choice is chosen, and without scripts the store answers an empty one with the form
+  and what it lacks (`BAD_CARD`, 422). `pages.test.ts` holds the markup, the empty card and a typed one paying.
+- **Photographs**: 41, the storefront's 22 and 19 of the store's own; fourteen products and three colours take
+  one of the new ones (the rows' `image`, in the catalogue). An accessory with no photograph of its own shows
+  the closest one the store has: ear tips the earbuds they fit, the headphone stand headphones on a stand, the
+  isolation pads the desktop speakers they go under, the speaker stands the speakers, the charging pad a charger,
+  the boom microphone a microphone. Free photographs of these were looked for (Openverse, CC0 and public
+  domain) and none fitted. The six ear cushions share one, the cables and the airline adapter another, the two
+  hard cases the soft case's; a few earbuds and speakers of one family share their family's. On a product card
+  a shared photograph is whole for the first product that has it (the shelf's order) and a closer frame of it for
+  each after (`frameOf` in `parts.ts`, `hd-frame-1` to `-4`), so a row of one family is not one picture
+  repeated; product pages, the basket and the menu show it whole.
+- **The checkout's address step adds an address** to the account (`add_address`'s write), as the account's
+  page does.
+- **The upsell** is the basket's "Goes with your basket": accessories made for what is in it, never added for the
+  shopper (each has its own Add button).
+- **The header** has a panel under each collection's link (hover or focus, wide screens only: its most loved
+  products, distinct photographs first), read from the shelf once a request (`Ui.shelf`, `Ui.store`).
+- **Help pages**: the nine policies of the rows (written from the rules' own numbers), and five of the
+  store's own in `pages/help.ts`: contact, payments (what the kit's payment rules and the store's refunds
+  do), how we tune, privacy, terms. A policy page is a `get_policy` read (ledgered); the store's own are
+  not rows. A policy's text is drawn by `prose()`: subheadings, a promo code set off at the head of its line,
+  and on "What fits what" each accessory beside its models as chips. Whatever a paragraph is drawn as, the
+  page's text is the policy's own words, separators included (`help.test.ts`), for whoever reads it unstyled.
 
 ## The journeys (phase C)
 
@@ -166,14 +212,12 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
   ledger (`write cart change` about a `variant` or a `promo`, in the step's own turn).
 - A step in the middle of a conversation is checked by the ledger entry it left in its own turn,
   not by the basket's rows: two prompts later the basket has changed again.
-- `pageFor` (the proof's WebMCP pass) makes a call from `/` when the home page registers its tool,
-  else from `/account/payment-methods` (an `account` page). Those are the only two pages that
-  register tools until the store's own pages are built, so the journey the pass samples (the first
-  that changes something, by someone with an account, that is no refusal) is the change of an
-  order's address, listed first: every call it makes is on one of those two pages. When the
-  checkout, basket, order and returns pages exist, add their paths to `PAGES` in `market.mjs`; the
-  pass then can sample any journey. Phase B must keep `/` a `home` page and
-  `/account/payment-methods` an `account` page, or change `PAGES` with them.
+- `pageFor` (the proof's WebMCP pass) makes each call from the first page, in `PAGES`' order, that
+  registers its tool and can be opened for it: `/`, an order's own page (`/orders/<id>`, for a call that
+  names one), `/basket`, `/checkout/address`, `/account/payment-methods`, `/returns`. Each answers 200 to a
+  signed-in shopper (the checkout of an empty basket included), as `bridgeDriver` needs (it follows no
+  redirect). Keep `/` a `home` page and `/account/payment-methods` an `account` page, or change `PAGES` with
+  them.
 - The proof: `DATABASE_URL=… node tools/dev-site.mjs market --port 18240`, then
   `node tools/intent-integrity.mjs --base http://localhost:18240 --scenario cuj-v2 --operator-key
   <its key> --only market`. The regenerated `compose/specs/cuj2-*` files are not committed on this
@@ -189,7 +233,6 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
 
 ## Not done, or uncertain
 
-- No pages beyond the placeholder, so no pages/WebMCP half of the four-door proof, no screenshots.
 - No order ever moves from processing to shipped inside a workspace: the world's clock does not move.
 - A warranty claim is opened and stays open; there is no repair or replacement to follow.
 - An order cannot lose a line or change a quantity (only address, shipping method, colour or size).
@@ -199,3 +242,8 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
   shipping to a city except from the help page's figures.
 - An error that is no rule's refusal (a database error) reaches an MCP client as the SDK's error
   text; the kit decides that, not this app.
+- The pages: the account's profile (name, email, phone) is shown, not edited, as no service changes it. A
+  refused form is answered with the refusal's own status (404 for a promo code that is none, 409, 422), as
+  stays does, so a browser's console logs the page itself as a failed request. Card labels and the card
+  form's refusals are the kit's and name the three card networks ("Visa ending 4242"), as the payments
+  help page does. Some products share a photograph (see Photographs above).

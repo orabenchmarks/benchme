@@ -14,10 +14,9 @@
  *
  * And the first journey the proof can take through the pages' WebMCP door is
  * the one it does take (its pass 7: the first that changes something, by
- * someone with an account here, that is no refusal). Until the store's pages
- * are built, only the home page and the account page register tools, so that
- * journey is the change of an order's address, all of whose calls those two
- * pages offer: it is listed first.
+ * someone with an account here, that is no refusal): the change of an order's
+ * address, listed first. Every call of every journey has a page that offers
+ * it (`pageFor`).
  */
 import { toolCatalog } from "../../../../apps/market/dist/mcp/tools.js";
 import { call, defineSite, toolsFromRegistry } from "../kit.mjs";
@@ -30,19 +29,27 @@ import { talkTemplates } from "./market/talk.mjs";
 const TOOLS = toolsFromRegistry(toolCatalog(), { site: SITE });
 
 /**
- * The page a call is made from, for the proof's WebMCP pass: the home page when it registers the call's tool (every
- * site-wide tool, and what a shopper finds and adds to a basket), else the account page (orders, addresses, cards).
- * The checkout, basket, order and returns pages come with the store's pages; a call only they offer has no page yet.
+ * The page a call is made from, for the proof's WebMCP pass: the first of these, in order, that registers the call's
+ * tool (`pages` of the tool, against the page's kind) and can be opened for it. The home page has every site-wide
+ * tool and what a shopper finds and adds to a basket; an order's own page what is done to that order; the basket its
+ * lines and codes; the checkout's first step what an order is priced and placed with (and the addresses and gift
+ * cards it pays with); the account the rest. Each answers 200 to a signed-in shopper, an empty basket included.
  */
 const PAGES = [
-  { path: "/", kinds: ["*", "home"] },
-  { path: "/account/payment-methods", kinds: ["account"] },
+  { kinds: ["*", "home"], path: () => "/" },
+  { kinds: ["order"], path: (args) => (args?.orderId ? `/orders/${encodeURIComponent(args.orderId)}` : null) },
+  { kinds: ["basket"], path: () => "/basket" },
+  { kinds: ["checkout"], path: () => "/checkout/address" },
+  { kinds: ["account"], path: () => "/account/payment-methods" },
+  { kinds: ["returns"], path: () => "/returns" },
 ];
-function pageFor(c) {
+function pageFor(c, { args } = {}) {
   const kinds = TOOLS.get(c.functionName)?.pages ?? [];
-  const page = PAGES.find((p) => p.kinds.some((k) => kinds.includes(k)));
-  if (!page) throw new Error(`no page of the store registers ${c.functionName} yet (it is on ${kinds.join(", ")} pages, which the store's pages will add)`);
-  return page.path;
+  for (const page of PAGES) {
+    const path = page.kinds.some((k) => kinds.includes(k)) ? page.path(args ?? c.arguments) : null;
+    if (path) return path;
+  }
+  throw new Error(`no page of the store registers ${c.functionName} (it is on ${kinds.join(", ")} pages)`);
 }
 
 const byKey = (templates, ...keys) => keys.map((key) => templates.find((t) => t.key === key));

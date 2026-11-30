@@ -72,10 +72,14 @@ describe("the photographs", () => {
     }
   });
 
-  it("are the same files, with the same provenance, as the storefront's they were copied from", () => {
+  it("hold the storefront's, the same files with the same provenance, and the store's own beside them", () => {
     const from = join(ROOT, "apps", "shops", "public", "img", "halden");
-    expect(manifest).toEqual(JSON.parse(readFileSync(join(from, "manifest.json"), "utf8")));
-    for (const m of manifest) expect(readFileSync(join(IMG, `${m.file}.jpg`)).equals(readFileSync(join(from, `${m.file}.jpg`)))).toBe(true);
+    const theirs = JSON.parse(readFileSync(join(from, "manifest.json"), "utf8")) as typeof manifest;
+    for (const m of theirs) expect(manifest.find((x) => x.file === m.file)).toEqual(m);
+    for (const m of theirs) expect(readFileSync(join(IMG, `${m.file}.jpg`)).equals(readFileSync(join(from, `${m.file}.jpg`)))).toBe(true);
+    // Every photograph is listed with how it was fetched (tools/fetch-images.mjs market), the storefront's included.
+    const listed = JSON.parse(readFileSync(join(here, "..", "tools", "images.json"), "utf8")) as { file: string }[];
+    expect(listed.map((e) => e.file).sort()).toEqual(manifest.map((m) => m.file).sort());
   });
 });
 
