@@ -3,7 +3,7 @@ import { agentsStrip } from "./agents.js";
 import { DOOR_LABELS, cardFacts, matches, mintsWhat, queryTerms, type ScenarioCard } from "./cards.js";
 import { esc, spoken } from "./html.js";
 import { bar, shell, terminal } from "./layout.js";
-import { EXAMPLE_ID, workspaceVisual, type VisualApp } from "./visual.js";
+import { EXAMPLE_ID, heroStage, type VisualApp } from "./visual.js";
 
 /** An app of the deployment as the page names it. */
 export type AppView = { key: string; name: string; seeded: boolean; mcp: boolean };
@@ -59,7 +59,7 @@ ${terminal(2, "The answer: your workspace's addresses", colourJson(h.answer))}
 <div class="hero-example">
 ${example}
 </div>
-<figure class="visual-wrap">${workspaceVisual(apps, doorNames, h ? { id: h.id, seed: h.seed } : { id: EXAMPLE_ID, seed: null })}</figure>
+<figure class="visual-wrap">${heroStage(apps, doorNames, h ? { id: h.id, seed: h.seed } : { id: EXAMPLE_ID, seed: null })}</figure>
 </div>
 </div></section>`;
 }
