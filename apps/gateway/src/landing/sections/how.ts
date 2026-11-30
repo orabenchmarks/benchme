@@ -69,7 +69,7 @@ export const HOW_CSS = `
 .step{background:var(--bg);display:flex;flex-direction:column;min-width:0}
 .step .art{height:260px;display:grid;place-items:center;padding:24px;background:var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
 .step-text{padding:22px 24px 26px}
-.step-n{font:500 11.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink-4)}
+.step-n{font:500 11.5px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
 .step h3{font:500 20px/1.25 var(--font);letter-spacing:-.02em;margin:10px 0 8px}
 .step-text p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-3)}
 .mono{font-family:var(--mono)}
@@ -97,5 +97,5 @@ export const HOW_CSS = `
 .verdict li{position:relative;font:500 12.5px/1.3 var(--font);color:var(--ink);padding:5px 0 5px 23px}
 .verdict li::before{content:"";position:absolute;left:0;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--ok)}
 .verdict li::after{content:"";position:absolute;left:4px;top:50%;width:6px;height:3px;margin-top:-3px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(-45deg)}
-.verdict-foot{margin:0;padding:9px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink-4);letter-spacing:.04em}
+.verdict-foot{margin:0;padding:9px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
 `;

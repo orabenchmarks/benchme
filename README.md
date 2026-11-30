@@ -1515,6 +1515,10 @@ docker compose down -v               # stop and drop the database volume
 - `BENCHME_DOORS` in `.env` sets the doors every workspace is served through
   unless it is created with its own (see [Doors](#doors)): `page` serves the
   pages alone.
+- `BENCHME_LEADERBOARDS_URL` adds a "Leaderboards" link to the bar of every
+  page: a path on the same host (`/leaderboards`) or an http(s) address. Unset,
+  there is no such link; anything else stops the gateway at start-up. The
+  chart's value is `gateway.leaderboardsUrl`.
 - `docker compose -f compose.yaml -f compose.build.yaml up -d --build` builds
   the images from this checkout instead of pulling them.
 - Task specs live in `compose/specs/` (two smoke specs ship;
