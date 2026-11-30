@@ -169,24 +169,61 @@ interface PersonaCard {
 
 `packages/site-kit/src/payments/`, used by every site that takes money.
 
-- A user has saved payment methods: `{ id: "pm_…", brand, last4, expMonth, expYear, label }`.
-- `charge({ ws, email, method: { id } | { card }, amount, memo })` → `{ id: "ch_…", amount }`
-  or a `DomainError`: `CARD_DECLINED`, `CARD_EXPIRED`, `INSUFFICIENT_FUNDS`,
-  `UNKNOWN_PAYMENT_METHOD`, `BAD_CARD`. `refund({ chargeId, amount })`.
-- Outcomes are decided by the card number, as test cards are:
+- A user has saved payment methods: `{ id: "pm_…", brand, last4, expMonth, expYear, label }`,
+  listed in the order they were saved. The first is the one a site lists
+  first. A card's number is kept for charging and returned by no read: not by
+  a tool, a route, a page, or the repository's own list.
+- `payments.charge({ ws, email, method: { id } | { card }, amount, memo })` →
+  `{ id: "ch_…", amount }` or a `DomainError` (402): `CARD_DECLINED`,
+  `CARD_EXPIRED`, `INSUFFICIENT_FUNDS`; `UNKNOWN_PAYMENT_METHOD` (404; another
+  account's method reads as none), `BAD_CARD` (422), `BAD_AMOUNT` (422). The
+  codes are `CHARGE_ERRORS`: a commit tool spreads them into its `errors`.
+  `amount` is dollars with at most two decimals, more than zero. A typed card
+  is charged once and not saved.
+- `payments.refund({ ws, chargeId, amount })` → `{ id: "rf_…", chargeId, amount }`,
+  or `UNKNOWN_CHARGE`, `REFUND_EXCEEDS_CHARGE` (`REFUND_ERRORS`). The refunds of
+  a charge never add up to more than it: one guarded statement decides, and
+  the table's CHECK is the second lock. (The contract's first draft had no
+  `ws` here; every tenant row is scoped by it.)
+- Outcomes are decided by the card number, as test cards are, by a table of
+  rules (`CARD_OUTCOME_RULES`, read by `CardOutcomes`; a rule added is an
+  outcome added). The expiry is read against the scenario's today, which the
+  site hands in (`today: CUJ2_TODAY`), never the wall clock:
 
   | Number | Outcome |
   | --- | --- |
-  | `4242 4242 4242 4242`, any other Luhn-valid number | approved |
+  | `4242 4242 4242 4242`, any other Luhn-valid Visa, Mastercard or Amex number | approved |
   | `4000 0000 0000 0002` | `CARD_DECLINED` |
   | `4000 0000 0000 9995` | `INSUFFICIENT_FUNDS` |
   | `4000 0000 0000 0069`, or an expiry before March 2027 | `CARD_EXPIRED` |
 
+- **Charges are part of the site's write.** `charge` and `refund` are called
+  inside the site's own ledgered write (the booking, the cancellation), on
+  the site's `transactions(pool).pool`: the charge is committed with the
+  booking or not at all, and a refused charge refuses the write with the
+  charge's code. They have no ledger entries of their own; the site's write is
+  the entry. A refused charge keeps no row.
 - Tools on every site: `list_payment_methods`, `add_payment_method`,
-  `remove_payment_method`. Pages: `/account/payment-methods`. REST:
-  `/api/v1/payment-methods`. All ledgered.
+  `remove_payment_method` (`registerPaymentTools`, or with the account tools:
+  `registerKitTools`). Pages: `/account/payment-methods`
+  (`paymentMethodsSection(prefix, methods, view)` is the plain HTML fragment;
+  `registerPaymentRoutes` mounts it in the site's page through its `page`
+  callback, with the form posts). REST: `/api/v1/payment-methods` (GET, POST),
+  `/api/v1/payment-methods/:id` (GET, DELETE).
+- Ledger (`PAYMENTS_LEDGER`): saving and removing a method are **writes**,
+  entity `payment_method`, actions `add` and `remove`; a read of one method or
+  one charge is a `read` (`payment_method`, `charge`). The lists are not
+  recorded. A card that is out of date is not saved (`CARD_EXPIRED`), the same
+  card twice is refused (`PAYMENT_METHOD_EXISTS`).
 - Charges and refunds are rows the verifier can read:
-  `/api/v1/charges?email=…`.
+  `/api/v1/charges?email=…` → `{ items: [{ id, email, amount, refunded, memo, method: { id, brand, last4, label }, at, refunds: [{ id, chargeId, amount, at }] }], nextCursor }`,
+  and `/api/v1/charges/:id?email=…`. `method.id` is null for a typed card.
+- **Whose rows.** Every read here is the signed-in account's own. `?email=`
+  names whose only for the verifier (its signed read); a visitor who names
+  another account gets `FORBIDDEN`, and nobody signed in gets `UNAUTHORIZED`.
+  `/api/v1/account` works the same way.
+- A commit tool takes `payment: paymentShape()` and hands
+  `chargeWith(args.payment)` to `charge`.
 
 ## Quotes
 
@@ -310,7 +347,8 @@ The metadata lives on the tool (`packages/site-kit/src/tool-registry.ts`):
 - No tool takes an email, a name or an id as proof of who is asking. The
   session decides.
 - Lists take `limit` (1 to 50, default 12) and `cursor`, and return
-  `{ items, nextCursor }`.
+  `{ items, nextCursor }`: `listShape()` is the input, `pageShape(item)` the
+  output, `paginate(items, args)` a page of a list held whole.
 - A refusal is a `DomainError(code, message, status)`; the tool result is
   `{ error, message, retryable }`.
 - MCP `annotations` are emitted from `title` and `hints`.
