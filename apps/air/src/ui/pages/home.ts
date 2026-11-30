@@ -24,8 +24,8 @@ export interface HomeData {
 const PROMISES: readonly { icon: string; title: string; text: string }[] = [
   { icon: "refresh", title: "24 hours to change your mind", text: "any fare, full refund" },
   { icon: "receipt", title: "Every fee before you pay", text: "taxes and airport fees itemised" },
-  { icon: "clock", title: "Connections from 45 minutes", text: "one hub, one terminal, one clock" },
-  { icon: "child", title: "Children fly for 25% less", text: "ages 2 to 11, on every fare" },
+  { icon: "clock", title: "Connections from 45 minutes", text: "all through Velmora, on one booking" },
+  { icon: "child", title: "Children's fares 25% less", text: "ages 2 to 11, on every fare" },
 ];
 
 /** The fare families as the home page sells them: the fare table's own words, and one line on who each is for. */
@@ -33,14 +33,14 @@ const FOR: Readonly<Record<air.FareFamilyId, string>> = {
   basic: "A seat and a cabin bag. Nothing you did not ask for.",
   standard: "A suitcase, a seat you choose, and room to change.",
   flex: "Change free, cancel for your money back.",
-  business: "The front rows, the lounge, and no fees at all.",
+  business: "The front rows, the lounge, and free changes.",
 };
 
 /** One fare family as a card: what it includes, in the same order on every card so they read across. */
 export function fareCard(f: air.FareFamilyInfo, o: { featured?: boolean; foot?: Html } = {}): Html {
   const row = (name: string, text: string, yes: boolean) => `<li class="${yes ? "is-yes" : "is-no"}">${icon(yes ? "check" : "minus", "icon icon--sm")}<span><strong>${esc(name)}</strong>${esc(text)}</span></li>`;
   return `<article class="tm-fare${o.featured ? " tm-fare--featured" : ""}" data-fare="${esc(f.id)}"><header class="tm-fare__head"><h3 class="tm-fare__name">${esc(f.name)}</h3>${o.featured ? `<span class="tm-fare__flag">Most chosen</span>` : ""}<p class="tm-fare__for">${esc(FOR[f.id])}</p></header>
-<ul class="tm-fare__list">${row("Cabin bag", "One, up to 8 kg", true)}${row("Checked bags", f.checkedBags === 0 ? "From $38 each way" : `${f.checkedBags} included, 23 kg each`, f.checkedBags > 0)}${row("Seats", f.seats, f.id !== "basic")}${row("Changes", f.changes, f.id !== "basic")}${row("Refunds", f.refunds, f.id === "flex" || f.id === "business")}</ul>${o.foot ?? ""}</article>`;
+<ul class="tm-fare__list">${row("Cabin bag", "One, up to 8 kg", true)}${row("Checked bags", f.checkedBags === 0 ? "None included; add them when you book" : `${f.checkedBags} included, 23 kg each`, f.checkedBags > 0)}${row("Seats", f.seats, f.id !== "basic")}${row("Changes", f.changes, f.id !== "basic")}${row("Refunds", f.refunds, f.id === "flex" || f.id === "business")}</ul>${o.foot ?? ""}</article>`;
 }
 
 function destination(ctx: PageCtx, d: HomeData, c: CityFare): Html {
@@ -52,9 +52,9 @@ function destination(ctx: PageCtx, d: HomeData, c: CityFare): Html {
 
 export function homePage(ctx: PageCtx, d: HomeData): Html {
   const hero = `<section class="tm-hero" data-section="hero"><div class="tm-hero__media">${img(picture(ctx, HERO), { eager: true, sizes: "(min-width: 1000px) 60vw, 100vw" })}</div>
-<div class="container tm-hero__inner"><div class="tm-hero__copy"><p class="eyebrow">Six cities · eight routes · 70 flights a day</p>
+<div class="container tm-hero__inner"><div class="tm-hero__copy"><p class="eyebrow">Six cities · eight routes · up to 70 flights a day</p>
 <h1 class="tm-hero__title">The short way<br>between <em>six cities.</em></h1>
-<p class="tm-hero__text">Every route several times a day, every fee shown before you pay, and 24 hours to change your mind on any fare.</p></div>
+<p class="tm-hero__text">Velmora to every city several times a day, every fee shown before you pay, and 24 hours to change your mind on any fare.</p></div>
 <div class="tm-hero__search">${bookingWidget(ctx, d.places, { from: d.origin.code })}</div></div></section>`;
 
   const promises = `<section class="tm-promises" aria-label="Why fly with us"><div class="container"><ul>${PROMISES.map((p) => `<li>${icon(p.icon)}<span><strong>${esc(p.title)}</strong>${esc(p.text)}</span></li>`).join("")}</ul></div></section>`;
