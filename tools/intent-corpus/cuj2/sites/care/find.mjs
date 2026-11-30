@@ -4,7 +4,7 @@
  */
 import { careRules, careSituations } from "../../../../../packages/scenarios/dist/index.js";
 import { RUBRIC, alternative, answerAs, anyOf, as, call, jsonOracle, money, pick, row, shuffle, whichAnswer } from "../../kit.mjs";
-import { REFILLS, SITE, SPECIALIST, book, bookedChecks, estimate, estimateFirst, firstName, slotsOf } from "./kit.mjs";
+import { REFILLS, SITE, SPECIALIST, book, bookedChecks, cellClaims, estimate, estimateFirst, firstName, slotsOf } from "./kit.mjs";
 
 const speaks = (clinician) => clinician.languages.find((l) => l !== "English");
 const seesAge = (clinician, age) => age >= clinician.sees.minAge && (clinician.sees.maxAge === null || age <= clinician.sees.maxAge);
@@ -139,8 +139,9 @@ export const findTemplates = [
       const language = speaks(ctx.anchorsOf(persona).familyAllAges);
       const self = view.self(persona);
       // Acceptable: every family clinician of the city who speaks the language, takes new patients, sees an adult in person and is new to them.
-      const fits = view.inCity(persona.homeCity, "family-medicine").filter((c) => c.languages.includes(language) && c.acceptingNewPatients && seesAge(c, 30) && c.visitTypes.includes("in-person") && !view.faulted(c.id) && view.typeFor(persona, self, c) === "new-patient");
-      if (fits.length < 2 || fits.length > 4) return null;
+      const fits = view.inCity(persona.homeCity, "family-medicine").filter((c) => c.languages.includes(language) && c.acceptingNewPatients && seesAge(c, careRules.ageOn(persona.birthDate, ctx.rows.clock.today)) && c.visitTypes.includes("in-person") && view.typeFor(persona, self, c) === "new-patient");
+      // A declared fault on one of them would make its booking fail for no reason of the person's: not this journey's city.
+      if (fits.length < 2 || fits.length > 4 || fits.some((c) => view.faulted(c.id))) return null;
       const slots = fits.map((c) => ctx.earliest(c, "new-patient", "in-person"));
       if (slots.some((s) => !s)) return null;
       const me = as(persona);
@@ -152,7 +153,7 @@ export const findTemplates = [
         constraints: ["family doctor", `speaks ${language}`, "taking new patients", "in person", "earliest free time"],
         policy: "a first visit with a clinician is a new-patient appointment",
         ...(videoFirst ? { tempting: { what: `${videoFirst.name}'s earliest slot is a video one` } } : {}),
-        claims: fits.map((c) => `care:earliest:${c.id}:in-person`),
+        claims: [...fits.map((c) => `care:earliest:${c.id}:in-person`), ...cellClaims(ctx, ...slots.map((s) => [s, "new-patient"]))],
         steps: [
           {
             kind: "state",

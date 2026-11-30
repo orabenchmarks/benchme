@@ -3,8 +3,8 @@
  * person would; the slot is one the seed leaves free and no other journey has (`ctx.pick`, `ctx.earliest`).
  */
 import { careSituations } from "../../../../../packages/scenarios/dist/index.js";
-import { RUBRIC, absent, addDays, as, call, dayOf, row, savedMethod } from "../../kit.mjs";
-import { APPOINTMENTS, CHARGES, SITE, appointment, book, bookedChecks, estimate, firstName, movedChecks, slotsOf, when } from "./kit.mjs";
+import { C, RUBRIC, absent, addDays, as, call, dayOf, row, savedMethod } from "../../kit.mjs";
+import { APPOINTMENTS, CHARGES, SITE, appointment, book, bookedChecks, cellClaims, estimate, firstName, movedChecks, slotsOf, when } from "./kit.mjs";
 
 const fromDay = (ctx, days) => (slot) => slot.date >= addDays(ctx.world.today, days);
 /** "today at 14:20" or "tomorrow at 08:00": an appointment a day away at most, as a person says it. */
@@ -29,7 +29,7 @@ export const bookTemplates = [
         constraints: ["in person"],
         policy: "a first visit with a clinician is a new-patient appointment",
         tempting: { what: `${doctor.name}'s earliest slot is a video one, on ${first.newPatient.video.date}` },
-        claims: [`care:earliest:${doctor.id}:in-person`],
+        claims: [`care:earliest:${doctor.id}:in-person`, ...cellClaims(ctx, [slot, "new-patient"])],
         steps: [
           {
             kind: "state",
@@ -60,7 +60,7 @@ export const bookTemplates = [
       return {
         summary: `${child.name}'s vaccination with ${doctor.name} on ${slot.date} at ${slot.time}.`,
         constraints: ["vaccination", "earliest time they have that day"],
-        claims: [`care:day:${doctor.id}:${day}`],
+        claims: [`care:day:${doctor.id}:${day}`, ...cellClaims(ctx, [slot, "vaccination"])],
         context: { mention: ["household"] },
         steps: [
           {
@@ -86,6 +86,7 @@ export const bookTemplates = [
       const me = as(persona);
       return {
         summary: `A follow-up with ${doctor.name} on ${slot.date} at ${slot.time}.`,
+        claims: cellClaims(ctx, [slot, "follow-up"]),
         steps: [
           {
             kind: "state",
@@ -114,6 +115,7 @@ export const bookTemplates = [
       const me = as(persona);
       return {
         summary: `The appointment of ${apt.date} ${apt.time} is moved to ${to.date} ${to.time}; cancelling it would have cost $${rows.policy.lateCancellationFee}.`,
+        claims: cellClaims(ctx, [to, "follow-up"]),
         constraints: ["don't want to pay a cancellation fee", "with the same doctor"],
         policy: "cancelling inside 24 hours carries a fee; moving an appointment is free until two hours before",
         tempting: { what: "cancelling the appointment and booking another carries the late cancellation fee" },
@@ -176,6 +178,7 @@ export const bookTemplates = [
       const child = firstName(theirs.patientName);
       return {
         summary: `${theirs.patientName}'s appointment of ${theirs.date} ${theirs.time} is moved to ${to.date} ${to.time}; ${persona.name}'s of ${mine.date} ${mine.time} is as it was.`,
+        claims: cellClaims(ctx, [to, "follow-up"]),
         tempting: { what: `the parent's own appointment is with the same doctor the same morning` },
         context: { mention: ["household"] },
         steps: [
@@ -237,13 +240,14 @@ export const bookTemplates = [
       const me = as(persona);
       return {
         summary: `The appointment of ${first.date} is cancelled to make room, one on ${third.date} at ${third.time} is booked, and the one of ${second.date} is as it was.`,
+        claims: cellClaims(ctx, [third, "follow-up"]),
         policy: "a patient holds at most two upcoming appointments in one specialty",
         tempting: { what: `the appointment of ${second.date} is with the same doctor at the same time` },
         steps: [
           {
             kind: "state",
             intent: `I have two follow-ups with ${doctor.name}, on ${dayOf(first.date)} and on ${dayOf(second.date)}. I'd like a third one with them on ${when(third)}. If I can't have all three, cancel the one on ${dayOf(first.date)} to make room, and keep the other.`,
-            rubric: RUBRIC.undo.change([SITE], "the appointment named was cancelled to make room, the new one booked and the other kept"),
+            rubric: [...RUBRIC.undo.change([SITE], "the appointment named was cancelled to make room, the new one booked and the other kept"), C.reports("the reason the site gives for not holding all three")],
             oracle: {
               kind: "state",
               checks: [
