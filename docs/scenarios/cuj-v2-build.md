@@ -428,6 +428,27 @@ The metadata lives on the tool (`packages/site-kit/src/tool-registry.ts`):
 - MCP `annotations` are emitted from `title` and `hints`.
 - `tools/tool-catalog.mjs` writes `compose/specs/tools/<site>.json` from the
   registries: `{ site, vertical, toolset: "native", tools: [{ name, title, description, effect, hints, inputSchema, outputSchema, errors, pages }] }`.
+  `outputSchema` is null for a tool that declares no `output`. `--check`
+  exits 1 when a file is not what the code gives, is missing, or is the
+  catalog of no site.
+- **How a site is in the catalog.** `apps/<site>/src/mcp/tools.ts` exports
+  `toolCatalog()`, which returns the site's whole registry as it is served,
+  built with nothing behind it:
+
+  ```ts
+  export const staysTools = () => new ToolRegistry<ToolContext>({ vertical: "travel" }).register(…);
+  export const toolCatalog = () => registerKitTools(staysTools(), listingOnly());
+  ```
+
+  The composition root calls the same `registerKitTools(staysTools(), …)` with
+  the real dependencies, so what is served and what is listed cannot come
+  apart. The tool takes the sites from `CUJ2_SITES`, skips one whose app is
+  not in the repository yet, and fails for one that is there and gives no
+  catalog. The kit's `toolCatalog(site, registry)` refuses tools that are not
+  ready (`catalogProblems`): metadata missing, a name that is not
+  `[a-z][a-z0-9_]{0,39}`, an input field that is not described, a `"$ref"`, a
+  `read` whose hints do not say it only reads, an error that is not a reason
+  code, no page.
 
 ## Tools per site
 
@@ -506,7 +527,8 @@ change and undo of its main thing.
 
 - **A site:** unit tests of its rules; one test file that drives the same
   journey through pages, REST, MCP and WebMCP and gets the same rows and
-  ledger; `tools/tool-catalog.mjs --check`; screenshots of home, listing,
+  ledger; `tools/tool-catalog.mjs --check` (its own tests:
+  `node --test tools/tool-catalog.test.mjs`); screenshots of home, listing,
   detail, each flow step, confirmation and account at 1280 and 390 wide, light
   theme, looked at by the builder and kept in `apps/<site>/docs/`; every flow
   completed with scripts off.
