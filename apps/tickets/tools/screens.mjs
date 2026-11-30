@@ -93,8 +93,17 @@ async function shot(name) {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(250);
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    // A whole page in one picture cannot show what is pinned to the foot of the screen (the seats page's total on a
+    // phone) where a person sees it: it is left out of the whole page, and pictured on its own in the screen it sits on.
+    const bar = width < 1080 && (await page.locator(".tk-mbar").count()) > 0;
+    if (bar) {
+      await page.locator(".tk-map").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(out, `${name}-screen-${width}.jpg`), type: "jpeg", quality: 78 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.addStyleTag({ content: ".tk-mbar{visibility:hidden}" });
+    }
     await page.screenshot({ path: join(out, `${name}-${width}.jpg`), fullPage: true, type: "jpeg", quality: 78 });
-    console.log(`${name}-${width}: ${page.url().replace(base, "")} sideways=${sideways}`);
+    console.log(`${name}-${width}: ${page.url().replace(base, "")} sideways=${sideways}${bar ? ` (and ${name}-screen-${width}.jpg)` : ""}`);
   }
   if (WIDTHS.includes(390)) {
     await page.setViewportSize({ width: 1280, height: 900 });
