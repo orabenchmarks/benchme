@@ -1,6 +1,7 @@
 import { DOORS, DoorSet, type Door } from "@benchme/core";
 import { appInfo, scenarios, sitesOf } from "@benchme/scenarios";
 import { describe, expect, it } from "vitest";
+import { BRAND_ICONS } from "./brand.js";
 import { DOOR_LABELS, firstSentence, mintCommand, mintsWhat, normalize } from "./cards.js";
 import { landingPage } from "./page.js";
 import { scenarioPage } from "./scenario-page.js";
@@ -96,9 +97,13 @@ describe("every page of the site", () => {
     expect(page).toContain('<meta name="robots" content="noindex,nofollow">');
     expect(page).toContain('<meta name="viewport" content="width=device-width,initial-scale=1">');
     expect(page).toContain("@media (prefers-color-scheme:dark)");
-    expect(page).not.toMatch(/<link\b|<script\s+src|<img\b|<iframe\b|@import|@font-face/i);
+    expect(page).not.toMatch(/<script\s+src|<img\b|<iframe\b|<object\b|<embed\b|<video\b|<audio\b|<source\b|<image\b|<use\b|@import|@font-face/i);
     expect(page.replaceAll("url(#v-arrow)", "")).not.toMatch(/url\(/i);
-    expect(page).not.toMatch(/\ssrc="/);
+    expect(page).not.toMatch(/\s(src|srcset|poster|xlink:href)="/);
+    // Its only links are its icons, each an address of this origin that the gateway serves itself (routes/brand.ts).
+    const links = page.match(/<link\b[^>]*>/g) ?? [];
+    expect(links).toEqual(BRAND_ICONS.map((i) => i.link));
+    expect(links.map((l) => l.match(/\shref="([^"]*)"/)?.[1]).every((href) => href !== undefined && /^\/brand\/[a-z0-9.-]+$/.test(href))).toBe(true);
     expect([...page.matchAll(/action="([^"]*)"/g)].every((m) => m[1] === "/" || m[1]?.startsWith("/scenarios/"))).toBe(true);
   });
 

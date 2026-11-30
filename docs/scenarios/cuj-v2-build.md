@@ -23,7 +23,7 @@ change, no file moves. Everything here is added beside them.
 | `apps/<site>/` | one site: `market`, `air`, `stays`, `tables`, `tickets`, `care` | that site |
 | `tools/fetch-images.mjs` | CC0 photographs for any app (generalised from `apps/shops/tools/`) | UI kit |
 | `tools/tool-catalog.mjs` | writes `compose/specs/tools/<site>.json`; `--check` fails on drift | platform |
-| `tools/dev-site.mjs` | runs the gateway, the inbox and named sites locally and mints a `cuj-v2` workspace | UI kit |
+| `tools/dev-site.mjs` | runs the gateway, the inbox, named sites and the verifier locally, mints a `cuj-v2` workspace, and prints the base URL and operator key the integrity proof needs | UI kit |
 | `apps/verify/` | `oneOf`, turn-aware placement, signals | grading |
 | `tools/intent-corpus/cuj2/` | the corpus tool for v2: kit, assembly, per-site template modules | grading; each site adds `sites/<site>.mjs` |
 | `tools/intent-integrity/cuj2.mjs` | the live proof for v2 | grading |
@@ -332,9 +332,22 @@ rows a REST read is for.
 
 ## A site
 
-Follow `apps/stays` once it exists. Until then, `apps/hotels` shows the
-plumbing (config, migrations, seed, doors, ledger) and `apps/shops` shows the
-standard of the pages.
+Follow `apps/stays`: it is the worked example of everything below, and the
+other five are built by copying it.
+
+| In `apps/stays/` | What |
+| --- | --- |
+| `src/build-app.ts` | the composition root: repos, doors, ledgered rules, tools, routes, the seed hook |
+| `src/db/` | the rows as the site keeps them (`catalog.ts` cached per workspace, `bookings.ts`, `seed.ts`) |
+| `src/service/` | the site's operations over the rules (`stays.ts`), what every door answers with (`views.ts`), where a declared fault is applied (`faults.ts`), what the ledger records (`ledger.ts`) |
+| `src/api/` | zod shapes shared by REST and tools (`inputs.ts`), the operations as a door calls them (`ops.ts`), REST (`routes.ts`) |
+| `src/mcp/` | the tools with their metadata and page kinds (`tools.ts`), output shapes (`shapes.ts`) |
+| `src/skin.ts`, `public/css/stays.css`, `src/photos.ts` | the skin: tokens, one stylesheet, which photograph goes where |
+| `src/ui/` | `site.ts` (page context and sending), `routes-*.ts` (thin: read, call the service, hand to a page), `pages/*.ts` (pure functions from views to HTML) |
+| `src/testing/harness.ts` | the app on real Postgres with a client for each door |
+| `src/{doors,faults,site}.test.ts` | the proof below |
+| `tools/images.json`, `tools/screens.mjs` | the photographs asked for; the screenshots |
+| `docs/situations.md`, `docs/screens/`, `WIRING.md` | roles and faults; the screenshots; what integration adds |
 
 - Fastify, server-rendered, built with `packages/site-kit` (accounts, doors,
   ledger, tools, MCP) and `packages/site-ui` (pages).
@@ -361,18 +374,41 @@ standard of the pages.
 
 `packages/site-ui` gives a site:
 
-- `page(skin, ctx, { title, main, tools })`: the document, with the skin's
-  header (announcement bar, nav, search, account, basket or trips), footer,
-  cookie notice and bundled fonts.
-- A **skin**: brand name, mark (inline SVG), palette, type pairing, voice. One
-  per site, in `apps/<site>/src/skin.ts` and `apps/<site>/public/css/<site>.css`.
-- Components as functions that return HTML: hero, search bar, result card,
-  filter rail, pager, gallery, facts list, review list, price breakdown,
-  stepper, summary rail, form field, notice, empty state, modal, toast.
-- `public/js/`: progressive enhancement only (live filters, date picker,
-  quantity steppers, drawers, a seat map). Every flow works with scripts off.
-- The WebMCP helper: a page lists the tool names it registers; the helper
-  emits the bridge for exactly those.
+- `page(skin, ctx, { title, main, kind, chrome?, back?, flash? })`: the
+  document, with the skin's header (announcement bar, nav, account, trips or
+  basket), footer, cookie notice and bundled fonts. `chrome: "flow"` is the
+  quiet header and footer of a paid flow; `"plain"` is neither. `ctx` is
+  `pageContext(req, { user, tools, today })`.
+- A **skin** is data: brand name, mark (inline SVG), eleven colours, a
+  radius, a type pairing out of the eleven bundled families (`FONTS`), voice,
+  the header's and footer's links, and one stylesheet of its own. One per
+  site, in `apps/<site>/src/skin.ts` and `apps/<site>/public/css/<site>.css`.
+  The kit's CSS reads design tokens only; the skin's tokens are emitted after
+  it. A skin never copies the kit's CSS.
+- Components as functions that return HTML, every value escaped: hero, search
+  bar (select, text, date range, guest counters), result card, tile, filter
+  rail, sort bar, pager (`PAGE_SIZE` 12), gallery, facts, review summary and
+  list, price breakdown (throws when its lines do not add up to its total),
+  stepper, flow layout, summary rail, panel, choice cards, card fields, form
+  fields, notice, empty state, account and article layouts, auth card, modal,
+  drawer, toast. The whole list is `packages/site-ui/README.md`.
+- `registerSiteAssets(app, { publicDir })` serves `/assets/kit/kit.css` and
+  `/assets/kit/kit.js` (the kit's `public/css/*.css` and `public/js/*.js`
+  joined in name order), `/assets/kit/fonts/*` and the app's own `public/`;
+  `registerChromeRoutes(app)` takes the cookie notice's and the newsletter
+  box's posts; `registerAuthPages(app, { auth, cookie, render })` is `/login`,
+  `/signup`, `/verify`, `/logout` in the site's skin.
+- `public/js/`: progressive enhancement only, each by a `data-ui` name over
+  markup that works without it: the date-range calendar, guest counters, live
+  filters, auto-submit, the filter rail's fold on a phone, the gallery viewer,
+  modal and drawer, toast, the cookie notice. A site adds its own with
+  `SiteUI.register(name, init)` in a script of its own (a seat map, a cart
+  drawer). A script's today is the page's `data-today`, never the browser's.
+  Every flow works with scripts off.
+- The WebMCP helper: a page says its **kind** (`page(…, { kind })`), and the
+  document carries the bridge for exactly `tools.forPage(kind)`. A tool names
+  the kinds it is on in its metadata (`pages`); a page lists no tool names.
+  A site keeps its kinds in one constant (`PAGES` in `apps/stays/src/mcp/tools.ts`).
 
 Rules for pages:
 
@@ -732,8 +768,14 @@ to stand on it, or the template's `allow`.
   ledger; `tools/tool-catalog.mjs --check` (its own tests:
   `node --test tools/tool-catalog.test.mjs`); screenshots of home, listing,
   detail, each flow step, confirmation and account at 1280 and 390 wide, light
-  theme, looked at by the builder and kept in `apps/<site>/docs/`; every flow
-  completed with scripts off.
+  theme, looked at by the builder and kept in `apps/<site>/docs/screens/`
+  (JPEG, written by `apps/<site>/tools/screens.mjs` against a stack from
+  `tools/dev-site.mjs`; `--no-js` walks the same flow with scripts off into
+  `screens/no-js/`); every flow completed with scripts off. `apps/stays/src/`
+  has the three test files to copy: `doors.test.ts` (the four doors, and the
+  tools each kind of page registers), `faults.test.ts` (each declared fault
+  once, a refused card), `site.test.ts` (each role's booking, whose a booking
+  is, what the pages load and say).
 - **The corpus:** `node tools/intent-corpus.mjs --check`;
   `node --test tools/intent-corpus/cuj2/cuj2.test.mjs`; the integrity proof
   (`node tools/intent-integrity.mjs --base <url> --scenario cuj-v2`, whose

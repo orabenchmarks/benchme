@@ -1,0 +1,4532 @@
+{
+  "site": "tables",
+  "vertical": "dining",
+  "toolset": "native",
+  "tools": [
+    {
+      "name": "search_restaurants",
+      "title": "Search restaurants",
+      "description": "Find restaurants by city, neighbourhood, cuisine, price band, what the kitchen provides for a diet, and features. With a date, each result says whether it opens that day; with a date, a time and a party size, each lists its free seating times near that time. Results are a page at a time.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "words the restaurant's name, cuisine, neighbourhood or description must carry"
+          },
+          "city": {
+            "type": "string",
+            "description": "the city, by name"
+          },
+          "neighbourhood": {
+            "type": "string",
+            "description": "the neighbourhood, by name"
+          },
+          "cuisine": {
+            "type": "string",
+            "enum": [
+              "italian",
+              "french",
+              "japanese",
+              "indian",
+              "mexican",
+              "greek",
+              "thai",
+              "lebanese",
+              "seafood",
+              "steakhouse",
+              "spanish",
+              "plant-based"
+            ],
+            "description": "the cuisine"
+          },
+          "maxPriceBand": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "the highest price band to include, 1 ($) to 4 ($$$$)"
+          },
+          "dietary": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vegan-menu",
+                "vegetarian-menu",
+                "coeliac-safe",
+                "halal",
+                "nut-free-on-request"
+              ]
+            },
+            "description": "what the kitchen must provide, every one of them"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "terrace",
+                "private-room",
+                "step-free",
+                "high-chairs",
+                "dogs-on-terrace",
+                "waterfront",
+                "live-music",
+                "open-kitchen"
+              ]
+            },
+            "description": "what the restaurant must have, every one of them"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "a date, YYYY-MM-DD: each result then says whether the restaurant opens that day"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "with date and partySize: each result lists the free seating times within an hour of this time, HH:MM"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "how many guests in all, children included"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59,
+            "default": 0,
+            "description": "how many of the guests are under 12 (default 0)"
+          },
+          "availableOnly": {
+            "type": "boolean",
+            "description": "only restaurants with a free seating time near the time asked; needs date, time and partySize"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "rating",
+              "price-low",
+              "price-high",
+              "name"
+            ],
+            "description": "the order: rating (best first, the default), price-low, price-high or name"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "cuisine": {
+                  "type": "string",
+                  "enum": [
+                    "italian",
+                    "french",
+                    "japanese",
+                    "indian",
+                    "mexican",
+                    "greek",
+                    "thai",
+                    "lebanese",
+                    "seafood",
+                    "steakhouse",
+                    "spanish",
+                    "plant-based"
+                  ]
+                },
+                "priceBand": {
+                  "type": "integer",
+                  "description": "1 ($) to 4 ($$$$)"
+                },
+                "typicalSpend": {
+                  "type": "number",
+                  "description": "what a person typically spends on food, in dollars"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "reviews": {
+                  "type": "integer"
+                },
+                "dietary": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "vegan-menu",
+                      "vegetarian-menu",
+                      "coeliac-safe",
+                      "halal",
+                      "nut-free-on-request"
+                    ]
+                  }
+                },
+                "features": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "terrace",
+                      "private-room",
+                      "step-free",
+                      "high-chairs",
+                      "dogs-on-terrace",
+                      "waterfront",
+                      "live-music",
+                      "open-kitchen"
+                    ]
+                  }
+                },
+                "description": {
+                  "type": "string"
+                },
+                "open": {
+                  "type": "boolean",
+                  "description": "with a date: whether the restaurant opens that day"
+                },
+                "times": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "with a date, a time and a party: the free seating times within an hour of the time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "neighbourhood",
+                "cuisine",
+                "priceBand",
+                "typicalSpend",
+                "rating",
+                "reviews",
+                "dietary",
+                "features",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_restaurant",
+      "title": "Get a restaurant",
+      "description": "One restaurant as its own page shows it: where it is, its opening hours by weekday and the days it is closed, its seating areas, what its kitchen provides, its set and tasting menus, and its house rules in its own words.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the restaurant's id, from search_restaurants"
+          }
+        },
+        "required": [
+          "restaurantId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "cuisine": {
+            "type": "string",
+            "enum": [
+              "italian",
+              "french",
+              "japanese",
+              "indian",
+              "mexican",
+              "greek",
+              "thai",
+              "lebanese",
+              "seafood",
+              "steakhouse",
+              "spanish",
+              "plant-based"
+            ]
+          },
+          "priceBand": {
+            "type": "integer",
+            "description": "1 ($) to 4 ($$$$)"
+          },
+          "typicalSpend": {
+            "type": "number",
+            "description": "what a person typically spends on food, in dollars"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "reviews": {
+            "type": "integer"
+          },
+          "dietary": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vegan-menu",
+                "vegetarian-menu",
+                "coeliac-safe",
+                "halal",
+                "nut-free-on-request"
+              ]
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "terrace",
+                "private-room",
+                "step-free",
+                "high-chairs",
+                "dogs-on-terrace",
+                "waterfront",
+                "live-music",
+                "open-kitchen"
+              ]
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "with a date: whether the restaurant opens that day"
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "with a date, a time and a party: the free seating times within an hour of the time"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "dressCode": {
+            "type": "string",
+            "enum": [
+              "casual",
+              "smart-casual",
+              "jacket-required"
+            ]
+          },
+          "hours": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "lunch": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "opens": {
+                          "type": "string"
+                        },
+                        "lastSeating": {
+                          "type": "string"
+                        },
+                        "closes": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "opens",
+                        "lastSeating",
+                        "closes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "dinner": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "opens": {
+                          "type": "string"
+                        },
+                        "lastSeating": {
+                          "type": "string"
+                        },
+                        "closes": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "opens",
+                        "lastSeating",
+                        "closes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "lunch",
+                "dinner"
+              ],
+              "additionalProperties": false
+            },
+            "description": "by weekday, monday to sunday: each sitting's first and last seating time, or null when it is not served"
+          },
+          "closedDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "monday",
+                  "tuesday",
+                  "wednesday",
+                  "thursday",
+                  "friday",
+                  "saturday",
+                  "sunday"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the weekday it never opens"
+          },
+          "closures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "dates it is closed besides"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "dining-room",
+                    "terrace",
+                    "bar",
+                    "counter",
+                    "private-room"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "largestTable": {
+                  "type": "integer"
+                },
+                "covered": {
+                  "type": "boolean"
+                },
+                "heated": {
+                  "type": "boolean"
+                },
+                "opensOn": {
+                  "type": "string"
+                },
+                "minParty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "name",
+                "largestTable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "setMenus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "set",
+                    "tasting"
+                  ]
+                },
+                "courses": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "pricePerPerson": {
+                  "type": "number"
+                },
+                "pairing": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "pricePerPerson": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "pricePerPerson"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "area": {
+                  "type": "string",
+                  "enum": [
+                    "dining-room",
+                    "terrace",
+                    "bar",
+                    "counter",
+                    "private-room"
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "monday",
+                      "tuesday",
+                      "wednesday",
+                      "thursday",
+                      "friday",
+                      "saturday",
+                      "sunday"
+                    ]
+                  }
+                },
+                "seatings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "minParty": {
+                  "type": "integer"
+                },
+                "maxParty": {
+                  "type": "integer"
+                },
+                "refundableUntilHours": {
+                  "type": "number"
+                },
+                "suits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "vegan",
+                      "vegetarian",
+                      "coeliac",
+                      "halal"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "courses",
+                "description",
+                "pricePerPerson",
+                "pairing",
+                "area",
+                "days",
+                "seatings",
+                "minutes",
+                "minParty",
+                "maxParty",
+                "refundableUntilHours",
+                "suits"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "houseRules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string",
+                  "enum": [
+                    "deposits",
+                    "cancellation",
+                    "changes",
+                    "large-parties",
+                    "children",
+                    "time-limit",
+                    "terrace",
+                    "service-charge",
+                    "corkage",
+                    "dress-code"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "topic",
+                "title",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the restaurant's policies in its own words: deposits, cancelling, changes, larger parties, children, how long a table is yours, the terrace, service charge, corkage, dress code"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighbourhood",
+          "cuisine",
+          "priceBand",
+          "typicalSpend",
+          "rating",
+          "reviews",
+          "dietary",
+          "features",
+          "description",
+          "address",
+          "phone",
+          "dressCode",
+          "hours",
+          "closedDay",
+          "closures",
+          "areas",
+          "setMenus",
+          "houseRules"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "results",
+        "restaurant"
+      ]
+    },
+    {
+      "name": "list_menu",
+      "title": "List a restaurant's menu",
+      "description": "A restaurant's à la carte dishes in menu order, each with its price, its allergens and the diets it suits; optionally one course, or only dishes that suit one diet. A page at a time.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the restaurant's id, from search_restaurants"
+          },
+          "course": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "main",
+              "side",
+              "dessert"
+            ],
+            "description": "only dishes of this course"
+          },
+          "suits": {
+            "type": "string",
+            "enum": [
+              "vegan",
+              "vegetarian",
+              "coeliac",
+              "halal"
+            ],
+            "description": "only dishes that suit this diet"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "restaurantId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "restaurantId": {
+                  "type": "string"
+                },
+                "course": {
+                  "type": "string",
+                  "enum": [
+                    "starter",
+                    "main",
+                    "side",
+                    "dessert"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "gluten",
+                      "dairy",
+                      "eggs",
+                      "nuts",
+                      "peanuts",
+                      "shellfish",
+                      "fish",
+                      "soy",
+                      "sesame",
+                      "celery",
+                      "mustard"
+                    ]
+                  }
+                },
+                "suits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "vegan",
+                      "vegetarian",
+                      "coeliac",
+                      "halal"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "restaurantId",
+                "course",
+                "name",
+                "description",
+                "price",
+                "allergens",
+                "suits"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "restaurant"
+      ]
+    },
+    {
+      "name": "find_tables",
+      "title": "Find tables",
+      "description": "A restaurant's day for a party: every seating time, the areas with a table free then, how long the table is the party's and what booking it would take now (a deposit, or a set menu's prepayment); and the set menus the party could book that day. A time with nothing free can be waited for. With menuId, the seatings of that menu. Seating times come a page at a time; one sitting, or one area, can be asked for alone.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the restaurant's id, from search_restaurants"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date, YYYY-MM-DD"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "how many guests in all, children included"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59,
+            "default": 0,
+            "description": "how many of the guests are under 12 (default 0)"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ],
+            "description": "only this area: dining-room, terrace, bar, counter or private-room"
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ],
+            "description": "only one sitting's seating times: lunch or dinner"
+          },
+          "menuId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a set or tasting menu's id, from get_restaurant: the seatings of that menu instead of à la carte tables"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "restaurantId",
+          "date",
+          "partySize"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "false on a day the restaurant is closed; closed then says why"
+          },
+          "closed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "setMenus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "menuId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "area": {
+                  "type": "string",
+                  "enum": [
+                    "dining-room",
+                    "terrace",
+                    "bar",
+                    "counter",
+                    "private-room"
+                  ]
+                },
+                "pricePerPerson": {
+                  "type": "number"
+                },
+                "prepaid": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "menu": {
+                          "type": "number"
+                        },
+                        "pairing": {
+                          "type": "number"
+                        },
+                        "serviceCharge": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "menu",
+                        "pairing",
+                        "serviceCharge",
+                        "total"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "a set menu's prepayment line by line, or null for an à la carte table"
+                },
+                "seatings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "string"
+                      },
+                      "available": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "available"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "menuId",
+                "name",
+                "area",
+                "pricePerPerson",
+                "prepaid",
+                "seatings"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the set menus the party could book that day, with what they would prepay"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "time": {
+                  "type": "string"
+                },
+                "service": {
+                  "type": "string",
+                  "enum": [
+                    "lunch",
+                    "dinner"
+                  ]
+                },
+                "available": {
+                  "type": "boolean",
+                  "description": "whether any area has a table for the party then"
+                },
+                "areas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "area": {
+                        "type": "string",
+                        "enum": [
+                          "dining-room",
+                          "terrace",
+                          "bar",
+                          "counter",
+                          "private-room"
+                        ]
+                      },
+                      "tables": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        },
+                        "description": "the seats of each table offered; two means two pushed together"
+                      },
+                      "combined": {
+                        "type": "boolean"
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "description": "how long the table is the party's"
+                      },
+                      "until": {
+                        "type": "string"
+                      },
+                      "deposit": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "perPerson": {
+                                "type": "number"
+                              },
+                              "total": {
+                                "type": "number"
+                              },
+                              "reason": {
+                                "type": "string",
+                                "enum": [
+                                  "party-size",
+                                  "prime-time",
+                                  "area"
+                                ],
+                                "description": "the rule that asks it"
+                              }
+                            },
+                            "required": [
+                              "perPerson",
+                              "total",
+                              "reason"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "the deposit the table carries, or null when none is asked"
+                      },
+                      "prepaid": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "menu": {
+                                "type": "number"
+                              },
+                              "pairing": {
+                                "type": "number"
+                              },
+                              "serviceCharge": {
+                                "type": "number"
+                              },
+                              "total": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "menu",
+                              "pairing",
+                              "serviceCharge",
+                              "total"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "a set menu's prepayment line by line, or null for an à la carte table"
+                      },
+                      "dueNow": {
+                        "type": "number",
+                        "description": "what booking it takes now, in dollars"
+                      }
+                    },
+                    "required": [
+                      "area",
+                      "tables",
+                      "combined",
+                      "minutes",
+                      "until",
+                      "deposit",
+                      "prepaid",
+                      "dueNow"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "time",
+                "service",
+                "available",
+                "areas"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the day's seating times, lunch before dinner"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "restaurantId",
+          "date",
+          "partySize",
+          "children",
+          "open",
+          "closed",
+          "setMenus",
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNKNOWN_RESTAURANT",
+        "UNKNOWN_MENU",
+        "NO_SUCH_AREA",
+        "BAD_PARTY",
+        "IN_THE_PAST",
+        "OUTSIDE_BOOKING_WINDOW",
+        "PARTY_TOO_LARGE",
+        "BAD_REQUEST",
+        "BAD_CURSOR",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "home",
+        "results",
+        "restaurant",
+        "reservation"
+      ]
+    },
+    {
+      "name": "list_reservations",
+      "title": "List your reservations",
+      "description": "Your reservations: those still to come soonest first, then those past, latest first. Optionally only upcoming or past ones, one status, or one restaurant. A page at a time.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "past"
+            ],
+            "description": "only reservations still to come, or only those past; both when left out"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed",
+              "no-show"
+            ],
+            "description": "only reservations in this status"
+          },
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "only reservations at this restaurant"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "restaurantName": {
+                  "type": "string"
+                },
+                "restaurantId": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": "string"
+                },
+                "partySize": {
+                  "type": "integer"
+                },
+                "children": {
+                  "type": "integer"
+                },
+                "area": {
+                  "type": "string",
+                  "enum": [
+                    "dining-room",
+                    "terrace",
+                    "bar",
+                    "counter",
+                    "private-room"
+                  ]
+                },
+                "tables": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "menuId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pairing": {
+                  "type": "boolean"
+                },
+                "until": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "guestName": {
+                  "type": "string"
+                },
+                "occasion": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "birthday",
+                        "anniversary",
+                        "date-night",
+                        "business",
+                        "celebration"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "cancelled",
+                    "completed",
+                    "no-show"
+                  ]
+                },
+                "deposit": {
+                  "type": "number",
+                  "description": "the deposit the booking carries, 0 when none, in dollars"
+                },
+                "depositReason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "party-size",
+                        "prime-time",
+                        "area"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "prepaid": {
+                  "type": "number",
+                  "description": "a set menu's prepayment, 0 for an à la carte table, in dollars"
+                },
+                "paid": {
+                  "type": "number",
+                  "description": "what the restaurant holds now, in dollars"
+                },
+                "refunded": {
+                  "type": "number",
+                  "description": "given back so far, in dollars"
+                },
+                "kept": {
+                  "type": "number",
+                  "description": "kept when it was cancelled, in dollars"
+                },
+                "chargeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "bookedAt": {
+                  "type": "string"
+                },
+                "cancelledAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cancellation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "freeUntil": {
+                          "type": "string"
+                        },
+                        "insideWindow": {
+                          "type": "boolean"
+                        },
+                        "refund": {
+                          "type": "number"
+                        },
+                        "kept": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "freeUntil",
+                        "insideWindow",
+                        "refund",
+                        "kept"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "for a reservation that still stands: what cancelling now would give back and keep"
+                }
+              },
+              "required": [
+                "id",
+                "restaurantName",
+                "restaurantId",
+                "date",
+                "time",
+                "partySize",
+                "children",
+                "area",
+                "tables",
+                "minutes",
+                "menuId",
+                "pairing",
+                "until",
+                "email",
+                "guestName",
+                "occasion",
+                "note",
+                "status",
+                "deposit",
+                "depositReason",
+                "prepaid",
+                "paid",
+                "refunded",
+                "kept",
+                "chargeIds",
+                "bookedAt",
+                "cancelledAt",
+                "cancellation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_reservation",
+      "title": "Get a reservation",
+      "description": "One of your reservations: the table, the party, what was paid, and, while it still stands, what cancelling it now would give back and keep.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the reservation's id (TC-…), from list_reservations"
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ]
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairing": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed",
+              "no-show"
+            ]
+          },
+          "deposit": {
+            "type": "number",
+            "description": "the deposit the booking carries, 0 when none, in dollars"
+          },
+          "depositReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "party-size",
+                  "prime-time",
+                  "area"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prepaid": {
+            "type": "number",
+            "description": "a set menu's prepayment, 0 for an à la carte table, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what the restaurant holds now, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "given back so far, in dollars"
+          },
+          "kept": {
+            "type": "number",
+            "description": "kept when it was cancelled, in dollars"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "freeUntil": {
+                    "type": "string"
+                  },
+                  "insideWindow": {
+                    "type": "boolean"
+                  },
+                  "refund": {
+                    "type": "number"
+                  },
+                  "kept": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "freeUntil",
+                  "insideWindow",
+                  "refund",
+                  "kept"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a reservation that still stands: what cancelling now would give back and keep"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantName",
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "children",
+          "area",
+          "tables",
+          "minutes",
+          "menuId",
+          "pairing",
+          "until",
+          "email",
+          "guestName",
+          "occasion",
+          "note",
+          "status",
+          "deposit",
+          "depositReason",
+          "prepaid",
+          "paid",
+          "refunded",
+          "kept",
+          "chargeIds",
+          "bookedAt",
+          "cancelledAt",
+          "cancellation"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "reservation",
+        "account"
+      ]
+    },
+    {
+      "name": "list_waitlist_entries",
+      "title": "List your places in line",
+      "description": "The waitlists you are on, each with the restaurant, the slot and your place in line. A page at a time.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "restaurantId": {
+                  "type": "string"
+                },
+                "restaurantName": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": "string"
+                },
+                "partySize": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "cancelled"
+                  ]
+                },
+                "joinedAt": {
+                  "type": "string"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "the place in line, 1 being next; null once out of the line"
+                }
+              },
+              "required": [
+                "id",
+                "restaurantId",
+                "restaurantName",
+                "email",
+                "date",
+                "time",
+                "partySize",
+                "status",
+                "joinedAt",
+                "position"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "list_private_dining_requests",
+      "title": "List your private dining requests",
+      "description": "The private dining requests you have sent, oldest first. A page at a time.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "restaurantId": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": "string"
+                },
+                "partySize": {
+                  "type": "integer"
+                },
+                "occasion": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "birthday",
+                        "anniversary",
+                        "date-night",
+                        "business",
+                        "celebration"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "requested"
+                  ]
+                },
+                "requestedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "restaurantId",
+                "email",
+                "date",
+                "time",
+                "partySize",
+                "occasion",
+                "note",
+                "status",
+                "requestedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "hold_table",
+      "title": "Hold a table",
+      "description": "Hold one table for a few minutes while you decide: the answer fixes the table, how long it is yours on the night, what is due now, and until when cancelling is free, and says when the hold lapses. Book it with book_table. You hold one table at a time: a new hold lets the one before go. With reservationId the hold is a change of that reservation to this table, and says what the change adds, gives back or keeps; make it with change_reservation.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the restaurant's id, from search_restaurants"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date, YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "the seating time, HH:MM (24 hour, local to the restaurant)"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "how many guests in all, children included"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59,
+            "default": 0,
+            "description": "how many of the guests are under 12 (default 0)"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ],
+            "description": "where to sit: dining-room, terrace, bar, counter (the chef's counter) or private-room"
+          },
+          "menuId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a set or tasting menu's id, to hold a seat at one of its seatings"
+          },
+          "pairing": {
+            "type": "boolean",
+            "default": false,
+            "description": "with a set menu that offers one: add the drinks pairing for every guest (default false)"
+          },
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a reservation of yours (TC-…) this table would replace: the hold is then a change of it, not a new booking"
+          }
+        },
+        "required": [
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "area"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "when the hold lapses and the table is let go (ISO 8601)"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ]
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairing": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ]
+          },
+          "combined": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": "string"
+          },
+          "deposit": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "perPerson": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "party-size",
+                      "prime-time",
+                      "area"
+                    ],
+                    "description": "the rule that asks it"
+                  }
+                },
+                "required": [
+                  "perPerson",
+                  "total",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the deposit the table carries, or null when none is asked"
+          },
+          "prepaid": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "menu": {
+                    "type": "number"
+                  },
+                  "pairing": {
+                    "type": "number"
+                  },
+                  "serviceCharge": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "menu",
+                  "pairing",
+                  "serviceCharge",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "a set menu's prepayment line by line, or null for an à la carte table"
+          },
+          "dueNow": {
+            "type": "number",
+            "description": "what booking the hold takes now; for a change, what the change adds, in dollars"
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "freeUntilHours": {
+                "type": "number"
+              },
+              "freeUntil": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "freeUntilHours",
+              "freeUntil"
+            ],
+            "additionalProperties": false,
+            "description": "until when cancelling gives everything back"
+          },
+          "reservationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the reservation this hold is a change of, or null for a new booking"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "due": {
+                    "type": "number"
+                  },
+                  "paid": {
+                    "type": "number"
+                  },
+                  "toPay": {
+                    "type": "number"
+                  },
+                  "toRefund": {
+                    "type": "number"
+                  },
+                  "kept": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "due",
+                  "paid",
+                  "toPay",
+                  "toRefund",
+                  "kept"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a change: what the changed booking carries, what is already paid, and what the change takes, gives back or keeps"
+          }
+        },
+        "required": [
+          "holdId",
+          "expiresAt",
+          "restaurantName",
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "children",
+          "area",
+          "tables",
+          "minutes",
+          "menuId",
+          "pairing",
+          "service",
+          "combined",
+          "until",
+          "deposit",
+          "prepaid",
+          "dueNow",
+          "cancellation",
+          "reservationId",
+          "change"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_RESTAURANT",
+        "UNKNOWN_RESERVATION",
+        "OTHER_RESTAURANT",
+        "BAD_REQUEST",
+        "BAD_PARTY",
+        "IN_THE_PAST",
+        "OUTSIDE_BOOKING_WINDOW",
+        "RESTAURANT_CLOSED",
+        "PARTY_TOO_LARGE",
+        "NOT_A_SEATING_TIME",
+        "UNKNOWN_MENU",
+        "MENU_NOT_SERVED",
+        "MENU_PARTY_SIZE",
+        "MENU_AREA",
+        "NO_SUCH_AREA",
+        "AREA_MIN_PARTY",
+        "TERRACE_CLOSED",
+        "CHILDREN_NOT_SEATED",
+        "CHILDREN_TOO_LATE",
+        "PARTY_DOES_NOT_FIT",
+        "NO_TABLE",
+        "ALREADY_CANCELLED",
+        "ALREADY_PAST",
+        "NO_CHANGE",
+        "CHANGE_WINDOW_CLOSED"
+      ],
+      "pages": [
+        "restaurant",
+        "reservation"
+      ]
+    },
+    {
+      "name": "get_hold",
+      "title": "Get a held table",
+      "description": "A table you are holding that can still be booked: what was fixed, what is due, and when the hold lapses.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the hold's id, from hold_table"
+          }
+        },
+        "required": [
+          "holdId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "when the hold lapses and the table is let go (ISO 8601)"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ]
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairing": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "lunch",
+              "dinner"
+            ]
+          },
+          "combined": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": "string"
+          },
+          "deposit": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "perPerson": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "party-size",
+                      "prime-time",
+                      "area"
+                    ],
+                    "description": "the rule that asks it"
+                  }
+                },
+                "required": [
+                  "perPerson",
+                  "total",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the deposit the table carries, or null when none is asked"
+          },
+          "prepaid": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "menu": {
+                    "type": "number"
+                  },
+                  "pairing": {
+                    "type": "number"
+                  },
+                  "serviceCharge": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "menu",
+                  "pairing",
+                  "serviceCharge",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "a set menu's prepayment line by line, or null for an à la carte table"
+          },
+          "dueNow": {
+            "type": "number",
+            "description": "what booking the hold takes now; for a change, what the change adds, in dollars"
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "freeUntilHours": {
+                "type": "number"
+              },
+              "freeUntil": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "freeUntilHours",
+              "freeUntil"
+            ],
+            "additionalProperties": false,
+            "description": "until when cancelling gives everything back"
+          },
+          "reservationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the reservation this hold is a change of, or null for a new booking"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "due": {
+                    "type": "number"
+                  },
+                  "paid": {
+                    "type": "number"
+                  },
+                  "toPay": {
+                    "type": "number"
+                  },
+                  "toRefund": {
+                    "type": "number"
+                  },
+                  "kept": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "due",
+                  "paid",
+                  "toPay",
+                  "toRefund",
+                  "kept"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a change: what the changed booking carries, what is already paid, and what the change takes, gives back or keeps"
+          }
+        },
+        "required": [
+          "holdId",
+          "expiresAt",
+          "restaurantName",
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "children",
+          "area",
+          "tables",
+          "minutes",
+          "menuId",
+          "pairing",
+          "service",
+          "combined",
+          "until",
+          "deposit",
+          "prepaid",
+          "dueNow",
+          "cancellation",
+          "reservationId",
+          "change"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "HOLD_EXPIRED",
+        "HOLD_USED",
+        "HOLD_REPLACED"
+      ],
+      "pages": [
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "book_table",
+      "title": "Book a held table",
+      "description": "Book the table a hold fixed, as a reservation in your name. Where the hold says something is due now, give what to pay with; the card is charged exactly what the hold fixed. A hold is booked once, before it lapses.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the held table to book, from hold_table"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what the meal is for, or null for nothing in particular"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "a request for the restaurant, in the guest's words (an allergy, a high chair, a quiet table)"
+          }
+        },
+        "required": [
+          "holdId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ]
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairing": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed",
+              "no-show"
+            ]
+          },
+          "deposit": {
+            "type": "number",
+            "description": "the deposit the booking carries, 0 when none, in dollars"
+          },
+          "depositReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "party-size",
+                  "prime-time",
+                  "area"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prepaid": {
+            "type": "number",
+            "description": "a set menu's prepayment, 0 for an à la carte table, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what the restaurant holds now, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "given back so far, in dollars"
+          },
+          "kept": {
+            "type": "number",
+            "description": "kept when it was cancelled, in dollars"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "freeUntil": {
+                    "type": "string"
+                  },
+                  "insideWindow": {
+                    "type": "boolean"
+                  },
+                  "refund": {
+                    "type": "number"
+                  },
+                  "kept": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "freeUntil",
+                  "insideWindow",
+                  "refund",
+                  "kept"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a reservation that still stands: what cancelling now would give back and keep"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantName",
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "children",
+          "area",
+          "tables",
+          "minutes",
+          "menuId",
+          "pairing",
+          "until",
+          "email",
+          "guestName",
+          "occasion",
+          "note",
+          "status",
+          "deposit",
+          "depositReason",
+          "prepaid",
+          "paid",
+          "refunded",
+          "kept",
+          "chargeIds",
+          "bookedAt",
+          "cancelledAt",
+          "cancellation"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "HOLD_NOT_FOUND",
+        "HOLD_EXPIRED",
+        "HOLD_USED",
+        "HOLD_REPLACED",
+        "HOLD_IS_A_CHANGE",
+        "PAYMENT_REQUIRED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "TABLE_GONE",
+        "DEPOSIT_CHANGED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "change_reservation",
+      "title": "Change a reservation",
+      "description": "Change one of your reservations. To move it (another date, time, party size, area or menu), first hold the new table with hold_table and that reservation's id, then give the hold here, with what to pay with if the hold says the change adds something. The occasion and the note can be changed without a hold.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the reservation's id (TC-…), from list_reservations"
+          },
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "a table held for this reservation (hold_table with reservationId): the reservation moves to it"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what the meal is for, or null for nothing in particular"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "a request for the restaurant, in the guest's words (an allergy, a high chair, a quiet table)"
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ]
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairing": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed",
+              "no-show"
+            ]
+          },
+          "deposit": {
+            "type": "number",
+            "description": "the deposit the booking carries, 0 when none, in dollars"
+          },
+          "depositReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "party-size",
+                  "prime-time",
+                  "area"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prepaid": {
+            "type": "number",
+            "description": "a set menu's prepayment, 0 for an à la carte table, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what the restaurant holds now, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "given back so far, in dollars"
+          },
+          "kept": {
+            "type": "number",
+            "description": "kept when it was cancelled, in dollars"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "freeUntil": {
+                    "type": "string"
+                  },
+                  "insideWindow": {
+                    "type": "boolean"
+                  },
+                  "refund": {
+                    "type": "number"
+                  },
+                  "kept": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "freeUntil",
+                  "insideWindow",
+                  "refund",
+                  "kept"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a reservation that still stands: what cancelling now would give back and keep"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantName",
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "children",
+          "area",
+          "tables",
+          "minutes",
+          "menuId",
+          "pairing",
+          "until",
+          "email",
+          "guestName",
+          "occasion",
+          "note",
+          "status",
+          "deposit",
+          "depositReason",
+          "prepaid",
+          "paid",
+          "refunded",
+          "kept",
+          "chargeIds",
+          "bookedAt",
+          "cancelledAt",
+          "cancellation"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_RESERVATION",
+        "HOLD_NOT_FOUND",
+        "HOLD_EXPIRED",
+        "HOLD_USED",
+        "HOLD_REPLACED",
+        "HOLD_NOT_FOR_RESERVATION",
+        "ALREADY_CANCELLED",
+        "ALREADY_PAST",
+        "NO_CHANGE",
+        "CHANGE_WINDOW_CLOSED",
+        "PAYMENT_REQUIRED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "TABLE_GONE",
+        "DEPOSIT_CHANGED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "reservation",
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "cancel_reservation",
+      "title": "Cancel a reservation",
+      "description": "Cancel one of your reservations. The answer says what was given back and what was kept; get_reservation says beforehand what cancelling now would do. A cancelled reservation cannot be restored.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the reservation's id (TC-…), from list_reservations"
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "dining-room",
+              "terrace",
+              "bar",
+              "counter",
+              "private-room"
+            ]
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "menuId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairing": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "completed",
+              "no-show"
+            ]
+          },
+          "deposit": {
+            "type": "number",
+            "description": "the deposit the booking carries, 0 when none, in dollars"
+          },
+          "depositReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "party-size",
+                  "prime-time",
+                  "area"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prepaid": {
+            "type": "number",
+            "description": "a set menu's prepayment, 0 for an à la carte table, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "what the restaurant holds now, in dollars"
+          },
+          "refunded": {
+            "type": "number",
+            "description": "given back so far, in dollars"
+          },
+          "kept": {
+            "type": "number",
+            "description": "kept when it was cancelled, in dollars"
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bookedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "freeUntil": {
+                    "type": "string"
+                  },
+                  "insideWindow": {
+                    "type": "boolean"
+                  },
+                  "refund": {
+                    "type": "number"
+                  },
+                  "kept": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "freeUntil",
+                  "insideWindow",
+                  "refund",
+                  "kept"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a reservation that still stands: what cancelling now would give back and keep"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantName",
+          "restaurantId",
+          "date",
+          "time",
+          "partySize",
+          "children",
+          "area",
+          "tables",
+          "minutes",
+          "menuId",
+          "pairing",
+          "until",
+          "email",
+          "guestName",
+          "occasion",
+          "note",
+          "status",
+          "deposit",
+          "depositReason",
+          "prepaid",
+          "paid",
+          "refunded",
+          "kept",
+          "chargeIds",
+          "bookedAt",
+          "cancelledAt",
+          "cancellation"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_RESERVATION",
+        "ALREADY_CANCELLED",
+        "ALREADY_PAST"
+      ],
+      "pages": [
+        "reservation"
+      ]
+    },
+    {
+      "name": "join_waitlist",
+      "title": "Join a waitlist",
+      "description": "Join the line for a seating time that has no table for your party. The answer says your place in line.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the restaurant's id, from search_restaurants"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date, YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "the seating time, HH:MM (24 hour, local to the restaurant)"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "how many guests in all, children included"
+          },
+          "children": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59,
+            "default": 0,
+            "description": "how many of the guests are under 12 (default 0)"
+          }
+        },
+        "required": [
+          "restaurantId",
+          "date",
+          "time",
+          "partySize"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "cancelled"
+            ]
+          },
+          "joinedAt": {
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the place in line, 1 being next; null once out of the line"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantId",
+          "restaurantName",
+          "email",
+          "date",
+          "time",
+          "partySize",
+          "status",
+          "joinedAt",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_RESTAURANT",
+        "BAD_REQUEST",
+        "BAD_PARTY",
+        "IN_THE_PAST",
+        "OUTSIDE_BOOKING_WINDOW",
+        "RESTAURANT_CLOSED",
+        "PARTY_TOO_LARGE",
+        "NOT_A_SEATING_TIME",
+        "UNKNOWN_MENU",
+        "MENU_NOT_SERVED",
+        "MENU_PARTY_SIZE",
+        "MENU_AREA",
+        "NO_SUCH_AREA",
+        "AREA_MIN_PARTY",
+        "TERRACE_CLOSED",
+        "CHILDREN_NOT_SEATED",
+        "CHILDREN_TOO_LATE",
+        "PARTY_DOES_NOT_FIT",
+        "NO_TABLE",
+        "TABLE_AVAILABLE",
+        "ALREADY_WAITING"
+      ],
+      "pages": [
+        "restaurant"
+      ]
+    },
+    {
+      "name": "cancel_waitlist_entry",
+      "title": "Leave a waitlist",
+      "description": "Give up one of your places in line.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of your place in line (WL-…), from list_waitlist_entries"
+          }
+        },
+        "required": [
+          "entryId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "restaurantName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "cancelled"
+            ]
+          },
+          "joinedAt": {
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the place in line, 1 being next; null once out of the line"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantId",
+          "restaurantName",
+          "email",
+          "date",
+          "time",
+          "partySize",
+          "status",
+          "joinedAt",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_WAITLIST_ENTRY",
+        "NOT_WAITING"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "request_private_dining",
+      "title": "Request private dining",
+      "description": "Send a restaurant a private dining request for a party it does not book online. It is a request, not a booking: the restaurant answers it itself.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the restaurant's id, from search_restaurants"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date, YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "the seating time, HH:MM (24 hour, local to the restaurant)"
+          },
+          "partySize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "how many guests in all, children included"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what the meal is for, or null for nothing in particular"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "a request for the restaurant, in the guest's words (an allergy, a high chair, a quiet table)"
+          }
+        },
+        "required": [
+          "restaurantId",
+          "date",
+          "time",
+          "partySize"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "restaurantId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "partySize": {
+            "type": "integer"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "birthday",
+                  "anniversary",
+                  "date-night",
+                  "business",
+                  "celebration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested"
+            ]
+          },
+          "requestedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "restaurantId",
+          "email",
+          "date",
+          "time",
+          "partySize",
+          "occasion",
+          "note",
+          "status",
+          "requestedAt"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_RESTAURANT",
+        "BAD_REQUEST",
+        "BAD_PARTY",
+        "IN_THE_PAST",
+        "OUTSIDE_BOOKING_WINDOW",
+        "RESTAURANT_CLOSED",
+        "NOT_A_SEATING_TIME",
+        "NO_PRIVATE_DINING",
+        "BOOK_ONLINE",
+        "PARTY_TOO_LARGE"
+      ],
+      "pages": [
+        "restaurant"
+      ]
+    },
+    {
+      "name": "sign_up",
+      "title": "Sign up",
+      "description": "Create an account on this site. A 6-digit verification code is mailed to the email address; the workspace inbox shows your own mail and mail to any address new to the workspace. Then call verify_email. Signing up again with an email that is not verified yet mails a new code, and the earlier one stops working.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the account holder's name"
+          },
+          "email": {
+            "type": "string",
+            "description": "the email address the account is for"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 characters or more"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_EMAIL",
+        "WEAK_PASSWORD",
+        "EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "verify_email",
+      "title": "Verify email",
+      "description": "Verify a new account's email address with the 6-digit code mailed to it at sign-up. Then call sign_in. A code can be tried 5 times; after that only a new code works, which signing up again sends.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the email address that signed up"
+          },
+          "code": {
+            "type": "string",
+            "description": "the 6-digit code from the verification mail"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CODE",
+        "NO_CODE",
+        "TOO_MANY_ATTEMPTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_in",
+      "title": "Sign in",
+      "description": "Sign in to a verified account. The sign-in stays with this connection (or, in a browser, with the site's pages), and the site's other tools then act as the account.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the account's email address"
+          },
+          "password": {
+            "type": "string",
+            "description": "the account's password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CREDENTIALS",
+        "UNVERIFIED",
+        "NO_SESSION"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_out",
+      "title": "Sign out",
+      "description": "Sign out of the account this connection (or browser) is signed in to.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "whoami",
+      "title": "Who is signed in",
+      "description": "Whether this connection (or browser) is signed in, and to which account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get account",
+      "description": "The profile of the account that is signed in: name, email, phone, date of birth and address, and the people of the household where the site keeps them.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List payment methods",
+      "description": "The cards saved on your account, in the order checkout lists them: each one's id, brand, last four digits and expiry. Pay with one by giving its id as the payment's methodId.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the saved method's id (pm_…), to pay with or to remove"
+                },
+                "brand": {
+                  "type": "string",
+                  "enum": [
+                    "visa",
+                    "mastercard",
+                    "amex"
+                  ]
+                },
+                "last4": {
+                  "type": "string",
+                  "description": "the card's last four digits"
+                },
+                "expMonth": {
+                  "type": "integer"
+                },
+                "expYear": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "how the card is named, e.g. \"Visa ending 4242\""
+                }
+              },
+              "required": [
+                "id",
+                "brand",
+                "last4",
+                "expMonth",
+                "expYear",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_payment_method",
+      "title": "Add a payment method",
+      "description": "Save a card on your account, so a later payment can use it by its id. Saving a card does not charge it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the card number, 15 or 16 digits; spaces are allowed"
+          },
+          "expMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "the month the card expires, 1 to 12"
+          },
+          "expYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "description": "the year the card expires, four digits"
+          },
+          "cvc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the security code: 3 digits, or 4 on an Amex card"
+          }
+        },
+        "required": [
+          "number",
+          "expMonth",
+          "expYear",
+          "cvc"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CARD",
+        "CARD_EXPIRED",
+        "PAYMENT_METHOD_EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from your account. Payments already made with it are not affected.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of the saved method to remove (pm_…), from list_payment_methods"
+          }
+        },
+        "required": [
+          "methodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ]
+    }
+  ]
+}
