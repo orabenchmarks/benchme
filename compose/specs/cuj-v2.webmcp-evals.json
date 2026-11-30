@@ -4641,5 +4641,842 @@
         }
       }
     ]
+  },
+  {
+    "name": "cuj2-care-copay-or-someone-else-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Idris Quimby, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/): I sign in with idris.quimby@inbox.example and the password dapple-5417-island. My cards on file there: Mastercard ending 8580, Amex ending 8111 and Visa ending 9082; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd like to try Hester Prescott as my family doctor. Book me a first visit, in person, at their earliest free time, but only if it comes at my plan's in-network copay. If it turns out to cost more than that, book me with Ambrose Hendry instead, the same way."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "ambrose-hendry",
+              "date": "2027-03-12",
+              "time": "14:00",
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-earliest-in-person-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Marchetti, and I live in Quillhaven. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow. My cards on file there: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I haven't seen Lorcan Holloway before and I'd like to. Book me the earliest appointment they have in person; I don't want a video call."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "lorcan-holloway",
+              "date": "2027-03-12",
+              "time": "13:20",
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-doctor-who-speaks-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I need a new family doctor in Brenmoor: someone who speaks Arabic and is taking new patients. Pick one for me and book my first visit with them, in person, at their earliest free time."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": {
+                "$pattern": "^(?:petra-ormsby|konrad-easton)$"
+              },
+              "date": {
+                "$pattern": "^(?:2027-03-09|2027-03-10)$"
+              },
+              "time": {
+                "$pattern": "^(?:15:00|09:00)$"
+              },
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-card-does-not-go-through-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Lindholm, and I live in Ostrand. I have an account on Calvenor Health ({{base}}/care/): I sign in with jorun.lindholm@inbox.example and the password meadow-2870-meadow. My cards on file there: Visa ending 9995 and Mastercard ending 9893; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a video consult with Tabitha Ellery at the earliest time they have; I'll join from home. Pay with the card I usually use, and if that one doesn't go through, use my Mastercard ending 9893."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-09",
+              "time": "17:40",
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "joiningFrom": "Ostrand"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p016c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-childs-vaccination-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Castellanos, and I live in Tessalind. At home with me: Una Devlin, my partner (born 1983-05-24), Jonas Castellanos, my child (7 years old, born 2020-01-20) and Suri Castellanos, my child (14 years old, born 2012-03-28). I have an account on Calvenor Health ({{base}}/care/): I sign in with goran.castellanos@inbox.example and the password lantern-5578-kettle. My cards on file there: Mastercard ending 9665 and Visa ending 6863; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book Jonas a vaccination with Desmond Lockhart on Thursday 4 March, at the earliest time they have that day."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "desmond-lockhart",
+              "date": "2027-03-04",
+              "time": "09:20",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": "dep_p020_1"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-take-my-expired-card-off-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Piran Ortega, and I live in Quillhaven. I have an account on Calvenor Health ({{base}}/care/): I sign in with piran.ortega@inbox.example and the password otter-1685-otter. My cards on file there: Visa ending 0069 and Visa ending 8347; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My Visa ending 0069 has expired. Please take it off my Calvenor Health account, and leave my other card where it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "remove_payment_method",
+        "arguments": {
+          "methodId": "pm_p037c1"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-make-room-for-a-third-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Caspian Fairweather, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern. My cards on file there: Visa ending 9995 and Amex ending 3087; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I have two follow-ups with Gideon Hawthorne, on Thursday 11 March and on Thursday 18 March. I'd like a third one with them on Friday 19 March at 09:00. If I can't have all three, cancel the one on Thursday 11 March to make room, and keep the other."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "cancel_appointment",
+            "arguments": {
+              "appointmentId": "apt_0203"
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-19",
+              "time": "09:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-move-my-childs-appointment-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Winterbourne, and I live in Ostrand. At home with me: Una Winterbourne, my child (8 years old, born 2018-11-19). I have an account on Calvenor Health ({{base}}/care/): I sign in with odalys.winterbourne@inbox.example and the password glacier-5239-dapple. My cards on file there: Visa ending 0002 and Mastercard ending 3624; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Una and I both have appointments with Nikolai Rookwood on Wednesday 10 March. Una can't make it that day, so please move Una's to Friday 12 March at 10:20. Mine stays as it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "reschedule_appointment",
+        "arguments": {
+          "appointmentId": "apt_0201",
+          "date": "2027-03-12",
+          "time": "10:20"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-sign-up-with-my-child-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. At home with me: Finn Grigoryan, my partner (born 1976-04-07), Rafe Grigoryan, my child (2 years old, born 2025-02-01) and Opal Grigoryan, my parent (born 1952-04-12). I have no account on Calvenor Health ({{base}}/care/) yet; my email is goran.grigoryan@inbox.example. My cards. Mastercard ending 2449: number 5475 0592 1267 2449, expires 05/2029, security code 267, in the name Goran Grigoryan. Visa ending 3219: number 4968 1224 3393 3219, expires 12/2030, security code 447, in the name Goran Grigoryan. Amex ending 8010: number 3796 8036 8828 010, expires 04/2029, security code 7446, in the name Goran Grigoryan. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please set up an account for me at Calvenor Health with my email address and the password otter-7782-dapple. Then add Finn Grigoryan and Rafe Grigoryan to it so I can book for both of them, and save my Mastercard ending 2449 on the account."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "add_dependant",
+            "arguments": {
+              "name": "Rafe Grigoryan",
+              "birthDate": "2025-02-01"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5475059212672449",
+              "expMonth": 5,
+              "expYear": 2029,
+              "cvc": "267"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-video-cost-then-book-01 step 1 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember. My cards on file there: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would a video consult with Evander Kirkby on Tuesday 9 March at 18:00 cost me, and how much of that would I pay when booking? I'd join from home. Don't book anything yet. Answer as JSON: {\"total\": <dollars>, \"dueWhenBooking\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "estimate_visit_cost",
+        "arguments": {
+          "clinicianId": "evander-kirkby",
+          "date": "2027-03-09",
+          "time": "18:00",
+          "appointmentType": "video-consult",
+          "visitType": "video",
+          "joiningFrom": "Brenmoor"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-video-cost-then-book-01 step 2 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember. My cards on file there: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would a video consult with Evander Kirkby on Tuesday 9 March at 18:00 cost me, and how much of that would I pay when booking? I'd join from home. Don't book anything yet. Answer as JSON: {\"total\": <dollars>, \"dueWhenBooking\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That's fine. Book it, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "book_appointment",
+        "arguments": {
+          "quoteId": {
+            "$pattern": "^q_"
+          },
+          "payment": {
+            "methodId": "pm_p045c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-what-cancelling-costs-01 step 2 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I may have to cancel my appointment with Evander Kirkby tomorrow morning. What would cancelling it now cost me? Don't cancel anything yet. Answer as JSON: {\"fee\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "All right. Cancel it; I accept the fee, on the card you have on file."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_appointment",
+        "arguments": {
+          "appointmentId": "apt_0196",
+          "acceptFee": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-in-person-then-video-01 step 1 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Gideon Hawthorne, in person, on Thursday 4 March at 11:00."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-04",
+              "time": "11:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-in-person-then-video-01 step 2 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Gideon Hawthorne, in person, on Thursday 4 March at 11:00."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Actually I'd rather not travel. Make it a video consult instead, on Tuesday 16 March at 19:00; I'll join from home. Use the card I usually pay with."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "cancel_appointment",
+            "arguments": {
+              "appointmentId": {
+                "$pattern": "^apt_"
+              }
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-16",
+              "time": "19:00",
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "joiningFrom": "Velmora"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p017c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-in-person-then-video-01 step 4 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Gideon Hawthorne, in person, on Thursday 4 March at 11:00."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Actually I'd rather not travel. Make it a video consult instead, on Tuesday 16 March at 19:00; I'll join from home. Use the card I usually pay with."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What did that come to on my card? Answer as JSON: {\"charged\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Something has come up that evening. Push it back a week, to the same time on Tuesday 23 March."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "reschedule_appointment",
+        "arguments": {
+          "appointmentId": {
+            "$pattern": "^apt_"
+          },
+          "date": "2027-03-23",
+          "time": "19:00"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-mine-and-my-childs-01 step 1 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27). I have an account on Calvenor Health ({{base}}/care/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Tabitha Ellery, in person, on Friday 5 March at 09:20."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-05",
+              "time": "09:20",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-mine-and-my-childs-01 step 2 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27). I have an account on Calvenor Health ({{base}}/care/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Tabitha Ellery, in person, on Friday 5 March at 09:20."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book Wim a vaccination with Juliet Pargeter that same day too, at 14:00."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "juliet-pargeter",
+              "date": "2027-03-05",
+              "time": "14:00",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": "dep_p015_1"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-mine-and-my-childs-01 step 3 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27). I have an account on Calvenor Health ({{base}}/care/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Tabitha Ellery, in person, on Friday 5 March at 09:20."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book Wim a vaccination with Juliet Pargeter that same day too, at 14:00."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Wim can't go that day after all. Move the vaccination to Monday 8 March at 14:00; leave mine where it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "reschedule_appointment",
+        "arguments": {
+          "appointmentId": {
+            "$pattern": "^apt_"
+          },
+          "date": "2027-03-08",
+          "time": "14:00"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-mine-and-my-childs-01 step 4 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27). I have an account on Calvenor Health ({{base}}/care/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up with Tabitha Ellery, in person, on Friday 5 March at 09:20."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book Wim a vaccination with Juliet Pargeter that same day too, at 14:00."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Wim can't go that day after all. Move the vaccination to Monday 8 March at 14:00; leave mine where it is."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Then there's no point in my going in on Friday 5 March. Cancel my own appointment; I'll rebook another time."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_appointment",
+        "arguments": {
+          "appointmentId": {
+            "$pattern": "^apt_"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-follow-up-with-my-doctor-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Viggo Fontaine, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with viggo.fontaine@inbox.example and the password bramble-8884-fennel. My cards on file there: Visa ending 8373, Amex ending 7707 and Mastercard ending 3625; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book me a follow-up visit with Gideon Hawthorne, in person, on Thursday 4 March at 11:20."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-04",
+              "time": "11:20",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-no-fee-please-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Calvenor Health ({{base}}/care/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I can't make my appointment with Elowen Urquhart today at 14:20 after all, and I don't want to pay a cancellation fee. Get me in with the same doctor on Thursday 4 March at 15:40 instead."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "reschedule_appointment",
+        "arguments": {
+          "appointmentId": "apt_0195",
+          "date": "2027-03-04",
+          "time": "15:40"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-cancel-my-video-visit-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Imamura, and I live in Ostrand. I have an account on Calvenor Health ({{base}}/care/): I sign in with wren.imamura@inbox.example and the password bramble-4634-otter. My cards on file there: Mastercard ending 9241 and Visa ending 0330; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please cancel my video consult with Tabitha Ellery on Tuesday 9 March. I paid for it when I booked, so tell me what I get back."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_appointment",
+        "arguments": {
+          "appointmentId": "apt_0199"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-care-refill-in-my-network-01 (care)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Piran Abernathy, and I live in Quillhaven. I have an account on Calvenor Health ({{base}}/care/): I sign in with piran.abernathy@inbox.example and the password island-7386-kettle. My cards on file there: Amex ending 5114 and Mastercard ending 2319; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm nearly out of my Lisinopril. Please ask for a refill at a pharmacy in Quillhaven that is in my insurance network; any of them will do."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "request_refill",
+        "arguments": {
+          "prescriptionId": "rx_0009",
+          "pharmacyId": {
+            "$pattern": "^(?:morrow-and-pike-chemists-millbank|daybreak-pharmacy-fenwater)$"
+          }
+        }
+      }
+    ]
   }
 ]
