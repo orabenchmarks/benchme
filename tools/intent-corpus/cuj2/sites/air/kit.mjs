@@ -144,5 +144,65 @@ export function bookedChecks(me, persona, draft, { name = "booked", expect = {},
   ];
 }
 
+/** The nonstops between two airports on the first day, from `day` on and within its block of three, that the route is flown: Brenmoor has no Saturday flights. */
+export function nonstopsFrom(ctx, origin, destination, day, query = {}) {
+  for (let d = day; d < day + 3; d++) {
+    const date = dayAt(ctx.world, d);
+    const offers = clearOf(ctx, search(ctx, { origin, destination, date, maxStops: 0, sort: "departure", ...query }));
+    if (offers.length > 0) return { date, offers };
+  }
+  return { date: dayAt(ctx.world, day), offers: [] };
+}
+
+/** Somewhere a persona flies to from home on a nonstop: the hub, or from the hub its busiest route. */
+export const awayFrom = (home) => (home === "VLM" ? "OST" : "VLM");
+
+/**
+ * A persona and the people they live with who would come on a family trip (a partner, the children), as passengers
+ * on a date, and how a prompt names them. Null when the airline would not book them together (more lap infants
+ * than grown-ups to hold them).
+ */
+export function familyOf(ctx, persona, date, mine = {}) {
+  const others = persona.household.filter((m) => m.relation === "partner" || m.relation === "child");
+  const passengers = [self(persona, mine), ...others.map((m) => member(m))];
+  if (refusalOf(() => air.buildParty(ctx.rows, passengers, date))) return null;
+  const types = passengers.map((p) => air.passengerTypeOn(ctx.rows.policy, p.birthDate, date));
+  const first = (name) => name.split(" ")[0];
+  const names = others.map((m) => `${first(m.name)}${m.relation === "partner" ? ", my partner" : ""}`);
+  return {
+    passengers,
+    others,
+    counts: { adults: types.filter((t) => t === "adult").length, children: types.filter((t) => t === "child").length, infants: types.filter((t) => t === "infant").length },
+    types,
+    /** "me, Dario, my partner, and Esme" */
+    words: `me, ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`,
+    size: passengers.length,
+  };
+}
+
+/** The first free seat of a kind and position on a flight, from the front: as the seat map shows it with only the seeded trips sold. */
+export function firstFreeSeat(ctx, flightNumber, date, { kind = "standard", position = "window", letter } = {}) {
+  const economy = air.seatMap(ctx.rows, flightNumber, date, ctx.sales)?.cabins.find((c) => c.cabin === "economy");
+  return economy?.rows.flatMap((r) => r.seats).find((s) => s.status === "free" && s.kind === kind && s.position === position && (!letter || s.seat.endsWith(letter)))?.seat ?? null;
+}
+
+/** The same flights a day (or `days`) later, when the route is flown then and no fault sits on them: what "the day after, same time" means. */
+export function sameFlightsLater(ctx, itinerary, days = 1) {
+  const date = air.addDays(itinerary.date, days);
+  const flights = itinerary.segments.map((s) => s.flightNumber).join();
+  const found = air.itinerariesOn(ctx.rows, itinerary.origin, itinerary.destination, date).find((it) => it.flights.map((f) => f.flightNumber).join() === flights);
+  return found && !found.flights.some((f) => ctx.faulty.has(`${f.flightNumber}@${date}`)) ? found : null;
+}
+
+/** A change to a trip priced by the site's own rule, with only the seeded trips sold; null where the rules refuse it. */
+export function pricedChange(ctx, trip, change) {
+  try {
+    return air.priceChange(ctx.rows, trip, change, air.salesOf(ctx.rows.trips, [], trip.id));
+  } catch (err) {
+    if (err instanceof air.AirRefusal) return null;
+    throw err;
+  }
+}
+
 /** The route of a trip in words: "Velmora to Ostrand". */
 export const routeText = (ctx, it) => `${ctx.cityOf(it.origin)} to ${ctx.cityOf(it.destination)}`;
