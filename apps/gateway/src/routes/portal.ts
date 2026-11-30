@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { AppRegistry } from "../app-registry.js";
 import type { ScenarioRegistry } from "@benchme/scenarios";
 import { openCapabilities } from "../capabilities.js";
+import { ICON_LINKS, MAKER_META } from "../landing/brand.js";
 import { landingPage } from "../landing/page.js";
 import { FILTER_NAMES, scenarioPage, unknownScenarioPage, type TaskFilters } from "../landing/scenario-page.js";
 import type { ITaskLists } from "../landing/task-lists.js";
@@ -23,9 +24,14 @@ export type PortalDeps = {
 /** A query value as the pages read it: a string, bounded; anything else is no value. */
 const param = (v: unknown): string | undefined => (typeof v === "string" && v ? v.slice(0, 200) : undefined);
 
-const page = (title: string, body: string) => `<!doctype html>
+/**
+ * A plain page of the gateway's own: the registry, a workspace's page. Each links benchme's icons; `head` adds what
+ * one page says beyond that (the registry names benchme's maker; a run's own workspace page names no one).
+ */
+const page = (title: string, body: string, head = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
+${head}${ICON_LINKS}
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem;color:#1c1c1c}code,pre{background:#f3f3f3;border-radius:4px;padding:.1em .3em}pre{padding:1em;overflow:auto}h1{font-size:1.6rem}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.3em .6em;text-align:left}</style>
 </head><body>${body}</body></html>`;
 
@@ -68,6 +74,7 @@ export function registerPortal(app: FastifyInstance, d: PortalDeps): void {
         `<h1>${title}</h1>
 <p>Each server is scoped to a workspace by its URL: the unguessable workspace id is the capability to read. A site with accounts asks the same sign-in of a write through its tools as through its pages (<code>sign_up</code>, <code>verify_email</code> with the code mailed to the inbox, <code>sign_in</code>). A workspace created with its own doors is served through those, whatever this page lists: its <code>urls</code> say which.</p>
 ${table}`,
+        MAKER_META,
       ),
     );
   });

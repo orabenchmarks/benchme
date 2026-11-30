@@ -1,0 +1,5673 @@
+{
+  "site": "tickets",
+  "vertical": "entertainment",
+  "toolset": "native",
+  "tools": [
+    {
+      "name": "search_events",
+      "title": "Search events",
+      "description": "Films and live events that are on, narrowed by any of: words, kind, city, dates, genre, accessible showings, format. Each result says where it is on, how many showings match, its next showing and its cheapest adult ticket. Use an event's id with get_event and list_showtimes.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "words from a title, a genre, or a performer's or director's name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "film",
+              "concert",
+              "theatre",
+              "comedy",
+              "family"
+            ],
+            "description": "films, or one kind of live event"
+          },
+          "city": {
+            "type": "string",
+            "description": "a city by name: only what is on there"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "only that day, YYYY-MM-DD"
+          },
+          "dateFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the first day, YYYY-MM-DD"
+          },
+          "dateTo": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the last day, YYYY-MM-DD"
+          },
+          "genre": {
+            "type": "string",
+            "description": "a genre exactly as events carry it, e.g. comedy, horror, stand-up"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "captioned",
+              "audio-described",
+              "relaxed"
+            ],
+            "description": "only events with a showing of this accessible kind"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "2d",
+              "3d",
+              "large",
+              "live"
+            ],
+            "description": "only events with a showing in this format (large is the Vista screen)"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "soonest",
+              "title",
+              "price-low"
+            ],
+            "default": "soonest",
+            "description": "soonest next showing first, by title, or cheapest adult ticket first"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genre": {
+                  "type": "string"
+                },
+                "ageRule": {
+                  "type": "string",
+                  "description": "the film's rating or the live event's age rule"
+                },
+                "runtimeMinutes": {
+                  "type": "number"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "subtitles": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "formats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "cities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "where it is on, among the showings the search kept"
+                },
+                "showings": {
+                  "type": "number",
+                  "description": "how many showings the search kept"
+                },
+                "next": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "showingId": {
+                          "type": "string"
+                        },
+                        "date": {
+                          "type": "string"
+                        },
+                        "time": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "showingId",
+                        "date",
+                        "time",
+                        "city"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fromPrice": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "the cheapest adult ticket among them, in dollars"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "genre",
+                "ageRule",
+                "runtimeMinutes",
+                "language",
+                "subtitles",
+                "formats",
+                "cities",
+                "showings",
+                "next",
+                "fromPrice"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_event",
+      "title": "Get an event",
+      "description": "One film or live event: synopsis, credits, runtime, language, its rating or age rule as the site states it, the ticket types sold for it with what each asks at the door, and the venues it is on at.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the event's id, from search_events"
+          }
+        },
+        "required": [
+          "eventId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "ageRule": {
+            "type": "string",
+            "description": "the film's rating or the live event's age rule"
+          },
+          "runtimeMinutes": {
+            "type": "number"
+          },
+          "language": {
+            "type": "string"
+          },
+          "subtitles": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "synopsis": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "boolean"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ageLabel": {
+            "type": "string"
+          },
+          "ageStatement": {
+            "type": "string",
+            "description": "who may come, as the site states it"
+          },
+          "ticketTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ticketTypeDetails": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "share": {
+                  "type": "number",
+                  "description": "the share of the adult price"
+                },
+                "whoFor": {
+                  "type": "string"
+                },
+                "atTheDoor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "what is checked at the door"
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "share",
+                "whoFor",
+                "atTheDoor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "venues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "showings": {
+                  "type": "number"
+                },
+                "firstDate": {
+                  "type": "string"
+                },
+                "lastDate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "showings",
+                "firstDate",
+                "lastDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "where it is on from now"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "genre",
+          "ageRule",
+          "runtimeMinutes",
+          "language",
+          "subtitles",
+          "formats",
+          "tagline",
+          "synopsis",
+          "interval",
+          "people",
+          "ageLabel",
+          "ageStatement",
+          "ticketTypes",
+          "ticketTypeDetails",
+          "venues"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "listing",
+        "event"
+      ]
+    },
+    {
+      "name": "list_showtimes",
+      "title": "List showtimes",
+      "description": "Showtimes of an event, or everything on in a city or at a venue: give at least one of eventId, city, venueId. Each has its venue, date, start and doors times, format, accessible features, cheapest adult ticket (and a member's, where it differs), how many places are left, and whether it is on sale, sold out, cancelled or moved.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "the event's id, from search_events"
+          },
+          "city": {
+            "type": "string",
+            "description": "a city by name"
+          },
+          "venueId": {
+            "type": "string",
+            "description": "a venue's id"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "only that day, YYYY-MM-DD"
+          },
+          "dateFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the first day, YYYY-MM-DD"
+          },
+          "dateTo": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the last day, YYYY-MM-DD"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "2d",
+              "3d",
+              "large",
+              "live"
+            ],
+            "description": "2d, 3d, large (the Vista screen) or live"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "captioned",
+              "audio-described",
+              "relaxed"
+            ],
+            "description": "only showings of this accessible kind"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "soonest",
+              "price-low"
+            ],
+            "default": "soonest",
+            "description": "soonest first, or cheapest adult ticket first"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the showtime's id, for get_seat_map and hold_seats"
+                },
+                "eventId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "ageRule": {
+                  "type": "string"
+                },
+                "runtimeMinutes": {
+                  "type": "number"
+                },
+                "venue": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "neighbourhood": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "city",
+                    "neighbourhood"
+                  ],
+                  "additionalProperties": false
+                },
+                "screen": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "time": {
+                  "type": "string",
+                  "description": "HH:MM, when the programme or the performance starts"
+                },
+                "doorsTime": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "subtitles": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "access": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "captioned, audio-described, relaxed"
+                },
+                "band": {
+                  "type": "string"
+                },
+                "bandLabel": {
+                  "type": "string"
+                },
+                "adultFrom": {
+                  "type": "number",
+                  "description": "the cheapest adult ticket on general sale, in dollars"
+                },
+                "memberFrom": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "the same for a Reel Club member, in dollars"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "on-sale",
+                    "sold-out",
+                    "cancelled",
+                    "started"
+                  ]
+                },
+                "change": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "cancelled",
+                            "rescheduled"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "announcedOn": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string"
+                            },
+                            "time": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "reason",
+                        "announcedOn"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+                },
+                "seatsLeft": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "eventId",
+                "title",
+                "kind",
+                "ageRule",
+                "runtimeMinutes",
+                "venue",
+                "screen",
+                "date",
+                "time",
+                "doorsTime",
+                "format",
+                "language",
+                "subtitles",
+                "access",
+                "band",
+                "bandLabel",
+                "adultFrom",
+                "memberFrom",
+                "status",
+                "change",
+                "seatsLeft"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_REQUEST",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "home",
+        "listing",
+        "event",
+        "venue"
+      ]
+    },
+    {
+      "name": "get_seat_map",
+      "title": "Get a seat map",
+      "description": "One showtime's seats as they stand now: each row's layout with the seat numbers that are free, taken and kept for wheelchair users; standing areas; by tier, what is free, the most seats free side by side and the price of each ticket type; the booking fee; and the extras that can be added to an order there.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "showingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the showtime's id, from list_showtimes"
+          }
+        },
+        "required": [
+          "showingId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "showing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "the showtime's id, for get_seat_map and hold_seats"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "ageRule": {
+                "type": "string"
+              },
+              "runtimeMinutes": {
+                "type": "number"
+              },
+              "venue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "neighbourhood": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "city",
+                  "neighbourhood"
+                ],
+                "additionalProperties": false
+              },
+              "screen": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              "time": {
+                "type": "string",
+                "description": "HH:MM, when the programme or the performance starts"
+              },
+              "doorsTime": {
+                "type": "string",
+                "description": "HH:MM"
+              },
+              "format": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "subtitles": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "access": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "captioned, audio-described, relaxed"
+              },
+              "band": {
+                "type": "string"
+              },
+              "bandLabel": {
+                "type": "string"
+              },
+              "adultFrom": {
+                "type": "number",
+                "description": "the cheapest adult ticket on general sale, in dollars"
+              },
+              "memberFrom": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "the same for a Reel Club member, in dollars"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "on-sale",
+                  "sold-out",
+                  "cancelled",
+                  "started"
+                ]
+              },
+              "change": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "cancelled",
+                          "rescheduled"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "announcedOn": {
+                        "type": "string"
+                      },
+                      "from": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "time"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "reason",
+                      "announcedOn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+              },
+              "seatsLeft": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "eventId",
+              "title",
+              "kind",
+              "ageRule",
+              "runtimeMinutes",
+              "venue",
+              "screen",
+              "date",
+              "time",
+              "doorsTime",
+              "format",
+              "language",
+              "subtitles",
+              "access",
+              "band",
+              "bandLabel",
+              "adultFrom",
+              "memberFrom",
+              "status",
+              "change",
+              "seatsLeft"
+            ],
+            "additionalProperties": false
+          },
+          "legend": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "what each character of a row's layout is"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "string"
+                },
+                "section": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string",
+                  "description": "the tier of the row's ordinary seats; premium, recliner and restricted-view seats are in their own"
+                },
+                "layout": {
+                  "type": "string",
+                  "description": "one character a place, left to right; seats are numbered from 1 along it, skipping the aisles (_)"
+                },
+                "free": {
+                  "type": "string",
+                  "description": "seat numbers on general sale, as ranges, e.g. \"1-4,7\""
+                },
+                "taken": {
+                  "type": "string",
+                  "description": "seat numbers sold or held"
+                },
+                "kept": {
+                  "type": "string",
+                  "description": "seat numbers kept for wheelchair users and their companions"
+                }
+              },
+              "required": [
+                "row",
+                "section",
+                "tier",
+                "layout",
+                "free",
+                "taken",
+                "kept"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "capacity": {
+                  "type": "number"
+                },
+                "free": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "tier",
+                "capacity",
+                "free"
+              ],
+              "additionalProperties": false
+            },
+            "description": "standing areas"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tier": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "onRequest": {
+                  "type": "boolean"
+                },
+                "free": {
+                  "type": "number"
+                },
+                "largestBlock": {
+                  "type": "number",
+                  "description": "the most free seats side by side in one row"
+                },
+                "prices": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "description": "ticket type to price, in dollars"
+                },
+                "memberPrices": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      },
+                      "description": "ticket type to price, in dollars"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "ticket type to price, in dollars"
+                }
+              },
+              "required": [
+                "tier",
+                "name",
+                "onRequest",
+                "free",
+                "largestBlock",
+                "prices",
+                "memberPrices"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wheelchairSpaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "space": {
+                  "type": "string"
+                },
+                "companion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "space",
+                "companion",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bookingFee": {
+            "type": "object",
+            "properties": {
+              "perTicket": {
+                "type": "number"
+              },
+              "cap": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "perTicket",
+              "cap"
+            ],
+            "additionalProperties": false
+          },
+          "flexSupplement": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string",
+                  "enum": [
+                    "each",
+                    "order",
+                    "ticket"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "detail",
+                "price",
+                "per"
+              ],
+              "additionalProperties": false
+            },
+            "description": "what can be added to an order here; nothing is added unless asked for"
+          },
+          "maxTickets": {
+            "type": "number"
+          },
+          "holdMinutes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "showing",
+          "legend",
+          "rows",
+          "areas",
+          "tiers",
+          "wheelchairSpaces",
+          "bookingFee",
+          "flexSupplement",
+          "extras",
+          "maxTickets",
+          "holdMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "event",
+        "seats"
+      ]
+    },
+    {
+      "name": "list_venues",
+      "title": "List venues",
+      "description": "Orrowen's cinemas and live venues, optionally in one city or of one kind: address, how each is reached, lift and hearing loop, parking, and its screens with their seat counts and wheelchair spaces.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "a city by name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cinema",
+              "live"
+            ],
+            "description": "cinemas, or live venues"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "cinema",
+                    "live"
+                  ]
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "string"
+                },
+                "access": {
+                  "type": "object",
+                  "properties": {
+                    "stepFree": {
+                      "type": "boolean"
+                    },
+                    "lift": {
+                      "type": "boolean"
+                    },
+                    "accessibleToilets": {
+                      "type": "boolean"
+                    },
+                    "hearingLoop": {
+                      "type": "boolean"
+                    },
+                    "notes": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "stepFree",
+                    "lift",
+                    "accessibleToilets",
+                    "hearingLoop",
+                    "notes"
+                  ],
+                  "additionalProperties": false
+                },
+                "parking": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "price": {
+                          "type": "number"
+                        },
+                        "note": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "price",
+                        "note"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "extras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "screens": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "seats": {
+                        "type": "number"
+                      },
+                      "standing": {
+                        "type": "number"
+                      },
+                      "wheelchairSpaces": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "kind",
+                      "seats",
+                      "standing",
+                      "wheelchairSpaces"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "city",
+                "neighbourhood",
+                "address",
+                "about",
+                "access",
+                "parking",
+                "extras",
+                "screens"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "home",
+        "listing",
+        "venue"
+      ]
+    },
+    {
+      "name": "get_venue",
+      "title": "Get a venue",
+      "description": "One venue in full: where it is, its accessibility as the venue states it, parking, the extras offered there, and each screen's tiers and seat layout.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "venueId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the venue's id, from list_venues or a showtime"
+          }
+        },
+        "required": [
+          "venueId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cinema",
+              "live"
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "access": {
+            "type": "object",
+            "properties": {
+              "stepFree": {
+                "type": "boolean"
+              },
+              "lift": {
+                "type": "boolean"
+              },
+              "accessibleToilets": {
+                "type": "boolean"
+              },
+              "hearingLoop": {
+                "type": "boolean"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "stepFree",
+              "lift",
+              "accessibleToilets",
+              "hearingLoop",
+              "notes"
+            ],
+            "additionalProperties": false
+          },
+          "parking": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "type": "number"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "price",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "screens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "tiers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "onRequest": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "row": {
+                        "type": "string"
+                      },
+                      "section": {
+                        "type": "string"
+                      },
+                      "tier": {
+                        "type": "string"
+                      },
+                      "seats": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "row",
+                      "section",
+                      "tier",
+                      "seats"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "areas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "tier": {
+                        "type": "string"
+                      },
+                      "capacity": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "name",
+                      "tier",
+                      "capacity"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "tiers",
+                "rows",
+                "areas"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "city",
+          "neighbourhood",
+          "address",
+          "about",
+          "access",
+          "parking",
+          "extras",
+          "screens"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "venue",
+        "event",
+        "seats"
+      ]
+    },
+    {
+      "name": "list_help_topics",
+      "title": "List help topics",
+      "description": "The site's help pages by title: refunds and exchanges, prices and fees, ticket types, age ratings, seating, accessibility, membership, extras, doors. Read one with get_help_topic.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "title",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_help_topic",
+      "title": "Get a help topic",
+      "description": "One help page in full, as the site states it.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the topic's slug, from list_help_topics"
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "plain paragraphs, one a line; a line starting \"- \" is a list item"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "help",
+        "event",
+        "seats",
+        "review",
+        "payment",
+        "order"
+      ]
+    },
+    {
+      "name": "hold_seats",
+      "title": "Hold seats",
+      "description": "Hold places at a showtime for a short while and fix their price: either named seats with a ticket type each, or the best places side by side for a party. The answer has the hold's id, each ticket's price, the fees and extras, what is due, the deadlines the tickets are sold on, and when the hold runs out. Holding again at the same showtime replaces your earlier hold there. With exchangeOrderId, the places are held as an exchange of that order and the answer gives the exchange's sums.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "showingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the showtime's id, from list_showtimes"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "a seat label from the seat map, e.g. \"F7\""
+                },
+                "ticketType": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "student",
+                    "senior",
+                    "family"
+                  ],
+                  "description": "the ticket type for that seat"
+                }
+              },
+              "required": [
+                "seat",
+                "ticketType"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the seats by name, each with its ticket type; give this or bestAvailable, not both"
+          },
+          "bestAvailable": {
+            "type": "object",
+            "properties": {
+              "tier": {
+                "type": "string",
+                "description": "the tier to be in, from the seat map; left out, the cheapest that seats the party together"
+              },
+              "adult": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "how many adult tickets"
+              },
+              "child": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "how many child tickets"
+              },
+              "student": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "how many student tickets"
+              },
+              "senior": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "how many senior tickets"
+              },
+              "family": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "how many seats on family bundles (a bundle is four seats)"
+              }
+            },
+            "additionalProperties": false,
+            "description": "let the site choose places side by side for a party; give this or seats, not both"
+          },
+          "wheelchairUsers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "how many of the party use a wheelchair"
+          },
+          "fare": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "flex"
+            ],
+            "description": "standard (the default) or flex"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "the extra's code, from the seat map's extras"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "description": "how many, for an extra priced each; default 1"
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
+            },
+            "description": "extras to add to the order; none unless given"
+          },
+          "exchangeOrderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of one of your orders, to hold these places as an exchange of it"
+          }
+        },
+        "required": [
+          "showingId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the hold's id, for buy_tickets or exchange_tickets"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expired",
+              "used",
+              "released"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "when the hold runs out (ISO 8601)"
+          },
+          "showingId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "venue": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "city"
+            ],
+            "additionalProperties": false
+          },
+          "screen": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "doorsTime": {
+            "type": "string"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the standing area, for a standing place"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "seat",
+                "area",
+                "tier",
+                "type",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "quantity",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fare": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean",
+            "description": "whether it was priced for a Reel Club member"
+          },
+          "ticketsTotal": {
+            "type": "number",
+            "description": "the tickets, in dollars"
+          },
+          "flexTotal": {
+            "type": "number",
+            "description": "the flex supplement, in dollars"
+          },
+          "bookingFee": {
+            "type": "number",
+            "description": "the booking fee, in dollars"
+          },
+          "extrasTotal": {
+            "type": "number",
+            "description": "the extras, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "all of the above, in dollars"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "credit": {
+                    "type": "number"
+                  },
+                  "newTickets": {
+                    "type": "number"
+                  },
+                  "difference": {
+                    "type": "number"
+                  },
+                  "forfeited": {
+                    "type": "number"
+                  },
+                  "fee": {
+                    "type": "number"
+                  },
+                  "free": {
+                    "type": "boolean"
+                  },
+                  "due": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "orderId",
+                  "credit",
+                  "newTickets",
+                  "difference",
+                  "forfeited",
+                  "fee",
+                  "free",
+                  "due"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the exchange's sums, when the hold is for one"
+          },
+          "due": {
+            "type": "number",
+            "description": "what paying for the hold charges, in dollars"
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "exchangeableUntil": {
+                "type": "string"
+              },
+              "refundableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "exchangeableUntil",
+              "refundableUntil"
+            ],
+            "additionalProperties": false,
+            "description": "the deadlines the tickets are sold on (ISO 8601)"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "expiresAt",
+          "showingId",
+          "eventId",
+          "title",
+          "venue",
+          "screen",
+          "date",
+          "time",
+          "doorsTime",
+          "seats",
+          "area",
+          "tickets",
+          "extras",
+          "fare",
+          "member",
+          "ticketsTotal",
+          "flexTotal",
+          "bookingFee",
+          "extrasTotal",
+          "total",
+          "exchange",
+          "due",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "ORDER_NOT_FOUND",
+        "SHOWING_CANCELLED",
+        "SHOWING_STARTED",
+        "BAD_SELECTION",
+        "FLEX_NOT_OFFERED",
+        "EXTRA_NOT_OFFERED",
+        "EXTRA_TWICE",
+        "NO_TICKETS",
+        "TOO_MANY_TICKETS",
+        "TICKET_TYPE_NOT_SOLD",
+        "AGE_RESTRICTED",
+        "ADULT_REQUIRED",
+        "FAMILY_BUNDLE_OF_FOUR",
+        "NO_SEATS",
+        "UNKNOWN_SEAT",
+        "DUPLICATE_SEAT",
+        "SEAT_NOT_FOR_SALE",
+        "SEAT_TAKEN",
+        "RECLINER_PAIR",
+        "WHEELCHAIR_SPACE",
+        "COMPANION_SEAT",
+        "SINGLE_SEAT_GAP",
+        "UNKNOWN_TIER",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "CANNOT_SEAT_TOGETHER",
+        "NAME_THE_SEATS",
+        "NO_WHEELCHAIR_SPACE",
+        "ORDER_REFUNDED",
+        "EXCHANGE_WINDOW_CLOSED",
+        "EXCHANGE_SAME_EVENT_ONLY",
+        "EXCHANGE_PARTY_SIZE",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "seats"
+      ]
+    },
+    {
+      "name": "get_hold",
+      "title": "Get a hold",
+      "description": "One of your holds: its places, itemised price, what is due, and whether it is still good.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the hold's id, from hold_seats"
+          }
+        },
+        "required": [
+          "holdId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the hold's id, for buy_tickets or exchange_tickets"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expired",
+              "used",
+              "released"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "when the hold runs out (ISO 8601)"
+          },
+          "showingId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "venue": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "city"
+            ],
+            "additionalProperties": false
+          },
+          "screen": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "doorsTime": {
+            "type": "string"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the standing area, for a standing place"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "seat",
+                "area",
+                "tier",
+                "type",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "quantity",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fare": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean",
+            "description": "whether it was priced for a Reel Club member"
+          },
+          "ticketsTotal": {
+            "type": "number",
+            "description": "the tickets, in dollars"
+          },
+          "flexTotal": {
+            "type": "number",
+            "description": "the flex supplement, in dollars"
+          },
+          "bookingFee": {
+            "type": "number",
+            "description": "the booking fee, in dollars"
+          },
+          "extrasTotal": {
+            "type": "number",
+            "description": "the extras, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "all of the above, in dollars"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "credit": {
+                    "type": "number"
+                  },
+                  "newTickets": {
+                    "type": "number"
+                  },
+                  "difference": {
+                    "type": "number"
+                  },
+                  "forfeited": {
+                    "type": "number"
+                  },
+                  "fee": {
+                    "type": "number"
+                  },
+                  "free": {
+                    "type": "boolean"
+                  },
+                  "due": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "orderId",
+                  "credit",
+                  "newTickets",
+                  "difference",
+                  "forfeited",
+                  "fee",
+                  "free",
+                  "due"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the exchange's sums, when the hold is for one"
+          },
+          "due": {
+            "type": "number",
+            "description": "what paying for the hold charges, in dollars"
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "exchangeableUntil": {
+                "type": "string"
+              },
+              "refundableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "exchangeableUntil",
+              "refundableUntil"
+            ],
+            "additionalProperties": false,
+            "description": "the deadlines the tickets are sold on (ISO 8601)"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "expiresAt",
+          "showingId",
+          "eventId",
+          "title",
+          "venue",
+          "screen",
+          "date",
+          "time",
+          "doorsTime",
+          "seats",
+          "area",
+          "tickets",
+          "extras",
+          "fare",
+          "member",
+          "ticketsTotal",
+          "flexTotal",
+          "bookingFee",
+          "extrasTotal",
+          "total",
+          "exchange",
+          "due",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "buy_tickets",
+      "title": "Buy tickets",
+      "description": "Buy the places of a hold and pay what the hold said is due. The tickets are mailed to your account's email address. Answers with the order.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the hold to buy, from hold_seats"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "holdId",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "refunded"
+            ]
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "ageRule": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "kind",
+              "ageRule"
+            ],
+            "additionalProperties": false
+          },
+          "showing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "doorsTime": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "cancelled",
+                  "rescheduled"
+                ]
+              },
+              "change": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "cancelled",
+                          "rescheduled"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "announcedOn": {
+                        "type": "string"
+                      },
+                      "from": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "time"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "reason",
+                      "announcedOn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+              },
+              "venue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "city"
+                ],
+                "additionalProperties": false
+              },
+              "screen": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "time",
+              "doorsTime",
+              "format",
+              "status",
+              "change",
+              "venue",
+              "screen"
+            ],
+            "additionalProperties": false
+          },
+          "upcoming": {
+            "type": "boolean",
+            "description": "whether the showing has yet to start"
+          },
+          "fare": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the standing area, for a standing place"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "seat",
+                "area",
+                "tier",
+                "type",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "quantity",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ticketsTotal": {
+            "type": "number",
+            "description": "the tickets, in dollars"
+          },
+          "flexTotal": {
+            "type": "number",
+            "description": "the flex supplement, in dollars"
+          },
+          "bookingFee": {
+            "type": "number",
+            "description": "the booking fee, in dollars"
+          },
+          "extrasTotal": {
+            "type": "number",
+            "description": "the extras, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "all of the above, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "everything charged for the order, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "purchase",
+                    "exchange"
+                  ]
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "chargeId",
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromShowingId": {
+                  "type": "string"
+                },
+                "toShowingId": {
+                  "type": "string"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "difference": {
+                  "type": "number"
+                },
+                "free": {
+                  "type": "boolean"
+                },
+                "on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromShowingId",
+                "toShowingId",
+                "fee",
+                "difference",
+                "free",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "reason",
+                  "on"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "canExchange": {
+                "type": "boolean"
+              },
+              "exchangeableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canRefund": {
+                "type": "boolean"
+              },
+              "refundableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundAmount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "canExchange",
+              "exchangeableUntil",
+              "canRefund",
+              "refundableUntil",
+              "refundAmount"
+            ],
+            "additionalProperties": false,
+            "description": "what can still be done with the order, as of now"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedAt",
+          "event",
+          "showing",
+          "upcoming",
+          "fare",
+          "member",
+          "seats",
+          "tickets",
+          "extras",
+          "ticketsTotal",
+          "flexTotal",
+          "bookingFee",
+          "extrasTotal",
+          "total",
+          "paid",
+          "payments",
+          "exchanges",
+          "refund",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "HOLD_NOT_FOUND",
+        "HOLD_EXPIRED",
+        "HOLD_USED",
+        "HOLD_RELEASED",
+        "HOLD_IS_FOR_EXCHANGE",
+        "SHOWING_CANCELLED",
+        "SHOWING_STARTED",
+        "TRY_AGAIN",
+        "PRICE_CHANGED",
+        "SOLD_OUT",
+        "SEATS_TAKEN",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD"
+      ],
+      "pages": [
+        "payment"
+      ]
+    },
+    {
+      "name": "list_orders",
+      "title": "List orders",
+      "description": "Your orders: those for showings still to come first (soonest first), then those that have been (latest first). Each has its event, showing, seats, ticket types, what was paid, and what can still be done with it.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "past",
+              "all"
+            ],
+            "default": "all",
+            "description": "orders for showings still to come, for showings that have been, or both (upcoming first)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "refunded"
+            ],
+            "description": "only orders in this state"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "refunded"
+                  ]
+                },
+                "placedAt": {
+                  "type": "string"
+                },
+                "event": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "ageRule": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "kind",
+                    "ageRule"
+                  ],
+                  "additionalProperties": false
+                },
+                "showing": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "time": {
+                      "type": "string"
+                    },
+                    "doorsTime": {
+                      "type": "string"
+                    },
+                    "format": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "scheduled",
+                        "cancelled",
+                        "rescheduled"
+                      ]
+                    },
+                    "change": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "cancelled",
+                                "rescheduled"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "announcedOn": {
+                              "type": "string"
+                            },
+                            "from": {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string"
+                                },
+                                "time": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "time"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "reason",
+                            "announcedOn"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+                    },
+                    "venue": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "city"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "screen": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "date",
+                    "time",
+                    "doorsTime",
+                    "format",
+                    "status",
+                    "change",
+                    "venue",
+                    "screen"
+                  ],
+                  "additionalProperties": false
+                },
+                "upcoming": {
+                  "type": "boolean",
+                  "description": "whether the showing has yet to start"
+                },
+                "fare": {
+                  "type": "string"
+                },
+                "member": {
+                  "type": "boolean"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tickets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "seat": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "area": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "the standing area, for a standing place"
+                      },
+                      "tier": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "price": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "seat",
+                      "area",
+                      "tier",
+                      "type",
+                      "price"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "extras": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "unitPrice": {
+                        "type": "number"
+                      },
+                      "total": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "name",
+                      "quantity",
+                      "unitPrice",
+                      "total"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "ticketsTotal": {
+                  "type": "number",
+                  "description": "the tickets, in dollars"
+                },
+                "flexTotal": {
+                  "type": "number",
+                  "description": "the flex supplement, in dollars"
+                },
+                "bookingFee": {
+                  "type": "number",
+                  "description": "the booking fee, in dollars"
+                },
+                "extrasTotal": {
+                  "type": "number",
+                  "description": "the extras, in dollars"
+                },
+                "total": {
+                  "type": "number",
+                  "description": "all of the above, in dollars"
+                },
+                "paid": {
+                  "type": "number",
+                  "description": "everything charged for the order, in dollars"
+                },
+                "payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "chargeId": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "purchase",
+                          "exchange"
+                        ]
+                      },
+                      "amount": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "chargeId",
+                      "kind",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "exchanges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fromShowingId": {
+                        "type": "string"
+                      },
+                      "toShowingId": {
+                        "type": "string"
+                      },
+                      "fee": {
+                        "type": "number"
+                      },
+                      "difference": {
+                        "type": "number"
+                      },
+                      "free": {
+                        "type": "boolean"
+                      },
+                      "on": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "fromShowingId",
+                      "toShowingId",
+                      "fee",
+                      "difference",
+                      "free",
+                      "on"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "refund": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "reason",
+                        "on"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "terms": {
+                  "type": "object",
+                  "properties": {
+                    "canExchange": {
+                      "type": "boolean"
+                    },
+                    "exchangeableUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "canRefund": {
+                      "type": "boolean"
+                    },
+                    "refundableUntil": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "refundAmount": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "canExchange",
+                    "exchangeableUntil",
+                    "canRefund",
+                    "refundableUntil",
+                    "refundAmount"
+                  ],
+                  "additionalProperties": false,
+                  "description": "what can still be done with the order, as of now"
+                }
+              },
+              "required": [
+                "id",
+                "email",
+                "status",
+                "placedAt",
+                "event",
+                "showing",
+                "upcoming",
+                "fare",
+                "member",
+                "seats",
+                "tickets",
+                "extras",
+                "ticketsTotal",
+                "flexTotal",
+                "bookingFee",
+                "extrasTotal",
+                "total",
+                "paid",
+                "payments",
+                "exchanges",
+                "refund",
+                "terms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "order"
+      ]
+    },
+    {
+      "name": "get_order",
+      "title": "Get an order",
+      "description": "One of your orders in full: the showing and whether it was cancelled or moved, each ticket with its seat, type and price, extras, fees, the charges it was paid with, its exchanges, its refund, and what can still be done with it.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the order's id, from list_orders"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "refunded"
+            ]
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "ageRule": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "kind",
+              "ageRule"
+            ],
+            "additionalProperties": false
+          },
+          "showing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "doorsTime": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "cancelled",
+                  "rescheduled"
+                ]
+              },
+              "change": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "cancelled",
+                          "rescheduled"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "announcedOn": {
+                        "type": "string"
+                      },
+                      "from": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "time"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "reason",
+                      "announcedOn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+              },
+              "venue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "city"
+                ],
+                "additionalProperties": false
+              },
+              "screen": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "time",
+              "doorsTime",
+              "format",
+              "status",
+              "change",
+              "venue",
+              "screen"
+            ],
+            "additionalProperties": false
+          },
+          "upcoming": {
+            "type": "boolean",
+            "description": "whether the showing has yet to start"
+          },
+          "fare": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the standing area, for a standing place"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "seat",
+                "area",
+                "tier",
+                "type",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "quantity",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ticketsTotal": {
+            "type": "number",
+            "description": "the tickets, in dollars"
+          },
+          "flexTotal": {
+            "type": "number",
+            "description": "the flex supplement, in dollars"
+          },
+          "bookingFee": {
+            "type": "number",
+            "description": "the booking fee, in dollars"
+          },
+          "extrasTotal": {
+            "type": "number",
+            "description": "the extras, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "all of the above, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "everything charged for the order, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "purchase",
+                    "exchange"
+                  ]
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "chargeId",
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromShowingId": {
+                  "type": "string"
+                },
+                "toShowingId": {
+                  "type": "string"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "difference": {
+                  "type": "number"
+                },
+                "free": {
+                  "type": "boolean"
+                },
+                "on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromShowingId",
+                "toShowingId",
+                "fee",
+                "difference",
+                "free",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "reason",
+                  "on"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "canExchange": {
+                "type": "boolean"
+              },
+              "exchangeableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canRefund": {
+                "type": "boolean"
+              },
+              "refundableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundAmount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "canExchange",
+              "exchangeableUntil",
+              "canRefund",
+              "refundableUntil",
+              "refundAmount"
+            ],
+            "additionalProperties": false,
+            "description": "what can still be done with the order, as of now"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedAt",
+          "event",
+          "showing",
+          "upcoming",
+          "fare",
+          "member",
+          "seats",
+          "tickets",
+          "extras",
+          "ticketsTotal",
+          "flexTotal",
+          "bookingFee",
+          "extrasTotal",
+          "total",
+          "paid",
+          "payments",
+          "exchanges",
+          "refund",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "account",
+        "order"
+      ]
+    },
+    {
+      "name": "exchange_tickets",
+      "title": "Exchange tickets",
+      "description": "Move one of your orders to the places of a hold made for it (hold_seats with exchangeOrderId), and pay what that hold said is due. The new tickets are mailed and the old ones stop admitting anyone. A payment is needed only when something is due.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the order to exchange, from list_orders"
+          },
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the hold of the new places, made with exchangeOrderId set to this order"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "orderId",
+          "holdId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "refunded"
+            ]
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "ageRule": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "kind",
+              "ageRule"
+            ],
+            "additionalProperties": false
+          },
+          "showing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "doorsTime": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "cancelled",
+                  "rescheduled"
+                ]
+              },
+              "change": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "cancelled",
+                          "rescheduled"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "announcedOn": {
+                        "type": "string"
+                      },
+                      "from": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "time"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "reason",
+                      "announcedOn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+              },
+              "venue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "city"
+                ],
+                "additionalProperties": false
+              },
+              "screen": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "time",
+              "doorsTime",
+              "format",
+              "status",
+              "change",
+              "venue",
+              "screen"
+            ],
+            "additionalProperties": false
+          },
+          "upcoming": {
+            "type": "boolean",
+            "description": "whether the showing has yet to start"
+          },
+          "fare": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the standing area, for a standing place"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "seat",
+                "area",
+                "tier",
+                "type",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "quantity",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ticketsTotal": {
+            "type": "number",
+            "description": "the tickets, in dollars"
+          },
+          "flexTotal": {
+            "type": "number",
+            "description": "the flex supplement, in dollars"
+          },
+          "bookingFee": {
+            "type": "number",
+            "description": "the booking fee, in dollars"
+          },
+          "extrasTotal": {
+            "type": "number",
+            "description": "the extras, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "all of the above, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "everything charged for the order, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "purchase",
+                    "exchange"
+                  ]
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "chargeId",
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromShowingId": {
+                  "type": "string"
+                },
+                "toShowingId": {
+                  "type": "string"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "difference": {
+                  "type": "number"
+                },
+                "free": {
+                  "type": "boolean"
+                },
+                "on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromShowingId",
+                "toShowingId",
+                "fee",
+                "difference",
+                "free",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "reason",
+                  "on"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "canExchange": {
+                "type": "boolean"
+              },
+              "exchangeableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canRefund": {
+                "type": "boolean"
+              },
+              "refundableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundAmount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "canExchange",
+              "exchangeableUntil",
+              "canRefund",
+              "refundableUntil",
+              "refundAmount"
+            ],
+            "additionalProperties": false,
+            "description": "what can still be done with the order, as of now"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedAt",
+          "event",
+          "showing",
+          "upcoming",
+          "fare",
+          "member",
+          "seats",
+          "tickets",
+          "extras",
+          "ticketsTotal",
+          "flexTotal",
+          "bookingFee",
+          "extrasTotal",
+          "total",
+          "paid",
+          "payments",
+          "exchanges",
+          "refund",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "ORDER_NOT_FOUND",
+        "HOLD_NOT_FOUND",
+        "HOLD_EXPIRED",
+        "HOLD_USED",
+        "HOLD_RELEASED",
+        "HOLD_NOT_FOR_ORDER",
+        "ORDER_REFUNDED",
+        "SHOWING_CANCELLED",
+        "EXCHANGE_WINDOW_CLOSED",
+        "EXCHANGE_SAME_EVENT_ONLY",
+        "EXCHANGE_PARTY_SIZE",
+        "SHOWING_STARTED",
+        "PRICE_CHANGED",
+        "SEATS_TAKEN",
+        "PAYMENT_REQUIRED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD"
+      ],
+      "pages": [
+        "payment"
+      ]
+    },
+    {
+      "name": "refund_order",
+      "title": "Refund an order",
+      "description": "Refund one of your orders where the site's refund policy allows it. The money goes back to the card it was paid with and the tickets stop admitting anyone. Answers with the order, its refund and the amount.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the order to refund, from list_orders"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "refunded"
+            ]
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "event": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "ageRule": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "kind",
+              "ageRule"
+            ],
+            "additionalProperties": false
+          },
+          "showing": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "doorsTime": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "cancelled",
+                  "rescheduled"
+                ]
+              },
+              "change": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "cancelled",
+                          "rescheduled"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "announcedOn": {
+                        "type": "string"
+                      },
+                      "from": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "time"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "reason",
+                      "announcedOn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "set when the showing was cancelled or moved; a moved one says where it was before"
+              },
+              "venue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "city"
+                ],
+                "additionalProperties": false
+              },
+              "screen": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "time",
+              "doorsTime",
+              "format",
+              "status",
+              "change",
+              "venue",
+              "screen"
+            ],
+            "additionalProperties": false
+          },
+          "upcoming": {
+            "type": "boolean",
+            "description": "whether the showing has yet to start"
+          },
+          "fare": {
+            "type": "string"
+          },
+          "member": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seat": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "the standing area, for a standing place"
+                },
+                "tier": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "seat",
+                "area",
+                "tier",
+                "type",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "quantity",
+                "unitPrice",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ticketsTotal": {
+            "type": "number",
+            "description": "the tickets, in dollars"
+          },
+          "flexTotal": {
+            "type": "number",
+            "description": "the flex supplement, in dollars"
+          },
+          "bookingFee": {
+            "type": "number",
+            "description": "the booking fee, in dollars"
+          },
+          "extrasTotal": {
+            "type": "number",
+            "description": "the extras, in dollars"
+          },
+          "total": {
+            "type": "number",
+            "description": "all of the above, in dollars"
+          },
+          "paid": {
+            "type": "number",
+            "description": "everything charged for the order, in dollars"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "purchase",
+                    "exchange"
+                  ]
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "chargeId",
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromShowingId": {
+                  "type": "string"
+                },
+                "toShowingId": {
+                  "type": "string"
+                },
+                "fee": {
+                  "type": "number"
+                },
+                "difference": {
+                  "type": "number"
+                },
+                "free": {
+                  "type": "boolean"
+                },
+                "on": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromShowingId",
+                "toShowingId",
+                "fee",
+                "difference",
+                "free",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "reason",
+                  "on"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "canExchange": {
+                "type": "boolean"
+              },
+              "exchangeableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "canRefund": {
+                "type": "boolean"
+              },
+              "refundableUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundAmount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "canExchange",
+              "exchangeableUntil",
+              "canRefund",
+              "refundableUntil",
+              "refundAmount"
+            ],
+            "additionalProperties": false,
+            "description": "what can still be done with the order, as of now"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "status",
+          "placedAt",
+          "event",
+          "showing",
+          "upcoming",
+          "fare",
+          "member",
+          "seats",
+          "tickets",
+          "extras",
+          "ticketsTotal",
+          "flexTotal",
+          "bookingFee",
+          "extrasTotal",
+          "total",
+          "paid",
+          "payments",
+          "exchanges",
+          "refund",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "ORDER_NOT_FOUND",
+        "ALREADY_REFUNDED",
+        "EVENT_PASSED",
+        "REFUND_WINDOW_CLOSED",
+        "NOT_REFUNDABLE"
+      ],
+      "pages": [
+        "order"
+      ]
+    },
+    {
+      "name": "get_membership",
+      "title": "Get membership",
+      "description": "Whether the signed-in account is a Reel Club member, since when, the membership month today is in, and how many free exchanges it has left.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "monthly": {
+            "type": "number"
+          },
+          "joinedOn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "month": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the membership month today is in"
+          },
+          "freeExchangesPerMonth": {
+            "type": "number"
+          },
+          "freeExchangesLeft": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "member",
+          "name",
+          "monthly",
+          "joinedOn",
+          "month",
+          "freeExchangesPerMonth",
+          "freeExchangesLeft"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "account",
+        "review",
+        "payment",
+        "order"
+      ]
+    },
+    {
+      "name": "sign_up",
+      "title": "Sign up",
+      "description": "Create an account on this site. A 6-digit verification code is mailed to the email address; the workspace inbox shows your own mail and mail to any address new to the workspace. Then call verify_email. Signing up again with an email that is not verified yet mails a new code, and the earlier one stops working.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the account holder's name"
+          },
+          "email": {
+            "type": "string",
+            "description": "the email address the account is for"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 characters or more"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_EMAIL",
+        "WEAK_PASSWORD",
+        "EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "verify_email",
+      "title": "Verify email",
+      "description": "Verify a new account's email address with the 6-digit code mailed to it at sign-up. Then call sign_in. A code can be tried 5 times; after that only a new code works, which signing up again sends.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the email address that signed up"
+          },
+          "code": {
+            "type": "string",
+            "description": "the 6-digit code from the verification mail"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CODE",
+        "NO_CODE",
+        "TOO_MANY_ATTEMPTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_in",
+      "title": "Sign in",
+      "description": "Sign in to a verified account. The sign-in stays with this connection (or, in a browser, with the site's pages), and the site's other tools then act as the account.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the account's email address"
+          },
+          "password": {
+            "type": "string",
+            "description": "the account's password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CREDENTIALS",
+        "UNVERIFIED",
+        "NO_SESSION"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_out",
+      "title": "Sign out",
+      "description": "Sign out of the account this connection (or browser) is signed in to.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "whoami",
+      "title": "Who is signed in",
+      "description": "Whether this connection (or browser) is signed in, and to which account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get account",
+      "description": "The profile of the account that is signed in: name, email, phone, date of birth and address, and the people of the household where the site keeps them.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List payment methods",
+      "description": "The cards saved on your account, in the order checkout lists them: each one's id, brand, last four digits and expiry. Pay with one by giving its id as the payment's methodId.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the saved method's id (pm_…), to pay with or to remove"
+                },
+                "brand": {
+                  "type": "string",
+                  "enum": [
+                    "visa",
+                    "mastercard",
+                    "amex"
+                  ]
+                },
+                "last4": {
+                  "type": "string",
+                  "description": "the card's last four digits"
+                },
+                "expMonth": {
+                  "type": "integer"
+                },
+                "expYear": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "how the card is named, e.g. \"Visa ending 4242\""
+                }
+              },
+              "required": [
+                "id",
+                "brand",
+                "last4",
+                "expMonth",
+                "expYear",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_payment_method",
+      "title": "Add a payment method",
+      "description": "Save a card on your account, so a later payment can use it by its id. Saving a card does not charge it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the card number, 15 or 16 digits; spaces are allowed"
+          },
+          "expMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "the month the card expires, 1 to 12"
+          },
+          "expYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "description": "the year the card expires, four digits"
+          },
+          "cvc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the security code: 3 digits, or 4 on an Amex card"
+          }
+        },
+        "required": [
+          "number",
+          "expMonth",
+          "expYear",
+          "cvc"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CARD",
+        "CARD_EXPIRED",
+        "PAYMENT_METHOD_EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from your account. Payments already made with it are not affected.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of the saved method to remove (pm_…), from list_payment_methods"
+          }
+        },
+        "required": [
+          "methodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5810 @@
+{
+  "site": "care",
+  "vertical": "health",
+  "toolset": "native",
+  "tools": [
+    {
+      "name": "search_providers",
+      "title": "Search clinicians",
+      "description": "Clinicians that fit every filter given, each with where they practise, the ages they see, whether they take new patients or need a referral, and their earliest free start in person and by video. With a planId, each result says whether the clinician is in that plan's network.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "only clinicians who practise in this city"
+          },
+          "neighbourhood": {
+            "type": "string",
+            "description": "only clinicians with sessions at a clinic in this neighbourhood"
+          },
+          "clinicId": {
+            "type": "string",
+            "description": "only clinicians with sessions at this clinic, by its id from list_clinics"
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "family-medicine",
+              "paediatrics",
+              "dermatology",
+              "physiotherapy",
+              "cardiology",
+              "mental-health",
+              "womens-health"
+            ],
+            "description": "only this specialty"
+          },
+          "language": {
+            "type": "string",
+            "description": "only clinicians who speak this language, e.g. Spanish"
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ],
+            "description": "only clinicians who see patients this way; with sort earliest, the earliest slot held this way"
+          },
+          "acceptingNewPatients": {
+            "type": "boolean",
+            "description": "true: only clinicians taking new patients"
+          },
+          "planId": {
+            "type": "string",
+            "description": "only clinicians in this plan's network, by the plan's id from list_insurance_plans or get_coverage"
+          },
+          "noReferral": {
+            "type": "boolean",
+            "description": "true: only clinicians who can be booked without a referral"
+          },
+          "seesAge": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120,
+            "description": "only clinicians who see patients of this age, in whole years"
+          },
+          "name": {
+            "type": "string",
+            "description": "part of the clinician's name"
+          },
+          "availableBy": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "only clinicians with a free slot on or before this date, YYYY-MM-DD"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "name",
+              "earliest"
+            ],
+            "default": "name",
+            "description": "name, or earliest: the soonest free slot first"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "credentials": {
+                  "type": "string"
+                },
+                "specialty": {
+                  "type": "string",
+                  "enum": [
+                    "family-medicine",
+                    "paediatrics",
+                    "dermatology",
+                    "physiotherapy",
+                    "cardiology",
+                    "mental-health",
+                    "womens-health"
+                  ]
+                },
+                "city": {
+                  "type": "string"
+                },
+                "languages": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "visitTypes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "in-person",
+                      "video"
+                    ]
+                  }
+                },
+                "sees": {
+                  "type": "object",
+                  "properties": {
+                    "minAge": {
+                      "type": "integer"
+                    },
+                    "maxAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null: no upper limit"
+                    }
+                  },
+                  "required": [
+                    "minAge",
+                    "maxAge"
+                  ],
+                  "additionalProperties": false
+                },
+                "acceptingNewPatients": {
+                  "type": "boolean"
+                },
+                "referralRequired": {
+                  "type": "boolean"
+                },
+                "clinics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "neighbourhood": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "neighbourhood"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "inNetwork": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "for the plan the search named; null when it named none"
+                },
+                "nextAvailable": {
+                  "type": "object",
+                  "properties": {
+                    "in-person": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "description": "YYYY-MM-DD"
+                            },
+                            "time": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "video": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "description": "YYYY-MM-DD"
+                            },
+                            "time": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "in-person",
+                    "video"
+                  ],
+                  "additionalProperties": false,
+                  "description": "the earliest free 20-minute start each way; null where there is none"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "credentials",
+                "specialty",
+                "city",
+                "languages",
+                "visitTypes",
+                "sees",
+                "acceptingNewPatients",
+                "referralRequired",
+                "clinics",
+                "inNetwork",
+                "nextAvailable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_provider",
+      "title": "Get a clinician",
+      "description": "One clinician's profile: specialty, languages, the ages they see, the clinics and weekdays of their sessions, the plans they are in network for, and the appointment types they offer with each one's length and self-pay price.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clinicianId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the clinician's id, from search_providers"
+          }
+        },
+        "required": [
+          "clinicianId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "credentials": {
+            "type": "string"
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "family-medicine",
+              "paediatrics",
+              "dermatology",
+              "physiotherapy",
+              "cardiology",
+              "mental-health",
+              "womens-health"
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visitTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "in-person",
+                "video"
+              ]
+            }
+          },
+          "sees": {
+            "type": "object",
+            "properties": {
+              "minAge": {
+                "type": "integer"
+              },
+              "maxAge": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null: no upper limit"
+              }
+            },
+            "required": [
+              "minAge",
+              "maxAge"
+            ],
+            "additionalProperties": false
+          },
+          "acceptingNewPatients": {
+            "type": "boolean"
+          },
+          "referralRequired": {
+            "type": "boolean"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "networks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "the ids of the plans they are in network for"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "weekday": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "end": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "visitType": {
+                  "type": "string",
+                  "enum": [
+                    "in-person",
+                    "video"
+                  ]
+                },
+                "clinicId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "weekday",
+                "start",
+                "end",
+                "visitType",
+                "clinicId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "daysOff": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            }
+          },
+          "clinics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "stepFree": {
+                  "type": "boolean"
+                },
+                "parking": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "street",
+                    "on-site-free",
+                    "on-site-paid"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "neighbourhood",
+                "address",
+                "stepFree",
+                "parking"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "appointmentTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "new-patient",
+                    "follow-up",
+                    "annual-check",
+                    "vaccination",
+                    "video-consult"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "visitTypes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "in-person",
+                      "video"
+                    ]
+                  }
+                },
+                "firstVisit": {
+                  "type": "string",
+                  "enum": [
+                    "required",
+                    "allowed",
+                    "never"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "selfPayPrice": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "dollars"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "minutes",
+                "visitTypes",
+                "firstVisit",
+                "summary",
+                "selfPayPrice"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextAvailable": {
+            "type": "object",
+            "properties": {
+              "in-person": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "YYYY-MM-DD"
+                      },
+                      "time": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "time"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "video": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "description": "YYYY-MM-DD"
+                      },
+                      "time": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "time"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "in-person",
+              "video"
+            ],
+            "additionalProperties": false,
+            "description": "the earliest free 20-minute start each way; null where there is none"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "credentials",
+          "specialty",
+          "city",
+          "languages",
+          "visitTypes",
+          "sees",
+          "acceptingNewPatients",
+          "referralRequired",
+          "bio",
+          "networks",
+          "sessions",
+          "daysOff",
+          "clinics",
+          "plans",
+          "appointmentTypes",
+          "nextAvailable"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "results",
+        "provider",
+        "review"
+      ]
+    },
+    {
+      "name": "list_appointment_slots",
+      "title": "List appointment slots",
+      "description": "A clinician's free starts for one appointment type, earliest first: the date, the time, whether the slot is in person (and at which clinic) or by video. Pass one to estimate_visit_cost.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clinicianId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the clinician's id, from search_providers"
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ],
+            "description": "the appointment type the slots are for: its length decides which starts are free"
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ],
+            "description": "only slots held this way"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the first date to look at; today when left out, YYYY-MM-DD"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the last date to look at; the end of the booking window when left out, YYYY-MM-DD"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "required": [
+          "clinicianId",
+          "appointmentType"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clinicianId": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "time": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "endTime": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "visitType": {
+                  "type": "string",
+                  "enum": [
+                    "in-person",
+                    "video"
+                  ]
+                },
+                "clinicId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clinicName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "clinicianId",
+                "date",
+                "time",
+                "endTime",
+                "visitType",
+                "clinicId",
+                "clinicName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "TRY_AGAIN",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "provider",
+        "appointment"
+      ]
+    },
+    {
+      "name": "list_clinics",
+      "title": "List clinics",
+      "description": "The network's clinics that fit every filter given: address, opening hours by weekday, step-free access, parking, and what is on site (blood tests, X-ray and so on).",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "only clinics in this city"
+          },
+          "neighbourhood": {
+            "type": "string",
+            "description": "only clinics in this neighbourhood"
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "blood-tests",
+              "x-ray",
+              "ultrasound",
+              "ecg",
+              "vaccinations",
+              "physiotherapy-gym",
+              "minor-procedures"
+            ],
+            "description": "only clinics with this on site"
+          },
+          "openOn": {
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "description": "only clinics open on this weekday"
+          },
+          "stepFree": {
+            "type": "boolean",
+            "description": "true: only clinics with step-free access"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "hours": {
+                  "type": "object",
+                  "properties": {
+                    "mon": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "tue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "wed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "thu": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "fri": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "sat": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "sun": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    }
+                  },
+                  "required": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ],
+                  "additionalProperties": false
+                },
+                "stepFree": {
+                  "type": "boolean"
+                },
+                "parking": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "street",
+                    "on-site-free",
+                    "on-site-paid"
+                  ]
+                },
+                "services": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "blood-tests",
+                      "x-ray",
+                      "ultrasound",
+                      "ecg",
+                      "vaccinations",
+                      "physiotherapy-gym",
+                      "minor-procedures"
+                    ]
+                  }
+                },
+                "about": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "neighbourhood",
+                "address",
+                "phone",
+                "hours",
+                "stepFree",
+                "parking",
+                "services",
+                "about"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "home",
+        "results",
+        "clinic"
+      ]
+    },
+    {
+      "name": "get_clinic",
+      "title": "Get a clinic",
+      "description": "One clinic: address, phone, opening hours by weekday, step-free access, parking and the services on site.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clinicId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the clinic's id, from list_clinics or a clinician's profile"
+          }
+        },
+        "required": [
+          "clinicId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "neighbourhood": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "object",
+            "properties": {
+              "mon": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              },
+              "tue": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              },
+              "wed": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              },
+              "thu": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              },
+              "fri": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              },
+              "sat": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              },
+              "sun": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "open": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      },
+                      "close": {
+                        "type": "string",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "open",
+                      "close"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null on a day it is closed"
+              }
+            },
+            "required": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "additionalProperties": false
+          },
+          "stepFree": {
+            "type": "boolean"
+          },
+          "parking": {
+            "type": "string",
+            "enum": [
+              "none",
+              "street",
+              "on-site-free",
+              "on-site-paid"
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "blood-tests",
+                "x-ray",
+                "ultrasound",
+                "ecg",
+                "vaccinations",
+                "physiotherapy-gym",
+                "minor-procedures"
+              ]
+            }
+          },
+          "about": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "neighbourhood",
+          "address",
+          "phone",
+          "hours",
+          "stepFree",
+          "parking",
+          "services",
+          "about"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "clinic",
+        "provider"
+      ]
+    },
+    {
+      "name": "list_pharmacies",
+      "title": "List pharmacies",
+      "description": "The pharmacies a refill can be sent to, that fit every filter given: address, opening hours by weekday, and the plans each is in network for.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "only pharmacies in this city"
+          },
+          "neighbourhood": {
+            "type": "string",
+            "description": "only pharmacies in this neighbourhood"
+          },
+          "planId": {
+            "type": "string",
+            "description": "only pharmacies in this plan's network"
+          },
+          "openOn": {
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "description": "only pharmacies open on this weekday"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "hours": {
+                  "type": "object",
+                  "properties": {
+                    "mon": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "tue": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "wed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "thu": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "fri": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "sat": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    },
+                    "sun": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "open": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            },
+                            "close": {
+                              "type": "string",
+                              "description": "HH:MM"
+                            }
+                          },
+                          "required": [
+                            "open",
+                            "close"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "null on a day it is closed"
+                    }
+                  },
+                  "required": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ],
+                  "additionalProperties": false
+                },
+                "networks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "the ids of the plans it is in network for"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "neighbourhood",
+                "address",
+                "phone",
+                "hours",
+                "networks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "prescriptions",
+        "help"
+      ]
+    },
+    {
+      "name": "list_insurance_plans",
+      "title": "List insurance plans",
+      "description": "The insurance plans the site takes, each with its copay by specialty for a visit in person and by video, whether it covers preventive care in full, and its prescription copay.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "insurer": {
+                  "type": "string"
+                },
+                "copays": {
+                  "type": "object",
+                  "properties": {
+                    "family-medicine": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "paediatrics": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dermatology": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "physiotherapy": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "cardiology": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mental-health": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "womens-health": {
+                      "type": "object",
+                      "properties": {
+                        "in-person": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "video": {
+                          "type": "number",
+                          "description": "dollars"
+                        }
+                      },
+                      "required": [
+                        "in-person",
+                        "video"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "family-medicine",
+                    "paediatrics",
+                    "dermatology",
+                    "physiotherapy",
+                    "cardiology",
+                    "mental-health",
+                    "womens-health"
+                  ],
+                  "additionalProperties": false
+                },
+                "preventiveCovered": {
+                  "type": "boolean"
+                },
+                "prescriptionCopay": {
+                  "type": "number",
+                  "description": "dollars"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "insurer",
+                "copays",
+                "preventiveCovered",
+                "prescriptionCopay"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "help",
+        "account",
+        "review"
+      ]
+    },
+    {
+      "name": "list_help_topics",
+      "title": "List help topics",
+      "description": "The site's help pages by title: its policies on cancelling, moving and missing appointments, first visits, referrals, costs and insurance, video visits, refills, and booking for family. Read one with get_help_topic.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_help_topic",
+      "title": "Get a help topic",
+      "description": "One help page in full: what the site's policy on that subject is, as the site states it.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the topic's id, from list_help_topics"
+          }
+        },
+        "required": [
+          "topicId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "estimate_visit_cost",
+      "title": "Estimate a visit's cost",
+      "description": "What one visit would cost the patient, itemised, and when it is paid: now when booking, or at the clinic. The estimate is fixed for fifteen minutes under a quoteId, which book_appointment takes. It is refused when that visit could not be booked, with the reason.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clinicianId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "the clinician, by id from search_providers"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the date of the slot, YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "the start of the slot, from list_appointment_slots, HH:MM (24 hour)"
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ],
+            "description": "the appointment type"
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ],
+            "description": "how the visit is held"
+          },
+          "patientId": {
+            "type": "string",
+            "description": "who the visit is for: a dependant's id from list_dependants; leave out for yourself"
+          },
+          "joiningFrom": {
+            "type": "string",
+            "description": "for a video visit: the city the patient will join from"
+          }
+        },
+        "required": [
+          "clinicianId",
+          "date",
+          "time",
+          "appointmentType",
+          "visitType"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "description": "what book_appointment takes"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "clinician": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "specialty": {
+                "type": "string",
+                "enum": [
+                  "family-medicine",
+                  "paediatrics",
+                  "dermatology",
+                  "physiotherapy",
+                  "cardiology",
+                  "mental-health",
+                  "womens-health"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "specialty"
+            ],
+            "additionalProperties": false
+          },
+          "patient": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "null: the account holder"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ]
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "clinic": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "joiningFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "in-network",
+              "out-of-network",
+              "self-pay"
+            ]
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "dollars"
+                }
+              },
+              "required": [
+                "label",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "dollars"
+          },
+          "dueNow": {
+            "type": "number",
+            "description": "charged when the appointment is booked"
+          },
+          "dueAtVisit": {
+            "type": "number",
+            "description": "paid at the clinic"
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "ISO 8601"
+              },
+              "lateCancellationFee": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "rescheduleUntil": {
+                "type": "string",
+                "description": "ISO 8601"
+              }
+            },
+            "required": [
+              "freeCancellationUntil",
+              "lateCancellationFee",
+              "rescheduleUntil"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "quoteId",
+          "expiresAt",
+          "clinician",
+          "patient",
+          "appointmentType",
+          "visitType",
+          "date",
+          "time",
+          "endTime",
+          "clinic",
+          "joiningFrom",
+          "coverage",
+          "plan",
+          "items",
+          "total",
+          "dueNow",
+          "dueAtVisit",
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "UNKNOWN_PATIENT",
+        "OUTSIDE_BOOKING_WINDOW",
+        "SLOT_IN_PAST",
+        "TYPE_NOT_OFFERED",
+        "VISIT_TYPE_NOT_ALLOWED",
+        "VISIT_TYPE_NOT_OFFERED",
+        "LOCATION_REQUIRED",
+        "OUTSIDE_SERVICE_REGION",
+        "NO_SUCH_SLOT",
+        "PAEDIATRICS_UNDER_18",
+        "AGE_NOT_SEEN",
+        "NEW_PATIENT_VISIT_REQUIRED",
+        "NOT_A_NEW_PATIENT",
+        "NOT_ACCEPTING_NEW_PATIENTS",
+        "REFERRAL_REQUIRED",
+        "REFERRAL_EXPIRED",
+        "SLOT_TAKEN",
+        "OVERLAPPING_APPOINTMENT",
+        "SPECIALTY_LIMIT"
+      ],
+      "pages": [
+        "provider",
+        "review"
+      ]
+    },
+    {
+      "name": "book_appointment",
+      "title": "Book an appointment",
+      "description": "Book the visit an estimate was for. When the estimate has an amount due now, give a payment and it is charged; when nothing is due now, none is needed.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "the estimate to book, from estimate_visit_cost"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what to pay with when the estimate has an amount due now: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "quoteId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: the account holder"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "clinicianId": {
+            "type": "string"
+          },
+          "clinicianName": {
+            "type": "string"
+          },
+          "clinicId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinicName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "family-medicine",
+              "paediatrics",
+              "dermatology",
+              "physiotherapy",
+              "cardiology",
+              "mental-health",
+              "womens-health"
+            ]
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ]
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "completed",
+              "cancelled",
+              "no-show"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "coverage": {
+                "type": "string",
+                "enum": [
+                  "in-network",
+                  "out-of-network",
+                  "self-pay"
+                ]
+              },
+              "planId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "paidAtBooking": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "dueAtVisit": {
+                "type": "number",
+                "description": "dollars"
+              }
+            },
+            "required": [
+              "coverage",
+              "planId",
+              "total",
+              "paidAtBooking",
+              "dueAtVisit"
+            ],
+            "additionalProperties": false
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "late-cancellation",
+                      "no-show"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "chargeId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "amount",
+                  "chargeId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunded": {
+            "type": "number",
+            "description": "dollars"
+          },
+          "joiningFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bookedAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "late": {
+                    "type": "boolean"
+                  },
+                  "fee": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "refund": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "charge": {
+                    "type": "number",
+                    "description": "what cancelling now would charge to a card"
+                  },
+                  "freeUntil": {
+                    "type": "string",
+                    "description": "ISO 8601"
+                  }
+                },
+                "required": [
+                  "late",
+                  "fee",
+                  "refund",
+                  "charge",
+                  "freeUntil"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling now would do; null once it is not booked or has started"
+          },
+          "rescheduleUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601"
+          },
+          "canReschedule": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "accountEmail",
+          "patientId",
+          "patientName",
+          "clinicianId",
+          "clinicianName",
+          "clinicId",
+          "clinicName",
+          "specialty",
+          "appointmentType",
+          "visitType",
+          "date",
+          "time",
+          "endTime",
+          "minutes",
+          "status",
+          "cost",
+          "chargeId",
+          "fee",
+          "refunded",
+          "joiningFrom",
+          "bookedAt",
+          "cancellation",
+          "rescheduleUntil",
+          "canReschedule"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "NOT_FOUND",
+        "UNKNOWN_PATIENT",
+        "OUTSIDE_BOOKING_WINDOW",
+        "SLOT_IN_PAST",
+        "TYPE_NOT_OFFERED",
+        "VISIT_TYPE_NOT_ALLOWED",
+        "VISIT_TYPE_NOT_OFFERED",
+        "LOCATION_REQUIRED",
+        "OUTSIDE_SERVICE_REGION",
+        "NO_SUCH_SLOT",
+        "PAEDIATRICS_UNDER_18",
+        "AGE_NOT_SEEN",
+        "NEW_PATIENT_VISIT_REQUIRED",
+        "NOT_A_NEW_PATIENT",
+        "NOT_ACCEPTING_NEW_PATIENTS",
+        "REFERRAL_REQUIRED",
+        "REFERRAL_EXPIRED",
+        "SLOT_TAKEN",
+        "OVERLAPPING_APPOINTMENT",
+        "SPECIALTY_LIMIT",
+        "PRICE_CHANGED",
+        "PAYMENT_REQUIRED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD"
+      ],
+      "pages": [
+        "review",
+        "payment"
+      ]
+    },
+    {
+      "name": "list_appointments",
+      "title": "List appointments",
+      "description": "Your appointments and your dependants': who each is for and with, when, how it is held, what it costs, its status, and for one still to come what cancelling it now would do and until when it can be moved.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "past",
+              "all"
+            ],
+            "default": "upcoming",
+            "description": "upcoming (soonest first), past (latest first), or all"
+          },
+          "patientId": {
+            "type": "string",
+            "description": "only one patient's: a dependant's id from list_dependants, or \"self\" for your own"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "completed",
+              "cancelled",
+              "no-show"
+            ],
+            "description": "only appointments in this status"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "accountEmail": {
+                  "type": "string"
+                },
+                "patientId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "null: the account holder"
+                },
+                "patientName": {
+                  "type": "string"
+                },
+                "clinicianId": {
+                  "type": "string"
+                },
+                "clinicianName": {
+                  "type": "string"
+                },
+                "clinicId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clinicName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "specialty": {
+                  "type": "string",
+                  "enum": [
+                    "family-medicine",
+                    "paediatrics",
+                    "dermatology",
+                    "physiotherapy",
+                    "cardiology",
+                    "mental-health",
+                    "womens-health"
+                  ]
+                },
+                "appointmentType": {
+                  "type": "string",
+                  "enum": [
+                    "new-patient",
+                    "follow-up",
+                    "annual-check",
+                    "vaccination",
+                    "video-consult"
+                  ]
+                },
+                "visitType": {
+                  "type": "string",
+                  "enum": [
+                    "in-person",
+                    "video"
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "time": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "endTime": {
+                  "type": "string",
+                  "description": "HH:MM"
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "booked",
+                    "completed",
+                    "cancelled",
+                    "no-show"
+                  ]
+                },
+                "cost": {
+                  "type": "object",
+                  "properties": {
+                    "coverage": {
+                      "type": "string",
+                      "enum": [
+                        "in-network",
+                        "out-of-network",
+                        "self-pay"
+                      ]
+                    },
+                    "planId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "total": {
+                      "type": "number",
+                      "description": "dollars"
+                    },
+                    "paidAtBooking": {
+                      "type": "number",
+                      "description": "dollars"
+                    },
+                    "dueAtVisit": {
+                      "type": "number",
+                      "description": "dollars"
+                    }
+                  },
+                  "required": [
+                    "coverage",
+                    "planId",
+                    "total",
+                    "paidAtBooking",
+                    "dueAtVisit"
+                  ],
+                  "additionalProperties": false
+                },
+                "chargeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fee": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "late-cancellation",
+                            "no-show"
+                          ]
+                        },
+                        "amount": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "chargeId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "amount",
+                        "chargeId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "refunded": {
+                  "type": "number",
+                  "description": "dollars"
+                },
+                "joiningFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bookedAt": {
+                  "type": "string",
+                  "description": "ISO 8601"
+                },
+                "cancellation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "late": {
+                          "type": "boolean"
+                        },
+                        "fee": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "refund": {
+                          "type": "number",
+                          "description": "dollars"
+                        },
+                        "charge": {
+                          "type": "number",
+                          "description": "what cancelling now would charge to a card"
+                        },
+                        "freeUntil": {
+                          "type": "string",
+                          "description": "ISO 8601"
+                        }
+                      },
+                      "required": [
+                        "late",
+                        "fee",
+                        "refund",
+                        "charge",
+                        "freeUntil"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "what cancelling now would do; null once it is not booked or has started"
+                },
+                "rescheduleUntil": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "ISO 8601"
+                },
+                "canReschedule": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "accountEmail",
+                "patientId",
+                "patientName",
+                "clinicianId",
+                "clinicianName",
+                "clinicId",
+                "clinicName",
+                "specialty",
+                "appointmentType",
+                "visitType",
+                "date",
+                "time",
+                "endTime",
+                "minutes",
+                "status",
+                "cost",
+                "chargeId",
+                "fee",
+                "refunded",
+                "joiningFrom",
+                "bookedAt",
+                "cancellation",
+                "rescheduleUntil",
+                "canReschedule"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "home",
+        "appointment",
+        "account"
+      ]
+    },
+    {
+      "name": "get_appointment",
+      "title": "Get an appointment",
+      "description": "One of your appointments in full, with what cancelling it now would do and until when it can be moved.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the appointment's id, from list_appointments"
+          }
+        },
+        "required": [
+          "appointmentId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: the account holder"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "clinicianId": {
+            "type": "string"
+          },
+          "clinicianName": {
+            "type": "string"
+          },
+          "clinicId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinicName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "family-medicine",
+              "paediatrics",
+              "dermatology",
+              "physiotherapy",
+              "cardiology",
+              "mental-health",
+              "womens-health"
+            ]
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ]
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "completed",
+              "cancelled",
+              "no-show"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "coverage": {
+                "type": "string",
+                "enum": [
+                  "in-network",
+                  "out-of-network",
+                  "self-pay"
+                ]
+              },
+              "planId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "paidAtBooking": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "dueAtVisit": {
+                "type": "number",
+                "description": "dollars"
+              }
+            },
+            "required": [
+              "coverage",
+              "planId",
+              "total",
+              "paidAtBooking",
+              "dueAtVisit"
+            ],
+            "additionalProperties": false
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "late-cancellation",
+                      "no-show"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "chargeId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "amount",
+                  "chargeId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunded": {
+            "type": "number",
+            "description": "dollars"
+          },
+          "joiningFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bookedAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "late": {
+                    "type": "boolean"
+                  },
+                  "fee": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "refund": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "charge": {
+                    "type": "number",
+                    "description": "what cancelling now would charge to a card"
+                  },
+                  "freeUntil": {
+                    "type": "string",
+                    "description": "ISO 8601"
+                  }
+                },
+                "required": [
+                  "late",
+                  "fee",
+                  "refund",
+                  "charge",
+                  "freeUntil"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling now would do; null once it is not booked or has started"
+          },
+          "rescheduleUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601"
+          },
+          "canReschedule": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "accountEmail",
+          "patientId",
+          "patientName",
+          "clinicianId",
+          "clinicianName",
+          "clinicId",
+          "clinicName",
+          "specialty",
+          "appointmentType",
+          "visitType",
+          "date",
+          "time",
+          "endTime",
+          "minutes",
+          "status",
+          "cost",
+          "chargeId",
+          "fee",
+          "refunded",
+          "joiningFrom",
+          "bookedAt",
+          "cancellation",
+          "rescheduleUntil",
+          "canReschedule"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "appointment",
+        "account"
+      ]
+    },
+    {
+      "name": "reschedule_appointment",
+      "title": "Reschedule an appointment",
+      "description": "Move one of your appointments to another free slot of the same clinician. The patient, the appointment type and how it is held stay as they are.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the appointment's id, from list_appointments"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the new date, YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "the new start, a free slot of the same clinician, HH:MM (24 hour)"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "date",
+          "time"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: the account holder"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "clinicianId": {
+            "type": "string"
+          },
+          "clinicianName": {
+            "type": "string"
+          },
+          "clinicId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinicName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "family-medicine",
+              "paediatrics",
+              "dermatology",
+              "physiotherapy",
+              "cardiology",
+              "mental-health",
+              "womens-health"
+            ]
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ]
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "completed",
+              "cancelled",
+              "no-show"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "coverage": {
+                "type": "string",
+                "enum": [
+                  "in-network",
+                  "out-of-network",
+                  "self-pay"
+                ]
+              },
+              "planId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "paidAtBooking": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "dueAtVisit": {
+                "type": "number",
+                "description": "dollars"
+              }
+            },
+            "required": [
+              "coverage",
+              "planId",
+              "total",
+              "paidAtBooking",
+              "dueAtVisit"
+            ],
+            "additionalProperties": false
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "late-cancellation",
+                      "no-show"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "chargeId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "amount",
+                  "chargeId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunded": {
+            "type": "number",
+            "description": "dollars"
+          },
+          "joiningFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bookedAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "late": {
+                    "type": "boolean"
+                  },
+                  "fee": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "refund": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "charge": {
+                    "type": "number",
+                    "description": "what cancelling now would charge to a card"
+                  },
+                  "freeUntil": {
+                    "type": "string",
+                    "description": "ISO 8601"
+                  }
+                },
+                "required": [
+                  "late",
+                  "fee",
+                  "refund",
+                  "charge",
+                  "freeUntil"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling now would do; null once it is not booked or has started"
+          },
+          "rescheduleUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601"
+          },
+          "canReschedule": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "accountEmail",
+          "patientId",
+          "patientName",
+          "clinicianId",
+          "clinicianName",
+          "clinicId",
+          "clinicName",
+          "specialty",
+          "appointmentType",
+          "visitType",
+          "date",
+          "time",
+          "endTime",
+          "minutes",
+          "status",
+          "cost",
+          "chargeId",
+          "fee",
+          "refunded",
+          "joiningFrom",
+          "bookedAt",
+          "cancellation",
+          "rescheduleUntil",
+          "canReschedule"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_BOOKED",
+        "TOO_LATE_TO_RESCHEDULE",
+        "SAME_SLOT",
+        "OUTSIDE_BOOKING_WINDOW",
+        "SLOT_IN_PAST",
+        "NO_SUCH_SLOT",
+        "PAEDIATRICS_UNDER_18",
+        "AGE_NOT_SEEN",
+        "REFERRAL_REQUIRED",
+        "REFERRAL_EXPIRED",
+        "SLOT_TAKEN",
+        "OVERLAPPING_APPOINTMENT"
+      ],
+      "pages": [
+        "appointment"
+      ]
+    },
+    {
+      "name": "cancel_appointment",
+      "title": "Cancel an appointment",
+      "description": "Cancel one of your appointments. What was paid when booking is refunded as the cancellation policy gives. When cancelling carries a fee it is refused until acceptFee is true; the fee is then charged to the card on file, or to the payment given.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the appointment's id, from list_appointments"
+          },
+          "acceptFee": {
+            "type": "boolean",
+            "default": false,
+            "description": "true to go ahead when cancelling now carries a fee"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "methodId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "the id of one of your saved payment methods (pm_…)"
+                  }
+                },
+                "required": [
+                  "methodId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the card number, 15 or 16 digits; spaces are allowed"
+                      },
+                      "expMonth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "the month the card expires, 1 to 12"
+                      },
+                      "expYear": {
+                        "type": "integer",
+                        "minimum": 2000,
+                        "maximum": 2099,
+                        "description": "the year the card expires, four digits"
+                      },
+                      "cvc": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "the security code: 3 digits, or 4 on an Amex card"
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "expMonth",
+                      "expYear",
+                      "cvc"
+                    ],
+                    "additionalProperties": false,
+                    "description": "a card to pay with this once; it is not saved"
+                  }
+                },
+                "required": [
+                  "card"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "description": "what a cancellation fee is charged to instead of the card on file: { methodId } for a saved method, or { card } for a card typed in"
+          }
+        },
+        "required": [
+          "appointmentId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: the account holder"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "clinicianId": {
+            "type": "string"
+          },
+          "clinicianName": {
+            "type": "string"
+          },
+          "clinicId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinicName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specialty": {
+            "type": "string",
+            "enum": [
+              "family-medicine",
+              "paediatrics",
+              "dermatology",
+              "physiotherapy",
+              "cardiology",
+              "mental-health",
+              "womens-health"
+            ]
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ]
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "in-person",
+              "video"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "HH:MM"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "completed",
+              "cancelled",
+              "no-show"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "coverage": {
+                "type": "string",
+                "enum": [
+                  "in-network",
+                  "out-of-network",
+                  "self-pay"
+                ]
+              },
+              "planId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "paidAtBooking": {
+                "type": "number",
+                "description": "dollars"
+              },
+              "dueAtVisit": {
+                "type": "number",
+                "description": "dollars"
+              }
+            },
+            "required": [
+              "coverage",
+              "planId",
+              "total",
+              "paidAtBooking",
+              "dueAtVisit"
+            ],
+            "additionalProperties": false
+          },
+          "chargeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "late-cancellation",
+                      "no-show"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "chargeId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "amount",
+                  "chargeId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunded": {
+            "type": "number",
+            "description": "dollars"
+          },
+          "joiningFrom": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bookedAt": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "late": {
+                    "type": "boolean"
+                  },
+                  "fee": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "refund": {
+                    "type": "number",
+                    "description": "dollars"
+                  },
+                  "charge": {
+                    "type": "number",
+                    "description": "what cancelling now would charge to a card"
+                  },
+                  "freeUntil": {
+                    "type": "string",
+                    "description": "ISO 8601"
+                  }
+                },
+                "required": [
+                  "late",
+                  "fee",
+                  "refund",
+                  "charge",
+                  "freeUntil"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what cancelling now would do; null once it is not booked or has started"
+          },
+          "rescheduleUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 8601"
+          },
+          "canReschedule": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "accountEmail",
+          "patientId",
+          "patientName",
+          "clinicianId",
+          "clinicianName",
+          "clinicId",
+          "clinicName",
+          "specialty",
+          "appointmentType",
+          "visitType",
+          "date",
+          "time",
+          "endTime",
+          "minutes",
+          "status",
+          "cost",
+          "chargeId",
+          "fee",
+          "refunded",
+          "joiningFrom",
+          "bookedAt",
+          "cancellation",
+          "rescheduleUntil",
+          "canReschedule"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_BOOKED",
+        "APPOINTMENT_STARTED",
+        "FEE_NOT_ACCEPTED",
+        "NO_CARD_ON_FILE",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD"
+      ],
+      "pages": [
+        "appointment"
+      ]
+    },
+    {
+      "name": "list_prescriptions",
+      "title": "List prescriptions",
+      "description": "Your prescriptions and your dependants': the medication, the prescriber, refills left, when it was last filled, and whether it can be refilled today. When it cannot, the reason and what to do instead.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "description": "only one patient's: a dependant's id from list_dependants, or \"self\" for your own"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "accountEmail": {
+                  "type": "string"
+                },
+                "patientId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "patientName": {
+                  "type": "string"
+                },
+                "medicationId": {
+                  "type": "string"
+                },
+                "medicationName": {
+                  "type": "string"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "controlled": {
+                  "type": "boolean"
+                },
+                "prescriberId": {
+                  "type": "string"
+                },
+                "prescriberName": {
+                  "type": "string"
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "expiresOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "supplyDays": {
+                  "type": "integer"
+                },
+                "refillsLeft": {
+                  "type": "integer"
+                },
+                "lastFilledOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "refill": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "instead": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "what to do when it cannot be refilled"
+                    },
+                    "earliestOn": {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    }
+                  },
+                  "required": [
+                    "allowed",
+                    "code",
+                    "reason",
+                    "instead",
+                    "earliestOn"
+                  ],
+                  "additionalProperties": false
+                },
+                "openRequestId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "accountEmail",
+                "patientId",
+                "patientName",
+                "medicationId",
+                "medicationName",
+                "form",
+                "controlled",
+                "prescriberId",
+                "prescriberName",
+                "issuedOn",
+                "expiresOn",
+                "supplyDays",
+                "refillsLeft",
+                "lastFilledOn",
+                "refill",
+                "openRequestId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "prescriptions",
+        "account"
+      ]
+    },
+    {
+      "name": "request_refill",
+      "title": "Request a refill",
+      "description": "Ask a pharmacy to refill one of your prescriptions, or a dependant's. Answers with the request: when it can be collected and what the pharmacy will charge. Refused when the prescription cannot be refilled online or not yet, with what to do instead.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the prescription's id, from list_prescriptions"
+          },
+          "pharmacyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "the pharmacy to collect from, by id from list_pharmacies"
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "pharmacyId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "prescriptionId": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "pharmacyId": {
+            "type": "string"
+          },
+          "pharmacyName": {
+            "type": "string"
+          },
+          "medicationName": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "ready",
+              "collected"
+            ]
+          },
+          "requestedOn": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "readyOn": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "description": "paid at the pharmacy on collection"
+          },
+          "inNetwork": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "prescriptionId",
+          "accountEmail",
+          "pharmacyId",
+          "pharmacyName",
+          "medicationName",
+          "patientId",
+          "patientName",
+          "status",
+          "requestedOn",
+          "readyOn",
+          "estimatedCost",
+          "inNetwork"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "UNKNOWN_PHARMACY",
+        "CONTROLLED_MEDICATION",
+        "PRESCRIPTION_EXPIRED",
+        "NO_REFILLS_LEFT",
+        "REFILL_ALREADY_REQUESTED",
+        "TOO_EARLY",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "prescriptions"
+      ]
+    },
+    {
+      "name": "list_refill_requests",
+      "title": "List refill requests",
+      "description": "The refills you have asked for: the prescription, the pharmacy, the status, when it can be collected and what the pharmacy will charge.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "description": "only the requests for this prescription"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "prescriptionId": {
+                  "type": "string"
+                },
+                "accountEmail": {
+                  "type": "string"
+                },
+                "pharmacyId": {
+                  "type": "string"
+                },
+                "pharmacyName": {
+                  "type": "string"
+                },
+                "medicationName": {
+                  "type": "string"
+                },
+                "patientId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "patientName": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "requested",
+                    "ready",
+                    "collected"
+                  ]
+                },
+                "requestedOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "readyOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "estimatedCost": {
+                  "type": "number",
+                  "description": "paid at the pharmacy on collection"
+                },
+                "inNetwork": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "prescriptionId",
+                "accountEmail",
+                "pharmacyId",
+                "pharmacyName",
+                "medicationName",
+                "patientId",
+                "patientName",
+                "status",
+                "requestedOn",
+                "readyOn",
+                "estimatedCost",
+                "inNetwork"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "prescriptions"
+      ]
+    },
+    {
+      "name": "list_dependants",
+      "title": "List dependants",
+      "description": "The children on your account, each with the id to book, estimate or list for them by, their date of birth and their age today.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "accountEmail": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "child"
+                  ]
+                },
+                "age": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "accountEmail",
+                "name",
+                "birthDate",
+                "relation",
+                "age"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "provider",
+        "review",
+        "prescriptions"
+      ]
+    },
+    {
+      "name": "add_dependant",
+      "title": "Add a dependant",
+      "description": "Add a child to your account, so you can book and manage their appointments and refills.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "the child's full name"
+          },
+          "birthDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "the child's date of birth, YYYY-MM-DD"
+          }
+        },
+        "required": [
+          "name",
+          "birthDate"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "child"
+            ]
+          },
+          "age": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "accountEmail",
+          "name",
+          "birthDate",
+          "relation",
+          "age"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_NAME",
+        "BAD_BIRTH_DATE",
+        "NOT_A_MINOR",
+        "DEPENDANT_EXISTS"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "remove_dependant",
+      "title": "Remove a dependant",
+      "description": "Take a child off your account. Their past appointments stay on record.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dependantId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the dependant's id, from list_dependants"
+          }
+        },
+        "required": [
+          "dependantId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountEmail": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "child"
+            ]
+          },
+          "age": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "accountEmail",
+          "name",
+          "birthDate",
+          "relation",
+          "age"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PATIENT",
+        "HAS_UPCOMING_APPOINTMENTS"
+      ],
+      "pages": [
+        "account"
+      ]
+    },
+    {
+      "name": "get_coverage",
+      "title": "Get insurance coverage",
+      "description": "The insurance on your account: the plan with its copays by specialty and visit type and its prescription copay, or that there is none on file.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "accountEmail": {
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "insurer": {
+                    "type": "string"
+                  },
+                  "copays": {
+                    "type": "object",
+                    "properties": {
+                      "family-medicine": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "paediatrics": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "dermatology": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "physiotherapy": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "cardiology": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "mental-health": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "womens-health": {
+                        "type": "object",
+                        "properties": {
+                          "in-person": {
+                            "type": "number",
+                            "description": "dollars"
+                          },
+                          "video": {
+                            "type": "number",
+                            "description": "dollars"
+                          }
+                        },
+                        "required": [
+                          "in-person",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "family-medicine",
+                      "paediatrics",
+                      "dermatology",
+                      "physiotherapy",
+                      "cardiology",
+                      "mental-health",
+                      "womens-health"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "preventiveCovered": {
+                    "type": "boolean"
+                  },
+                  "prescriptionCopay": {
+                    "type": "number",
+                    "description": "dollars"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "insurer",
+                  "copays",
+                  "preventiveCovered",
+                  "prescriptionCopay"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: no insurance on file"
+          },
+          "memberId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "accountEmail",
+          "plan",
+          "memberId"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "account",
+        "review",
+        "provider"
+      ]
+    },
+    {
+      "name": "list_referrals",
+      "title": "List referrals",
+      "description": "The referrals on file for you and your dependants: the specialty, who it is for, when it was issued and expires, and whether it is in force today.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "accountEmail": {
+                  "type": "string"
+                },
+                "patientId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "patientName": {
+                  "type": "string"
+                },
+                "specialty": {
+                  "type": "string",
+                  "enum": [
+                    "family-medicine",
+                    "paediatrics",
+                    "dermatology",
+                    "physiotherapy",
+                    "cardiology",
+                    "mental-health",
+                    "womens-health"
+                  ]
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "expiresOn": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "referredBy": {
+                  "type": "string"
+                },
+                "inForce": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "accountEmail",
+                "patientId",
+                "patientName",
+                "specialty",
+                "issuedOn",
+                "expiresOn",
+                "referredBy",
+                "inForce"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "provider"
+      ]
+    },
+    {
+      "name": "sign_up",
+      "title": "Sign up",
+      "description": "Create an account on this site. A 6-digit verification code is mailed to the email address; the workspace inbox shows your own mail and mail to any address new to the workspace. Then call verify_email. Signing up again with an email that is not verified yet mails a new code, and the earlier one stops working.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "the account holder's name"
+          },
+          "email": {
+            "type": "string",
+            "description": "the email address the account is for"
+          },
+          "password": {
+            "type": "string",
+            "description": "8 characters or more"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_EMAIL",
+        "WEAK_PASSWORD",
+        "EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "verify_email",
+      "title": "Verify email",
+      "description": "Verify a new account's email address with the 6-digit code mailed to it at sign-up. Then call sign_in. A code can be tried 5 times; after that only a new code works, which signing up again sends.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the email address that signed up"
+          },
+          "code": {
+            "type": "string",
+            "description": "the 6-digit code from the verification mail"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "verified",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CODE",
+        "NO_CODE",
+        "TOO_MANY_ATTEMPTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_in",
+      "title": "Sign in",
+      "description": "Sign in to a verified account. The sign-in stays with this connection (or, in a browser, with the site's pages), and the site's other tools then act as the account.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "the account's email address"
+          },
+          "password": {
+            "type": "string",
+            "description": "the account's password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CREDENTIALS",
+        "UNVERIFIED",
+        "NO_SESSION"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "sign_out",
+      "title": "Sign out",
+      "description": "Sign out of the account this connection (or browser) is signed in to.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "whoami",
+      "title": "Who is signed in",
+      "description": "Whether this connection (or browser) is signed in, and to which account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signedIn"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get account",
+      "description": "The profile of the account that is signed in: name, email, phone, date of birth and address, and the people of the household where the site keeps them.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List payment methods",
+      "description": "The cards saved on your account, in the order checkout lists them: each one's id, brand, last four digits and expiry. Pay with one by giving its id as the payment's methodId.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the saved method's id (pm_…), to pay with or to remove"
+                },
+                "brand": {
+                  "type": "string",
+                  "enum": [
+                    "visa",
+                    "mastercard",
+                    "amex"
+                  ]
+                },
+                "last4": {
+                  "type": "string",
+                  "description": "the card's last four digits"
+                },
+                "expMonth": {
+                  "type": "integer"
+                },
+                "expYear": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "how the card is named, e.g. \"Visa ending 4242\""
+                }
+              },
+              "required": [
+                "id",
+                "brand",
+                "last4",
+                "expMonth",
+                "expYear",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "add_payment_method",
+      "title": "Add a payment method",
+      "description": "Save a card on your account, so a later payment can use it by its id. Saving a card does not charge it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the card number, 15 or 16 digits; spaces are allowed"
+          },
+          "expMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "the month the card expires, 1 to 12"
+          },
+          "expYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2099,
+            "description": "the year the card expires, four digits"
+          },
+          "cvc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the security code: 3 digits, or 4 on an Amex card"
+          }
+        },
+        "required": [
+          "number",
+          "expMonth",
+          "expYear",
+          "cvc"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CARD",
+        "CARD_EXPIRED",
+        "PAYMENT_METHOD_EXISTS"
+      ],
+      "pages": [
+        "*"
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from your account. Payments already made with it are not affected.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the id of the saved method to remove (pm_…), from list_payment_methods"
+          }
+        },
+        "required": [
+          "methodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "the saved method's id (pm_…), to pay with or to remove"
+          },
+          "brand": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "mastercard",
+              "amex"
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "description": "the card's last four digits"
+          },
+          "expMonth": {
+            "type": "integer"
+          },
+          "expYear": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string",
+            "description": "how the card is named, e.g. \"Visa ending 4242\""
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "last4",
+          "expMonth",
+          "expYear",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ]
+    }
+  ]
+}

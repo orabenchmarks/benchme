@@ -5546,6 +5546,83 @@
       ]
     },
     {
+      "name": "list_gift_cards",
+      "title": "List gift cards",
+      "description": "The gift cards on your account: each one's code and what is left on it. Pay with one by giving its code when the order is quoted.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 12,
+            "description": "how many to return, 1 to 50"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "the nextCursor of the page before, to continue after it"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "initialBalance": {
+                  "type": "number",
+                  "description": "what it was loaded with, in dollars"
+                },
+                "balance": {
+                  "type": "number",
+                  "description": "what is left on it, in dollars"
+                }
+              },
+              "required": [
+                "code",
+                "initialBalance",
+                "balance"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "account",
+        "checkout"
+      ]
+    },
+    {
       "name": "get_store_credit",
       "title": "Get store credit",
       "description": "The store credit on your account.",
