@@ -137,11 +137,23 @@ export const badgesHtml = (p: Pick<MarketProductSummary, "badges" | "price" | "c
   return `<span class="${cls}">${p.badges.map((b) => `<span class="hd-badge hd-badge--${BADGE_CLASS[b] ?? "plain"}">${esc(b === "Sale" && off > 0 ? `Sale −${off}%` : b)}</span>`).join("")}</span>`;
 };
 
+/**
+ * How a card frames a photograph that several products share (a family photographed once): the first of them, in the
+ * shelf's order, shows it whole and each after it a closer frame of its own (`hd-frame-1` to `-4` in the stylesheet),
+ * so a row of the family is not one picture repeated. 0 for a photograph of one product, or with no shelf to ask.
+ */
+export function frameOf(s: Pick<MarketProductSummary, "id" | "image">, shelf?: Shelf): number {
+  const sharing = shelf ? shelf.products.filter((p) => p.image === s.image) : [];
+  const at = sharing.findIndex((p) => p.id === s.id);
+  return at <= 0 ? 0 : ((at - 1) % 4) + 1;
+}
+
 /** A product as a list shows it: its photograph on a grey well, what it is, its rating, its key specs, its price, its colours, its stock. */
 export function productCard(ctx: PageCtx, s: MarketProductSummary, shelf?: Shelf): Html {
   const full = shelf?.products.find((p) => p.id === s.id);
+  const frame = frameOf(s, shelf);
   return `<article class="hd-card" data-product-id="${esc(s.id)}" data-price="${s.price}"><a class="hd-card__link" href="${esc(productHref(ctx, s.slug))}">
-<div class="hd-card__media">${img(ctx, s.image, s.name)}${badgesHtml(s)}</div>
+<div class="hd-card__media${frame ? ` hd-frame-${frame}` : ""}">${img(ctx, s.image, s.name)}${badgesHtml(s)}</div>
 <div class="hd-card__body"><p class="hd-card__type">${esc(full ? typeLine(full) : kindLabel(s.kind))}</p><h3 class="hd-card__title">${esc(s.name)}</h3>
 <p class="hd-card__rating">${starsHtml(s.rating)}<span class="hd-card__count">${s.rating.toFixed(1)} (${s.reviewCount})</span></p>
 ${full ? chipList(specChips(full.specs)) : ""}

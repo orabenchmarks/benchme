@@ -145,7 +145,7 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
 | `src/ui/routes-orders.ts` | `/orders`, `/orders/:id` (cancel), `/orders/:id/change` → `/orders/:id/change/confirm?quote=`, `/orders/:id/return` → `/returns/:id` (its label), `/returns`, `/orders/:id/warranty`. |
 | `src/ui/routes-account.ts` | `/account`, `/account/addresses[/:id[/default|/remove]]`, `/account/wallet` (gift cards, store credit, a balance check); the kit's `/account/payment-methods` in the account's frame. |
 | `src/ui/pages/*.ts`, `src/ui/parts.ts` | The pages as functions of their data, and the pieces they share (cards, prices, stars, stock, lines, totals that refuse to print figures that do not add up). |
-| `tools/screens.mjs` | Walks the store in a real browser and keeps every page at 1280 and 390 wide (`docs/screens/`, and `docs/screens/no-js/` with `--no-js`). |
+| `tools/screens.mjs` | Walks the store in a real browser and keeps every page at 1280 and 390 wide (`docs/screens/`, and `docs/screens/no-js/` with `--no-js`). The committed `no-js/` pictures are the buy flow's (`--only`); the walk without scripts goes through every page either way. |
 | `tools/images.json` | Every photograph and how it was found (`node tools/fetch-images.mjs market`). |
 
 - **Page kinds**: `home` (`/`), `collection`, `search`, `product`, `basket`, `checkout` (every step, an empty
@@ -173,7 +173,10 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
   isolation pads the desktop speakers they go under, the speaker stands the speakers, the charging pad a charger,
   the boom microphone a microphone. Free photographs of these were looked for (Openverse, CC0 and public
   domain) and none fitted. The six ear cushions share one, the cables and the airline adapter another, the two
-  hard cases the soft case's; a few earbuds and speakers of one family share their family's.
+  hard cases the soft case's; a few earbuds and speakers of one family share their family's. On a product card
+  a shared photograph is whole for the first product that has it (the shelf's order) and a closer frame of it for
+  each after (`frameOf` in `parts.ts`, `hd-frame-1` to `-4`), so a row of one family is not one picture
+  repeated; product pages, the basket and the menu show it whole.
 - **The checkout's address step adds an address** to the account (`add_address`'s write), as the account's
   page does.
 - **The upsell** is the basket's "Goes with your basket": accessories made for what is in it, never added for the
@@ -183,7 +186,9 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
 - **Help pages**: the nine policies of the rows (written from the rules' own numbers), and five of the
   store's own in `pages/help.ts`: contact, payments (what the kit's payment rules and the store's refunds
   do), how we tune, privacy, terms. A policy page is a `get_policy` read (ledgered); the store's own are
-  not rows.
+  not rows. A policy's text is drawn by `prose()`: subheadings, a promo code set off at the head of its line,
+  and on "What fits what" each accessory beside its models as chips. Whatever a paragraph is drawn as, the
+  page's text is the policy's own words, separators included (`help.test.ts`), for whoever reads it unstyled.
 
 ## The journeys (phase C)
 

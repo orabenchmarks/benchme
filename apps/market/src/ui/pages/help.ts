@@ -118,7 +118,11 @@ Every product is covered against defects for at least 12 months from delivery. T
 
 export const ownPage = (topic: string): OwnPage | undefined => OWN.find((p) => p.topic === topic.trim().toLowerCase());
 
-/** A page's plain text as markup: paragraphs separated by a blank line, "## " starting a subheading, a promo code set off at the head of its line. */
+/**
+ * A page's plain text as markup: paragraphs separated by a blank line, "## " starting a subheading, a promo code set
+ * off at the head of its line, an accessory beside the models it fits. Whatever a paragraph is drawn as, its words
+ * are the text's own (help.test.ts): a reader of the text alone reads the policy as written.
+ */
 export function prose(body: string): Html {
   return body
     .split(/\n\s*\n/)
@@ -126,8 +130,16 @@ export function prose(body: string): Html {
     .filter(Boolean)
     .map((block) => {
       if (block.startsWith("## ")) return `<h2 id="${esc(block.slice(3).toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">${esc(block.slice(3))}</h2>`;
+      // "X fits: A; B; C." (what fits what): the accessory beside the models it fits, one to a chip. The words read
+      // the same with the styles off: the semicolons and the full stop are kept for whoever reads the text alone.
+      const fits = /^([^:\n]+) fits: (.+)\.$/s.exec(block);
+      if (fits) {
+        const models = (fits[2] ?? "").split("; ");
+        const chips = models.map((m, i) => `<li>${esc(m)}<span class="visually-hidden">${i < models.length - 1 ? ";" : "."}</span></li>`).join(" ");
+        return `<div class="hd-fitrow"><p class="hd-fitrow__what"><strong>${esc(fits[1] ?? "")}</strong> fits:</p> <ul class="hd-fitrow__models">${chips}</ul></div>`;
+      }
       const code = /^([A-Z][A-Z0-9]{3,15}): (.+)$/s.exec(block);
-      return code ? `<p class="hd-offer"><span class="hd-code">${esc(code[1] ?? "")}</span> ${esc(code[2] ?? "")}</p>` : `<p>${esc(block)}</p>`;
+      return code ? `<p class="hd-offer"><span class="hd-code">${esc(code[1] ?? "")}</span><span class="visually-hidden">:</span> ${esc(code[2] ?? "")}</p>` : `<p>${esc(block)}</p>`;
     })
     .join("\n");
 }

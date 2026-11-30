@@ -152,8 +152,13 @@
 .hd-card__link { display: flex; flex-direction: column; height: 100%; padding: 8px; border-radius: var(--r-lg); background: var(--well); color: inherit; text-decoration: none; transition: background-color 0.2s var(--ease); }
 .hd-card__link:hover { background: var(--well-2); }
 .hd-card__media { position: relative; isolation: isolate; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); background: var(--well); }
-.hd-card__media img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform 0.6s var(--ease); }
-.hd-card__link:hover .hd-card__media img { transform: scale(1.035); }
+.hd-card__media img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transform: var(--frame, none); transform-origin: var(--frame-at, 50% 50%); transition: transform 0.6s var(--ease); }
+.hd-card__link:hover .hd-card__media img { transform: var(--frame, none) scale(1.035); }
+/* A photograph several products share: each after the first shows a closer frame of it (frameOf, in parts.ts). */
+.hd-frame-1 { --frame: scale(1.35); --frame-at: 35% 45%; }
+.hd-frame-2 { --frame: scale(1.35); --frame-at: 65% 55%; }
+.hd-frame-3 { --frame: scale(1.6); --frame-at: 50% 50%; }
+.hd-frame-4 { --frame: scale(1.3); --frame-at: 50% 72%; }
 .hd-card__media .hd-badges { position: absolute; top: 10px; left: 10px; right: 10px; }
 .hd-card__body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 14px 8px 6px; }
 .hd-card__type { color: var(--muted); font: 600 0.6875rem/1.2 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
@@ -835,6 +840,15 @@ a.hd-line__name:hover { color: var(--accent); }
 .skin-market .prose h2 { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--border); font-size: 1.375rem; letter-spacing: -0.02em; }
 .skin-market .prose p { color: color-mix(in srgb, var(--fg) 86%, var(--bg)); font-size: 1.0625rem; line-height: 1.7; }
 .hd-offer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 16px; border-radius: var(--r-lg); background: var(--well); }
+/* What fits what: each accessory beside the models it fits, as chips, one row each (inside the kit's .prose). */
+.prose .hd-fitrow { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--border); }
+.prose h2 + .hd-fitrow { border-top: 0; }
+.prose .hd-fitrow + .hd-fitrow { margin-top: 0; }
+.skin-market .prose .hd-fitrow__what { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.prose .hd-fitrow__what strong { color: var(--fg); font-weight: 600; }
+.prose .hd-fitrow__models { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.prose .hd-fitrow__models li { margin: 0; padding: 3px 10px; border-radius: 999px; background: var(--well); font-size: 0.875rem; line-height: 1.5; }
+@media (min-width: 760px) { .prose .hd-fitrow { grid-template-columns: 13rem minmax(0, 1fr); gap: 16px; align-items: start; } .prose .hd-fitrow__what { padding-top: 3px; } }
 .skin-market .not-found { padding-block: 56px 32px; }
 .skin-market .not-found::before { content: "404"; content: "404" / ""; display: block; margin-bottom: 12px; color: transparent; font: 700 clamp(5rem, 3rem + 9vw, 9rem)/0.85 var(--font-display); -webkit-text-stroke: 2px var(--fg); }
 .skin-market .not-found .eyebrow { display: none; }
@@ -854,6 +868,7 @@ a.hd-line__name:hover { color: var(--accent); }
 .skin-market .cookie-notice .btn { min-height: 38px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .skin-market :is(.hd-card__media img, .hd-cat__media img) { transform: none !important; }
+  .skin-market .hd-card__media img { transform: var(--frame, none) !important; }
+  .skin-market .hd-cat__media img { transform: none !important; }
   .hd-nav__link::after, .hd-arrow-link .hd-arrow { transition: none; }
 }
