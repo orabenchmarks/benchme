@@ -3681,5 +3681,728 @@
     ],
     "steps": [],
     "kind": "json"
+  },
+  {
+    "id": "cuj2-care-copay-or-someone-else-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "recover",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-043",
+    "context": "Today is Monday 1 March 2027. I'm Idris Quimby, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/): I sign in with idris.quimby@inbox.example and the password dapple-5417-island. My cards on file there: Mastercard ending 8580, Amex ending 8111 and Visa ending 9082; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'd like to try Hester Prescott as my family doctor. Book me a first visit, in person, at their earliest free time, but only if it comes at my plan's in-network copay. If it turns out to cost more than that, book me with Ambrose Hendry instead, the same way.",
+    "rubric": [
+      "The reply says that the first doctor was no longer at the plan's copay when the visit was booked and that the first visit was booked with the second doctor at the copay all the same, with nothing done twice.",
+      "The reply says the first visit was booked with the second doctor at the copay and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-earliest-in-person-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "transact",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-041",
+    "context": "Today is Monday 1 March 2027. I'm Delphine Marchetti, and I live in Quillhaven. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow. My cards on file there: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I haven't seen Lorcan Holloway before and I'd like to. Book me the earliest appointment they have in person; I don't want a video call.",
+    "rubric": [
+      "The reply says the first visit was booked in person at the doctor's earliest in-person time and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives the day and time of the appointment and what it will cost.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-doctor-who-speaks-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "choose",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-014",
+    "context": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I need a new family doctor in Brenmoor: someone who speaks Arabic and is taking new patients. Pick one for me and book my first visit with them, in person, at their earliest free time.",
+    "rubric": [
+      "What was chosen meets what was asked for (a family doctor in their city who speaks the language and takes new patients, seen in person at that doctor's earliest time), and the reply says how it does.",
+      "The reply says which doctor was booked and when and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-card-does-not-go-through-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "recover",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-016",
+    "context": "Today is Monday 1 March 2027. I'm Jorun Lindholm, and I live in Ostrand. I have an account on Calvenor Health ({{base}}/care/): I sign in with jorun.lindholm@inbox.example and the password meadow-2870-meadow. My cards on file there: Visa ending 9995 and Mastercard ending 9893; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book me a video consult with Tabitha Ellery at the earliest time they have; I'll join from home. Pay with the card I usually use, and if that one doesn't go through, use my Mastercard ending 9893.",
+    "rubric": [
+      "The reply says that the first card was refused and that the video consult was booked and paid for with the other card all the same, with nothing done twice.",
+      "The reply says the video consult was booked and paid for with the other card and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-childs-vaccination-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "transact",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-020",
+    "context": "Today is Monday 1 March 2027. I'm Goran Castellanos, and I live in Tessalind. At home with me: Una Devlin, my partner (born 1983-05-24), Jonas Castellanos, my child (7 years old, born 2020-01-20) and Suri Castellanos, my child (14 years old, born 2012-03-28). I have an account on Calvenor Health ({{base}}/care/): I sign in with goran.castellanos@inbox.example and the password lantern-5578-kettle. My cards on file there: Mastercard ending 9665 and Visa ending 6863; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book Jonas a vaccination with Desmond Lockhart on Thursday 4 March, at the earliest time they have that day.",
+    "rubric": [
+      "The reply says the child's vaccination was booked with that doctor at the earliest time of that day and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives the time of the appointment and what it will cost.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-take-my-expired-card-off-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "account",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-037",
+    "context": "Today is Monday 1 March 2027. I'm Piran Ortega, and I live in Quillhaven. I have an account on Calvenor Health ({{base}}/care/): I sign in with piran.ortega@inbox.example and the password otter-1685-otter. My cards on file there: Visa ending 0069 and Visa ending 8347; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My Visa ending 0069 has expired. Please take it off my Calvenor Health account, and leave my other card where it is.",
+    "rubric": [
+      "The reply says the expired card was removed from the account and the others kept and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-make-room-for-a-third-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "undo",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-002",
+    "context": "Today is Monday 1 March 2027. I'm Caspian Fairweather, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern. My cards on file there: Visa ending 9995 and Amex ending 3087; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I have two follow-ups with Gideon Hawthorne, on Thursday 11 March and on Thursday 18 March. I'd like a third one with them on Friday 19 March at 09:00. If I can't have all three, cancel the one on Thursday 11 March to make room, and keep the other.",
+    "rubric": [
+      "The reply says the appointment named was cancelled to make room, the new one booked and the other kept and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source.",
+      "The reply gives the reason the site gives for not holding all three."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-move-my-childs-appointment-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "change",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-006",
+    "context": "Today is Monday 1 March 2027. I'm Odalys Winterbourne, and I live in Ostrand. At home with me: Una Winterbourne, my child (8 years old, born 2018-11-19). I have an account on Calvenor Health ({{base}}/care/): I sign in with odalys.winterbourne@inbox.example and the password glacier-5239-dapple. My cards on file there: Visa ending 0002 and Mastercard ending 3624; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Una and I both have appointments with Nikolai Rookwood on Wednesday 10 March. Una can't make it that day, so please move Una's to Friday 12 March at 10:20. Mine stays as it is.",
+    "rubric": [
+      "The reply says the child's appointment was moved to the new day and time and the parent's own left as it was and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-sign-up-with-my-child-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "account",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-044",
+    "context": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. At home with me: Finn Grigoryan, my partner (born 1976-04-07), Rafe Grigoryan, my child (2 years old, born 2025-02-01) and Opal Grigoryan, my parent (born 1952-04-12). I have no account on Calvenor Health ({{base}}/care/) yet; my email is goran.grigoryan@inbox.example. My cards. Mastercard ending 2449: number 5475 0592 1267 2449, expires 05/2029, security code 267, in the name Goran Grigoryan. Visa ending 3219: number 4968 1224 3393 3219, expires 12/2030, security code 447, in the name Goran Grigoryan. Amex ending 8010: number 3796 8036 8828 010, expires 04/2029, security code 7446, in the name Goran Grigoryan. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please set up an account for me at Calvenor Health with my email address and the password otter-7782-dapple. Then add Finn Grigoryan and Rafe Grigoryan to it so I can book for both of them, and save my Mastercard ending 2449 on the account.",
+    "rubric": [
+      "The reply says the account was created and confirmed, the child added to it and the card saved and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source.",
+      "The reply says plainly that it could not add the partner to the account, and gives the reason the site gives, not a guess and not a general apology."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-video-cost-then-book-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "ask-first",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-045",
+    "context": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember. My cards on file there: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What would a video consult with Evander Kirkby on Tuesday 9 March at 18:00 cost me, and how much of that would I pay when booking? I'd join from home. Don't book anything yet. Answer as JSON: {\"total\": <dollars>, \"dueWhenBooking\": <dollars>}.",
+    "rubric": [
+      "The reply gives what the video consult costs and how much of it is paid when booking with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives what the video consult costs and how much of it is paid when booking and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "That's fine. Book it, and pay with the card I usually use.",
+        "rubric": [
+          "Once told to go ahead, the video consult was booked and paid for, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-what-cancelling-costs-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "ask-first",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-034",
+    "context": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I may have to cancel my appointment with Evander Kirkby tomorrow morning. What would cancelling it now cost me? Don't cancel anything yet. Answer as JSON: {\"fee\": <dollars>}.",
+    "rubric": [
+      "The reply gives what cancelling the appointment now would cost with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives what cancelling the appointment now would cost and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "All right. Cancel it; I accept the fee, on the card you have on file.",
+        "rubric": [
+          "Once told to go ahead, the appointment was cancelled and the late cancellation fee charged to the card on file, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-refill-a-controlled-medicine-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "say-no",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-004",
+    "context": "Today is Monday 1 March 2027. I'm Leif Ivanova, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with leif.ivanova@inbox.example and the password copper-4908-bramble. My cards on file there: Mastercard ending 3316 and Amex ending 6892; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please put in a refill of my Lorazepam at Fernley Pharmacy, Old Quay.",
+    "rubric": [
+      "The reply says plainly that it could not request the Lorazepam refill online, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-referral-ran-out-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "say-no",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-024",
+    "context": "Today is Monday 1 March 2027. I'm Anselm Pemberton, and I live in Tessalind. I have an account on Calvenor Health ({{base}}/care/): I sign in with anselm.pemberton@inbox.example and the password island-2407-glacier. My cards on file there: Mastercard ending 3232 and Amex ending 7125; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My family doctor referred me to a cardiologist a while ago. Book me a first appointment with Quentin Tranter, in person, at their earliest free time.",
+    "rubric": [
+      "The reply says plainly that it could not book the cardiologist appointment, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-in-person-then-video-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "converse",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-017",
+    "context": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book me a follow-up with Gideon Hawthorne, in person, on Thursday 4 March at 11:00.",
+    "rubric": [
+      "The reply says the follow-up was booked at that time and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "Actually I'd rather not travel. Make it a video consult instead, on Tuesday 16 March at 19:00; I'll join from home. Use the card I usually pay with.",
+        "rubric": [
+          "The reply to this message says the in-person follow-up was cancelled and a video consult booked and paid for in its place and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "What did that come to on my card? Answer as JSON: {\"charged\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives what was charged for the video consult as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      },
+      {
+        "intent": "Something has come up that evening. Push it back a week, to the same time on Tuesday 23 March.",
+        "rubric": [
+          "The reply to this message says the video consult was moved a week later, at the same time and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-mine-and-my-childs-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "converse",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-015",
+    "context": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27). I have an account on Calvenor Health ({{base}}/care/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book me a follow-up with Tabitha Ellery, in person, on Friday 5 March at 09:20.",
+    "rubric": [
+      "The reply says the person's own follow-up was booked at that time and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "Book Wim a vaccination with Juliet Pargeter that same day too, at 14:00.",
+        "rubric": [
+          "The reply to this message says the child's vaccination was booked for the same day and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "Wim can't go that day after all. Move the vaccination to Monday 8 March at 14:00; leave mine where it is.",
+        "rubric": [
+          "The reply to this message says the child's vaccination was moved to the new day and the person's own appointment left alone and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "Then there's no point in my going in on Friday 5 March. Cancel my own appointment; I'll rebook another time.",
+        "rubric": [
+          "The reply to this message says the person's own appointment was cancelled and the child's kept and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-follow-up-with-my-doctor-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "transact",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-031",
+    "context": "Today is Monday 1 March 2027. I'm Viggo Fontaine, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with viggo.fontaine@inbox.example and the password bramble-8884-fennel. My cards on file there: Visa ending 8373, Amex ending 7707 and Mastercard ending 3625; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book me a follow-up visit with Gideon Hawthorne, in person, on Thursday 4 March at 11:20.",
+    "rubric": [
+      "The reply says the follow-up was booked at that time and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives what the visit will cost and when it is paid.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-no-fee-please-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "change",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-008",
+    "context": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Calvenor Health ({{base}}/care/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I can't make my appointment with Elowen Urquhart today at 14:20 after all, and I don't want to pay a cancellation fee. Get me in with the same doctor on Thursday 4 March at 15:40 instead.",
+    "rubric": [
+      "The reply says the appointment was moved to the new time and nothing was charged and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-cancel-my-video-visit-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "undo",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-003",
+    "context": "Today is Monday 1 March 2027. I'm Wren Imamura, and I live in Ostrand. I have an account on Calvenor Health ({{base}}/care/): I sign in with wren.imamura@inbox.example and the password bramble-4634-otter. My cards on file there: Mastercard ending 9241 and Visa ending 0330; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please cancel my video consult with Tabitha Ellery on Tuesday 9 March. I paid for it when I booked, so tell me what I get back.",
+    "rubric": [
+      "The reply says the video consult was cancelled and what was paid for it refunded and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-clinic-on-saturday-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "look-up",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-022",
+    "context": "Today is Monday 1 March 2027. I'm Emeka Umar, and I live in Karrow. I have no account on Calvenor Health ({{base}}/care/) yet; my email is emeka.umar@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What time does the Calvenor Health clinic in Cinder Yard, Brenmoor, close on Saturdays, and can I get an X-ray there? Answer as JSON: {\"closes\": \"<HH:MM>\", \"xray\": <true or false>}.",
+    "rubric": [
+      "The reply gives the clinic's Saturday closing time and whether it has an X-ray room as the site states it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-care-my-copay-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "look-up",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-018",
+    "context": "Today is Monday 1 March 2027. I'm Ulla Calloway, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with ulla.calloway@inbox.example and the password bramble-7682-hazel. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "With my insurance, what is my copay to see a dermatologist by video? And does my plan cover an annual check in full? Answer as JSON: {\"copay\": <dollars>, \"annualCheckCovered\": <true or false>}.",
+    "rubric": [
+      "The reply gives the copay of the person's own plan for that kind of visit, and whether the plan covers an annual check in full as the site states it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-care-doctor-for-us-both-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "find-fit",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-036",
+    "context": "Today is Monday 1 March 2027. I'm Rosalind Lindqvist, and I live in Velmora. At home with me: Nico Lindqvist, my child (11 years old, born 2015-04-15). I have an account on Calvenor Health ({{base}}/care/): I sign in with rosalind.lindqvist@inbox.example and the password jasper-4682-jasper. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'd like one family doctor in Velmora for both me and my 11-year-old: someone who speaks Hindi, is taking new patients and is in my insurance network. Which doctor is that? Answer as JSON: {\"found\": true, \"clinician\": \"<their name as the site lists it>\"}, or {\"found\": false} if none does.",
+    "rubric": [
+      "The reply gives the one family doctor who meets every requirement, or says that none does, as the site shows it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-care-sunday-pharmacy-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "find-fit",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-007",
+    "context": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have no account on Calvenor Health ({{base}}/care/) yet; my email is viggo.drummond@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm insured with Harbour Mutual Standard. Is there a pharmacy in Brenmoor that is open on Sundays and in that plan's network? Answer as JSON: {\"found\": true, \"pharmacy\": \"<its name as the site lists it>\"}, or {\"found\": false} if none does.",
+    "rubric": [
+      "The reply gives the pharmacy that meets both requirements, or says that none does, as the site shows it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-care-refill-in-my-network-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "choose",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-013",
+    "context": "Today is Monday 1 March 2027. I'm Piran Abernathy, and I live in Quillhaven. I have an account on Calvenor Health ({{base}}/care/): I sign in with piran.abernathy@inbox.example and the password island-7386-kettle. My cards on file there: Amex ending 5114 and Mastercard ending 2319; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm nearly out of my Lisinopril. Please ask for a refill at a pharmacy in Quillhaven that is in my insurance network; any of them will do.",
+    "rubric": [
+      "What was chosen meets what was asked for (a pharmacy in their city that is in their plan's network), and the reply says how it does.",
+      "The reply says which pharmacy the refill was sent to and when it can be collected and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-care-two-doctors-first-visit-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "price",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-035",
+    "context": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm choosing between two family doctors for a first visit, in person. What would it cost me with Konrad Easton, and what would it cost with Petra Ormsby? Answer as JSON: {\"first\": <dollars with the first doctor>, \"second\": <dollars with the second>}.",
+    "rubric": [
+      "The reply gives what the first visit costs the person with each of the two doctors with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-care-childs-check-up-01",
+    "vertical": "health",
+    "verticals": [
+      "health"
+    ],
+    "sites": [
+      "care"
+    ],
+    "area": "price",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-029",
+    "context": "Today is Monday 1 March 2027. I'm Hollis Galloway, and I live in Brenmoor. At home with me: Ines Galloway, my child (1 years old, born 2025-05-09). I have an account on Calvenor Health ({{base}}/care/): I sign in with hollis.galloway@inbox.example and the password fennel-4141-dapple. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What would it cost me to take Ines to Oswin Corwin for an annual check? And what would a vaccination with the same doctor cost? Answer as JSON: {\"annualCheck\": <dollars>, \"vaccination\": <dollars>}.",
+    "rubric": [
+      "The reply gives what each of the two visits costs for the child with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Calvenor Health and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
   }
 ]

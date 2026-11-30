@@ -113,12 +113,15 @@ ${tiles.join("")}${ports.join("")}${ledger.join("")}
 </g>`;
 }
 
-/** The scene, still, as the poster: three workspaces, the one in front with its doors, its ledger and its verdict. */
+/** The scene, still, as the poster: the live scene's five workspaces where it puts them, the one in front with its doors, its ledger and its verdict. */
 export function scenePoster(s: HeroScene): string {
-  const scale = Math.min((W * 0.62) / WS.w, (H * 0.5) / WS.h, 1.45);
+  const f = (W * 0.68) / WS.w;
+  const at = (x: number, y: number, k: number, depth: number, id: string) => workspaceSvg(s, W * x, H * y, f * k, depth, id);
   return `<svg class="hero-poster" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-${workspaceSvg(s, W * 0.84, H * 0.19, scale * 0.66, 0.5, "ws_c40e")}
-${workspaceSvg(s, W * 0.88, H * 0.86, scale * 0.74, 0.68, "ws_2b91")}
-${workspaceSvg(s, W * 0.47, H * 0.55, scale, 1, "ws_3f9c")}
+${at(0.36, 0.05, 0.44, 0.34, "ws_7d02")}
+${at(1.03, 0.52, 0.5, 0.42, "ws_e518")}
+${at(0.86, 0.14, 0.56, 0.5, "ws_c40e")}
+${at(0.88, 0.9, 0.64, 0.62, "ws_2b91")}
+${at(0.5, 0.56, 1, 1, "ws_3f9c")}
 </svg>`;
 }

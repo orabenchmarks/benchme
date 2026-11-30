@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createContext, runInContext } from "node:vm";
 import { AppRegistry } from "../app-registry.js";
 import { WorkspaceService, type WorkspaceServiceDeps } from "../workspace-service.js";
+import type { SitePicture } from "./page-files.js";
 import { LANDING_SCRIPT } from "./script.js";
 import { DirectoryTaskLists, type ITaskLists } from "./task-lists.js";
 import { portalViews, type PortalViews } from "./views.js";
@@ -51,10 +52,20 @@ export function serviceFor(apps: AppRegistry, doors: DoorSet): WorkspaceService 
   return new WorkspaceService({ scenarios, apps, publicBaseUrl: BASE, defaultTtlSeconds: 3600, maxTtlSeconds: 7200, doors } as unknown as WorkspaceServiceDeps);
 }
 
-export function viewsFor(o: { doors?: DoorSet; apps?: AppRegistry; lists?: ITaskLists } = {}): PortalViews {
+export function viewsFor(o: { doors?: DoorSet; apps?: AppRegistry; lists?: ITaskLists; pictures?: ReadonlyMap<string, SitePicture>; leaderboardsUrl?: string | null } = {}): PortalViews {
   const doors = o.doors ?? DoorSet.ALL;
   const apps = o.apps ?? deployment();
-  return portalViews({ apps, scenarios, service: serviceFor(apps, doors), doors, publicBaseUrl: BASE, lists: o.lists ?? PUBLIC_LISTS, registry: doors.list().length > 1 });
+  return portalViews({
+    apps,
+    scenarios,
+    service: serviceFor(apps, doors),
+    doors,
+    publicBaseUrl: BASE,
+    lists: o.lists ?? PUBLIC_LISTS,
+    registry: doors.list().length > 1,
+    pictures: o.pictures ?? new Map(),
+    leaderboardsUrl: o.leaderboardsUrl ?? null,
+  });
 }
 
 /** Escape as the pages do. */

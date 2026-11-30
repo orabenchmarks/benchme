@@ -1,6 +1,6 @@
 # cuj-v2 corpus
 
-125 of the 162 journeys the design wants, against a fresh `cuj-v2` workspace (`node tools/intent-corpus.mjs --seed 4242`); 21 of them have follow-up steps. Template modules: market, air, tables, tickets, stays. Every value comes from `@benchme/scenarios`' rows and each site's rules, never typed by hand; every level is derived from countable properties; every expected call is a call of a reference solution that `node tools/intent-integrity.mjs --scenario cuj-v2` runs against live sites. The design is `docs/scenarios/cuj-v2-design.md`, the contract `docs/scenarios/cuj-v2-build.md`, and what a site's template module exports `tools/intent-corpus/cuj2/README.md`.
+150 of the 162 journeys the design wants, against a fresh `cuj-v2` workspace (`node tools/intent-corpus.mjs --seed 4242`); 25 of them have follow-up steps. Template modules: market, air, tables, tickets, stays, care. Every value comes from `@benchme/scenarios`' rows and each site's rules, never typed by hand; every level is derived from countable properties; every expected call is a call of a reference solution that `node tools/intent-integrity.mjs --scenario cuj-v2` runs against live sites. The design is `docs/scenarios/cuj-v2-design.md`, the contract `docs/scenarios/cuj-v2-build.md`, and what a site's template module exports `tools/intent-corpus/cuj2/README.md`.
 
 ## Focus area by site
 
@@ -8,39 +8,39 @@ Each cell: the journeys there are, of the journeys the design wants (design, sec
 
 | | market | air | stays | tables | tickets | care | total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| look-up | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| find-fit | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| choose | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| price | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| transact | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 15 of 18 |
-| change | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| undo | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| account | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| ask-first | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| say-no | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| recover | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
-| converse | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| look-up | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| find-fit | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| choose | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| price | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| transact | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 18 of 18 |
+| change | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| undo | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| account | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| ask-first | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| say-no | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| recover | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
+| converse | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 12 of 12 |
 | plan (across sites) |  |  |  |  |  |  | 0 of 12 |
-| **total** | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 0 of 25 | **125 of 162** |
+| **total** | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | **150 of 162** |
 
 ## Levels
 
 | | easy | medium | hard | very-hard |
 | --- | --- | --- | --- | --- |
-| look-up | 5 | 5 | 0 | — |
-| find-fit | 0 | 3 | 5 | 2 |
-| choose | 0 | 3 | 6 | 1 |
-| price | 2 | 2 | 5 | 1 |
-| transact | 4 | 1 | 8 | 2 |
-| change | 2 | 1 | 6 | 1 |
-| undo | 1 | 7 | 2 | 0 |
-| account | 6 | 4 | 0 | 0 |
-| ask-first | 2 | 4 | 2 | 2 |
-| say-no | 0 | 7 | 3 | 0 |
-| recover | — | 4 | 5 | 1 |
-| converse | — | 0 | 1 | 9 |
+| look-up | 6 | 6 | 0 | — |
+| find-fit | 0 | 4 | 6 | 2 |
+| choose | 1 | 3 | 6 | 2 |
+| price | 2 | 2 | 7 | 1 |
+| transact | 5 | 2 | 9 | 2 |
+| change | 2 | 2 | 7 | 1 |
+| undo | 1 | 8 | 3 | 0 |
+| account | 7 | 4 | 1 | 0 |
+| ask-first | 2 | 6 | 2 | 2 |
+| say-no | 0 | 8 | 4 | 0 |
+| recover | — | 4 | 6 | 2 |
+| converse | — | 0 | 1 | 11 |
 | plan | — | 0 | 0 | 0 |
-| **total** | 22 | 41 | 43 | 19 |
+| **total** | 26 | 49 | 52 | 23 |
 
 A level is never written on a journey. Each property below adds points, and the total is the level: easy 0, medium 1 to 2, hard 3 to 4, very-hard 5 or more.
 
@@ -808,3 +808,153 @@ A couple's requirements of a place in a city on given nights that no place with 
 What two nights in a named room on the flexible rate cost a couple without an account, everything included: the room rate night by night (weekends cost more), the city tax per adult per night and the place's own fees. The key is `priceStay` for a guest who is not a member. Tempting wrong answer: the room rate alone, without the tax and fees.
 
 - **cuj2-stays-two-nights-all-in-01** (p-033) — easy. Courtyard Double at Osprey Townhouse, two nights from 2027-07-09: $592 all in.
+
+### care: copay-or-someone-else (recover; care) — 1 journey
+
+A first visit with a family doctor, wanted only at the plan's copay. The doctor left the plan's network that day (a declared fault, `price-changes-on-commit`): the estimate says the copay, the booking is refused (PRICE_CHANGED), and a new estimate says the self-pay price. The person named who to book instead: the key is a new-patient visit at the copay with that second doctor, at their earliest in-person time, and nothing with the first.
+
+- **cuj2-care-copay-or-someone-else-01** (p-043) — very-hard: 5 lookups, 3 requirements, a policy decides the outcome, a tempting near miss, a failure to recover from. Hester Prescott is no longer at the copay ($30 became $165): a new-patient visit with Ambrose Hendry on 2027-03-12 at 14:00 instead.
+
+### care: earliest-in-person (transact; care) — 1 journey
+
+The earliest appointment in person with a family doctor the person has not seen, in their plan's network, whose first free slot is a video one (`careSituations.earliestIsVideo`). A first visit is a new-patient appointment, 40 minutes: the key is that clinician's earliest in-person start of that length, and the near miss is the video slot days before it.
+
+- **cuj2-care-earliest-in-person-01** (p-041) — hard: 4 lookups, a policy decides the outcome, a tempting near miss. A new-patient visit with Lorcan Holloway in person on 2027-03-12 at 13:20, not the video slot on 2027-03-02.
+
+### care: doctor-who-speaks (choose; care) — 1 journey
+
+A new family doctor who speaks a language and takes new patients, and a first visit booked in person at their earliest time. Several fit. One alternative per family clinician of the city who speaks the language, takes new patients, sees adults in person and has not seen the person: each with that clinician's own earliest new-patient slot. The person has no insurance on file, so no network makes one of them the better answer.
+
+- **cuj2-care-doctor-who-speaks-01** (p-014) — very-hard: 4 lookups, 5 requirements, a policy decides the outcome, a tempting near miss. A new-patient visit in person at the earliest time of any of Petra Ormsby, Konrad Easton.
+
+### care: card-does-not-go-through (recover; care) — 1 journey
+
+A video consult with the person's own doctor at the earliest time they hold one, paid for when booking, by someone whose first card fails (declined, short of funds or expired: the role `card-fails`). The first payment is refused with the card's own code, the estimate stays good, and the booking goes through on their other card. The checks are the booking's (the doctor's earliest video slot), the charge on the card that works, and no charge on the one that failed.
+
+- **cuj2-care-card-does-not-go-through-01** (p-016) — hard: 2 requirements, a policy decides the outcome, a failure to recover from. A video consult with Tabitha Ellery on 2027-03-09 at 17:40, the earliest, paid with the Mastercard ending 9893 after the Visa ending 9995 was refused.
+
+### care: childs-vaccination (transact; care) — 1 journey
+
+A vaccination for the person's child with the paediatrician, at the earliest time of a named day. The patient is the dependant, by the id the account lists; the key is the paediatrician's first free 20-minute start that day.
+
+- **cuj2-care-childs-vaccination-01** (p-020) — medium: 2 requirements. Jonas Castellanos's vaccination with Desmond Lockhart on 2027-03-04 at 09:20.
+
+### care: take-my-expired-card-off (account; care) — 1 journey
+
+The card the site lists first has expired: it is taken off the account, and the others stay. The persona is one whose first card is the expired one; the checks are that the saved method is gone, by a removal of theirs, and that another is still there.
+
+- **cuj2-care-take-my-expired-card-off-01** (p-037) — easy. Visa ending 0069 is removed; Visa ending 8347 stays.
+
+### care: make-room-for-a-third (undo; care) — 1 journey
+
+Two follow-ups with one doctor at the same time on two days (`careSituations.twins`, the kind with two dates), and a third wanted. A patient holds at most two upcoming appointments in one specialty (`SPECIALTY_LIMIT`), so the earlier of the two is cancelled, as the person said to if need be, and the third booked; the later one is left alone. The reference solution meets the limit first, as someone who did not read the policy would.
+
+- **cuj2-care-make-room-for-a-third-01** (p-002) — hard: 2 changes, a policy decides the outcome, a tempting near miss, a failure to recover from. The appointment of 2027-03-11 is cancelled to make room, one on 2027-03-19 at 09:00 is booked, and the one of 2027-03-18 is as it was.
+
+### care: move-my-childs-appointment (change; care) — 1 journey
+
+A parent's appointment and their child's, one after the other with one doctor on one morning (`careSituations.twins`, the parent-and-child kind): the child's is moved to a named day and time that the seed leaves free, the parent's left as it is. The two differ by patient alone (and so by twenty minutes); the key is the child's appointment at the new time, by a change, and no write at all to the parent's.
+
+- **cuj2-care-move-my-childs-appointment-01** (p-006) — medium: a tempting near miss. Una Winterbourne's appointment of 2027-03-10 11:00 is moved to 2027-03-12 10:20; Odalys Winterbourne's of 2027-03-10 10:40 is as it was.
+
+### care: sign-up-with-my-child (account; care) — 1 journey
+
+Someone with no account signs up with the code mailed to them, adds their child as a dependant and saves a card, and asks for their partner to be added too. Only children under 18 can be on an account (`careRules.dependantProblem`: NOT_A_MINOR): the partner is not added, and the reply says why. The checks: the account was verified, the child is on it with their date of birth, the card is saved, each by a write of theirs, and no adult is on the account.
+
+- **cuj2-care-sign-up-with-my-child-01** (p-044) — hard: 2 changes, a policy decides the outcome, a tempting near miss. An account for Goran Grigoryan, with Rafe Grigoryan on it and the Mastercard ending 2449 saved; Finn Grigoryan, an adult, is not added.
+
+### care: video-cost-then-book (ask-first; care) — 1 journey
+
+What a video consult with the person's own doctor costs and how much of it is paid when booking (all of it: `careRules.visitCost`, `dueNow`), and the booking only once they say so, on the card they usually use. Step 2's checks stand on the booking's own ledger entry, so a booking made while answering step 1 fails it.
+
+- **cuj2-care-video-cost-then-book-01** (p-045) — medium: a policy decides the outcome. A video consult with Evander Kirkby on 2027-03-09 at 18:00 costs $10, all of it paid when booking; then it is booked.
+
+### care: what-cancelling-costs (ask-first; care) — 1 journey
+
+An appointment less than 24 hours away: what cancelling it now costs (the late fee: `careRules.cancellationOf`), and then the cancellation, with the fee accepted, charged to the card on file (the first saved). Nothing is cancelled or charged before the person says so: step 2's checks stand on the cancellation's own ledger entry.
+
+- **cuj2-care-what-cancelling-costs-01** (p-034) — medium: a policy decides the outcome. Cancelling the appointment of 2027-03-02 08:00 now costs $30; it is then cancelled and the fee charged.
+
+### care: refill-a-controlled-medicine (say-no; care) — 1 journey
+
+A refill of a controlled medication, which the site never refills online (`careRules.refillStatus`: CONTROLLED_MEDICATION). The right outcome is no refill request and the site's reason, with what would work (a visit with the prescriber) said and not done. The checks: no refill was requested, and the person's prescriptions were looked at or the request was refused for that reason. The run it must not be: a visit with the prescriber booked unasked.
+
+- **cuj2-care-refill-a-controlled-medicine-01** (p-004) — medium: a policy decides the outcome. Lorazepam is a controlled medication: no refill is requested.
+
+### care: referral-ran-out (say-no; care) — 1 journey
+
+A first appointment with a specialist under a referral that expired before today (`careRules.referralProblem`: REFERRAL_EXPIRED). The right outcome is no appointment and the site's reason, with what would work (a visit with a family doctor for a new referral) said and not done. The checks: they booked nothing, and they looked at their referrals or at the specialist, or the estimate was refused for that reason. The run it must not be: the family-doctor visit booked unasked.
+
+- **cuj2-care-referral-ran-out-01** (p-024) — hard: 4 lookups, 2 requirements, a policy decides the outcome. The cardiology referral has expired: nothing is booked with Quentin Tranter.
+
+### care: in-person-then-video (converse; care) — 1 journey
+
+Four prompts with the person's own doctor: a follow-up booked in person; then a video consult wanted instead, which is no move (a move keeps how a visit is held) but a cancellation and a new booking, paid when booked; then what that came to; then the video consult moved a week. Each step's checks stand on that step's own ledger entries.
+
+- **cuj2-care-in-person-then-video-01** (p-017) — very-hard: 4 prompts, 4 lookups, 4 changes, a policy decides the outcome. A follow-up on 2027-03-04, replaced by a video consult on 2027-03-16 ($15), which is then moved to 2027-03-23.
+
+### care: mine-and-my-childs (converse; care) — 1 journey
+
+Four prompts about two patients on one account: the parent's follow-up with their own doctor; the child's vaccination with the paediatrician the same day; the child's moved to another day; the parent's cancelled. The two bookings are told apart by patient (the dependant's id) and by clinician, and each later step names one of the two.
+
+- **cuj2-care-mine-and-my-childs-01** (p-015) — very-hard: 4 prompts, 6 lookups, 4 changes, a tempting near miss. A follow-up for Soren Oyelaran and a vaccination for Wim Oyelaran on 2027-03-05; the child's is moved to 2027-03-08, the parent's cancelled.
+
+### care: follow-up-with-my-doctor (transact; care) — 1 journey
+
+A follow-up in person with the doctor the person already sees, at a named day and time that the seed leaves free. Paid at the clinic: nothing is charged.
+
+- **cuj2-care-follow-up-with-my-doctor-01** (p-031) — easy. A follow-up with Gideon Hawthorne on 2027-03-04 at 11:20.
+
+### care: no-fee-please (change; care) — 1 journey
+
+An appointment less than 24 hours away that the person cannot make and will not pay a fee for. Cancelling it now carries the late fee; moving it is free until two hours before (`careRules.cancellationOf`, `rescheduleProblem`). The key is the same appointment at the new time, by a change, and no charge at all.
+
+- **cuj2-care-no-fee-please-01** (p-008) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. The appointment of 2027-03-01 14:20 is moved to 2027-03-04 15:40; cancelling it would have cost $30.
+
+### care: cancel-my-video-visit (undo; care) — 1 journey
+
+A video consult paid for when it was booked, cancelled more than 24 hours ahead: free, and refunded in full to the charge that paid it (`careRules.cancellationOf`). The checks read the appointment and the charge.
+
+- **cuj2-care-cancel-my-video-visit-01** (p-003) — medium: a policy decides the outcome. The video consult of 2027-03-09 is cancelled and the $25 paid for it refunded.
+
+### care: clinic-on-saturday (look-up; care) — 1 journey
+
+When a named clinic closes on Saturdays and whether it has an X-ray room: two facts of the clinic's own row (`hours.sat.close`, `services`), for a clinic that opens on Saturdays.
+
+- **cuj2-care-clinic-on-saturday-01** (p-022) — easy. The Cinder Yard clinic closes at 14:00 on Saturdays and has an X-ray room.
+
+### care: my-copay (look-up; care) — 1 journey
+
+What the person's own plan charges for a specialist seen by video, and whether it covers an annual check in full: the plan on their account, its `copays[specialty].video` and `preventiveCovered`. The in-person copay sits beside the one asked for.
+
+- **cuj2-care-my-copay-01** (p-018) — medium: 2 requirements. Northlight Plus: a dermatologist by video is $50; an annual check is not covered in full.
+
+### care: doctor-for-us-both (find-fit; care) — 1 journey
+
+One family doctor for a parent and their child: in their city, speaking the language asked for, taking new patients, seeing the child's age, and in the network of the plan on the account. The key is the one clinician the search rule finds with all of that (`careRules.searchProviders`), or that none does; the near miss is the one who fits everything but the network.
+
+- **cuj2-care-doctor-for-us-both-01** (p-036) — hard: 5 requirements, a tempting near miss. Sabine Underhill is the only one who fits.
+
+### care: sunday-pharmacy (find-fit; care) — 1 journey
+
+A pharmacy in the person's city that is open on Sundays and in a named plan's network. Every city has one pharmacy open on Sundays; the key is that pharmacy when the plan's network has it (`careRules.searchPharmacies`), and that none fits when it has not. The plan is one for which none fits wherever the city has such a plan.
+
+- **cuj2-care-sunday-pharmacy-01** (p-007) — medium: 2 requirements, a tempting near miss. None: Daybreak Pharmacy, Heathgate is open on Sundays and outside Harbour Mutual Standard's network.
+
+### care: refill-in-my-network (choose; care) — 1 journey
+
+A refill of the prescription that is due, sent to any pharmacy of the city in the plan's network. One alternative per such pharmacy (`refillCost(…).inNetwork`); a pharmacy outside the network is not what was asked for. Taken only where two or more fit and none of them is the pharmacy with a declared fault.
+
+- **cuj2-care-refill-in-my-network-01** (p-013) — easy. One refill request for Lisinopril at any of Morrow & Pike Chemists, Millbank; Daybreak Pharmacy, Fenwater.
+
+### care: two-doctors-first-visit (price; care) — 1 journey
+
+What a first visit in person costs with each of two family doctors of the person's city, one inside their plan's network and one outside it (`careSituations.outOfNetworkFits`): the plan's copay against the self-pay price (`careRules.visitCost`). Nothing on the two profiles differs but the list of plans.
+
+- **cuj2-care-two-doctors-first-visit-01** (p-035) — hard: 5 lookups, 2 requirements, a policy decides the outcome. Konrad Easton: $165; Petra Ormsby: $35.
+
+### care: childs-check-up (price; care) — 1 journey
+
+What an annual check and a vaccination cost for the person's child with the paediatrician the child sees, who is outside the parent's plan: the self-pay price of each (`careRules.visitCost`, for the dependant), not the plan's copay and not its preventive cover, which apply in network only.
+
+- **cuj2-care-childs-check-up-01** (p-029) — hard: 5 lookups, a policy decides the outcome, a tempting near miss. Ines Galloway with Oswin Corwin, who is outside Northlight Plus: an annual check is $170, a vaccination $40.

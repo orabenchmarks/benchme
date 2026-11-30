@@ -2,7 +2,7 @@ import { careRules, type CareAppointment, type CareAppointmentType, type CareApp
 import { DomainError, type ChargeWith, type Payments, type PaymentsRepo, type Quotes } from "@benchme/site-kit";
 import type { SiteDoc } from "../db/catalog-store.js";
 import { VISIT_QUOTE } from "../site.js";
-import { appointmentView, filterAppointments, termsOf, type AppointmentFilter, type AppointmentView, type EstimateView, type VisitQuote } from "./appointment-views.js";
+import { appointmentView, filterAppointments, termsOf, type AppointmentFilter, type AppointmentView, type EstimateView, type PriceGuideLine, type VisitQuote } from "./appointment-views.js";
 import { notFound, refused, type CareWorld, type PatientDirectory } from "./world.js";
 
 export type EstimateInput = { clinicianId: string; date: string; time: string; appointmentType: CareAppointmentTypeId; visitType: CareVisitType; patientId?: string | undefined; joiningFrom?: string | undefined };
@@ -18,6 +18,10 @@ export interface CareAppointments {
   get(ws: string, email: string, id: string): Promise<AppointmentView | null>;
   reschedule(ws: string, email: string, id: string, to: { date: string; time: string }): Promise<AppointmentView>;
   cancel(ws: string, email: string, id: string, options: CancelOptions): Promise<AppointmentView>;
+  /** An estimate shown again without using it up: what the payment step reads. The same refusals as booking gives a quote that is gone. */
+  peekEstimate(ws: string, email: string, quoteId: string): Promise<EstimateView>;
+  /** What each appointment type a clinician offers would cost this account (nobody: the self-pay prices), before any slot is chosen. Fixes nothing. */
+  priceGuide(ws: string, email: string | null, clinicianId: string): Promise<PriceGuideLine[]>;
 }
 
 /** What a visit is, once its parts are found: the same for an estimate, a booking and a move. */
@@ -93,9 +97,15 @@ export class AppointmentsService implements CareAppointments {
     const problem = careRules.bookingProblem(v.context);
     if (problem) throw refused(problem);
     const plan = await this.plan(ws, email);
-    const { items, dueNow, ...cost } = careRules.visitCost({ clinician: v.clinician, type: v.type, visitType: input.visitType, plan, selfPay: v.site.selfPay, policy: v.site.policy });
+    const priced = careRules.visitCost({ clinician: v.clinician, type: v.type, visitType: input.visitType, plan, selfPay: v.site.selfPay, policy: v.site.policy });
+    const { items: _items, dueNow: _dueNow, ...cost } = priced;
     const quote = await this.quotes.create<VisitQuote>({ ws, email, kind: VISIT_QUOTE, payload: { ...asked, cost }, total: cost.total });
-    const slot = careRules.slotAt(v.clinician, input.date, input.time, v.type.minutes, v.site.policy.slotMinutes, input.visitType);
+    return this.estimateView(ws, quote, v, asked, plan, priced);
+  }
+
+  /** An estimate as every door answers it, from its quote and the visit it prices. */
+  private async estimateView(ws: string, quote: { id: string; expiresAt: string }, v: Visit, asked: Omit<VisitQuote, "cost">, plan: CarePlan | null, cost: careRules.CareCostBreakdown): Promise<EstimateView> {
+    const slot = careRules.slotAt(v.clinician, asked.date, asked.time, v.type.minutes, v.site.policy.slotMinutes, asked.visitType);
     const clinic = slot?.clinicId ? ((await this.world.catalog.clinics(ws)).find((c) => c.id === slot.clinicId) ?? null) : null;
     return {
       quoteId: quote.id,
@@ -103,20 +113,46 @@ export class AppointmentsService implements CareAppointments {
       clinician: { id: v.clinician.id, name: v.clinician.name, specialty: v.clinician.specialty },
       patient: { id: v.patient.id, name: v.patient.name },
       appointmentType: v.type.id,
-      visitType: input.visitType,
-      date: input.date,
-      time: input.time,
-      endTime: careRules.addMinutes(input.time, v.type.minutes),
+      visitType: asked.visitType,
+      date: asked.date,
+      time: asked.time,
+      endTime: careRules.addMinutes(asked.time, v.type.minutes),
       clinic: clinic ? { id: clinic.id, name: clinic.name } : null,
       joiningFrom: asked.joiningFrom,
       coverage: cost.coverage,
       plan: plan ? { id: plan.id, name: plan.name } : null,
-      items,
+      items: cost.items,
       total: cost.total,
-      dueNow,
+      dueNow: cost.dueNow,
       dueAtVisit: cost.dueAtVisit,
-      terms: termsOf(v.site, input.date, input.time),
+      terms: termsOf(v.site, asked.date, asked.time),
     };
+  }
+
+  async peekEstimate(ws: string, email: string, quoteId: string): Promise<EstimateView> {
+    const quote = await this.quotes.peek<VisitQuote>(ws, email, quoteId, VISIT_QUOTE);
+    const { cost: _cost, ...asked } = quote.payload;
+    const v = await this.visit(ws, email, asked);
+    const plan = await this.plan(ws, email);
+    // The lines as they are worked out now: the commit refuses (PRICE_CHANGED) if they no longer come to the quote's total.
+    return this.estimateView(ws, quote, v, asked, plan, careRules.visitCost({ clinician: v.clinician, type: v.type, visitType: asked.visitType, plan, selfPay: v.site.selfPay, policy: v.site.policy }));
+  }
+
+  async priceGuide(ws: string, email: string | null, clinicianId: string): Promise<PriceGuideLine[]> {
+    const site = await this.world.site(ws);
+    const clinician = await this.world.clinician(ws, site, clinicianId);
+    if (!clinician) throw notFound(`clinician ${clinicianId}`);
+    const plan = email ? await this.plan(ws, email) : null;
+    return site.appointmentTypes
+      .filter((t) => t.specialties === "all" || t.specialties.includes(clinician.specialty))
+      .flatMap((type) =>
+        type.visitTypes
+          .filter((visitType) => clinician.visitTypes.includes(visitType))
+          .map((visitType): PriceGuideLine => {
+            const { items, coverage, total, dueNow, dueAtVisit } = careRules.visitCost({ clinician, type, visitType, plan, selfPay: site.selfPay, policy: site.policy });
+            return { appointmentType: type.id, name: type.name, minutes: type.minutes, visitType, coverage, plan: plan ? { id: plan.id, name: plan.name } : null, items, total, dueNow, dueAtVisit };
+          }),
+      );
   }
 
   async book(ws: string, email: string, quoteId: string, payment: ChargeWith | null): Promise<AppointmentView> {

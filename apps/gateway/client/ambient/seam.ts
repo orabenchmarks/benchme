@@ -50,10 +50,19 @@ export interface AmbientScene {
   readonly doors: readonly SceneDoor[];
 }
 
-/** Where the renderer draws: the scene's box (its poster inside it), the GPU field's canvas under the 2D one. */
+/**
+ * Where the renderer draws: the scene's box (its poster inside it, its own column's width in `sizer`), the GPU
+ * field's canvas at the bottom, and three 2D canvases over it, one a depth band: the far workspaces (the page's style
+ * blurs that canvas most), the middle ones (a little), the one in front (sharp).
+ */
 export interface AmbientSurface {
   readonly box: HTMLElement;
+  readonly sizer: HTMLElement;
   readonly field: HTMLCanvasElement;
+  /** The dot field: under the workspaces, over the GPU field. */
+  readonly dots: HTMLCanvasElement;
+  readonly far: HTMLCanvasElement;
+  readonly mid: HTMLCanvasElement;
   readonly front: HTMLCanvasElement;
 }
 

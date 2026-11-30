@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-care-doctor-for-us-both-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "clinician": "Sabine Underhill"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.lindqvist@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}

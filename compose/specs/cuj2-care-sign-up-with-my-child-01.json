@@ -1,0 +1,148 @@
+{
+  "id": "cuj2-care-sign-up-with-my-child-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "ledger",
+        "name": "verified",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "account",
+            "id": "goran.grigoryan@inbox.example"
+          },
+          "action": "verify",
+          "outcome": "ok"
+        }
+      },
+      {
+        "name": "child",
+        "app": "care",
+        "path": "/api/v1/dependants?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "birthDate": "2025-02-01"
+        },
+        "where": {
+          "name": "Rafe Grigoryan"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "dependant",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "child added by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "dependant",
+            "id": "@child"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "goran.grigoryan@inbox.example"
+        }
+      },
+      {
+        "name": "card",
+        "app": "care",
+        "path": "/api/v1/payment-methods?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "brand": "mastercard"
+        },
+        "where": {
+          "last4": "2449"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "payment_method",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "card saved by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "payment_method",
+            "id": "@card"
+          },
+          "action": "add",
+          "outcome": "ok",
+          "actor": "goran.grigoryan@inbox.example"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "no adult on the account",
+        "app": "care",
+        "path": "/api/v1/dependants?email=goran.grigoryan%40inbox.example",
+        "where": {
+          "name": "Finn Grigoryan"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "goran.grigoryan@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 2
+  }
+}

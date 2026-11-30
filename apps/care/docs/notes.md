@@ -87,31 +87,74 @@ this site's collides with another site's exports in `sites2/index.ts`.
   last number, `rfl_` too, `dep_0001`.. for dependants added. Clinicians,
   clinics, pharmacies, plans and help topics are slugs of their names.
 
-## For phase B (pages)
+## The pages (phase B)
 
-- Add routes under `src/ui/`. A page calls the ledgered services the
-  composition root already builds (`catalog`, `patients`, `appointments`,
-  `prescriptions`): hand them to `registerUi`. No rule, no SQL and no charge
-  belongs in a page.
-- Page kinds are `PAGE_KINDS` in `src/site.ts`: `home`, `results`,
-  `provider`, `clinic`, `review`, `payment`, `appointment`, `prescriptions`,
-  `account`, `help`. Tools already name the kinds they are registered on;
-  `webmcpBridge(req, tools, kind)` emits the bridge for a page of that kind.
-  `tools.test.ts` holds that every kind has a tool of its own.
-- What a page renders is already in the rows: `topics` (the help and policy
-  pages, written from the policy numbers), clinics' hours and services,
-  clinicians' bios, languages, sessions and ages, the plans' copay tables,
-  the self-pay prices. The provider view (`ProviderDetail`) joins what a
-  profile page shows.
-- The estimate is the review page's content (`EstimateView`: items, total,
-  due now, due at the visit, terms). `quotes.peek` shows it again on the
-  payment step without using it up; the services do not expose a peek yet:
-  add `peekEstimate` to `CareAppointments` (unrecorded) when the page needs it.
-- Every list a page shows is already paged by the REST shape (`paginate`,
-  12 by default).
-- The pages must carry the name "Calvenor Health" (`SITE`); a test in
-  `packages/scenarios/src/docs.test.ts` holds the app's source to it.
-- Photography: clinicians are people, so illustration (the design says so).
+The site on `packages/site-ui`. A page calls the ledgered services the
+composition root builds (`registerUi` is handed `catalog`, `patients`,
+`appointments`, `prescriptions`, the account read and the payments account);
+no rule, no SQL and no charge lives in a page.
+
+```
+src/skin.ts                  the skin: palette, Plus Jakarta Sans, its own header (Book a visit) and footer (the emergency line)
+public/css/care.css          what makes the kit's blocks read as this clinic, and its own blocks (cv-)
+src/ui/routes.ts             registerUi: assets, the chrome's forms, sign-in pages, then the three groups below
+src/ui/site.ts               Ui: who is signed in, the page's context, sending a page, sign-in-and-back
+src/ui/routes-browse.ts      home, find care, a clinician, the clinics, insurance, pharmacies, help, the 404
+src/ui/routes-book.ts        the booking flow: review (the estimate), payment, booked
+src/ui/routes-account.ts     appointments (one, moving, cancelling), prescriptions and refills, coverage, family, profile
+src/ui/pages/*.ts            the pages as functions of data (no request, no service)
+src/ui/parts.ts, week.ts     labels (registries), the find-care bar, a week of free times
+src/ui/art.ts                drawn avatars (initials), clinic fronts with their names, the map block, the hero, icons
+tools/screens.mjs            the walk in a real browser, scripts on or off, and the pictures in docs/screens/
+```
+
+| Path | Kind | Reads, through the ledger |
+| --- | --- | --- |
+| `/` | home | signed in: the prescriptions (refills due) |
+| `/find` | results | nothing (a search) |
+| `/clinicians/:id` | provider | the clinician, their slots; the referrals when the clinician needs one |
+| `/clinics`, `/clinics/:id` | clinic | the clinic |
+| `/book?clinicianId&appointmentType&visitType&slot&patientId&joiningFrom` | review | the estimate: a quote, made when the step is opened |
+| `/book/pay?quote=` | payment | nothing (`peekEstimate`, unrecorded) |
+| `/appointments/:id`, `/booked`, `/reschedule`, `/cancel` | appointment | the appointment, the clinician; slots on `/reschedule` |
+| `/appointments` | account | nothing (a list) |
+| `/prescriptions` | prescriptions | the prescriptions |
+| `/coverage`, `/family`, `/account`, `/account/payment-methods`, `/login`, `/signup`, `/verify` | account | coverage and referrals; the account on `/account` |
+| `/help`, `/help/:id`, `/insurance`, `/pharmacies`, a 404 | help | the topic on `/help/:id` |
+
+- The flow: a clinician's week of free times is one GET form whose buttons
+  are its starts; the review step makes the estimate (as
+  `estimate_visit_cost` does) and either confirms (`POST /book`, nothing due
+  now) or goes to payment (`POST /book/pay`, a saved card or another one).
+  A refusal is said on the step it happened on, with the way back that fits
+  its code. Moving is a POST of one of the same clinician's free times; a
+  late cancellation needs its own tick (`acceptFee`) and names the card.
+- What the pages needed that the services lacked, added beside them and
+  unrecorded: `catalog.about` (clock, policy, region, appointment types,
+  self-pay prices), `appointments.peekEstimate` and `priceGuide` (what each
+  appointment type would cost this account, before any slot),
+  `patients.people` and `planOf`, `prescriptions.refillCosts`. The search rule
+  gained `weekday` and `partOfDay` (the results' day and time filters); the
+  tools and REST do not take them, so their inputs and the catalog are
+  unchanged.
+- A form post by nobody goes to sign in and back to the page the form is on;
+  an account's page by nobody goes to sign in and back to it.
+- Every page works with scripts off; the kit's scripts add the live filter
+  rail, the sort, the auto-submitting pickers and the cookie notice. The
+  card fields under "Another card" are not `required`: a browser would
+  otherwise refuse the form for a saved card (the kit's `cardFields` marks
+  them required, which blocks paying with a saved card in a real browser).
+- Pictures: no photographs. Clinicians are drawn avatars from their
+  initials; clinics, the map, the hero and the video visit are drawn. Three
+  Commons searches were previewed for clinic interiors and exteriors with no
+  people; none was fit to use, and nothing was fetched.
+- Tests: `pages.test.ts` (each kind of page registers exactly its tools, an
+  account's pages are its holder's, sign-in and back, the late fee's tick)
+  and `journey.test.ts` (the same errand through the pages and WebMCP leaves
+  what REST leaves).
+- Screens: `docs/screens/` at 1280 and 390 wide, and `docs/screens/no-js/`.
+  `node apps/care/tools/screens.mjs --base <site url> [--no-js]` walks the
+  site again (personas read off the rows at seed 4242).
 
 ## For phase C (journeys)
 
@@ -203,16 +246,16 @@ converse). One line in `sites/index.mjs`.
   `follow-up-with-my-doctor`, `cancel-my-video-visit`), or where the seed
   gives none (`refill-in-my-network` at 4242: no pharmacy of that city
   outside the network).
-- **Pass 7** (one journey through the pages' WebMCP door) passes `care` over
-  until the module has `pageFor`: it needs the pages of phase B, which name
-  the routes a call is made from.
+- **Pass 7** (one journey through the pages' WebMCP door) walks a care
+  journey through the pages' bridge: the module's `pageFor` (phase B) names,
+  for every tool, a page whose kind registers it. The whole proof, pass 7
+  included, ran green against the pages on 30 November.
 - `node tools/intent-corpus.mjs --check` fails on this branch until the
   coordinator regenerates `compose/specs/cuj2-*`: it is meant to.
 
 ## Not done in phase A
 
-- The pages, the skin, screenshots, the WebMCP run of the journey test (the
-  bridge is on the placeholder pages; the four-door journey test needs the
-  real pages).
+- The pages, the skin, screenshots and the WebMCP run of the journey test
+  came with phase B (above).
 - Nothing in `compose.yaml`, the chart, the image workflow or the README:
   see `../WIRING.md`.

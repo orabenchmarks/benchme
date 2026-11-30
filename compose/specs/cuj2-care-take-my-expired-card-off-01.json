@@ -1,0 +1,94 @@
+{
+  "id": "cuj2-care-take-my-expired-card-off-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "absent",
+        "name": "card gone",
+        "app": "care",
+        "path": "/api/v1/payment-methods?email=piran.ortega%40inbox.example",
+        "where": {
+          "id": "pm_p037c1"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "removed by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "payment_method",
+            "id": "pm_p037c1"
+          },
+          "action": "remove",
+          "outcome": "ok",
+          "actor": "piran.ortega@inbox.example"
+        }
+      },
+      {
+        "name": "other card kept",
+        "app": "care",
+        "path": "/api/v1/payment-methods?email=piran.ortega%40inbox.example",
+        "expect": {
+          "last4": "8347"
+        },
+        "where": {
+          "id": "pm_p037c2"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "piran.ortega@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "piran.ortega@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "piran.ortega@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

@@ -23,6 +23,7 @@ export const CATALOG_LEDGER: LedgerRules<CareCatalog> = {
   topics: unrecorded,
   getTopic: read("topic", ([id]) => id),
   appointmentTypes: unrecorded,
+  about: unrecorded,
 };
 
 /**
@@ -36,6 +37,9 @@ export const PATIENTS_LEDGER: LedgerRules<CarePatients> = {
   addDependant: write("dependant", "add", (_args, dependant) => dependant?.id),
   removeDependant: write("dependant", "remove", ([, id]) => id),
   referrals: read("referrals", ([email]) => email),
+  // Who the account can book for, and the plan's name: what a page's pickers and badges read, not a record looked up.
+  people: unrecorded,
+  planOf: unrecorded,
 };
 
 export const APPOINTMENTS_LEDGER: LedgerRules<CareAppointments> = {
@@ -46,6 +50,9 @@ export const APPOINTMENTS_LEDGER: LedgerRules<CareAppointments> = {
   get: read("appointment", ([, id]) => id),
   reschedule: write("appointment", "change", ([, id]) => id),
   cancel: write("appointment", "cancel", ([, id]) => id),
+  // Shown again, or a guide before any slot is chosen: neither fixes a price.
+  peekEstimate: unrecorded,
+  priceGuide: unrecorded,
 };
 
 /**
@@ -59,4 +66,6 @@ export const PRESCRIPTIONS_LEDGER: LedgerRules<CarePrescriptions> = {
   requestRefill: write("refill", "create", (_args, refill) => refill?.id, about("prescription", ([, prescriptionId]) => prescriptionId)),
   refills: unrecorded,
   getRefill: read("refill", ([, id]) => id),
+  // What each pharmacy would charge, shown beside the request form: a guide, not a request.
+  refillCosts: unrecorded,
 };

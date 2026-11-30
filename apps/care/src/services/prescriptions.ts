@@ -16,6 +16,8 @@ export interface CarePrescriptions {
   requestRefill(ws: string, email: string, prescriptionId: string, pharmacyId: string): Promise<RefillView>;
   refills(ws: string, email: string, filter: { prescriptionId?: string | undefined }): Promise<RefillView[]>;
   getRefill(ws: string, email: string, id: string): Promise<RefillView | null>;
+  /** What a refill of one of the account's prescriptions would cost at each pharmacy, paid at collection. Changes nothing. */
+  refillCosts(ws: string, email: string, prescriptionId: string): Promise<{ pharmacyId: string; amount: number; inNetwork: boolean }[]>;
 }
 
 const isOpen = (r: CareRefillRequest): boolean => r.status !== "collected";
@@ -90,6 +92,16 @@ export class PrescriptionsService implements CarePrescriptions {
   async refills(ws: string, email: string, filter: { prescriptionId?: string | undefined }): Promise<RefillView[]> {
     const all = await this.refillViews(ws, email);
     return filter.prescriptionId ? all.filter((r) => r.prescriptionId === filter.prescriptionId) : all;
+  }
+
+  async refillCosts(ws: string, email: string, prescriptionId: string): Promise<{ pharmacyId: string; amount: number; inNetwork: boolean }[]> {
+    const site = await this.world.site(ws);
+    const rx = (await this.world.accounts.prescriptions(ws, email)).find((p) => p.id === prescriptionId);
+    if (!rx) throw notFound(`prescription ${prescriptionId}`);
+    const planId = (await this.world.accounts.coverage(ws, email))?.planId ?? null;
+    const plan = planId ? ((await this.world.catalog.plans(ws)).find((p) => p.id === planId) ?? null) : null;
+    const medication = site.medications.find((m) => m.id === rx.medicationId) ?? { listPrice: 0 };
+    return (await this.world.catalog.pharmacies(ws)).map((pharmacy) => ({ pharmacyId: pharmacy.id, ...careRules.refillCost(medication, plan, pharmacy) }));
   }
 
   async getRefill(ws: string, email: string, id: string): Promise<RefillView | null> {

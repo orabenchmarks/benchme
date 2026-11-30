@@ -3,7 +3,7 @@ import { attrs, esc, flowLayout, href, icon, notice, panel, type Html, type Page
 import type { SeatMapView } from "../../domain/ports.js";
 import { hiddenFields, slotKind, slotLabel, type Draft } from "../draft.js";
 import { FARE_NAME, TYPE_NAME, day, type Places } from "../parts.js";
-import { bookSteps, stepHref, tripRail, type Priced } from "./flow.js";
+import { bookSteps, mobileTotal, stepHref, tripRail, type Priced } from "./flow.js";
 import { initials, seatLegend, seatMap, type Holder } from "./seatmap.js";
 
 /** A flight of the trip, as the seat page's tabs list them. */
@@ -67,6 +67,6 @@ export function seatsPage(ctx: PageCtx, s: SeatsData): Html {
 <div class="tm-seats"><div>${mapBlock}</div><div class="tm-seats__side">${side}</div></div></section></div>`;
   const next = `<form method="get" action="${esc(href(ctx.prefix, "/book/extras"))}" class="tm-step-actions">${hiddenFields(d)}<button class="btn btn--lg tm-btn-sun" type="submit"><span>Continue to extras</span>${icon("arrow-right", "icon icon--sm")}</button><a class="link" href="${esc(stepHref(ctx, "Passengers", d))}">Back to passengers</a></form>
 <p class="tm-muted">Seats are optional. Without one, a seat is given free at check-in${d.fare === "basic" ? "" : ", and on your fare a standard seat chosen now costs nothing"}.</p>`;
-  const main = `<div data-ui="tm-seatmap">${region}</div>${next}`;
+  const main = `${mobileTotal(s.preview)}<div data-ui="tm-seatmap">${region}</div>${next}`;
   return `<div class="tm-flow">${flowLayout({ stepper: bookSteps(ctx, "Seats", d), title: "Choose your seats", intro: "Pick a traveller, then a seat. Prices are per seat, per flight.", main, rail: `<div data-live-region="summary">${tripRail(ctx, s.places, s.preview, { named: true })}</div>` })}</div>`;
 }

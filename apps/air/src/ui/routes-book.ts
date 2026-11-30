@@ -238,14 +238,14 @@ export function registerBookingFlow(app: FastifyInstance, ui: Ui): void {
     return reply.redirect(ui.at(req, `/book/pay${query({ quote: quoted.value.quoteId, back })}`), 303);
   });
 
-  async function pay(req: FastifyRequest, reply: FastifyReply, quoteId: string, back: string | undefined, error?: string, chosen?: string, status = 200) {
+  async function pay(req: FastifyRequest, reply: FastifyReply, quoteId: string, back: string | undefined, error?: string, chosen?: string, status = 200, errorKind?: "card" | "price" | "retry") {
     const ctx = await ui.member(req, reply);
     if (!ctx) return reply;
     const ws = req.workspaceId;
     const quote = await attempt(() => trips.peekQuote(ws, ctx.user.email, quoteId));
     if (!quote.ok) return ui.send(req, reply, { ctx, title: "Price no longer held", kind: PAGES.payment, chrome: "flow", status: quote.error.status, main: notHeldPage(ctx, { code: quote.error.code, message: quote.error.message, back }) });
     const methods = await payments.listMethods(ws, ctx.user.email);
-    return ui.send(req, reply, { ctx, title: "Payment", kind: PAGES.payment, chrome: "flow", back: back ? { label: "Back to the review", href: back } : undefined, status, main: payPage(ctx, { places: await places(ws), quote: quote.value, methods, back: back ?? "/", error, chosen }) });
+    return ui.send(req, reply, { ctx, title: "Payment", kind: PAGES.payment, chrome: "flow", back: back ? { label: "Back to the review", href: back } : undefined, status, main: payPage(ctx, { places: await places(ws), quote: quote.value, methods, back: back ?? "/", error, errorKind, chosen }) });
   }
 
   const backOf = (v: string | undefined): string | undefined => (v && /^\/book\/review\?/.test(v) ? v : undefined);
@@ -267,7 +267,9 @@ export function registerBookingFlow(app: FastifyInstance, ui: Ui): void {
       const ctx = await ui.ctx(req);
       return ui.send(req, reply, { ctx, title: "Price no longer held", kind: PAGES.payment, chrome: "flow", status: err.status, main: notHeldPage(ctx, { code: err.code, message: err.message, back }) });
     }
-    return pay(req, reply, quoteId, back, sentence(err.message), one(form.method), err.status);
+    // A fare that moved or seats that went cannot be paid for at this price; a booking that got no answer can be asked again.
+    const kind = ["PRICE_CHANGED", "SOLD_OUT", "NOT_ENOUGH_SEATS", "SEAT_TAKEN", "CREDIT_CHANGED"].includes(err.code) ? "price" : err.retryable ? "retry" : "card";
+    return pay(req, reply, quoteId, back, sentence(err.message), one(form.method), err.status, kind);
   });
 }
 

@@ -1,0 +1,103 @@
+{
+  "id": "cuj2-care-move-my-childs-appointment-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "moved",
+        "app": "care",
+        "path": "/api/v1/appointments/apt_0201?email=odalys.winterbourne%40inbox.example",
+        "expect": {
+          "date": "2027-03-12",
+          "time": "10:20",
+          "status": "booked"
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "apt_0201"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "moved by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "apt_0201"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "odalys.winterbourne@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "the parent's own appointment untouched",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "entity": {
+              "type": "appointment",
+              "id": "apt_0200"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "odalys.winterbourne@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "odalys.winterbourne@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "odalys.winterbourne@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}
