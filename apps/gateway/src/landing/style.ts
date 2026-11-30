@@ -84,7 +84,7 @@ p{text-wrap:pretty}
 .brand-by .ora-wordmark{height:12.5px;color:var(--ink)}
 .bar nav{margin-left:auto;display:flex;align-items:center;gap:22px}
 .bar .links{display:flex;align-items:center;gap:26px;list-style:none;margin:0;padding:0}
-.bar .links a{color:var(--ink-3);text-decoration:none;font:450 14.5px/1 var(--font)}.bar .links a:hover{color:var(--ink)}
+.bar .links a{color:var(--ink-3);text-decoration:none;font:450 14.5px/1 var(--font);white-space:nowrap}.bar .links a:hover{color:var(--ink)}
 .bar .ext{font-size:.85em;opacity:.7}
 .menu{position:relative;display:none}
 .menu summary{list-style:none;display:inline-grid;place-items:center;width:38px;height:34px;border:1px solid var(--line-2);border-radius:8px;cursor:pointer;color:var(--ink)}
@@ -92,7 +92,7 @@ p{text-wrap:pretty}
 .menu summary svg{width:16px;height:16px}
 .menu ul{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg)}
 .menu li a{display:block;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}.menu li a:hover{background:var(--bg-2)}
-@media (max-width:860px){.bar .links{display:none}.menu{display:block}.bar nav{gap:10px}}
+@media (max-width:1023px){.bar .links{display:none}.menu{display:block}.bar nav{gap:10px}}
 @media (max-width:420px){.bar .opt{display:none}.bar .wrap{gap:12px}.brand{gap:8px}}
 /* the footer */
 footer.foot{border-top:1px solid var(--line);padding-block:40px 56px;color:var(--ink-3);font-size:14px}
