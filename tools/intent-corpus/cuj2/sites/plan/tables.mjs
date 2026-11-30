@@ -63,5 +63,8 @@ export function tableBookedChecks(me, o, methodId, name = "table booked") {
   ];
 }
 
-/** What a plan claims of a table: the restaurant's evening, so no other plan books a table there that night. */
-export const claimTable = (o) => [`tables:evening:${o.restaurantId}:${o.date}`];
+/**
+ * What a plan claims on the restaurant site, in the tables journeys' own words (../tables/kit.mjs): every restaurant
+ * it books at or reads tables of, `tables:restaurant:<id>`, so no other journey of the corpus is written there.
+ */
+export const claimRestaurants = (...restaurants) => restaurants.flat().map((r) => `tables:restaurant:${r.restaurantId ?? r.id ?? r}`);

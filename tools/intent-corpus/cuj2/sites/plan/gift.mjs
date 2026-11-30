@@ -5,7 +5,7 @@
 import { C, RUBRIC, addDays, as, signUp } from "../../kit.mjs";
 import { accountRoles, anyRole, budgetOver, cardFor, dayOf, nextWeekday, usd } from "./kit.mjs";
 import { CART_WRITES, MARKET, addToCart, cheapestInTime, deliveries, findProduct, getProduct, indexMarket, listAddresses, orderedChecks, placeOrder, quoteOrder, sentTo, shippingOptions } from "./market.mjs";
-import { TABLES, bookTable, claimTable, findTables, holdTable, offerAt, restaurantsIn, tableBookedChecks } from "./tables.mjs";
+import { TABLES, bookTable, claimRestaurants, findTables, holdTable, offerAt, restaurantsIn, tableBookedChecks } from "./tables.mjs";
 
 export { indexMarket };
 
@@ -32,7 +32,7 @@ export const presentForTheDinner = {
   about:
     "A present that has to arrive before a dinner, inside one budget: a named product in a first colour that is on back order (ships after the dinner) or a second that is in stock, delivered home by the cheapest way whose latest day is before the dinner (`marketShippingOptions`, priced by `marketPrice`), and a table for two at a named restaurant at 19:30 that Friday with whatever deposit it asks (`offerFor`). The budget is the next $5 above the two. The tempting wrong path (forbidden): the first colour, on back order.",
   needs: { role: { market: accountRoles(MARKET, "basket-started"), tables: anyRole(TABLES, "waitlisted") } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const m = ctx.market;
     const t = ctx.tables;
     const dinner = nextWeekday(addDays(world.today, 3), 5);
@@ -55,8 +55,9 @@ export const presentForTheDinner = {
       const priced = m.priced({ lines: [{ variantId: gift.ready.id }], address: home, shippingMethod: ship.id });
       const nextDay = m.priced({ lines: [{ variantId: gift.ready.id }], address: home, shippingMethod: "next-day" });
       if (!priced) continue;
-      // The restaurant: the best-rated of the home city with a dining-room table for two at 19:30 that Friday.
+      // The restaurant, named to the agent: the best-rated of the home city with a dining-room table for two at 19:30 that Friday that no earlier journey is written at.
       const table = restaurantsIn(t, persona.homeCity)
+        .filter((r) => !claimRestaurants(r).some(claimed))
         .sort((x, y) => y.rating - x.rating || x.id.localeCompare(y.id))
         .map((r) => offerAt(t, r, { date: dinner, time: "19:30", partySize: 2 }))
         .find((o) => o && (!signs || o.dueNow === 0));
@@ -86,7 +87,7 @@ export const presentForTheDinner = {
         tempting: { what: `${gift.product.name} in ${gift.late.colour}, which is on back order and ships on ${gift.late.backOrderShipsOn}, after the dinner` },
         hidden: [ship.estimatedDelivery],
         allow: [CART_WRITES],
-        claims: [...claimTable(table), `market:gift:${gift.product.id}`],
+        claims: claimRestaurants(table),
         steps: [
           {
             kind: "state",

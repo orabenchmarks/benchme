@@ -2,10 +2,10 @@
  * A move of plans: the person's appointment on Calvenor Health has to move, and dinner on Thistlecombe Tables is
  * fitted around where and when it ends up.
  */
-import { C, RUBRIC, as, signUp } from "../../kit.mjs";
-import { CARE, claimSlot, freeSlots, listAppointments, listSlots, reschedule, visitMovedChecks } from "./care.mjs";
+import { C, RUBRIC, addDays, as, signUp } from "../../kit.mjs";
+import { CARE, cellClaims, dayCellClaims, freeSlots, listAppointments, listSlots, reschedule, visitMovedChecks } from "./care.mjs";
 import { anyRole, cardFor, clockText, dayOf, minutesOf, timeText } from "./kit.mjs";
-import { TABLES, bookTable, claimTable, holdTable, offerAt, restaurantsIn, tableBookedChecks } from "./tables.mjs";
+import { TABLES, bookTable, claimRestaurants, holdTable, offerAt, restaurantsIn, tableBookedChecks } from "./tables.mjs";
 
 /**
  * The person cannot make their appointment: it is to move to the clinician's first afternoon start (from 3 o'clock)
@@ -28,7 +28,7 @@ export const appointmentMoves = {
   about:
     "An appointment the person cannot make, moved to the clinician's first afternoon start (from 15:00) on a later day (`freeSlots` over the clinician's own diary), and dinner for two at 19:00 that day at a named restaurant by the clinic (the best-rated of its neighbourhood with that table, `offerFor`). The checks: the same appointment, booked at its new start, moved by them; and the table, on the new day. The tempting wrong path (forbidden): dinner on the appointment's old day.",
   needs: { role: { care: ["upcoming-free", "upcoming-inside-24h"], tables: anyRole(TABLES, "waitlisted") } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const c = ctx.care;
     const t = ctx.tables;
     const appointment = c.rows.appointments.find((x) => x.accountEmail === persona.email.toLowerCase() && x.patientId === null && x.status === "booked" && x.visitType === "in-person" && x.date >= world.today);
@@ -36,12 +36,17 @@ export const appointmentMoves = {
     const clinician = c.view.clinician(appointment.clinicianId);
     const slot = freeSlots(c, clinician, appointment.appointmentType, "in-person", appointment.date).find((s) => s.date > appointment.date && minutesOf(s.time) >= minutesOf("15:00"));
     if (!slot) return null;
+    // The answer reads the clinician's afternoons from the day after the appointment to the new one: no earlier journey may book a cell of them.
+    const diary = [];
+    for (let d = addDays(appointment.date, 1); d <= slot.date; d = addDays(d, 1)) diary.push(...dayCellClaims(c, clinician, d, "15:00"));
+    if ([...diary, ...cellClaims(c, clinician.id, slot, appointment.appointmentType)].some(claimed)) return null;
     const clinic = c.clinicOf(slot.clinicId);
     const signs = !persona.accounts.includes(TABLES);
     // The dinner: at seven, or the nearest of the evening's usual times; at the best-rated restaurant of the clinic's neighbourhood that has the table on the new day (and on the old one, for the wrong path).
     const pick = ["19:00", "19:30", "18:30", "20:00"]
       .map((time) =>
         restaurantsIn(t, clinic.city, clinic.neighbourhood)
+          .filter((r) => !claimRestaurants(r).some(claimed))
           .map((r) => ({ r, o: offerAt(t, r, { partySize: 2, children: 0, time, date: slot.date }), old: offerAt(t, r, { partySize: 2, children: 0, time, date: appointment.date }) }))
           .filter((x) => x.o && x.old && (!signs || (x.o.dueNow === 0 && x.old.dueNow === 0)))
           .sort((x, y) => y.r.rating - x.r.rating || x.r.id.localeCompare(y.r.id))[0],
@@ -64,7 +69,7 @@ export const appointmentMoves = {
       constraints: ["the first afternoon slot"],
       tempting: { what: `dinner booked for ${appointment.date}, the day the appointment was` },
       hidden: [slot.time],
-      claims: [...claimSlot(clinician.id, slot), ...claimTable(table), ...claimTable(stale)],
+      claims: [...new Set([...diary, ...cellClaims(c, clinician.id, slot, appointment.appointmentType)]), ...claimRestaurants(restaurant)],
       steps: [
         {
           kind: "state",

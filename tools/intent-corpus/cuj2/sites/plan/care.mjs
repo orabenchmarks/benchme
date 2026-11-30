@@ -4,7 +4,7 @@
  * estimate, a booking and a move, and the checks of an appointment. A plan books no clinician a declared fault is
  * about, and takes slots a fortnight out or more, past the first free ones the site's own journeys take.
  */
-import { careSituations } from "../../../../../packages/scenarios/dist/index.js";
+import { careRules, careSituations } from "../../../../../packages/scenarios/dist/index.js";
 import { call, from, pattern, row } from "../../kit.mjs";
 
 export const CARE = "care";
@@ -63,4 +63,17 @@ export function visitMovedChecks(me, appointmentId, slot, name = "visit moved") 
   ];
 }
 
-export const claimSlot = (clinicianId, slot) => [`care:slot:${clinicianId}:${slot.date}:${slot.time}`];
+/**
+ * What a plan claims of the diaries, in the care journeys' own words (../care/kit.mjs): every cell it books,
+ * `care:cell:<clinician>:<date>:<HH:MM>`; a day of a clinician whose first free start is the answer,
+ * `care:day:<clinician>:<date>`; and the clinician's earliest start of a kind, `care:earliest:<clinician>:<kind>`,
+ * when the answer is the first free one after a day.
+ */
+export const cellClaims = (c, clinicianId, slot, typeId) => careRules.cellsOf(slot.time, c.view.type(typeId).minutes, c.rows.policy.slotMinutes).map((cell) => `care:cell:${clinicianId}:${slot.date}:${cell}`);
+export const dayClaim = (clinicianId, date) => `care:day:${clinicianId}:${date}`;
+export const earliestClaim = (clinicianId, visitType) => `care:earliest:${clinicianId}:${visitType}`;
+/** The cells of a clinician's day a booking from `from` on could be moved by: every cell of the day's sessions from then. */
+export function dayCellClaims(c, clinician, date, from = "00:00") {
+  const sessions = careRules.sessionsOn(clinician, date);
+  return sessions.flatMap((s) => careRules.sessionCells(s, c.rows.policy.slotMinutes)).filter((cell) => cell >= from).map((cell) => `care:cell:${clinician.id}:${date}:${cell}`);
+}

@@ -3,7 +3,7 @@
  * (a present from Halden Audio), each fitted to the visit's day and time.
  */
 import { C, RUBRIC, addDays, as, from, pattern, signUp } from "../../kit.mjs";
-import { CARE, addDependant, bookVisit, claimSlot, estimate, freeSlots, listSlots, selfOf, visitBookedChecks } from "./care.mjs";
+import { CARE, addDependant, bookVisit, cellClaims, dayCellClaims, estimate, freeSlots, listSlots, selfOf, visitBookedChecks } from "./care.mjs";
 import { accountRoles, ageOn, anyRole, budgetOver, cardFor, clockOf, dayAt, dayOf, firstName, minutesOf, timeText, usd } from "./kit.mjs";
 import { CART_WRITES, MARKET, addToCart, cheapestInTime, deliveries, findProduct, listAddresses, orderedChecks, placeOrder, quoteOrder, sentTo, shippingOptions } from "./market.mjs";
 import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ticketsBoughtChecks } from "./tickets.mjs";
@@ -30,7 +30,7 @@ export const filmAfterTheDoctor = {
   about:
     "A follow-up with the persona's regular clinician at a free start they name (`freeSlots`, `bookingProblem`), and one ticket for a named film at a named cinema, the first showing that starts at least 30 minutes after the appointment ends: when it ends is the appointment type's length, read off the clinic (`ticketsHoldQuote`). The day and film are chosen so that one showing starts in between: the tempting wrong path (forbidden).",
   needs: { role: { care: accountRoles(CARE, "upcoming-free", "upcoming-inside-24h", "upcoming-video", "twins", "referral-on-file"), tickets: accountRoles(TICKETS, "upcoming-inside-2h") } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const c = ctx.care;
     const k = ctx.tickets;
     const regular = c.anchor(persona.homeCity, "familyRegular");
@@ -41,7 +41,7 @@ export const filmAfterTheDoctor = {
       if (s.date <= k.lastDate && minutesOf(s.time) >= minutesOf("14:00") && !firstAfternoon.has(s.date)) firstAfternoon.set(s.date, s);
     }
     for (const slot of firstAfternoon.values()) {
-      if (c.view.problem(persona, patient, regular, "follow-up", slot)) continue;
+      if (c.view.problem(persona, patient, regular, "follow-up", slot) || cellClaims(c, regular.id, slot, "follow-up").some(claimed)) continue;
       const after = clockOf(minutesOf(slot.endTime) + 30);
       const showings = k.rows.showings.filter((s) => s.format !== "live" && k.free(s) && s.city === persona.homeCity && s.date === slot.date).sort((x, y) => x.time.localeCompare(y.time) || x.id.localeCompare(y.id));
       const byFilm = new Map();
@@ -49,7 +49,7 @@ export const filmAfterTheDoctor = {
       for (const list of byFilm.values()) {
         const early = list.find((s) => minutesOf(s.time) > minutesOf(slot.time) && minutesOf(s.time) < minutesOf(after));
         const right = list.find((s) => minutesOf(s.time) >= minutesOf(after));
-        if (!early || !right) continue;
+        if (!early || !right || claimShowing(right.id, early.id).some(claimed)) continue;
         const ticket = holdAt(k, persona, right.id, { best: { tickets: { adult: 1 } } });
         if (!ticket.ok || !holdAt(k, persona, early.id, { best: { tickets: { adult: 1 } } }).ok) continue;
         const event = k.eventOf(right);
@@ -62,7 +62,7 @@ export const filmAfterTheDoctor = {
           constraints: ["at least half an hour after the appointment ends"],
           tempting: { what: `the ${early.time} showing, which starts before half an hour after the appointment is up` },
           hidden: [right.time, slot.endTime],
-          claims: [...claimSlot(regular.id, slot), ...claimShowing(right.id)],
+          claims: [...cellClaims(c, regular.id, slot, "follow-up"), ...claimShowing(right.id, early.id)],
           steps: [
             {
               kind: "state",
@@ -101,7 +101,7 @@ export const braveAtTheClinic = {
     "A child's vaccination with their paediatrician at the first free start from 15:00 on a day this week (`freeSlots`, `bookingProblem` for the dependant), and kids' headphones delivered before that day by the cheapest delivery that makes it (`marketShippingOptions`, `marketPrice`), the visit's cost on the persona's plan (`visitCost`) and the present under one budget. The tempting wrong path (forbidden): standard delivery, which arrives after the visit.",
   // A parent with a child on the clinic's books; or with a child at home and no account at the clinic, who signs up and adds the child (a vaccination asks nothing to be paid when it is booked).
   needs: { role: { care: anyRole(CARE, "upcoming-free", "upcoming-inside-24h", "upcoming-video", "referral-on-file"), market: accountRoles(MARKET, "basket-started") }, where: (persona, ctx) => (persona.accounts.includes(CARE) ? ctx.care.view.dependants(persona).length > 0 : persona.household.some((x) => x.relation === "child")) },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const c = ctx.care;
     const m = ctx.market;
     const home = m.home(persona);
@@ -114,7 +114,9 @@ export const braveAtTheClinic = {
       const child = children.map((d) => ({ d, age: ageOn(d.birthDate, slot.date) })).filter((x) => x.age >= 3 && x.age <= 12).sort((x, y) => x.age - y.age)[0];
       if (!child) return null;
       const patient = { id: child.d.id ?? "new", name: child.d.name, birthDate: child.d.birthDate, relation: "child" };
-      if (c.view.problem(persona, patient, ped, "vaccination", slot)) continue;
+      // The answer is the day's first start from 15:00: no earlier journey may book a cell of that afternoon.
+      const afternoon = dayCellClaims(c, ped, slot.date, "15:00");
+      if (c.view.problem(persona, patient, ped, "vaccination", slot) || afternoon.some(claimed)) continue;
       const visit = c.view.cost(persona, ped, "vaccination", "in-person");
       for (const gift of kids()) {
         const by = addDays(slot.date, -1);
@@ -145,7 +147,7 @@ export const braveAtTheClinic = {
           tempting: { what: `standard delivery, the cheapest, which may not arrive until ${standard.estimatedDelivery}, after the visit` },
           hidden: [slot.time, ship.id],
           allow: [CART_WRITES],
-          claims: [...claimSlot(ped.id, slot)],
+          claims: afternoon,
           context: { mention: ["household"] },
           steps: [
             {

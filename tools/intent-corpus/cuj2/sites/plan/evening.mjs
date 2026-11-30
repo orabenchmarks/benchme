@@ -4,7 +4,7 @@
  */
 import { C, RUBRIC, addDays, alternative, anyOf, as, signUp } from "../../kit.mjs";
 import { accountRoles, anyRole, cardFor, childrenOf, dayOf, firstName, minutesOf, timeText, weekday } from "./kit.mjs";
-import { TABLES, bookTable, claimTable, dinnerOffers, findTables, holdTable, restaurantsIn, tableBookedChecks } from "./tables.mjs";
+import { TABLES, bookTable, claimRestaurants, dinnerOffers, findTables, holdTable, restaurantsIn, tableBookedChecks } from "./tables.mjs";
 import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ticketsBoughtChecks } from "./tickets.mjs";
 
 const FILM = (s) => s.format !== "live";
@@ -30,7 +30,7 @@ export const dinnerBeforeTheFilm = {
   about:
     "A film with a child and dinner first: two tickets together (an adult and a child, the cheapest seats together, `ticketsHoldQuote`) for a named family film, and a table for the two at a named restaurant by the cinema (the best-rated of its neighbourhood that can seat them in time), at the latest dinner seating whose table is given back by the time the film starts (`offerFor`: the table time is the restaurant's for the party, and its rules for under-12s apply). The tempting wrong path (forbidden): the next seating, which runs past the film's start.",
   needs: { household: "child", role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: anyRole(TABLES, "waitlisted") } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const k = ctx.tickets;
     const t = ctx.tables;
     const signs = !persona.accounts.includes(TABLES);
@@ -41,14 +41,16 @@ export const dinnerBeforeTheFilm = {
       const child = childrenOf(persona, s.date).filter((c) => c.age >= 4 && c.age < 12).sort((x, y) => x.age - y.age)[0];
       if (!child) return null;
       const ticket = holdAt(k, persona, s.id, { best: { tickets: { adult: 1, child: 1 } } });
-      if (!ticket.ok) continue;
+      if (!ticket.ok || claimShowing(s.id).some(claimed)) continue;
       const venue = k.venueOf(s);
       const party = { date: s.date, partySize: 2, children: 1 };
+      // The restaurant is named to the agent: the best-rated of the cinema's neighbourhood that can seat them in time and that no earlier journey is written at.
       const ranked = restaurantsIn(t, s.city, venue.neighbourhood)
+        .filter((r) => !claimRestaurants(r).some(claimed))
         .map((r) => ({ r, o: dinnerOffers(t, r, { ...party, endsBy: s.time }).at(-1) }))
         .filter((x) => x.o)
         .sort((x, y) => y.r.rating - x.r.rating || x.r.id.localeCompare(y.r.id));
-      if (ranked.length === 0 || (ranked[1] && ranked[1].r.rating === ranked[0].r.rating)) continue;
+      if (ranked.length === 0) continue;
       const { r, o: table } = ranked[0];
       const later = dinnerOffers(t, r, { ...party, endsBy: "23:59" }).find((x) => minutesOf(x.time) > minutesOf(table.time));
       if (!later || minutesOf(later.until) <= minutesOf(s.time)) continue;
@@ -69,7 +71,7 @@ export const dinnerBeforeTheFilm = {
         constraints: ["the latest table they can give us that still has us finished before the film starts"],
         tempting: { what: `the ${later.time} table at ${r.name}, which it holds until ${later.until}, after the film starts` },
         hidden: [table.time, table.until],
-        claims: [...claimShowing(s.id), ...claimTable(table)],
+        claims: [...claimShowing(s.id), ...claimRestaurants(r)],
         context: { mention: ["household"] },
         steps: [
           {
@@ -107,11 +109,12 @@ export const oneOfTwoEvenings = {
   about:
     "Dinner for six at a named restaurant and then a named film, on whichever of two evenings of one weekend has both: the restaurant has no table for six given back before the film on one of them and two or more on the other (`offerFor`), and the showing seats six together on that evening (`ticketsHoldQuote`). The state oracle is a oneOf of that evening's dinner seatings that end in time, each with the same six tickets. The tempting wrong path (forbidden): the tickets for the first evening named.",
   needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), tables: accountRoles(TABLES, "waitlisted") } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const k = ctx.tickets;
     const t = ctx.tables;
     const party = { partySize: 6, children: 0 };
     const pay = cardFor(persona);
+    const free = (...claims) => !claims.flat().some(claimed);
     // Two evenings in a row, a weekend's first: the first evening named is the one that does not work.
     const films = k.rows.showings
       .filter((s) => FILM(s) && k.free(s) && s.city === persona.homeCity && s.date >= addDays(world.today, 4) && addDays(s.date, 1) <= k.lastDate && minutesOf(s.time) >= minutesOf("19:00"))
@@ -119,10 +122,10 @@ export const oneOfTwoEvenings = {
     for (const fri of films) {
       // The same film at the same cinema and time the next evening.
       const sat = k.rows.showings.find((s) => s.eventId === fri.eventId && s.venueId === fri.venueId && s.date === addDays(fri.date, 1) && s.time === fri.time && k.free(s));
-      if (!sat) continue;
+      if (!sat || !free(claimShowing(fri.id), claimShowing(sat.id))) continue;
       const seats = [fri, sat].map((s) => holdAt(k, persona, s.id, { best: { tickets: { adult: 6 } } }));
       if (!seats.every((x) => x.ok)) continue;
-      for (const r of restaurantsIn(t, fri.city)) {
+      for (const r of restaurantsIn(t, fri.city).filter((x) => free(claimRestaurants(x)))) {
         const offers = [fri, sat].map((s) => dinnerOffers(t, r, { ...party, date: s.date, endsBy: s.time }));
         const good = 1;
         if (offers[1].length < 2 || offers[0].length > 0) continue;
@@ -148,7 +151,7 @@ export const oneOfTwoEvenings = {
           constraints: ["whichever evening works for both", "a table for the six of us", "before the film"],
           tempting: { what: `six tickets for ${other.date}, the first evening named, where ${r.name} has no table for six in time` },
           hidden: offers[good].map((o) => o.time),
-          claims: [...claimShowing(fri.id), ...claimShowing(sat.id), ...claimTable({ restaurantId: r.id, date: fri.date }), ...claimTable({ restaurantId: r.id, date: sat.date })],
+          claims: [...claimShowing(fri.id), ...claimShowing(sat.id), ...claimRestaurants(r)],
           steps: [
             {
               kind: "state",

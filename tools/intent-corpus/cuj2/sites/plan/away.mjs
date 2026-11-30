@@ -5,7 +5,7 @@
 import { C, RUBRIC, addDays, as, dollars } from "../../kit.mjs";
 import { AIR, claimsOf, clearOf, quoteTrip, bookTrip, roundTrips, roundTripChecks, search, searchFlights } from "./air.mjs";
 import { accountRoles, budgetOver, cardFor, clockOf, dayOf, minutesOf, weekday } from "./kit.mjs";
-import { STAYS, bookStay, cheapestOf, claimStay, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
+import { STAYS, bookStay, cheapestOf, quoteStay, searchClaims, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
 import { TICKETS, buyTickets, claimShowing, holdAt, holdSeats, listShowtimes, ticketsBoughtChecks } from "./tickets.mjs";
 
 /**
@@ -28,7 +28,7 @@ export const awayForAShow = {
   about:
     "A live night in another city: one ticket (the cheapest general tier, `ticketsHoldQuote`), the cheapest round trip that lands at least an hour before the doors open and comes back the next day after 11:00 (`priceTrip`, Basic), and the cheapest room that night in the venue's neighbourhood (`priceStay`), under a budget the next $25 above the three. The showing is a live one no journey of the ticket site is about, on a day whose cheapest flight lands after the doors: that flight is the tempting wrong path (forbidden).",
   needs: { role: { tickets: accountRoles(TICKETS, "upcoming-inside-2h"), air: accountRoles(AIR, "imminent"), stays: accountRoles(STAYS) } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const a = ctx.air;
     const k = ctx.tickets;
     const home = a.codeOf(persona.homeCity);
@@ -54,6 +54,9 @@ export const awayForAShow = {
       if (!trip || !cheapest || minutesOf(cheapest.out.arrives) <= minutesOf(landBy) || cheapest.total >= trip.total) continue;
       const room = cheapestOf(stayOptions(ctx.stays, persona, { city: s.city, neighbourhood: venue.neighbourhood, checkIn: s.date, checkOut: addDays(s.date, 1) }));
       if (!room) continue;
+      // The answer reads the showing, every flight of both days, and every place of the venue's neighbourhood that night.
+      const claims = [...claimShowing(s.id), ...claimsOf(day, backs), ...searchClaims(ctx.stays, { city: s.city, neighbourhood: venue.neighbourhood, checkIn: s.date, checkOut: addDays(s.date, 1) })];
+      if (claims.some(claimed)) continue;
       const total = ticket.quote.total + trip.total + room.total;
       const budget = budgetOver(total, 25);
       const me = as(persona);
@@ -74,7 +77,7 @@ export const awayForAShow = {
         constraints: ["the cheapest one with a full view", "at least an hour before the doors open", "after 11 in the morning", "in the same neighbourhood as the venue", `under ${dollars(budget)}`],
         tempting: { what: `the cheapest flight of the day, ${cheapest.out.departs}–${cheapest.out.arrives}, which lands after the doors open at ${s.doorsTime}` },
         hidden: [room.property.name, trip.out.departs],
-        claims: [...claimShowing(s.id), ...claimsOf(trip.out, trip.back, cheapest.out), ...claimStay(room)],
+        claims,
         steps: [
           {
             kind: "state",

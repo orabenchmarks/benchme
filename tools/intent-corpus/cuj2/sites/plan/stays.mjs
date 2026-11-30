@@ -4,8 +4,8 @@
  * (`priceStay`, `stayRefusal`, `staysInventory`: packages/scenarios, sites2/stays), over the seeded rows; a plan never
  * books at a place a declared fault is about (`staysFaultedIds`).
  */
-import { freeToCancel, priceStay, stayRefusal, staysFaultedIds, staysInventory } from "../../../../../packages/scenarios/dist/index.js";
-import { call, from, oneOfValues, pattern, row } from "../../kit.mjs";
+import { freeToCancel, priceStay, stayNights, stayRefusal, staysFaultedIds, staysInventory } from "../../../../../packages/scenarios/dist/index.js";
+import { addDays, call, from, oneOfValues, pattern, row } from "../../kit.mjs";
 
 export const STAYS = "stays";
 const BOOKINGS = "/api/v1/bookings";
@@ -84,5 +84,11 @@ export function stayBookedChecks(me, o, methodId, name = "stay booked") {
   ];
 }
 
-/** Nothing booked by the persona at a place: no confirmed booking of theirs there from that night. */
-export const claimStay = (o) => o.price.nights.map((n) => `stays:night:${o.property.id}:${o.room.id}:${n.date}`);
+/**
+ * What a plan claims on stays, in the stays journeys' own words (../stays/kit.mjs): `stays:stay:<place>:<monday>`
+ * for every week a stay's nights (and the night after) fall in. A plan whose answer reads a search (the cheapest of a
+ * city or a neighbourhood) claims every place it searched, so no other journey books there those weeks.
+ */
+const mondayOf = (date) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+export const weekClaims = (stayId, checkIn, checkOut) => [...new Set([...stayNights(checkIn, checkOut), checkOut].map(mondayOf))].map((m) => `stays:stay:${stayId}:${m}`);
+export const searchClaims = (s, { city, neighbourhood, checkIn, checkOut }) => s.rows.properties.filter((p) => p.city === city && (!neighbourhood || p.neighbourhood === neighbourhood)).flatMap((p) => weekClaims(p.id, checkIn, checkOut));

@@ -71,4 +71,5 @@ export function ticketsBoughtChecks(me, showingId, quote, methodId, name = "tick
   ];
 }
 
-export const claimShowing = (showingId) => [`tickets:showing:${showingId}`];
+/** What a plan claims on the ticket site, in the tickets journeys' own words (../tickets/kit.mjs): every showing it prices, holds or buys at. */
+export const claimShowing = (...ids) => ids.flat().map((id) => `tickets:showing:${id}`);

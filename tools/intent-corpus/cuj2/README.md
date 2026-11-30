@@ -82,7 +82,7 @@ export const SITE_MODULES = [stays];
   start: "on-site",              // or "open": the prompts name no site, the context lists all six
   polarity: "positive",          // "negative": the right outcome is a refusal
   tags: ["fees"],
-  build({ persona, ctx, rng, world, sites, rows, n }) → null | { … }   // below
+  build({ persona, ctx, rng, world, sites, rows, n, claimed }) → null | { … }   // below; claimed(k): a journey made before claims k
 }
 ```
 

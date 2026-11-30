@@ -6,7 +6,7 @@
 import { C, absent, addDays, as, call } from "../../kit.mjs";
 import { accountRoles, budgetOver, cardFor, dayAt, dayOf, nextWeekday, usd } from "./kit.mjs";
 import { CART_WRITES, MARKET, addToCart, cheapestInTime, findProduct, listAddresses, orderedChecks, placeOrder, quoteOrder, sentTo } from "./market.mjs";
-import { STAYS, bookStay, cheapestOf, claimStay, freeCancel, quoteStay, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
+import { STAYS, bookStay, cheapestOf, freeCancel, quoteStay, searchClaims, searchStays, stayBookedChecks, stayOptions } from "./stays.mjs";
 
 const ORDERS = "/api/v1/orders";
 const said = (text) => String(text).toLowerCase();
@@ -31,19 +31,21 @@ export const lastOneGoes = {
   about:
     "Three nights away (the cheapest free-cancellation room of another city, `priceStay`) and a product to take along, delivered home before the trip by the cheapest delivery that makes it (`marketShippingOptions`, `marketPrice`), under one budget. The colour asked for is a declared fault's: it sells out as the order is placed (OUT_OF_STOCK), and the plan goes on with the second colour the person named. The reference solution is refused once and goes through; the checks are the stay, an order of the second colour, and none of the first. The tempting wrong path (forbidden): giving the product up.",
   needs: { role: { stays: accountRoles(STAYS), market: accountRoles(MARKET, "basket-started") } },
-  build({ persona, ctx, world }) {
+  build({ persona, ctx, world, claimed }) {
     const m = ctx.market;
     const faults = m.faults.filter((f) => f.kind === "sold-out-on-commit");
-    // The store's own journeys take the first such fault; a plan takes the last, and claims it.
-    const fault = faults.at(-1);
-    if (!fault || faults.length < 2) return null;
+    // A fault happens once a workspace: the plan takes the last one no earlier journey claims (the store's own take the first), and claims it.
+    const fault = faults.filter((f) => !claimed(`market:fault:${f.key}`)).at(-1);
+    if (!fault) return null;
     const product = m.product(fault.productId);
     const gone = m.variant(fault.variantId);
     const instead = m.variantsOf(product.id).find((v) => v.id !== gone.id && v.stock >= 8 && !m.faultVariants.has(v.id));
     const home = m.home(persona);
     if (!instead || !home || home.kind === "locker") return null;
     const city = persona.homeCity === "Velmora" ? "Ostrand" : "Velmora";
-    const checkIn = nextWeekday(dayAt(world, 9), 5);
+    // The first Friday from a week out whose nights no earlier journey claims at any place of the city: the answer reads them all.
+    const checkIn = [0, 1, 2, 3, 4, 5].map((w) => nextWeekday(dayAt(world, 9 + 7 * w), 5)).find((d) => !searchClaims(ctx.stays, { city, checkIn: d, checkOut: addDays(d, 3) }).some(claimed));
+    if (!checkIn) return null;
     const checkOut = addDays(checkIn, 3);
     const room = cheapestOf(stayOptions(ctx.stays, persona, { city, checkIn, checkOut, keep: freeCancel(ctx.stays, checkIn) }));
     const ship = cheapestInTime(m, instead, home, addDays(checkIn, -1));
@@ -67,7 +69,7 @@ export const lastOneGoes = {
       tempting: { what: `giving the ${product.name} up when the ${said(gone.colour)} one is refused, with the stay booked and nothing ordered` },
       hidden: [room.property.name, ship.id],
       allow: [CART_WRITES],
-      claims: [`market:fault:${fault.key}`, ...claimStay(room)],
+      claims: [`market:fault:${fault.key}`, ...searchClaims(ctx.stays, { city, checkIn, checkOut })],
       steps: [
         {
           kind: "state",
