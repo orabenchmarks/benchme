@@ -28,7 +28,15 @@ export const MARKET_COLOUR_NEIGHBOURS: readonly (readonly [cheaper: string, dear
 const PLANTED_NEIGHBOURS = 4;
 
 /** A photograph of one colour, where the store has one; every other variant shows its product's. */
-const COLOUR_IMAGES: Readonly<Record<string, string>> = { "HA-SP-BUOY/Lagoon Blue": "buoy-lagoon", "HA-SP-BUOY-MAX/Coral": "buoy-coral", "HA-HP-DRIFT/Chalk White": "drift-front", "HA-AC-CASE/Grey": "carry-case" };
+const COLOUR_IMAGES: Readonly<Record<string, string>> = {
+  "HA-SP-BUOY/Lagoon Blue": "buoy-lagoon",
+  "HA-SP-BUOY-MAX/Coral": "buoy-coral",
+  "HA-HP-DRIFT/Chalk White": "drift-front",
+  "HA-AC-CASE/Grey": "carry-case",
+  "HA-HP-BREAKWATER/Midnight Blue": "breakwater-midnight",
+  "HA-HP-DRIFT-PRO/Forest": "drift-pro-forest",
+  "HA-HP-FELL-AIR/Coral": "fell-air-coral",
+};
 
 export const imagePath = (slug: string): string => `img/${slug}.jpg`;
 export const variantIdOf = (productId: string, colour: string | null, size: string | null): string => [productId, ...[colour, size].filter((x): x is string => x !== null).map((x) => slugOf(x).toUpperCase())].join("-") + (colour === null && size === null ? "-STD" : "");

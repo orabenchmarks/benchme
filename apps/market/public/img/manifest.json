@@ -16,6 +16,14 @@
     "provider": "stocksnap"
   },
   {
+    "file": "beacon-xl-shelf",
+    "source": "https://stocksnap.io/photo/bluetooth-black-H8IZSIBA1R",
+    "creator": "Matthew Henry",
+    "license": "cc0",
+    "title": "Bluetooth Black",
+    "provider": "stocksnap"
+  },
+  {
     "file": "breakwater-black",
     "source": "https://stocksnap.io/photo/headphones-desk-KKOQ2ZWHO1",
     "creator": "FOCA Stock",
@@ -29,6 +37,22 @@
     "creator": "Striker9498",
     "license": "cc0",
     "title": "20241031 갤럭시 버즈 플러스",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "breakwater-midnight",
+    "source": "https://commons.wikimedia.org/wiki/File:Headphone-dynamic-premium.png",
+    "creator": "Vijay Verma",
+    "license": "cc0",
+    "title": "Headphone-dynamic-premium",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "breakwater-se-render",
+    "source": "https://commons.wikimedia.org/wiki/File:Headphone-dynamic-clay.png",
+    "creator": "Vijay Verma",
+    "license": "cc0",
+    "title": "Headphone-dynamic-clay",
     "provider": "wikimedia"
   },
   {
@@ -46,6 +70,22 @@
     "license": "cc0",
     "title": "Blue Bluetooth",
     "provider": "stocksnap"
+  },
+  {
+    "file": "buoy-tile",
+    "source": "https://stocksnap.io/photo/blue-bluetooth-LDHF2TL4UZ",
+    "creator": "Matthew Henry",
+    "license": "cc0",
+    "title": "Blue Bluetooth",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "cairn-brown",
+    "source": "https://commons.wikimedia.org/wiki/File:Headphones_and_smartphone_(Unsplash).jpg",
+    "creator": "wu yi takeshi2",
+    "license": "cc0",
+    "title": "Headphones and smartphone (Unsplash)",
+    "provider": "wikimedia"
   },
   {
     "file": "carry-case",
@@ -96,12 +136,28 @@
     "provider": "stocksnap"
   },
   {
+    "file": "drift-pro-forest",
+    "source": "https://commons.wikimedia.org/wiki/File:Music_equipment_in_green_light_(Unsplash).jpg",
+    "creator": "Andre Hunter dre0316",
+    "license": "cc0",
+    "title": "Music equipment in green light (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
     "file": "ear-cushions",
     "source": "https://stocksnap.io/photo/headphones-audio-2D9XMVWNKU",
     "creator": "Daria Nepriakhina",
     "license": "cc0",
     "title": "Headphones Audio",
     "provider": "stocksnap"
+  },
+  {
+    "file": "ebb-air-render",
+    "source": "https://commons.wikimedia.org/wiki/File:Headphone-dynamic-gradient.png",
+    "creator": "Vijay Verma",
+    "license": "cc0",
+    "title": "Headphone-dynamic-gradient",
+    "provider": "wikimedia"
   },
   {
     "file": "ebb-seafoam",
@@ -112,11 +168,35 @@
     "provider": "stocksnap"
   },
   {
+    "file": "fell-air-coral",
+    "source": "https://commons.wikimedia.org/wiki/File:Headphone-dynamic-color.png",
+    "creator": "Vijay Verma",
+    "license": "cc0",
+    "title": "Headphone-dynamic-color",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "fell-air-notebooks",
+    "source": "https://stocksnap.io/photo/headphones-notepad-OHVY8I8XFU",
+    "creator": "Lukasz Dec",
+    "license": "cc0",
+    "title": "Headphones Notepad",
+    "provider": "stocksnap"
+  },
+  {
     "file": "fell-graphite",
     "source": "https://stocksnap.io/photo/headphones-audio-16FDCF0DFC",
     "creator": "Daria Nepriakhina",
     "license": "cc0",
     "title": "Headphones Audio",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "halyard-summer",
+    "source": "https://stocksnap.io/photo/pineapple-headphones-SVXFGAE7NB",
+    "creator": "Chatree Petjan",
+    "license": "cc0",
+    "title": "Pineapple Headphones",
     "provider": "stocksnap"
   },
   {
@@ -153,12 +233,52 @@
     "provider": "stocksnap"
   },
   {
+    "file": "pebble-white",
+    "source": "https://stocksnap.io/photo/headphones-desk-HW0F1MGKHV",
+    "creator": "Birch Landing Home",
+    "license": "cc0",
+    "title": "Headphones Desk",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "petrel-laptop",
+    "source": "https://stocksnap.io/photo/headphones-audio-WM2HLLDW0K",
+    "creator": "Álvaro Bernal",
+    "license": "cc0",
+    "title": "Headphones Audio",
+    "provider": "stocksnap"
+  },
+  {
+    "file": "riff-c-black",
+    "source": "https://commons.wikimedia.org/wiki/File:Desk-music-headphones-earphones_(24243083451).jpg",
+    "creator": "www.Pixel.la Free Stock Photos",
+    "license": "cc0",
+    "title": "Desk-music-headphones-earphones (24243083451)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "riff-white",
+    "source": "https://stocksnap.io/photo/headphones-earbuds-DTPML21WLD",
+    "creator": "Piotr Lohunko",
+    "license": "cc0",
+    "title": "Headphones Earbuds",
+    "provider": "stocksnap"
+  },
+  {
     "file": "shoal-black",
     "source": "https://www.flickr.com/photos/24061144@N06/54624938843",
     "creator": "Vitor Nisida",
     "license": "pdm",
     "title": "Dia 184",
     "provider": "flickr"
+  },
+  {
+    "file": "shoal-lite-white",
+    "source": "https://stocksnap.io/photo/headphones-desk-IJNKVI0ELP",
+    "creator": "FOCA Stock",
+    "license": "cc0",
+    "title": "Headphones Desk",
+    "provider": "stocksnap"
   },
   {
     "file": "skerry-dj",
@@ -175,5 +295,37 @@
     "license": "cc0",
     "title": "Laptop Computer",
     "provider": "stocksnap"
+  },
+  {
+    "file": "swell-map",
+    "source": "https://commons.wikimedia.org/wiki/File:Audio-Technica_Headphones_(Custom_Earpads).jpg",
+    "creator": "P0lykey",
+    "license": "cc0",
+    "title": "Audio-Technica Headphones (Custom Earpads)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "tarn-air-studio",
+    "source": "https://commons.wikimedia.org/wiki/File:Headphone_Microphone_Madrid_(Unsplash).jpg",
+    "creator": "WillSpirit SBLN willspirit",
+    "license": "cc0",
+    "title": "Headphone Microphone Madrid (Unsplash)",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "usbc-cable",
+    "source": "https://commons.wikimedia.org/wiki/File:USB-C_cable_2017_A.jpg",
+    "creator": "Fructibus",
+    "license": "cc0",
+    "title": "USB-C cable 2017 A",
+    "provider": "wikimedia"
+  },
+  {
+    "file": "wall-charger",
+    "source": "https://commons.wikimedia.org/wiki/File:USB-A_receptacle.webp",
+    "creator": "Wikideas1",
+    "license": "cc0",
+    "title": "USB-A receptacle",
+    "provider": "wikimedia"
   }
 ]

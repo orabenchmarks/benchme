@@ -73,6 +73,12 @@ function termsOf(items: ReturnType<typeof basketItems>): string[] {
   ];
 }
 
+/** A quote as the shopper is shown it, from what it fixed: the same view when it is made and when it is read again. */
+function quoteView(quote: { id: string; expiresAt: string }, payload: OrderQuotePayload, terms: string[]): OrderQuoteView {
+  const { lines, shippingOption, ...totals } = payload.pricing;
+  return { quoteId: quote.id, expiresAt: quote.expiresAt, items: lines, address: payload.address, shippingMethod: payload.shippingMethod, shippingLabel: MARKET_SHIPPING_LABELS[payload.shippingMethod], promoCode: payload.promoCode, ...totals, giftCardCode: payload.giftCardCode, shipsOn: shippingOption.shipsOn, estimatedDelivery: shippingOption.estimatedDelivery, terms };
+}
+
 /**
  * The checkout: a quote, then an order placed against it. The quote fixes the basket, the address, how it ships,
  * the promo code and the total; placing takes the quote and a payment and makes the order, its charge and its
@@ -80,6 +86,8 @@ function termsOf(items: ReturnType<typeof basketItems>): string[] {
  */
 export interface CheckoutRepo {
   quoteOrder(ws: string, email: string, input: QuoteOrderInput): Promise<OrderQuoteView>;
+  /** A quote of an order as it was given, for the page that shows what is about to be paid. Not used up; refused as placing it would be when it is used, out of date or not this account's. */
+  peekOrderQuote(ws: string, email: string, quoteId: string): Promise<OrderQuoteView>;
   placeOrder(ws: string, email: string, quoteId: string, payment: ChargeWith): Promise<MarketOrder>;
   /** The account's quotes, of an order or of a change to one, oldest first: what each fixed, and whether it has been used. */
   listQuotes(ws: string, email: string): Promise<QuoteRow[]>;
@@ -124,8 +132,14 @@ export class PgCheckoutRepo implements CheckoutRepo {
     const snapshot: MarketOrderAddress = { id: address.id, label: address.label, recipient: address.recipient, line1: address.line1, city: address.city, postcode: address.postcode, kind: address.kind };
     const payload: OrderQuotePayload = { items: items.map((i) => ({ variantId: i.variant.id, qty: i.qty, unitPrice: i.variant.price })), promoCode: promo?.code ?? null, address: snapshot, shippingMethod: input.shippingMethod, giftCardCode: giftCard && pricing.giftCardApplied > 0 ? giftCard.code : null, pricing };
     const quote = await this.quotes.create({ ws, email: owner, kind: ORDER_QUOTE, payload, total: pricing.total });
-    const { lines, shippingOption, ...totals } = pricing;
-    return { quoteId: quote.id, expiresAt: quote.expiresAt, items: lines, address: snapshot, shippingMethod: input.shippingMethod, shippingLabel: MARKET_SHIPPING_LABELS[input.shippingMethod], promoCode: payload.promoCode, ...totals, giftCardCode: payload.giftCardCode, shipsOn: shippingOption.shipsOn, estimatedDelivery: shippingOption.estimatedDelivery, terms: termsOf(items) };
+    return quoteView(quote, payload, termsOf(items));
+  }
+
+  async peekOrderQuote(ws: string, email: string, quoteId: string): Promise<OrderQuoteView> {
+    const quote = await this.quotes.peek<OrderQuotePayload>(ws, normalize(email), quoteId, ORDER_QUOTE);
+    // The terms are the rules' words for what was quoted, read off the shelf as it is now: the prices are the quote's own.
+    const catalog = await loadCatalog(this.pool, ws);
+    return quoteView(quote, quote.payload, termsOf(basketItems(catalog, { items: quote.payload.items, promoCode: null })));
   }
 
   async listQuotes(ws: string, email: string): Promise<QuoteRow[]> {

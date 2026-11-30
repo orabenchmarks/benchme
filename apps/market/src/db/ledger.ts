@@ -18,6 +18,7 @@ export const CATALOG_LEDGER: LedgerRules<CatalogRepo> = {
   listVariants: unrecorded,
   listReviews: unrecorded,
   listPolicies: unrecorded,
+  shelf: unrecorded,
   getProduct: read("product", (_args, product) => product?.id ?? _args[0]),
   getVariant: read("variant", ([id]) => id),
   getPolicy: read("policy", ([topic]) => topic),
@@ -26,6 +27,7 @@ export const CATALOG_LEDGER: LedgerRules<CatalogRepo> = {
 /** Every change to a basket is a write of the account's `cart`, about the variant or the promo code it concerns. */
 export const BASKET_LEDGER: LedgerRules<BasketRepo> = {
   getCart: read("cart", ([email]) => email),
+  countItems: unrecorded,
   addToCart: write("cart", "change", ([email]) => email, about("variant", ([, variantId]) => variantId)),
   updateCartItem: write("cart", "change", ([email]) => email, about("variant", ([, variantId]) => variantId)),
   removeFromCart: write("cart", "change", ([email]) => email, about("variant", ([, variantId]) => variantId)),
@@ -40,6 +42,7 @@ export const CHECKOUT_LEDGER: LedgerRules<CheckoutRepo> = {
   placeOrder: write("order", "create", (_args, order) => order?.id, about("quote", ([, quoteId]) => quoteId)),
   listQuotes: unrecorded,
   getQuote: read("quote", ([, id]) => id),
+  peekOrderQuote: read("quote", ([, id]) => id),
 };
 
 /** A change's quote is named by the order it prices; the change itself by the order, about its quote. */
@@ -49,6 +52,7 @@ export const ORDERS_LEDGER: LedgerRules<OrdersRepo> = {
   cancelOrder: write("order", "cancel", ([, id]) => id),
   quoteOrderChange: quote("order_change", ([, id]) => id),
   changeOrder: write("order", "change", (_args, order) => order?.id, about("quote", ([, quoteId]) => quoteId)),
+  peekOrderChange: read("quote", ([, quoteId]) => quoteId),
 };
 
 /** A return and a warranty claim are entities of their own, each about the order it is made from. */
