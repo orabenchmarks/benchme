@@ -87,6 +87,9 @@
     },
     {
       "path": "apps/stays"
+    },
+    {
+      "path": "apps/tickets"
     }
   ]
 }

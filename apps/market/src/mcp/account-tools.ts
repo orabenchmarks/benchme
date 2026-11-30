@@ -70,6 +70,18 @@ export function registerAccountTools(tools: ToolRegistry<ToolContext>): ToolRegi
       handler: async (a, c) => found(await c.account.checkGiftCard(c.workspaceId, a.code), "gift card"),
     })
     .register({
+      name: "list_gift_cards",
+      title: "List gift cards",
+      description: "The gift cards on your account: each one's code and what is left on it. Pay with one by giving its code when the order is quoted.",
+      effect: "read",
+      hints: READS,
+      errors: [SIGN_IN_REQUIRED_CODE, "BAD_CURSOR"],
+      pages: [...PAGES.account],
+      input: listShape(),
+      output: pageShape(giftCardShape()),
+      handler: async (a, c) => paginate(await c.account.listGiftCards(c.workspaceId, await signedIn(c.callers)), a),
+    })
+    .register({
       name: "get_store_credit",
       title: "Get store credit",
       description: "The store credit on your account.",
