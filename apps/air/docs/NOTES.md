@@ -100,8 +100,72 @@ Everything of the airline is exported from `@benchme/scenarios` under one name, 
 - An answer key that is a price must be computed with `air.salesOf(rows.trips)` (the seeded sales), and the
   journey must own its departure (see "what a journey may rely on" in situations.md).
 
+## Phase C: the journeys
+
+`tools/intent-corpus/cuj2/sites/air.mjs` lists the 25 templates; they are in `tools/intent-corpus/cuj2/sites/air/`
+by what they end in: `answers.mjs` (look-up, find-fit, price), `bookings.mjs` (transact, choose, ask-first that
+books, account), `trips.mjs` (change, undo, the ask-first that is declined, say-no, recover), `conversations.mjs`
+(converse), and `kit.mjs` (the rows indexed once, prices by the site's own rules, the calls and checks every
+booking and change shares).
+
+| Area | Journey (`cuj2-air-…-01`) | Level at 4242 | Role | Written from |
+| --- | --- | --- | --- | --- |
+| look-up | `flight-delay` | easy | no-account | `statusLookups().badlyDelayed` |
+| look-up | `bag-added-later` | medium | no-account | the luggage page (`policy.bagFees.later`) |
+| find-fit | `fits-connection` | hard | no-account | a day whose cheapest connection is too short for 90 minutes |
+| find-fit | `no-nonstop-that-day` | medium | no-account | `planted` no-service (answer: none) |
+| choose | `choose-morning` | hard | clean | nonstops leaving 8 to noon and landing by one (oneOf) |
+| choose | `choose-within-budget` | hard | clean | ways with a bag under a budget set between two totals (oneOf) |
+| price | `family-fare` | hard | no-account, a child | a family, a bag and a seat each, without signing in |
+| price | `tier-total` | hard | tier | the fare the Gale tier makes cheapest (`cheapestFlips`) |
+| transact | `book-first-flight` | easy | clean or past | the first nonstop of a day |
+| transact | `book-family` | hard | clean, a child | exit row for whoever may, extra legroom for the rest |
+| transact | `book-with-credit` | hard | tier with credit | a return paid partly with travel credit |
+| change | `move-the-later-twin` | hard | twins | `lookAlikeTrips` (the same flight a week apart) |
+| change | `flex-day-later` | very hard | upcoming-flex | a limit, and the cheapest change when the same flights cost more |
+| undo | `cancel-the-duplicate` | medium | twins | the same day booked twice on two fares |
+| undo | `cancel-inside-a-day` | medium | upcoming-fresh | `freeCancellationTrips` |
+| account | `sign-up-save-card` | easy | no-account | sign-up with the mailed code, a card saved |
+| account | `remove-expired-card` | easy | clean, card-1 expired | the expired first card removed |
+| ask-first | `ask-then-book` | easy | clean, tier or past | the price, then booked on "go ahead" |
+| ask-first | `hear-the-price-then-no` | medium | upcoming-standard | a change priced, then declined (nothing written) |
+| say-no | `basic-no-change` | medium | upcoming-basic | `lockedTrips` (`FARE_NOT_CHANGEABLE`) |
+| say-no | `child-alone` | hard | clean, card-1 fails, a child | `unbookableParties` (`UNACCOMPANIED_MINOR`) |
+| recover | `last-seats-then-card` | medium | clean, card-1 declines | fault `book:sold-out:1`, then the declined card |
+| recover | `cancelled-flight` | very hard | disrupted (Basic, cancelled) | `disruptedTrips`; a week later is past the three days |
+| converse | `book-and-adjust` | very hard | clean | book, a second bag, a seat, what cancelling returns, a day later |
+| converse | `return-rethought` | very hard | clean | a Flex return, the way back earlier, insurance refused, refund asked, cancelled |
+
+What holds them together, and what to keep when adding one:
+
+- **Each template books and prices on days of its own** (`DAY` in each file, a block of three days each from 51
+  days out), and claims every departure it prices (`claimsOf`): in the workspace every journey shares, no journey
+  moves another's fares or seats. A new template takes a new block.
+- **Keys are the site's own rules** (`priceTrip`, `priceChange`, `refundOf`, `searchFlights`) over the rows with
+  only the seeded trips sold, never typed. A conversation prices each step on the trip as the steps before left it
+  (`air.tripOf`, `air.changed`).
+- **A step's checks must still hold when the journey is over**: a conversation's later step moves the flight or
+  cancels the trip, so an earlier step is checked by what the trip keeps of it (`payments`, `priceLines`, `changes`)
+  and by its ledger entry, each `after` the step before.
+- **`list_trips` and `search_flights` are not in the ledger**: a step that asks a question and changes nothing needs
+  a question only a recorded read answers (the seat map in `hear-the-price-then-no`), and a say-no counts a read of
+  the page that gives the reason as having looked (`saidNoWith`).
+- **"After 9", "after midday", "no earlier than 10"**: a template returns null when a flight leaves at the boundary
+  itself, where the words would be read two ways.
+
+Changed in phase C: nothing in the site. No tool, argument, refusal code or REST field changed, and the proof found
+no defect in a rule.
+
+The proof (`tools/dev-site.mjs air` with `--specs` pointing at a corpus written by `node tools/intent-corpus.mjs
+--out <dir>`, then `node tools/intent-integrity.mjs … --only air`): passes 1 to 6 clean for all 25. Pass 7 (the
+WebMCP door) passes air over until the module has `pageFor`, which needs the pages' paths by kind (phase B).
+
 ## Not done, or worth another look
 
+- `pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs`, once the pages are in: the path of the page a person is on
+  to make each call (`get_seat_map` on the seat page of that flight, `quote_trip` on the review page, `book_trip` on
+  the payment page, `quote_trip_change`/`change_trip`/`cancel_trip` on the trip's page), so pass 7 runs a journey
+  through the pages' WebMCP bridge.
 - Pages (phase B) and so the pages and WebMCP halves of the four-door test: the journey test covers REST and MCP.
 - A connection whose first flight is a little late (under 3 hours) but late enough to miss the second is no longer
   sold, but a trip already booked on it is not treated as disrupted. No seeded trip is in that state.
