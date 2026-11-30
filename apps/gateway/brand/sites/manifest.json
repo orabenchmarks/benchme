@@ -49,6 +49,14 @@
       "page": "/"
     },
     {
+      "site": "tickets",
+      "view": "home",
+      "file": "tickets.webp",
+      "width": 1024,
+      "height": 640,
+      "page": "/"
+    },
+    {
       "site": "care",
       "view": "home",
       "file": "care.webp",
