@@ -5,10 +5,13 @@
  * The hero scene: the workspaces renderer where the browser hands out a 2D canvas (the GPU field under it where it
  * hands out WebGPU too), one still frame under reduced motion, and the poster otherwise. It runs only while the hero
  * is on screen and the tab is shown.
+ *
+ * The story of a run, further down, where the page has one (story/mount.ts): its scroll plays the stage's scenes.
  */
 import { readPalette } from "./ambient/palette";
 import { workspacesRenderer } from "./ambient/renderer";
 import { chooseAmbient, type AmbientScene } from "./ambient/seam";
+import { mountStory } from "./story/mount";
 
 function hasCanvas2d(): boolean {
   try {
@@ -72,3 +75,4 @@ function mountHero(): void {
 }
 
 mountHero();
+mountStory();

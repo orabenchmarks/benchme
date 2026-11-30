@@ -1,2 +1,2 @@
 import { defineConfig } from "vitest/config";
-export default defineConfig({ test: { include: ["src/**/*.test.ts"], environment: "node", fileParallelism: false } });
+export default defineConfig({ test: { include: ["src/**/*.test.ts", "client/**/*.test.ts"], environment: "node", fileParallelism: false } });
