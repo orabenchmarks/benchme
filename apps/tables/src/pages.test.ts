@@ -130,6 +130,65 @@ describe.skipIf(!process.env.DATABASE_URL)("the pages (real Postgres)", () => {
     expect([signed.status, signed.location]).toEqual([303, `/restaurants/${r.id}?date=${date}&time=19%3A00&partySize=2&area=dining-room#book`]);
   });
 
+  it("book a table that takes nothing straight from the hold, and keep the hold good through a declined card", async () => {
+    // A table for two with nothing due: the hold's own page confirms it, with no payment step.
+    const r = scan.ordinary()[3]!;
+    const date = scan.dates(20, 40).find((d) => scan.offer(r, { date: d, time: "19:00", partySize: 2 })?.dueNow === 0)!;
+    const guest = inRole(site, "clean").filter((p) => p.cards[0]?.behaviour === "ok")[4] as Persona;
+    const jar = await site.jar().signIn(guest);
+    const free = String((await jar.post(`/restaurants/${r.id}/hold`, { date, time: "19:00", partySize: "2", children: "0", area: "dining-room" })).location);
+    const review = await jar.get(free);
+    expect([review.body.includes("Confirm the reservation"), review.body.includes("Nothing now")]).toEqual([true, true]);
+    expect((await jar.get(`${free}/pay`)).location).toBe(free);
+    const booked = await jar.post(`${free}/book`, { occasion: "anniversary", note: "By the window" });
+    expect([booked.status, booked.location]).toEqual([303, expect.stringMatching(/^\/reservations\/TC-\d+\/confirmed$/)]);
+    const id = /TC-\d+/.exec(String(booked.location))?.[0] as string;
+    expect(await site.verifier(`/api/v1/reservations/${id}?email=${guest.email}`)).toMatchObject({ status: "confirmed", paid: 0, chargeIds: [], occasion: "anniversary", note: "By the window" });
+
+    // A first card that declines: the page says so, nothing is booked or charged, and the same hold books on the next card.
+    const declined = situations.declinedCardPersonas(site.rows, site.personas)[0]!;
+    const payer = site.personas.find((p) => p.id === declined.personaId) as Persona;
+    const deposit = scan.ordinary().find((x) => x.policy.deposits.some((d) => d.trigger === "party-size" && d.minParty <= 6) && x.policy.maxOnlineParty >= 6 && x.id !== r.id)!;
+    const when = scan.dates(20, 40).find((d) => scan.offer(deposit, { date: d, time: "19:00", partySize: 6 }))!;
+    const card = await site.jar().signIn(payer);
+    const held = String((await card.post(`/restaurants/${deposit.id}/hold`, { date: when, time: "19:00", partySize: "6", children: "0", area: "dining-room" })).location);
+    const refused = await card.post(`${held}/book`, { method: personaMethodId(payer.id, declined.failing.cardId) });
+    expect([refused.status >= 400, refused.body.includes("The payment did not go through"), refused.body.includes("Your table is still held")]).toEqual([true, true, true]);
+    expect((await site.verifier(`/api/v1/charges?email=${payer.email}`)).items).toEqual([]);
+    const paid = await card.post(`${held}/book`, { method: personaMethodId(payer.id, declined.good) });
+    expect([paid.status, paid.location]).toEqual([303, expect.stringMatching(/^\/reservations\/TC-\d+\/confirmed$/)]);
+    // A new card with nothing typed is held back by the site, which says what is missing.
+    const again = String((await card.post(`/restaurants/${deposit.id}/hold`, { date: when, time: "19:30", partySize: "6", children: "0", area: "dining-room" })).location);
+    if (again.startsWith("/hold/")) expect((await card.post(`${again}/book`, { method: "new" })).body).toContain("Check the card details");
+  });
+
+  it("put a diner in line for a full time, take them out again, and send a private dining request, each a form post", async () => {
+    const evening = situations.fullEvenings(site.rows)[0]!;
+    const guest = inRole(site, "past")[2] as Persona;
+    const jar = await site.jar().signIn(guest);
+    const time = evening.times[0] as string;
+    const page = await jar.get(`/restaurants/${evening.restaurantId}?date=${evening.date}&time=${time}&partySize=2`);
+    expect([page.body.includes(`No table for 2 at ${time}`), page.body.includes("Join the waitlist")]).toEqual([true, true]);
+    const joined = await jar.post(`/restaurants/${evening.restaurantId}/waitlist`, { date: evening.date, time, partySize: "2", children: "0" });
+    expect([joined.status, joined.location]).toEqual([303, expect.stringMatching(/^\/reservations\/waitlist\?joined=WL-\d+$/)]);
+    const entry = String(joined.location).split("joined=")[1] as string;
+    const line = await jar.get(String(joined.location));
+    expect([line.body.includes("You are on the waitlist"), line.body.includes(entry)]).toEqual([true, true]);
+    expect((await jar.post(`/waitlist/${entry}/leave`)).location).toBe(`/reservations/waitlist?left=${entry}`);
+    expect(await site.verifier(`/api/v1/waitlist/${entry}?email=${guest.email}`)).toMatchObject({ status: "cancelled", position: null });
+
+    const over = situations.overLimitParties(site.rows).find((o) => o.privateDiningUpTo !== null)!;
+    const house = scan.restaurant(over.restaurantId);
+    const date = scan.dates(20, 40).find((d) => !tablesRules.closedOn(house, d))!;
+    const seat = tablesRules.seatingsOn(house, date).at(-1)!.time;
+    const box = await jar.get(`/restaurants/${over.restaurantId}?date=${date}&partySize=${over.partySize}`);
+    expect(box.body).toContain(`Private dining for ${over.partySize}`);
+    const sent = await jar.post(`/restaurants/${over.restaurantId}/private-dining`, { date, time: seat, partySize: String(over.partySize), occasion: "celebration", note: "A long table" });
+    expect([sent.status, sent.location]).toEqual([303, expect.stringMatching(/^\/reservations\/waitlist\?requested=PD-\d+#requests$/)]);
+    const request = /PD-\d+/.exec(String(sent.location))?.[0] as string;
+    expect(await site.verifier(`/api/v1/private-dining-requests/${request}?email=${guest.email}`)).toMatchObject({ status: "requested", partySize: over.partySize, occasion: "celebration", note: "A long table" });
+  });
+
   it("are another account's to nobody: a reservation, a hold or a place in line of someone else's is not there", async () => {
     const owner = inRole(site, "upcoming-deposit")[1] as Persona;
     const theirs = site.rows.reservations.find((r) => r.email === owner.email && r.status === "confirmed")!;

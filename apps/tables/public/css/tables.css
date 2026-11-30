@@ -226,6 +226,8 @@ html:has(.skin-tables) { scroll-padding-top: calc(var(--header-h) + 64px); }
 .tt-rest__name { font-size: clamp(2.3rem, 1.5rem + 3.4vw, 4.1rem); font-weight: 520; line-height: 1; }
 .tt-rest__meta { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; margin-top: 14px; color: var(--muted); font-size: 0.95rem; }
 .tt-rest__meta .icon { display: inline-block; vertical-align: -3px; }
+.tt-rest__address { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 0.92rem; }
+.tt-rest__address .icon { flex: none; }
 .tt-rest__today { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 0.86rem; font-weight: 600; }
 .tt-rest__today .icon { color: var(--accent); }
 .tt-rest .gallery { border-radius: var(--radius); overflow: hidden; }
