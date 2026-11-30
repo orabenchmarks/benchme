@@ -44,7 +44,4 @@ export const WING_BLUE: Photo = { rel: rel("wing-01"), alt: "An aircraft wing ov
 export const WING_SUNSET: Photo = { rel: rel("wing-02"), alt: "A wing tip against an orange sky at sunset" };
 export const TAKEOFF: Photo = { rel: rel("takeoff-01"), alt: "An aircraft climbing away against an amber sky" };
 export const TERMINAL: Photo = { rel: rel("terminal-01"), alt: "A terminal window looking out at an aircraft on the apron" };
-export const GATE: Photo = { rel: rel("gate-01"), alt: "An aircraft at its gate under an evening sky" };
-export const SKY: Photo = { rel: rel("sky-01"), alt: "An aircraft overhead in a pale blue sky" };
 export const LOUNGE: Photo = { rel: rel("hero-01"), alt: "A timber-lined lounge with sofas, looking out over water" };
-export const COAST: Photo = { rel: rel("pool-01"), alt: "Green islands in a blue sea, from above" };

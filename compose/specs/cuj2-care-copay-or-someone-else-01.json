@@ -1,0 +1,111 @@
+{
+  "id": "cuj2-care-copay-or-someone-else-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "care",
+        "path": "/api/v1/appointments?email=idris.quimby%40inbox.example",
+        "expect": {
+          "appointmentType": "new-patient",
+          "visitType": "in-person",
+          "status": "booked",
+          "cost": {
+            "coverage": "in-network",
+            "total": 30
+          }
+        },
+        "where": {
+          "clinicianId": "ambrose-hendry",
+          "bookedAt": "2027-03-01T09:00:00Z",
+          "date": "2027-03-12",
+          "time": "14:00"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "appointment",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "care",
+          "entity": {
+            "type": "appointment",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "idris.quimby@inbox.example"
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "nothing booked with the first doctor",
+        "app": "care",
+        "path": "/api/v1/appointments?email=idris.quimby%40inbox.example",
+        "where": {
+          "clinicianId": "hester-prescott"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "idris.quimby@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "idris.quimby@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.quimby@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 1
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "cuj2-tickets-card-fails-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=birgit.haldane%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "showing": {
+            "id": "sh-01297"
+          },
+          "fare": "standard",
+          "ticketsTotal": 17,
+          "bookingFee": 3,
+          "extrasTotal": 0,
+          "total": 20
+        },
+        "where": {
+          "placedAt": "2027-03-01T09:00:00Z"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "birgit.haldane@inbox.example"
+        }
+      },
+      {
+        "name": "bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=birgit.haldane%40inbox.example",
+        "expect": {
+          "amount": 20,
+          "refunded": 0,
+          "method": {
+            "id": "pm_p025c2"
+          }
+        },
+        "where": {
+          "memo": "Thunderhead Lane, 2027-03-17 10:05"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "birgit.haldane@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 1
+  }
+}

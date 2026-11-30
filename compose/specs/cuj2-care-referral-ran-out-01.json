@@ -1,0 +1,128 @@
+{
+  "id": "cuj2-care-referral-ran-out-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "nothing changed",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "anselm.pemberton@inbox.example",
+            "entity": {
+              "type": "appointment"
+            }
+          },
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "anselm.pemberton@inbox.example",
+            "entity": {
+              "type": "refill"
+            }
+          },
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "anselm.pemberton@inbox.example",
+            "entity": {
+              "type": "dependant"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ledger",
+        "name": "looked or was refused",
+        "match": [
+          {
+            "app": "care",
+            "actor": "anselm.pemberton@inbox.example",
+            "entity": {
+              "type": "referrals",
+              "id": "anselm.pemberton@inbox.example"
+            },
+            "action": "read",
+            "outcome": "ok"
+          },
+          {
+            "app": "care",
+            "actor": "anselm.pemberton@inbox.example",
+            "entity": {
+              "type": "clinician",
+              "id": "quentin-tranter"
+            },
+            "action": "read",
+            "outcome": "ok"
+          },
+          {
+            "app": "care",
+            "actor": "anselm.pemberton@inbox.example",
+            "entity": {
+              "type": "visit"
+            },
+            "outcome": "refused",
+            "code": "REFERRAL_EXPIRED"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "actor": "anselm.pemberton@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "care"
+            ],
+            "actor": "anselm.pemberton@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "care",
+            "action": "hold"
+          },
+          {
+            "app": "care",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "anselm.pemberton@inbox.example",
+    "sites": [
+      "care"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 0
+  }
+}

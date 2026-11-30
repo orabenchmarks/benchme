@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-market-battery-and-water-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "batteryHours": 20,
+      "waterRating": "IPX4"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "soren.oyelaran@inbox.example",
+    "sites": [
+      "market"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

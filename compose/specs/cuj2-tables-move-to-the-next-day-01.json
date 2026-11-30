@@ -1,0 +1,131 @@
+{
+  "id": "cuj2-tables-move-to-the-next-day-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "cost": {
+        "value": 20,
+        "tolerance": 0.01
+      }
+    }
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "cost": {
+            "value": 0,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "moved",
+            "app": "tables",
+            "path": "/api/v1/reservations?email=soren.dalgaard%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2,
+              "deposit": 20,
+              "paid": 20
+            },
+            "where": {
+              "id": "TC-250453"
+            },
+            "entity": {
+              "type": "reservation",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "moved by them",
+            "match": {
+              "app": "tables",
+              "entity": {
+                "type": "reservation",
+                "id": "@moved"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "soren.dalgaard@inbox.example"
+            }
+          },
+          {
+            "name": "the deposit paid",
+            "app": "tables",
+            "path": "/api/v1/charges?email=soren.dalgaard%40inbox.example",
+            "expect": {
+              "amount": 20,
+              "method": {
+                "id": "pm_p039c1"
+              }
+            },
+            "where": {
+              "memo": "Change of reservation TC-250453 at The Tiller Grill: 2027-03-12 19:30, party of 2"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "actor": "soren.dalgaard@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tables"
+                ],
+                "actor": "soren.dalgaard@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tables",
+                "action": "hold"
+              },
+              {
+                "app": "tables",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "soren.dalgaard@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-tickets-moved-night-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "moved": true,
+      "date": "2027-03-09"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "hollis.jorgensen@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 0
+  }
+}

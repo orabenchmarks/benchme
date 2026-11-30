@@ -2,7 +2,7 @@ import { air } from "@benchme/scenarios";
 import { attrs, esc, field, flowLayout, href, icon, notice, panel, type Html, type PageCtx } from "@benchme/site-ui";
 import { SLOT_LABEL, hiddenFields, slotKind, slotLabel, travelDate, type Draft } from "../draft.js";
 import { dayYear, type Places } from "../parts.js";
-import { bookSteps, stepHref, tripRail, type Priced } from "./flow.js";
+import { bookSteps, mobileTotal, stepHref, tripRail, type Priced } from "./flow.js";
 
 export interface PassengersData {
   places: Places;
@@ -54,7 +54,7 @@ export function passengersPage(ctx: PageCtx, d: PassengersData): Html {
     ? `<div class="tm-member">${loyalty ? `<span class="tm-tier tm-tier--${esc(loyalty.tier)}">${esc(loyalty.tier === "gale" ? "Gale" : "Breeze")}</span>` : icon("user")}<p>Booking as <strong>${esc(ctx.user.name)}</strong>${loyalty ? `, Tallowmere Tailwind member <strong>${esc(loyalty.memberNumber)}</strong>. Your tier is in every price from here on.` : "."}</p></div>`
     : `<div class="tm-member">${icon("user")}<p>You can fill this in now; you sign in before you pay, and the trip is kept on your account. <a href="${esc(href(ctx.prefix, `/login?next=${encodeURIComponent(ctx.path)}`))}">Sign in now</a> to see your Tailwind price.</p></div>`;
   const keep = hiddenFields(draft, (key) => /^p\d+(name|born|help|lap)$/.test(key));
-  const main = `${d.error ? notice({ tone: "error", title: "Check the passengers", body: `<p>${esc(d.error)}</p><p><a class="link" href="${esc(href(ctx.prefix, "/help/children-and-infants"))}">Children and infants</a> · <a class="link" href="${esc(href(ctx.prefix, "/help/special-requests"))}">What we arrange by phone</a></p>` }) : ""}${member}
+  const main = `${mobileTotal(d.preview)}${d.error ? notice({ tone: "error", title: "Check the passengers", body: `<p>${esc(d.error)}</p><p><a class="link" href="${esc(href(ctx.prefix, "/help/children-and-infants"))}">Children and infants</a> · <a class="link" href="${esc(href(ctx.prefix, "/help/special-requests"))}">What we arrange by phone</a></p>` }) : ""}${member}
 <form class="tm-pax" method="get" action="${esc(href(ctx.prefix, "/book/seats"))}">${keep}
 ${draft.travellers.map((_, i) => traveller(draft, i, lead)).join("")}
 <p class="tm-muted">Names must match the passport or ID each traveller flies with. A name can be corrected by up to three letters after booking; a trip cannot be passed to someone else.</p>

@@ -21,9 +21,13 @@ function hasCanvas2d(): boolean {
 function mountHero(): void {
   const root = document.querySelector<HTMLElement>("[data-hero-scene]");
   const data = document.getElementById("hero-scene-data")?.textContent;
+  const sizer = root?.closest<HTMLElement>(".hs-box");
   const field = root?.querySelector<HTMLCanvasElement>("canvas[data-field]");
+  const dots = root?.querySelector<HTMLCanvasElement>("canvas[data-dots]");
+  const far = root?.querySelector<HTMLCanvasElement>("canvas[data-far]");
+  const mid = root?.querySelector<HTMLCanvasElement>("canvas[data-mid]");
   const front = root?.querySelector<HTMLCanvasElement>("canvas[data-front]");
-  if (!root || !data || !field || !front) return;
+  if (!root || !sizer || !data || !field || !dots || !far || !mid || !front) return;
   const scene = JSON.parse(data) as AmbientScene;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const choice = chooseAmbient({ canvas2d: hasCanvas2d(), reducedMotion: reduced.matches });
@@ -33,7 +37,7 @@ function mountHero(): void {
   }
   const gpu = "gpu" in navigator && Boolean((navigator as Navigator & { gpu?: unknown }).gpu);
   const handle = workspacesRenderer.mount(
-    { box: root, field, front },
+    { box: root, sizer, field, dots, far, mid, front },
     {
       scene,
       mode: choice.mode,

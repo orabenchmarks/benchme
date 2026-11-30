@@ -1,0 +1,116 @@
+{
+  "id": "cuj2-air-last-seats-then-card-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=birgit.haldane%40inbox.example",
+        "expect": {
+          "fareFamily": "basic",
+          "tripType": "one-way",
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM203-20270323"
+          },
+          "total": 138.48,
+          "passengers": {
+            "name": "Birgit Haldane"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "VLM",
+          "destination": "QLH",
+          "departureDate": "2027-03-23"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "birgit.haldane@inbox.example"
+        }
+      },
+      {
+        "name": "booked: paid",
+        "app": "air",
+        "path": "/api/v1/charges?email=birgit.haldane%40inbox.example",
+        "expect": {
+          "amount": 138.48,
+          "method": {
+            "id": "pm_p025c2"
+          }
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "birgit.haldane@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "birgit.haldane@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 6,
+    "writes": 1
+  }
+}

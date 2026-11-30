@@ -56,27 +56,42 @@ export function heroStage(apps: readonly VisualApp[], doorNames: readonly string
   const doors = DOORS.filter((d) => doorNames.some((name) => DOOR_OF_NAME[name] === d));
   const scene = heroScene(FIGURE_APPS.length ? FIGURE_APPS : apps, doors);
   const script = bundle ? `<script type="module" src="${esc(bundle.src)}" integrity="${esc(bundle.integrity)}"></script>` : "";
-  return `<style>${HERO_STAGE_CSS}</style><div class="hs" data-hero-scene data-hero-state="poster" data-workspace="${esc(ws.id)}" role="img" aria-label="${esc(heroStageLabel(doorNames))}">
+  return `<style>${HERO_STAGE_CSS}</style><div class="hs-box"><div class="hs" data-hero-scene data-hero-state="poster" data-workspace="${esc(ws.id)}" role="img" aria-label="${esc(heroStageLabel(doorNames))}">
 <div class="hs-wash" aria-hidden="true"></div>
 ${scenePoster(scene)}
 <canvas class="hs-field" data-field aria-hidden="true"></canvas>
+<canvas class="hs-dots" data-dots aria-hidden="true"></canvas>
+<canvas class="hs-far" data-far aria-hidden="true"></canvas>
+<canvas class="hs-mid" data-mid aria-hidden="true"></canvas>
 <canvas class="hs-front" data-front aria-hidden="true"></canvas>
-</div><script type="application/json" id="hero-scene-data">${sceneJson(scene)}</script>${script}`;
+</div></div><script type="application/json" id="hero-scene-data">${sceneJson(scene)}</script>${script}`;
 }
 
-/** The figure's style: the page's own tokens, nothing of its own but the poster's verdict green. */
+/**
+ * The figure's style: the page's own tokens, nothing of its own but the poster's verdict green. No box: the scene has
+ * no panel and no border, and whatever runs to its edges dissolves there through a soft mask, the way kalanu's globe
+ * dissolves at the page's edge; nothing is cut by a hard line. Where the figure sits in a column, the scene reaches to
+ * the window's right edge (`--hs-bleed`, measured by the client) without moving anything around it: the box that takes
+ * the room in the page keeps its size, and the scene is laid over it.
+ */
 export const HERO_STAGE_CSS = `
-.hs{position:relative;width:100%;aspect-ratio:640/560;border-radius:20px;overflow:hidden;isolation:isolate;--hs-inbox:color-mix(in srgb,var(--surface) 90%,var(--ink))}
-.hs-wash{position:absolute;inset:0;z-index:0;background:
-radial-gradient(48% 42% at 47% 56%,color-mix(in srgb,var(--surface) 85%,transparent),transparent 72%),
-radial-gradient(30% 26% at 84% 19%,color-mix(in srgb,var(--surface) 70%,transparent),transparent 72%),
-radial-gradient(32% 28% at 88% 86%,color-mix(in srgb,var(--surface) 70%,transparent),transparent 72%)}
-.hs-wash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 16%,transparent) 1px,transparent 1.3px) 0 0/22px 22px;
--webkit-mask-image:radial-gradient(70% 70% at 60% 50%,#000 20%,transparent 85%);mask-image:radial-gradient(70% 70% at 60% 50%,#000 20%,transparent 85%)}
-.hero-poster,.hs-field,.hs-front{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero-poster{z-index:1;transition:opacity .45s ease}
+.hs-box{position:relative;width:100%;aspect-ratio:640/560;--hs-bleed:0px}
+.hs{position:absolute;top:0;bottom:0;left:0;right:calc(-1 * var(--hs-bleed));isolation:isolate;--hs-inbox:color-mix(in srgb,var(--surface) 90%,var(--ink));
+-webkit-mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 86%,transparent 100%);
+-webkit-mask-composite:source-in;
+mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 86%,transparent 100%);
+mask-composite:intersect}
+.hs-wash{position:absolute;inset:0;z-index:0;background:radial-gradient(50% 46% at 45% 56%,color-mix(in srgb,var(--surface) 80%,transparent),transparent 74%)}
+.hs-wash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 15%,transparent) 1px,transparent 1.3px) 0 0/20px 20px;
+-webkit-mask-image:radial-gradient(70% 70% at 55% 52%,#000 25%,transparent 90%);mask-image:radial-gradient(70% 70% at 55% 52%,#000 25%,transparent 90%)}
+.hero-poster,.hs-field,.hs-dots,.hs-far,.hs-mid,.hs-front{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-poster{z-index:1;transition:opacity .45s ease;right:var(--hs-bleed);width:auto}
 .hs-field{z-index:2;opacity:0;transition:opacity 1s ease}
-.hs-front{z-index:3}
+.hs-dots{z-index:3}
+.hs[data-hero-state=live] .hs-wash::after,.hs[data-hero-state=still] .hs-wash::after{opacity:0}
+.hs-far{z-index:3;filter:blur(1.6px)}
+.hs-mid{z-index:4;filter:blur(.7px)}
+.hs-front{z-index:5}
 .hs[data-hero-field=gpu] .hs-field{opacity:1}
 .hs[data-hero-state=live] .hero-poster,.hs[data-hero-state=still] .hero-poster{opacity:0}
 .hs-ws{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:1}

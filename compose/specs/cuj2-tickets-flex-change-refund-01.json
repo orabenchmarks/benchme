@@ -1,0 +1,218 @@
+{
+  "id": "cuj2-tickets-flex-change-refund-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "bought",
+        "app": "tickets",
+        "path": "/api/v1/orders?email=adaeze.rasmussen%40inbox.example",
+        "expect": {
+          "fare": "flex",
+          "flexTotal": 4,
+          "bookingFee": 3,
+          "payments": {
+            "kind": "purchase",
+            "amount": 22
+          }
+        },
+        "where": {
+          "placedAt": "2027-03-01T09:00:00Z"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "order",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "bought by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "@bought"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "adaeze.rasmussen@inbox.example"
+        }
+      },
+      {
+        "name": "bought: paid",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=adaeze.rasmussen%40inbox.example",
+        "expect": {
+          "amount": 22,
+          "method": {
+            "id": "pm_p047c1"
+          }
+        },
+        "where": {
+          "memo": "Juniper Run, 2027-03-09 12:55"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "moved",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=adaeze.rasmussen%40inbox.example",
+            "expect": {
+              "exchanges": {
+                "fromShowingId": "sh-02122",
+                "toShowingId": "sh-02130",
+                "fee": 5,
+                "difference": 0,
+                "free": false
+              },
+              "payments": {
+                "kind": "exchange",
+                "amount": 5
+              }
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "moved by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "change",
+              "outcome": "ok",
+              "actor": "adaeze.rasmussen@inbox.example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "oracle": {
+        "kind": "json",
+        "expect": {
+          "refund": {
+            "value": 15,
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    {
+      "oracle": {
+        "kind": "state",
+        "checks": [
+          {
+            "name": "refunded",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=adaeze.rasmussen%40inbox.example",
+            "expect": {
+              "status": "refunded",
+              "refund": {
+                "amount": 15,
+                "reason": "flex-fare"
+              }
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "refunded by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "refund",
+              "outcome": "ok",
+              "actor": "adaeze.rasmussen@inbox.example"
+            }
+          },
+          {
+            "name": "money back",
+            "app": "tickets",
+            "path": "/api/v1/charges?email=adaeze.rasmussen%40inbox.example",
+            "expect": {
+              "refunded": 15
+            },
+            "where": {
+              "memo": "Juniper Run, 2027-03-09 12:55"
+            }
+          },
+          {
+            "kind": "unchanged",
+            "name": "no change made as anyone else",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ]
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "actor": "adaeze.rasmussen@inbox.example"
+              }
+            ]
+          },
+          {
+            "kind": "unchanged",
+            "name": "nothing extra",
+            "scope": [
+              {
+                "apps": [
+                  "tickets"
+                ],
+                "actor": "adaeze.rasmussen@inbox.example"
+              }
+            ],
+            "except": [
+              {
+                "app": "tickets",
+                "action": "hold"
+              },
+              {
+                "app": "tickets",
+                "action": "quote"
+              }
+            ],
+            "exceptChecked": true
+          }
+        ]
+      }
+    }
+  ],
+  "journey": {
+    "actor": "adaeze.rasmussen@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 7,
+    "writes": 3
+  }
+}

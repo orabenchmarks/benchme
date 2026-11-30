@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-tables-seat-a-child-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "restaurant": "Baan Otter"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "leif.ivanova@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 3,
+    "writes": 0
+  }
+}

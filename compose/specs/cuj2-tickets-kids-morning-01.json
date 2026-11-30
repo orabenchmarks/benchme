@@ -1,0 +1,158 @@
+{
+  "id": "cuj2-tickets-kids-morning-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "oneOf": [
+      {
+        "name": "Brindle and the Moonkite at 09:40",
+        "checks": [
+          {
+            "name": "bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=idris.tennyson%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-04190"
+              },
+              "tickets": {
+                "type": "family",
+                "tier": "standard"
+              },
+              "ticketsTotal": 39,
+              "bookingFee": 6,
+              "total": 45
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "idris.tennyson@inbox.example"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Mr Pennywhistle's Impossible Zoo at 10:25",
+        "checks": [
+          {
+            "name": "bought",
+            "app": "tickets",
+            "path": "/api/v1/orders?email=idris.tennyson%40inbox.example",
+            "expect": {
+              "status": "confirmed",
+              "showing": {
+                "id": "sh-04200"
+              },
+              "tickets": {
+                "type": "family",
+                "tier": "standard"
+              },
+              "ticketsTotal": 39,
+              "bookingFee": 6,
+              "total": 45
+            },
+            "where": {
+              "placedAt": "2027-03-01T09:00:00Z"
+            },
+            "count": {
+              "max": 1
+            },
+            "entity": {
+              "type": "order",
+              "id": "{id}",
+              "at": "first"
+            }
+          },
+          {
+            "kind": "ledger",
+            "name": "bought by them",
+            "match": {
+              "app": "tickets",
+              "entity": {
+                "type": "order",
+                "id": "@bought"
+              },
+              "action": "create",
+              "outcome": "ok",
+              "actor": "idris.tennyson@inbox.example"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "idris.tennyson@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "idris.tennyson@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "idris.tennyson@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 1
+  }
+}

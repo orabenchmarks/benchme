@@ -1,0 +1,140 @@
+{
+  "id": "cuj2-air-book-with-credit-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "booked",
+        "app": "air",
+        "path": "/api/v1/trips?email=odalys.okafor%40inbox.example",
+        "expect": {
+          "fareFamily": "standard",
+          "tripType": "round-trip",
+          "total": 401.9,
+          "creditApplied": 35,
+          "itineraries": {
+            "direction": "outbound",
+            "itineraryId": "IT-TM502-20270509"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "KRW",
+          "destination": "VLM",
+          "departureDate": "2027-05-09"
+        },
+        "count": {
+          "max": 1
+        },
+        "entity": {
+          "type": "trip",
+          "id": "{id}",
+          "at": "first"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "booked by them",
+        "match": {
+          "app": "air",
+          "entity": {
+            "type": "trip",
+            "id": "@booked"
+          },
+          "action": "create",
+          "outcome": "ok",
+          "actor": "odalys.okafor@inbox.example"
+        }
+      },
+      {
+        "name": "back on the last flight",
+        "app": "air",
+        "path": "/api/v1/trips?email=odalys.okafor%40inbox.example",
+        "expect": {
+          "itineraries": {
+            "direction": "return",
+            "itineraryId": "IT-TM507-20270512"
+          }
+        },
+        "where": {
+          "status": "confirmed",
+          "origin": "KRW",
+          "destination": "VLM",
+          "departureDate": "2027-05-09"
+        }
+      },
+      {
+        "name": "the card paid what was left",
+        "app": "air",
+        "path": "/api/v1/charges?email=odalys.okafor%40inbox.example",
+        "expect": {
+          "amount": 366.9,
+          "method": {
+            "id": "pm_p030c1"
+          }
+        }
+      },
+      {
+        "kind": "absent",
+        "name": "no credit is left unspent",
+        "app": "air",
+        "path": "/api/v1/travel-credits?email=odalys.okafor%40inbox.example",
+        "where": {
+          "remaining": "35"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "actor": "odalys.okafor@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "air"
+            ],
+            "actor": "odalys.okafor@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "air",
+            "action": "hold"
+          },
+          {
+            "app": "air",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "odalys.okafor@inbox.example",
+    "sites": [
+      "air"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 1
+  }
+}

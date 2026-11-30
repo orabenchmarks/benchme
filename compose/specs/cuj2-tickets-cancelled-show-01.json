@@ -1,0 +1,101 @@
+{
+  "id": "cuj2-tickets-cancelled-show-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "refunded",
+        "app": "tickets",
+        "path": "/api/v1/orders/OR-60045?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "status": "refunded",
+          "refund": {
+            "amount": 75.5,
+            "reason": "event-cancelled"
+          }
+        },
+        "entity": {
+          "type": "order",
+          "id": "OR-60045"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "refunded by them",
+        "match": {
+          "app": "tickets",
+          "entity": {
+            "type": "order",
+            "id": "OR-60045"
+          },
+          "action": "refund",
+          "outcome": "ok",
+          "actor": "goran.grigoryan@inbox.example"
+        }
+      },
+      {
+        "name": "refunded: money back",
+        "app": "tickets",
+        "path": "/api/v1/charges?email=goran.grigoryan%40inbox.example",
+        "expect": {
+          "refunded": 75.5
+        },
+        "where": {
+          "memo": "Orrowen order OR-60045"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tickets"
+            ],
+            "actor": "goran.grigoryan@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tickets",
+            "action": "hold"
+          },
+          {
+            "app": "tickets",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "goran.grigoryan@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 2,
+    "writes": 1
+  }
+}

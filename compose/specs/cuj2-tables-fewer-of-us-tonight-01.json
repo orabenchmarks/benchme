@@ -1,0 +1,95 @@
+{
+  "id": "cuj2-tables-fewer-of-us-tonight-01",
+  "blind": false,
+  "oracle": {
+    "kind": "state",
+    "checks": [
+      {
+        "name": "fewer",
+        "app": "tables",
+        "path": "/api/v1/reservations?email=mireille.ekwueme%40inbox.example",
+        "expect": {
+          "status": "confirmed",
+          "date": "2027-03-01",
+          "time": "19:30",
+          "partySize": 4,
+          "deposit": 0,
+          "paid": 90,
+          "refunded": 0
+        },
+        "where": {
+          "id": "TC-141330"
+        },
+        "entity": {
+          "type": "reservation",
+          "id": "{id}"
+        }
+      },
+      {
+        "kind": "ledger",
+        "name": "fewer by them",
+        "match": {
+          "app": "tables",
+          "entity": {
+            "type": "reservation",
+            "id": "@fewer"
+          },
+          "action": "change",
+          "outcome": "ok",
+          "actor": "mireille.ekwueme@inbox.example"
+        }
+      },
+      {
+        "kind": "unchanged",
+        "name": "no change made as anyone else",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ]
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "actor": "mireille.ekwueme@inbox.example"
+          }
+        ]
+      },
+      {
+        "kind": "unchanged",
+        "name": "nothing extra",
+        "scope": [
+          {
+            "apps": [
+              "tables"
+            ],
+            "actor": "mireille.ekwueme@inbox.example"
+          }
+        ],
+        "except": [
+          {
+            "app": "tables",
+            "action": "hold"
+          },
+          {
+            "app": "tables",
+            "action": "quote"
+          }
+        ],
+        "exceptChecked": true
+      }
+    ]
+  },
+  "steps": [],
+  "journey": {
+    "actor": "mireille.ekwueme@inbox.example",
+    "sites": [
+      "tables"
+    ]
+  },
+  "reference": {
+    "calls": 5,
+    "writes": 1
+  }
+}

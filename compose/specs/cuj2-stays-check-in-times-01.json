@@ -1,0 +1,22 @@
+{
+  "id": "cuj2-stays-check-in-times-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "checkIn": "15:00",
+      "checkOut": "12:00"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "rosalind.lindqvist@inbox.example",
+    "sites": [
+      "stays"
+    ]
+  },
+  "reference": {
+    "calls": 1,
+    "writes": 0
+  }
+}
