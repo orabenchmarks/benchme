@@ -3,6 +3,21 @@ import { z } from "zod";
 
 const appTargets = z.record(z.string().min(1), z.string().url());
 
+/**
+ * Whether `v` is somewhere a page may link: a path on this host ("/leaderboards", never "//elsewhere") or an http(s)
+ * address. Nothing else: no other scheme, no white space, no backslash.
+ */
+export function isLinkTarget(v: string): boolean {
+  if (/[\s\\]/.test(v)) return false;
+  if (v.startsWith("/")) return !v.startsWith("//");
+  try {
+    const url = new URL(v);
+    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
 export const configSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1),
@@ -73,6 +88,14 @@ export const configSchema = z.object({
    * the repository's compose/specs when run from a checkout.
    */
   PUBLIC_TASKS_DIR: z.string().min(1).optional(),
+  /**
+   * Where the pages' "Leaderboards" link goes: a path on this host ("/leaderboards") or an http(s) address. Unset or
+   * blank: the pages have no such link. Anything else fails the gateway at start-up.
+   */
+  BENCHME_LEADERBOARDS_URL: z
+    .string()
+    .refine(isLinkTarget, { message: "must be a path on this host (starting with /) or an http(s) URL" })
+    .optional(),
   /** Seed used for the shared-<scenario>-<seed> workspace advertised in /robots.txt. */
   SHARED_SEED: z.coerce.number().int().positive().default(20260908),
   WORKSPACE_TTL_SECONDS: z.coerce.number().int().positive().default(86_400),

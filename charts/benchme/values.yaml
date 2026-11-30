@@ -27,6 +27,11 @@ internalBaseUrl: ""
 # The doors a workspace is served through unless created with its own (README § Doors); page is always served.
 doors: [page, rest, mcp, webmcp]
 
+gateway:
+  # Where the pages' "Leaderboards" link goes: a path on the public host ("/leaderboards") or an http(s) address.
+  # Empty: the pages have no such link.
+  leaderboardsUrl: ""
+
 workspaces:
   ttlSeconds: 86400
   maxTtlSeconds: 604800

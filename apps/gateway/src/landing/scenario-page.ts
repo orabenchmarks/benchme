@@ -1,7 +1,7 @@
 import type { Door } from "@benchme/core";
 import { DOOR_LABELS, mintsWhat, normalize, queryTerms, type LinkView } from "./cards.js";
 import { esc, spoken, tiles, type Tile } from "./html.js";
-import { bar, shell, terminal } from "./layout.js";
+import { bar, mintTerminal, shell, type NavView } from "./layout.js";
 import type { PublicTask } from "./task-lists.js";
 
 /** One scenario's page as a deployment shows it: what it is, how to mint it here, and its public tasks. */
@@ -24,6 +24,8 @@ export type ScenarioPageView = {
   /** How many tasks its corpus holds by its own metadata, where it has a corpus: said when the list is not here. */
   corpusTasks: number | null;
   registry: boolean;
+  /** Where the bar leads besides the front page's sections. */
+  nav: NavView;
 };
 
 /** What a person picked to narrow the list (`?q=&site=&area=&level=&steps=`). */
@@ -142,7 +144,7 @@ export function scenarioPage(v: ScenarioPageView, f: TaskFilters = {}): string {
           : `This deployment does not carry the list of its ${v.corpusTasks} tasks${where ? `: it is in the repository, <a href="${esc(where.href)}">here</a>` : ""}.`
       }</p>`;
   const mint = v.mint
-    ? `${terminal(null, "Mint a workspace of it", `<code id="page-mint">${esc(v.mint)}</code>`, { id: "page-mint", what: mintsWhat(v.key) })}
+    ? `${mintTerminal({ id: "page-mint", anchor: "mint", command: v.mint, what: mintsWhat(v.key), title: "Mint a workspace of it" })}
 <p class="next">The answer gives every site's address under <code>/w/&lt;id&gt;/</code>. Point your agent there${v.tasks?.length ? ", and give it a task below" : ""}.</p>`
     : `<p class="unavailable">This deployment cannot mint it: it does not serve the sites it needs.</p>`;
   const missing = v.missing.length ? `<p class="missing">Not on this deployment: ${esc(spoken(v.missing.map((s) => s.name)))}.</p>` : "";
@@ -151,11 +153,11 @@ export function scenarioPage(v: ScenarioPageView, f: TaskFilters = {}): string {
   return shell(
     `${v.title} (${v.key}) · benchme`,
     `<a class="skip" href="${v.tasks ? "#q" : "#tasks-h"}">Skip to the tasks</a>
-${bar(v.registry, false)}
+${bar(v.nav, false, v.mint ? "#mint" : "/#mint")}
 <main>
 <section class="page-head" aria-labelledby="page-h"><div class="wrap">
 <div>
-<p class="crumbs"><a href="/#scenarios-h"><span aria-hidden="true">←</span> All scenarios</a></p>
+<p class="crumbs"><a href="/#scenarios"><span aria-hidden="true">←</span> All scenarios</a></p>
 <p class="eyebrow">Scenario <code>${esc(v.key)}</code></p>
 <h1 id="page-h">${esc(v.title)}</h1>
 <p class="lede">${esc(v.about)}</p>
@@ -174,12 +176,12 @@ ${v.tasks ? `<p class="section-lede">Each task is what a person asks the agent, 
 }
 
 /** The page for a scenario this deployment does not know. */
-export function unknownScenarioPage(key: string, registry: boolean): string {
+export function unknownScenarioPage(key: string, nav: NavView): string {
   return shell(
     "No such scenario · benchme",
-    `${bar(registry, false)}
+    `${bar(nav, false)}
 <main><section class="page-head"><div class="wrap"><div>
-<p class="crumbs"><a href="/#scenarios-h"><span aria-hidden="true">←</span> All scenarios</a></p>
+<p class="crumbs"><a href="/#scenarios"><span aria-hidden="true">←</span> All scenarios</a></p>
 <h1>No such scenario</h1>
 <p class="lede">This deployment has no scenario <code>${esc(key)}</code>.</p>
 </div></div></section></main>`,
