@@ -58,6 +58,8 @@ export function tablesRows(seed: number, world: World, personas: readonly Person
   const personaRoles = assignRoles(stream("roles"), personas);
   const booker = new Booker(stream("history"), clock, drafts, evenings, { faulty: plan.faulty, shaped });
   plantHistories(personas, personaRoles, { rng: stream("history:choices"), clock, booker, plan, drafts });
+  // Two more full houses already have a line, of other guests only: somewhere to join third, or fourth.
+  for (const [k, full] of plan.full.slice(2, 4).entries()) for (const party of [2, 4, 2].slice(0, 2 + k)) booker.wait(full.r, full.date, "19:30", party, null);
 
   const booked = new Set(booker.reservations.map((b) => `${b.restaurantId} ${b.date}`));
   // The Friday a planted change would move to is kept open too: it was claimed when it was emptied.

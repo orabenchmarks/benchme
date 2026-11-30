@@ -8,11 +8,12 @@ const SHARE: Readonly<Record<Course, readonly [number, number]>> = { starter: [0
 
 /**
  * A restaurant's à la carte menu: thirteen to sixteen of its cuisine's dishes, in menu order, priced to its band.
- * Always more than one page of a list. A halal kitchen's dishes all suit a halal diet.
+ * Always more than one page of a list, and always with every course. A halal kitchen's dishes all suit a halal diet.
  */
 export function menuOf(rng: Rng, r: Restaurant): MenuItem[] {
   const dishes = dishesOf(r.cuisine);
-  const dropped = new Set(shuffle(rng, dishes.map((_, i) => i)).slice(0, int(rng, 0, 3)));
+  // Up to three dishes are off, never a side: there are two, and a menu keeps every course.
+  const dropped = new Set(shuffle(rng, dishes.flatMap((dish, i) => (dish.course === "side" ? [] : [i]))).slice(0, int(rng, 0, 3)));
   return dishes
     .filter((_, i) => !dropped.has(i))
     .map((dish, i): MenuItem => {
