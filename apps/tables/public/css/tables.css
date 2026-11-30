@@ -85,6 +85,19 @@
 .tt-search select, .tt-search input[type="date"] { cursor: pointer; }
 .tt-search .search-bar__submit .btn { min-width: 168px; }
 
+.tt-popular { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; font-size: 0.84rem; color: var(--muted); }
+.tt-popular span { font-weight: 700; color: var(--fg); }
+.tt-popular a { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.tt-popular a:hover { border-bottom-color: var(--accent); }
+.tt-hero .tt-popular { padding-bottom: 14px; color: rgba(255, 247, 238, 0.7); }
+.tt-hero .tt-popular span { color: rgba(255, 247, 238, 0.92); }
+.tt-hero .tt-popular a { color: #F0C9B9; border-bottom-color: rgba(240, 201, 185, 0.35); }
+.tt-hero .tt-popular a:hover { color: #FFF7EE; border-bottom-color: #FFF7EE; }
+.tt-next-table { background: var(--wine-soft); border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
+.tt-next-table__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 14px; }
+.tt-next-table__inner > .icon { color: var(--accent); }
+.tt-next-table__inner p { flex: 1 1 280px; }
+.tt-next-table__label { margin-right: 10px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .tt-promises { padding-block: 26px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .tt-promises ul { display: grid; gap: 14px 28px; }
 .tt-promises li { display: flex; align-items: flex-start; gap: 12px; font-size: 0.9rem; color: var(--muted); }
@@ -276,6 +289,10 @@
 .tt-closures { display: grid; gap: 8px; }
 .tt-closures li { display: grid; padding: 10px 14px; border-left: 3px solid var(--err); background: var(--surface); font-size: 0.9rem; }
 .tt-closures span { color: var(--muted); }
+.tt-where { display: grid; gap: 6px; margin-top: 8px; }
+.tt-streets { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); }
+.tt-where__line { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 0.88rem; }
+.tt-where__line .icon { flex: none; color: var(--accent); }
 
 .tt-areas { display: grid; gap: 12px; }
 @media (min-width: 640px) { .tt-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -54,7 +54,7 @@ function offerForm(ctx: PageCtx, row: T.Restaurant, a: Asking, time: string, o: 
   const roof = o.area === "terrace" && area ? (area.covered ? (area.heated ? " · covered and heated" : " · covered") : " · open air") : "";
   return `<li class="tt-offer"><div class="tt-offer__what"><p class="tt-offer__area">${icon(AREA[o.area].icon, "icon icon--sm")}<span>${esc(area?.name ?? AREA[o.area].label)}${esc(roof)}</span></p>
 <p class="tt-offer__detail">${esc(`${tablesLine(o.tables)}, ${time} to ${clock(o.until)}`)}</p><p class="tt-offer__due${o.dueNow > 0 ? " tt-offer__due--money" : ""}">${esc(dueLine(o))}</p></div>
-<form method="post" action="${esc(href(ctx.prefix, `/restaurants/${encodeURIComponent(row.id)}/hold`))}">${hidden({ date: a.date, time, partySize: a.partySize, children: a.children, area: o.area, menuId: a.menuId })}${button({ label: o.dueNow > 0 ? "Hold this table" : "Hold this table", size: "sm" })}</form></li>`;
+<form method="post" action="${esc(href(ctx.prefix, `/restaurants/${encodeURIComponent(row.id)}/hold`))}">${hidden({ date: a.date, time, partySize: a.partySize, children: a.children, area: o.area, menuId: a.menuId })}${button({ label: "Hold this table", size: "sm" })}</form></li>`;
 }
 
 function waitlistForm(ctx: PageCtx, row: T.Restaurant, a: Asking, time: string): Html {
@@ -111,7 +111,8 @@ export function bookingBox(ctx: PageCtx, row: T.Restaurant, s: BookState): Html 
   const a = s.asking;
   const menu = a.menuId ? row.setMenus.find((m) => m.id === a.menuId) : undefined;
   const areaOptions = [`<option value="">Anywhere</option>`, ...row.areas.map((x) => `<option${attrs({ value: x.kind, selected: a.area === x.kind })}>${esc(x.name)}</option>`)].join("");
-  const childOptions = Array.from({ length: Math.max(1, Math.min(8, a.partySize)) }, (_, i) => `<option${attrs({ value: String(i), selected: i === a.children })}>${i === 0 ? "No children" : `${i} under 12`}</option>`).join("");
+  // Every count is offered whatever the party, so a change of party never leaves the choice stale; the rules say if it is more than the party allows.
+  const childOptions = Array.from({ length: 8 }, (_, i) => `<option${attrs({ value: String(i), selected: i === a.children })}>${i === 0 ? "No children" : `${i} under 12`}</option>`).join("");
   const menuOptions = row.setMenus.length ? `<label class="tt-book__field tt-book__field--wide"><span>What to book</span><select name="menuId"><option value="">A table, à la carte</option>${row.setMenus.map((m) => `<option${attrs({ value: m.id, selected: m.id === a.menuId })}>${esc(`${m.name}, ${usd(m.pricePerPerson)} a person`)}</option>`).join("")}</select></label>` : "";
   const form = `<form class="tt-book__form" method="get" action="${esc(href(ctx.prefix, `/restaurants/${encodeURIComponent(row.id)}`))}" data-ui="live-filter">
 <label class="tt-book__field"><span>Date</span><input type="date" name="date"${attrs({ value: a.date ?? "", min: ctx.today, max: rules.lastBookableDate(), required: true })}></label>

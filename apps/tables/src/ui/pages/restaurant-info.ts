@@ -51,6 +51,31 @@ export function setMenusBlock(ctx: PageCtx, view: rules.RestaurantView, a: Askin
   return `<section class="tt-block" id="set-menus" aria-labelledby="set-menus-title"><div class="tt-block__head"><h2 id="set-menus-title">Set and tasting menus</h2><p>Paid for in full when you book, with their own cancellation time. A service charge, where the house adds one, is included in what you pay.</p></div><div class="tt-setmenus">${cards}</div></section>`;
 }
 
+/** A small, stable number from a string: the same restaurant's drawing is the same every time. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+/**
+ * Where the restaurant is, drawn: a few streets of its neighbourhood, the water where it is on the water, and a pin.
+ * An illustration for the address beside it, not a map to navigate by; no map is fetched from anywhere.
+ */
+export function streetDrawing(view: Pick<rules.RestaurantView, "id" | "name" | "neighbourhood" | "features">): Html {
+  const h = hash(view.id);
+  const at = (n: number, span: number, from: number) => from + ((h >>> n) % span);
+  const water = view.features.includes("waterfront") ? `<path d="M0 ${at(1, 20, 150)} C 90 ${at(3, 30, 130)}, 200 ${at(5, 30, 175)}, 360 ${at(7, 20, 145)} L360 200 L0 200 Z" fill="#D5E2DF"/>` : "";
+  const park = `<rect x="${at(9, 120, 20)}" y="${at(11, 40, 18)}" width="${at(13, 40, 60)}" height="${at(15, 20, 40)}" rx="6" fill="#DCE5CF"/>`;
+  const big = [`M0 ${at(2, 40, 70)} L360 ${at(4, 50, 60)}`, `M${at(6, 80, 120)} 0 L${at(8, 80, 150)} 200`];
+  const small = [`M0 ${at(10, 30, 20)} L360 ${at(12, 30, 30)}`, `M${at(14, 50, 20)} 0 L${at(16, 50, 40)} 200`, `M${at(18, 60, 260)} 0 L${at(20, 50, 280)} 200`, `M0 ${at(22, 20, 118)} L360 ${at(24, 30, 112)}`];
+  const label = view.neighbourhood.length > 16 ? `${view.neighbourhood.slice(0, 15)}…` : view.neighbourhood;
+  return `<svg class="tt-streets" viewBox="0 0 360 200" role="img" aria-label="${esc(`A drawing of ${view.name}'s corner of ${view.neighbourhood}`)}"><rect width="360" height="200" fill="#EFE5D8"/>${park}${water}
+<g fill="none" stroke="#FFFDF9" stroke-linecap="round">${small.map((d) => `<path d="${d}" stroke-width="6"/>`).join("")}${big.map((d) => `<path d="${d}" stroke-width="12"/>`).join("")}</g>
+<text x="14" y="190" style="font-family: var(--font-display); font-style: italic; font-size: 15px" fill="#8A7A70">${esc(label)}</text>
+<g transform="translate(${at(26, 60, 150)} ${at(28, 30, 62)})"><path d="M0 34C-12 18-16 12-16 4a16 16 0 0 1 32 0c0 8-4 14-16 30Z" fill="#7B1E2E"/><circle cx="0" cy="4" r="6" fill="#FFF7EE"/></g></svg>`;
+}
+
 export function hoursBlock(view: rules.RestaurantView, today: string): Html {
   const span2 = (h: T.ServiceHours | null) => (h ? `${h.opens}–${h.lastSeating}` : "—");
   const rows = T.WEEKDAYS.map((w) => {
@@ -61,7 +86,8 @@ export function hoursBlock(view: rules.RestaurantView, today: string): Html {
   const closures = view.closures.filter((c) => c.date >= today);
   return `<section class="tt-block" id="hours" aria-labelledby="hours-title"><div class="tt-block__head"><h2 id="hours-title">Opening hours</h2><p>The first and the last seating of each sitting.</p></div>
 <div class="tt-hours"><table class="tt-hours__table"><thead><tr><th scope="col"><span class="visually-hidden">Day</span></th><th scope="col">Lunch</th><th scope="col">Dinner</th></tr></thead><tbody>${rows}</tbody></table>
-<div class="tt-hours__aside"><p class="tt-book__label">Closed besides</p>${closures.length ? `<ul class="tt-closures">${closures.map((c) => `<li><strong>${esc(day(c.date))}</strong><span>${esc(cap(c.reason))}</span></li>`).join("")}</ul>` : `<p class="tt-muted">No other closures in the coming weeks.</p>`}<p class="tt-muted">${esc(view.address)} · ${esc(view.phone)}</p></div></div></section>`;
+<div class="tt-hours__aside"><p class="tt-book__label">Closed besides</p>${closures.length ? `<ul class="tt-closures">${closures.map((c) => `<li><strong>${esc(day(c.date))}</strong><span>${esc(cap(c.reason))}</span></li>`).join("")}</ul>` : `<p class="tt-muted">No other closures in the coming weeks.</p>`}
+<div class="tt-where">${streetDrawing(view)}<p class="tt-where__line">${icon("pin", "icon icon--sm")}<span>${esc(view.address)}</span></p><p class="tt-where__line">${icon("phone", "icon icon--sm")}<span>${esc(view.phone)}</span></p></div></div></div></section>`;
 }
 
 export function seatingBlock(view: rules.RestaurantView, row: T.Restaurant, today: string): Html {
@@ -92,6 +118,8 @@ export function policyBlock(view: rules.RestaurantView, row: T.Restaurant): Html
     { icon: "users", label: "Online bookings", value: `Up to ${p.maxOnlineParty} guests${p.privateDining ? `; private dining to ${p.privateDining.maxParty}` : ""}` },
     { icon: "child", label: "Children", value: [p.children.notSeatedIn.length ? `not at the ${list(p.children.notSeatedIn.map((k) => AREA[k].label.toLowerCase()))}` : "welcome everywhere", p.children.outBy ? `out by ${p.children.outBy}` : ""].filter(Boolean).join(", ") },
     { icon: "receipt", label: "Service charge", value: row.serviceCharge ? `${row.serviceCharge.percent}%${row.serviceCharge.minParty > 1 ? ` for ${row.serviceCharge.minParty} or more` : ""}` : "None added" },
+    { icon: "glass", label: "Corkage", value: row.corkage.allowed ? `${usd(row.corkage.feePerBottle ?? 0)} a bottle` : "No bottles from outside" },
+    { icon: "user", label: "Dress", value: DRESS[view.dressCode] },
   ];
   const rules_ = view.houseRules.map((h) => `<div class="tt-rule"><dt>${esc(h.title)}</dt><dd>${esc(h.text)}</dd></div>`).join("");
   return `<section class="tt-block" id="good-to-know" aria-labelledby="policy-title"><div class="tt-block__head"><h2 id="policy-title">Good to know before you book</h2><p>The house rules, in the restaurant's own words. They decide what a booking costs and what cancelling gives back.</p></div>

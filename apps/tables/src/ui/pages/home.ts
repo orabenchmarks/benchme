@@ -3,7 +3,7 @@ import { button, esc, href, icon, picture, plural, sectionHead, type Html, type 
 import type { Collection } from "../collections.js";
 import { HERO, PhotoPicker, cityPhoto, cuisinePhoto, editorial, type PhotoBook } from "../photos.js";
 import { pic, restaurantCard, searchHref, tableSearch, type Looking, type Place } from "../parts.js";
-import { CUISINE } from "../words.js";
+import { CUISINE, day } from "../words.js";
 
 export interface HomeRow {
   collection: Collection;
@@ -17,6 +17,22 @@ export interface HomeData {
   rows: HomeRow[];
   total: number;
   subscribed: boolean;
+  /** The signed-in diner's next table, and how many more they have. */
+  next: rules.ReservationView | null;
+  more: number;
+}
+
+/** Searches people make often, as links: a way in for someone who has not decided. */
+const POPULAR: readonly { label: string; params: Record<string, string> }[] = [
+  { label: "Terraces in Quillhaven", params: { city: "Quillhaven", areas: "terrace" } },
+  { label: "Italian in Velmora", params: { city: "Velmora", cuisine: "italian" } },
+  { label: "Vegan menus in Tessalind", params: { city: "Tessalind", dietary: "vegan-menu" } },
+  { label: "Chef's counters", params: { areas: "counter" } },
+  { label: "Step-free in Ostrand", params: { city: "Ostrand", features: "step-free" } },
+];
+
+function nextTable(ctx: PageCtx, r: rules.ReservationView, more: number): Html {
+  return `<section class="tt-next-table" aria-label="Your next table"><div class="container tt-next-table__inner">${icon("calendar")}<p><span class="tt-next-table__label">Your next table</span><strong>${esc(r.restaurantName)}</strong>, ${esc(day(r.date))} at ${esc(r.time)} · ${esc(plural(r.partySize, "guest"))}${more ? ` · and ${plural(more, "more reservation")}` : ""}</p><a class="arrow-link" href="${esc(href(ctx.prefix, `/reservations/${encodeURIComponent(r.id)}`))}"><span>View or change</span>${icon("arrow-right", "icon icon--sm")}</a></div></section>`;
 }
 
 const PROMISES: readonly { icon: string; title: string; text: string }[] = [
@@ -56,7 +72,7 @@ export function homePage(ctx: PageCtx, d: HomeData): Html {
 <div class="container tt-hero__inner"><div class="tt-hero__copy"><p class="eyebrow">${plural(d.total, "restaurant")} · six cities</p>
 <h1 class="tt-hero__title">Good tables, <em>kept for you.</em></h1>
 <p class="tt-hero__text">Where to eat in six cities, and a table when you get there. See what is free tonight or two months out, hold it while you decide, book it in a minute.</p></div></div>
-<div class="container tt-hero__search">${tableSearch(ctx, d.places, {})}</div></section>`;
+<div class="container tt-hero__search">${tableSearch(ctx, d.places, {})}<p class="tt-popular"><span>Popular:</span>${POPULAR.map((p) => `<a href="${esc(searchHref(ctx, p.params))}">${esc(p.label)}</a>`).join("")}</p></div></section>${d.next ? nextTable(ctx, d.next, d.more) : ""}`;
 
   const promises = `<section class="tt-promises" aria-label="Booking with us"><div class="container"><ul>${PROMISES.map((p) => `<li>${icon(p.icon)}<span><strong>${esc(p.title)}</strong> ${esc(p.text)}</span></li>`).join("")}</ul></div></section>`;
 

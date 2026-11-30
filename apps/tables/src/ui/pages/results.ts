@@ -60,6 +60,8 @@ function rail(ctx: PageCtx, d: ResultsData): Html {
   const hoods = d.places.find((p) => p.city === s.city)?.neighbourhoods ?? [];
   const groups: FilterGroup[] = [
     ...(s.date && s.time ? [{ kind: "toggles" as const, legend: "Your table", options: [{ name: "availableOnly", label: `Only with a table for ${s.partySize}`, checked: s.availableOnly, detail: `near ${s.time} on ${day(s.date)}` }] }] : []),
+    // Under-12s are not seated everywhere, or late: the times shown are the ones the party with them can have.
+    ...(s.date && s.partySize > 1 ? [{ kind: "radios" as const, legend: "Under-12s in the party", name: "children", options: [0, 1, 2, 3].filter((n) => n < s.partySize).map((n) => ({ value: n ? String(n) : "", label: n === 0 ? "None" : n === 1 ? "One child" : `${n} children`, checked: s.children === n })) }] : []),
     ...(hoods.length > 1 ? [{ kind: "radios" as const, legend: "Neighbourhood", name: "neighbourhood", options: [{ value: "", label: `All of ${s.city}`, checked: !s.neighbourhood }, ...hoods.map((n) => ({ value: n, label: n, checked: s.neighbourhood === n }))] }] : []),
     { kind: "radios", legend: "Cuisine", name: "cuisine", options: [{ value: "", label: "Any cuisine", checked: !s.cuisine }, ...T.CUISINES.filter((c) => count((x) => x.cuisine === c) > 0 || s.cuisine === c).map((c) => ({ value: c, label: `${CUISINE[c]} (${count((x) => x.cuisine === c)})`, checked: s.cuisine === c }))] },
     { kind: "radios", legend: "Price", name: "maxPriceBand", options: [{ value: "", label: "Any price", checked: s.maxPriceBand === undefined }, { value: "1", label: "$ · under $30 a head", checked: s.maxPriceBand === 1 }, { value: "2", label: "Up to $$", checked: s.maxPriceBand === 2 }, { value: "3", label: "Up to $$$", checked: s.maxPriceBand === 3 }] },
@@ -70,6 +72,8 @@ function rail(ctx: PageCtx, d: ResultsData): Html {
   ];
   const hidden: Record<string, string> = {};
   for (const [k, v] of Object.entries({ q: s.q, city: s.city, ...lookingQuery(s), sort: s.sort === "rating" ? undefined : s.sort })) if (v !== undefined && v !== "") hidden[k] = String(v);
+  // The rail asks the children itself where it shows the times.
+  if (s.date && s.partySize > 1) delete hidden.children;
   const applied = [s.cuisine, s.maxPriceBand, s.minRating, s.neighbourhood, s.availableOnly || undefined].filter((v) => v !== undefined).length + s.dietary.length + s.features.length + s.areas.length;
   return filterRail({ action: href(ctx.prefix, "/restaurants"), groups, hidden, clearHref: href(ctx.prefix, `/restaurants${query({ q: s.q, city: s.city, ...lookingQuery(s) })}`), applied, title: "Narrow it down" });
 }

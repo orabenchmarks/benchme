@@ -95,7 +95,9 @@ export function registerBrowsePages(app: FastifyInstance, ui: Ui): void {
         return { collection, cards: picked, looking: { date: query.date, time: query.time, partySize: query.partySize ?? 2, children: 0 } };
       }),
     );
-    return ui.send(req, reply, { ctx, title: "Book a table at sixty restaurants in six cities", kind: "home", main: homePage(ctx, { places: placesOf(dir.rows), photos: dir.photos, rows, total: dir.rows.length, subscribed: one(queryOf(req).subscribed) === "1" }) });
+    // A diner who is signed in sees their next table first: their own list, which a page reads as the tool does.
+    const upcoming = ctx.user ? await tables.listReservations(req.workspaceId, ctx.user.email, { when: "upcoming", status: "confirmed" }) : [];
+    return ui.send(req, reply, { ctx, title: "Book a table at sixty restaurants in six cities", kind: "home", main: homePage(ctx, { places: placesOf(dir.rows), photos: dir.photos, rows, total: dir.rows.length, subscribed: one(queryOf(req).subscribed) === "1", next: upcoming[0] ?? null, more: Math.max(0, upcoming.length - 1) }) });
   });
 
   app.get("/restaurants", async (req, reply) => {

@@ -28,7 +28,7 @@ export function changePage(ctx: PageCtx, d: { r: rules.ReservationView; row: T.R
   const { r, row, ask } = d;
   const times = timesOn(row, ask.date);
   const closed = rules.isDate(ask.date) ? rules.closedOn(row, ask.date) : null;
-  const children = Array.from({ length: Math.max(1, Math.min(8, ask.partySize)) }, (_, i) => `<option${attrs({ value: String(i), selected: i === ask.children })}>${i === 0 ? "No children" : `${i} under 12`}</option>`).join("");
+  const children = Array.from({ length: 8 }, (_, i) => `<option${attrs({ value: String(i), selected: i === ask.children })}>${i === 0 ? "No children" : `${i} under 12`}</option>`).join("");
   const menu = row.setMenus.find((m) => m.id === r.menuId);
   const form = `<form class="tt-change" method="get" action="${esc(resHref(ctx, r.id, "/change"))}" data-ui="live-filter">
 <div class="tt-change__fields"><label class="field"><span class="field__label">Date</span><input class="field__input" type="date" name="date"${attrs({ value: ask.date, min: ctx.today, max: rules.lastBookableDate(), required: true })}></label>
