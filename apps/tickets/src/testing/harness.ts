@@ -152,7 +152,11 @@ export class Harness {
   async mcp(persona?: Persona, ws = this.ws): Promise<Visitor & { listTools(): Promise<Json[]> }> {
     const { res } = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, this.gateway(ws));
     const headers = { ...this.gateway(ws), [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
-    const call = async (tool: string, args: Json = {}) => JSON.parse((await this.rpc("tools/call", { name: tool, arguments: args }, headers)).message.result.content[0]!.text) as Json;
+    const call = async (tool: string, args: Json = {}) => {
+      const text = (await this.rpc("tools/call", { name: tool, arguments: args }, headers)).message.result.content[0]!.text;
+      // A tool's own answer is JSON; what the protocol itself refuses (an argument the tool does not take) is words.
+      return (text.trimStart().startsWith("{") ? JSON.parse(text) : { protocolError: text }) as Json;
+    };
     if (persona) await call("sign_in", { email: persona.email, password: persona.password });
     const none = async (): Promise<Answer> => {
       throw new Error("the MCP door has no REST routes");
