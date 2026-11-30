@@ -113,7 +113,7 @@ export const TERM_CSS = `
 .term-head .step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--term-chip);color:var(--term-ink);font:700 11px/1 var(--mono);flex:none}
 .term pre{margin:0;padding:16px 18px 18px;overflow-x:auto;font-size:13px;line-height:1.7;white-space:pre;color:var(--term-ink)}
 .term .prompt{color:var(--term-dim);user-select:none}
-.term-mint pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.term-mint pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
 .term .k{color:var(--term-key)}.term .s{color:var(--term-str)}.term .n{color:var(--term-num)}.term .d{color:var(--term-dim)}.term .f{color:var(--term-fn)}.term .c{color:var(--term-ink);font-weight:600}
 @media (max-width:640px){.term pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;padding:14px 14px 16px}}
 .copy{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--font);color:var(--term-ink);background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.1);border-radius:7px;height:28px;padding:0 10px;cursor:pointer}

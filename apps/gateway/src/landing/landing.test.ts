@@ -71,7 +71,7 @@ describe("the front page's first screen", () => {
     expect(codeText(hero, "hero-mint")).toBe(mintOf("cuj-v2"));
     expect(hero).toMatch(/<button type="button" class="copy" data-copy="hero-mint"[^>]*aria-label="Copy the command that mints a cuj-v2 workspace">Copy<\/button>/);
     // Coloured as a terminal would, by spans alone: the program, its options, the address, the quoted arguments.
-    expect(hero).toContain('<span class="c">curl</span> <span class="d">-s</span> <span class="d">-X</span> <span class="f">POST</span> <span class="k">https://benchme.test/api/workspaces</span>');
+    expect(hero).toContain('<span class="c">curl</span> <span class="d">-s</span> <span class="d">-X</span> <span class="f">POST</span> <span class="d">\\</span>\n  <span class="k">https://benchme.test/api/workspaces</span> <span class="d">\\</span>\n  <span class="d">-H</span> <span class="s">&#39;content-type: application/json&#39;</span>');
     const details = hero.slice(hero.indexOf("<details>"), hero.indexOf("</details>"));
     expect(details.startsWith("<details><summary>The answer: your workspace&#39;s addresses</summary><pre>")).toBe(true);
     const answer = textOf(details);
