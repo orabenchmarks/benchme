@@ -129,24 +129,36 @@ describe("the current benchmark in numbers", () => {
   });
 
   it("leaves out a number its data does not give, and counts only the doors open here", () => {
-    // No list of cuj-v2's here (and no corpus in its metadata): neither its journeys nor their focus areas are said.
-    expect(numbers(html).map(([label]) => label)).toEqual(cujV2.docs.corpus ? ["Sites", "Journeys", "Doors"] : ["Sites", "Doors"]);
+    // Without its list here, its journeys are its metadata's (where it declares a corpus) and their focus areas are not said.
+    const noList = landingPage(viewsFor({ lists: NO_LISTS }).landing);
+    expect(numbers(noList).map(([label]) => label)).toEqual(cujV2.docs.corpus ? ["Sites", "Journeys", "Doors"] : ["Sites", "Doors"]);
     const twoDoors = landingPage(viewsFor({ doors: DoorSet.of(["webmcp"]) }).landing);
     expect(numbers(twoDoors).at(-1)).toEqual(["Doors", 2, "Pages and WebMCP"]);
   });
 });
 
 describe("how it works", () => {
-  const how = sectionOf(html, "how");
+  it("is told by the story of a run where there is an example to tell it with, and the bar and the first screen lead to it", () => {
+    expect(html).toContain('<div class="how-told" id="how"><section class="story" id="how-a-run-works"');
+    expect(html.match(/<li><a href="#how">How it works<\/a><\/li>/g)).toHaveLength(2);
+    expect(heroOf(html)).toContain('<a class="btn btn-line" href="#how">How it works</a>');
+    // Once, after the numbers and before the doors; and the three pictured steps are not said again beside it.
+    const at = html.indexOf('id="how"');
+    expect([html.indexOf('id="numbers-h"') < at, at < html.indexOf('id="doors"'), html.split('id="how-a-run-works"').length]).toEqual([true, true, 2]);
+    expect(html).not.toContain('<ol class="steps">');
+  });
 
-  it("is three steps, each a picture for the eye and one line of words", () => {
+  // Where there is no example to tell the story with, the three steps in pictures say it instead.
+  const how = sectionOf(landingPage({ ...views.landing, hero: null }), "how");
+
+  it("is otherwise three steps, each a picture for the eye and one line of words", () => {
     const steps = [...how.matchAll(/<li class="step"><div class="art" aria-hidden="true">[\s\S]*?<\/div><div class="step-text"><span class="step-n">(\d+)<\/span><h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/div><\/li>/g)].map((m) => [m[1], m[2], unesc(m[3] ?? "")]);
     expect(steps).toEqual([
       ["01", "Mint a workspace", "One request with a scenario and a seed: the same seed gives the same rows, every time."],
       ["02", "Let the agent work", "It uses the sites through their pages, REST, MCP and WebMCP. What it changes stays in its workspace."],
       ["03", "Read the verdict", "The verifier reads the final state and the change ledger, and signs a verdict."],
     ]);
-    // The pictures are the example's own: its request, its workspace's sites, a verdict.
+    // The pictures are the deployment's own: a workspace's id, its sites, a verdict.
     expect(how).toContain(`<span class="w">${EXAMPLE_ID}</span>`);
     for (const site of views.landing.sites) expect(how).toContain(`<span>${esc(site.name)}</span>`);
   });
@@ -159,7 +171,8 @@ describe("how it works", () => {
   });
 
   it("says the outcome is checked without naming a verifier where the deployment has none", () => {
-    const page = landingPage(viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data"]) }).landing);
+    const v = viewsFor({ apps: deployment(["warehouse", "helpdesk", "vaultdocs", "mail", "data"]) }).landing;
+    const page = landingPage({ ...v, hero: null });
     expect(textOf(sectionOf(page, "how"))).toContain("Each outcome is checked by what the sites hold afterwards, or the answer against its key.");
     expect(sectionOf(page, "how")).not.toContain("The verifier");
   });
