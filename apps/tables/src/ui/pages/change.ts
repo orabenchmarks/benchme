@@ -62,6 +62,6 @@ export function changeReviewPage(ctx: PageCtx, d: { r: rules.ReservationView; ro
   return `${d.error ? notice({ tone: "error", title: "The change did not go through", body: `<p>${esc(d.error)}</p><p>Your reservation is as it was. The new table is still held for you.</p>` }) : ""}${holdClock(h.expiresAt)}
 ${panel({ title: "The change", body: `<div class="tt-compare">${side("Now", r, r.paid)}<span class="tt-compare__arrow" aria-hidden="true">${icon("arrow-right")}</span>${side("After the change", h, c.due)}</div>` })}
 ${panel({ title: "What happens to the money", body: `${money}<p class="tt-settle">${esc(settle)}</p><p class="tt-muted">After the change, cancelling is free until ${esc(instant(freeUntil))}.</p>` })}
-<form class="tt-flow-form" method="post" action="${esc(resHref(ctx, r.id, "/change"))}" novalidate><input type="hidden" name="hold" value="${esc(h.holdId)}">${pay}
+<form class="tt-flow-form" method="post" action="${esc(resHref(ctx, r.id, "/change"))}"><input type="hidden" name="hold" value="${esc(h.holdId)}">${pay}
 <div class="tt-flow-actions">${button({ label: c.toPay > 0 ? `Pay ${usdCents(c.toPay)} and change` : "Confirm the change", size: "lg" })}<a class="link" href="${esc(resHref(ctx, r.id, "/change"))}">Choose something else</a><a class="link" href="${esc(resHref(ctx, r.id))}">Keep it as it is</a></div>${c.toPay > 0 ? secureLine("Card details travel encrypted, and we never show a saved card's number.") : ""}</form>`;
 }

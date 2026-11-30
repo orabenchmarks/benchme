@@ -151,7 +151,7 @@ export function paymentPage(ctx: PageCtx, d: PayData): Html {
   const back = href(ctx.prefix, `/hold/${encodeURIComponent(h.holdId)}`);
   const terms = termsLine(d.row, h.cancellation.freeUntil, h.cancellation.freeUntilHours, h.dueNow, h.menuId);
   const main = `${d.error ? notice({ tone: "error", title: "The payment did not go through", body: `<p>${esc(d.error)}</p><p>Nothing was charged and nothing was booked. Your table is still held: choose another card and try again.</p>` }) : ""}${holdClock(h.expiresAt)}
-<form class="tt-flow-form" method="post" action="${esc(href(ctx.prefix, `/hold/${encodeURIComponent(h.holdId)}/book`))}" novalidate><input type="hidden" name="occasion" value="${esc(d.occasion ?? "")}"><input type="hidden" name="note" value="${esc(d.note ?? "")}">
+<form class="tt-flow-form" method="post" action="${esc(href(ctx.prefix, `/hold/${encodeURIComponent(h.holdId)}/book`))}"><input type="hidden" name="occasion" value="${esc(d.occasion ?? "")}"><input type="hidden" name="note" value="${esc(d.note ?? "")}">
 ${panel({ title: "Pay with", intro: h.prepaid ? "The menu is paid in full now." : "The deposit is charged now and comes off your bill on the night.", body: paymentChoices(d.methods, d.chosen, ctx.today) })}
 <div class="tt-flow-actions">${button({ label: `Pay ${usdCents(h.dueNow)} and book`, size: "lg", icon: "lock" })}<a class="link" href="${esc(back)}">Back to your table</a></div>${secureLine("Card details travel encrypted, and we never show a saved card's number.")}
 <p class="tt-muted">${esc(terms)} By booking you accept the restaurant's house rules and our <a class="link" href="${esc(href(ctx.prefix, "/help/terms"))}">terms</a>.</p></form>`;
