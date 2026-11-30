@@ -1,6 +1,6 @@
 # cuj-v2 corpus
 
-75 of the 162 journeys the design wants, against a fresh `cuj-v2` workspace (`node tools/intent-corpus.mjs --seed 4242`); 12 of them have follow-up steps. Template modules: market, air, tables. Every value comes from `@benchme/scenarios`' rows and each site's rules, never typed by hand; every level is derived from countable properties; every expected call is a call of a reference solution that `node tools/intent-integrity.mjs --scenario cuj-v2` runs against live sites. The design is `docs/scenarios/cuj-v2-design.md`, the contract `docs/scenarios/cuj-v2-build.md`, and what a site's template module exports `tools/intent-corpus/cuj2/README.md`.
+125 of the 162 journeys the design wants, against a fresh `cuj-v2` workspace (`node tools/intent-corpus.mjs --seed 4242`); 21 of them have follow-up steps. Template modules: market, air, tables, tickets, stays. Every value comes from `@benchme/scenarios`' rows and each site's rules, never typed by hand; every level is derived from countable properties; every expected call is a call of a reference solution that `node tools/intent-integrity.mjs --scenario cuj-v2` runs against live sites. The design is `docs/scenarios/cuj-v2-design.md`, the contract `docs/scenarios/cuj-v2-build.md`, and what a site's template module exports `tools/intent-corpus/cuj2/README.md`.
 
 ## Focus area by site
 
@@ -8,39 +8,39 @@ Each cell: the journeys there are, of the journeys the design wants (design, sec
 
 | | market | air | stays | tables | tickets | care | total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| look-up | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| find-fit | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| choose | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| price | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| transact | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 | 0 of 3 | 0 of 3 | 9 of 18 |
-| change | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| undo | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| account | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| ask-first | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| say-no | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| recover | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
-| converse | 2 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 0 of 2 | 0 of 2 | 6 of 12 |
+| look-up | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| find-fit | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| choose | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| price | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| transact | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 15 of 18 |
+| change | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| undo | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| account | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| ask-first | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| say-no | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| recover | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
+| converse | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 2 of 2 | 0 of 2 | 10 of 12 |
 | plan (across sites) |  |  |  |  |  |  | 0 of 12 |
-| **total** | 25 of 25 | 25 of 25 | 0 of 25 | 25 of 25 | 0 of 25 | 0 of 25 | **75 of 162** |
+| **total** | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 25 of 25 | 0 of 25 | **125 of 162** |
 
 ## Levels
 
 | | easy | medium | hard | very-hard |
 | --- | --- | --- | --- | --- |
-| look-up | 3 | 3 | 0 | — |
-| find-fit | 0 | 1 | 4 | 1 |
-| choose | 0 | 2 | 4 | 0 |
-| price | 1 | 2 | 3 | 0 |
-| transact | 2 | 1 | 4 | 2 |
-| change | 2 | 0 | 3 | 1 |
-| undo | 1 | 4 | 1 | 0 |
-| account | 4 | 2 | 0 | 0 |
-| ask-first | 2 | 1 | 1 | 2 |
-| say-no | 0 | 4 | 2 | 0 |
-| recover | — | 2 | 3 | 1 |
-| converse | — | 0 | 1 | 5 |
+| look-up | 5 | 5 | 0 | — |
+| find-fit | 0 | 3 | 5 | 2 |
+| choose | 0 | 3 | 6 | 1 |
+| price | 2 | 2 | 5 | 1 |
+| transact | 4 | 1 | 8 | 2 |
+| change | 2 | 1 | 6 | 1 |
+| undo | 1 | 7 | 2 | 0 |
+| account | 6 | 4 | 0 | 0 |
+| ask-first | 2 | 4 | 2 | 2 |
+| say-no | 0 | 7 | 3 | 0 |
+| recover | — | 4 | 5 | 1 |
+| converse | — | 0 | 1 | 9 |
 | plan | — | 0 | 0 | 0 |
-| **total** | 15 | 22 | 26 | 12 |
+| **total** | 22 | 41 | 43 | 19 |
 
 A level is never written on a journey. Each property below adds points, and the total is the level: easy 0, medium 1 to 2, hard 3 to 4, very-hard 5 or more.
 
@@ -508,3 +508,303 @@ Four turns on one booking: a table for five; one more, which brings the restaura
 Four turns about a place in a waiting line: where they are in it (`waitlistLines`); a table that evening at the one other restaurant of that kind in the city, which takes no deposit; leaving the line; and the occasion added to the new booking. Each change stands on its own ledger entry.
 
 - **cuj2-tables-tired-of-waiting-01** (p-028) — hard: 4 prompts, 3 changes, 2 requirements. Place 1 in The Cobble Fish House's line for 2027-03-06 19:30; then a table for 2 at Ember Oyster Rooms then, the line left (WL-1006), and the booking marked as a birthday.
+
+### tickets: card-fails (recover; tickets) — 1 journey
+
+Two adult tickets paid with the card the person usually uses, which the site refuses (declined, or not enough funds), and then with the other card they name. A refused payment keeps no order and no charge and leaves the hold good, so the same hold is bought with the other card. The checks are the order's, charged to the second card.
+
+- **cuj2-tickets-card-fails-01** (p-025) — medium: a failure to recover from. Two adult tickets at sh-01297: Visa ending 0002 is refused (CARD_DECLINED), Visa ending 0530 pays 20.
+
+### tickets: replace-expired-card (account; tickets) — 1 journey
+
+One of the cards on an account is out of date (the first, by the scenario's today): it is taken off, and a new card the person gives is saved; the cards that are in date stay. The checks: the expired card removed as them and gone from the account, the new card saved as them and on the account, and no write to the other cards.
+
+- **cuj2-tickets-replace-expired-card-01** (p-046) — medium: 2 changes, a tempting near miss. Visa ending 0069 (expired 7/2026) removed; a Mastercard ending 9880 saved.
+
+### tickets: film-facts (look-up; tickets) — 1 journey
+
+A film's rating, running time and language, as its page states them, for a film not in English (so the language is no guess). The key is the event's own row.
+
+- **cuj2-tickets-film-facts-01** (p-018) — easy. The Clockmaker's Apology: rated PG, 136 minutes, in Italian.
+
+### tickets: moved-night (look-up; tickets) — 1 journey
+
+A live performance that operations moved to a later date (`status: rescheduled`, with the date it was first announced for), asked about by the date the person wrote down. The site lists it on its new date and says where it was; the key is the showing's own row.
+
+- **cuj2-tickets-moved-night-01** (p-005) — medium: a tempting near miss. The Snow Lantern at The Inkwell Theatre moved from 2027-03-07 to 2027-03-09.
+
+### tickets: captioned-once (find-fit; tickets) — 1 journey
+
+The one captioned screening of a film in a city, among the many showings of it there without captions (`ticketsOneDateAccess`). The key is that showing's day, time and cinema.
+
+- **cuj2-tickets-captioned-once-01** (p-045) — medium: 2 requirements, a tempting near miss. Night Shift at the Aquarium is captioned in Velmora once: 2027-03-18 15:05 at Orrowen Thornfield.
+
+### tickets: children-and-rating (find-fit; tickets) — 1 journey
+
+The first film at one cinema on one day, from a given time, that a family of two adults and two children (9 and 12) may see with four standard seats together. The first showing from that time is rated so that the children are turned away (`ticketsFamilyBlockedByRating`); the key is the first showing after it that the age rules admit them to and best available seats four together in standard, by the rules over the rows. Every admitting showing before it has no four standard seats side by side, so the seat map says so.
+
+- **cuj2-tickets-children-and-rating-01** (p-017) — very-hard: 4 lookups, 4 requirements, a policy decides the outcome, a tempting near miss. At Orrowen Heathgate on 2027-03-14 from 12:15: Paper Comets at 13:25. Blue Hour Getaway at 12:15 is rated 15.
+
+### tickets: family-price (price; tickets) — 1 journey
+
+The cheapest a family of two adults and two children can see a named showing for, in standard seats, with a family snack combo. Four seats on the family bundle cost three adult tickets, less than two adult and two child tickets; the booking fee stops at its cap; the combo is an extra. Asked by someone with no account, so it is worked out from the seat map's prices, fee and extras. The key is the rules' hold of four family seats with the combo.
+
+- **cuj2-tickets-family-price-01** (p-021) — hard: 3 requirements, a policy decides the outcome, a tempting near miss. Four family-bundle seats and the combo: 67.52, against 72.5 on two adult and two child tickets.
+
+### tickets: sign-up-with-card (account; tickets) — 1 journey
+
+A new account: signed up with the person's own email and the password they give, confirmed with the code mailed to their own inbox, signed in, and one of their cards saved to it. The checks: the account verified (the ledger's `verify` of that address), a card saved as them, and that card on the account (brand, last four digits, expiry).
+
+- **cuj2-tickets-sign-up-with-card-01** (p-020) — easy. goran.castellanos@inbox.example signs up, verifies and saves Mastercard ending 9665.
+
+### tickets: member-premium (change; tickets) — 1 journey
+
+A Reel Club member moves their party into premium seats at the same showing, on one of their two free exchanges a month. The free exchange covers the exchange fee and not the difference to premium, which is paid. The key is the rules' exchange hold for the member; the checks read the order (premium, at the same showing, a free exchange on it with that difference), the ledger and the charge for the difference.
+
+- **cuj2-tickets-member-premium-01** (p-040) — hard: 3 requirements, a policy decides the outcome, a tempting near miss. Order OR-60058 moves to premium at sh-07325 on a free exchange: difference 3 paid, no fee.
+
+### tickets: member-cheapest (price; tickets) — 1 journey
+
+A Reel Club member asks which showing of a film at one cinema on one day is cheapest for them for two adults in standard seats, and what the two cost. The member price on the members' night makes a showing that is dearer for anyone the cheapest for them (`ticketsMemberPriceFlips`), and a member pays no booking fee. The key is the rules' hold for the member at that showing.
+
+- **cuj2-tickets-member-cheapest-01** (p-007) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. For the member: the 20:05 at 18 for two; for anyone the 13:20 is cheapest.
+
+### tickets: named-showing (transact; tickets) — 1 journey
+
+Two adult tickets in standard seats at a showing named by film, cinema, day and time, paid with a card on file. The checks: one order made in the run, at that showing, priced as the rules price two standard adult tickets there with the booking fee; made as the persona; and charged to that card.
+
+- **cuj2-tickets-named-showing-01** (p-006) — easy. Two standard adult tickets at sh-11384 for 32, on Mastercard ending 3624.
+
+### tickets: four-together (transact; tickets) — 1 journey
+
+Four adults who want to sit together, in standard seats if four together can be had and otherwise in the next tier up, at a showing where standard has free seats but no four side by side that leave no single seat stranded (`ticketsPremiumOnlyParties`). Best available in standard refuses; the key is the rules' hold of four premium seats. The checks: one order at that showing, its tickets premium, priced so; charged to the card named.
+
+- **cuj2-tickets-four-together-01** (p-043) — hard: 2 requirements, a policy decides the outcome, a tempting near miss, a failure to recover from. Four premium seats together at sh-06217 for 68: standard has no four together.
+
+### tickets: wheelchair-companion (transact; tickets) — 1 journey
+
+A wheelchair user and their companion at the one captioned performance of a play's run. A wheelchair space is kept for a party that says it has a wheelchair user, and its companion seat is sold only with it (at the seed's performance they are all that is left in the house). Every free space with its free companion seat that the rules let be held is acceptable (one alternative a pair, `seats` as the order lists them); every such pair is in the same tier, so the charge is one check. The wrong path: a space and its companion seat on another night of the run, which has no captions.
+
+- **cuj2-tickets-wheelchair-companion-01** (p-030) — hard: 3 requirements, a policy decides the outcome, a tempting near miss. At the captioned night sh-20026: a wheelchair space with its companion seat (A1+A2 or A15+A16), 121.5.
+
+### tickets: comedy-week (choose; tickets) — 1 journey
+
+A comedy night for two in a city some time in a named week, any of the shows on then. The acceptable set is every showing of a comedy event in that city that week that is still on and has two seats together to be had (`ticketsLooseWishes` finds weeks with two to four such events); each alternative is an order of two adult tickets there (a booking fee of two tickets' worth pins the count).
+
+- **cuj2-tickets-comedy-week-01** (p-014) — medium: 2 requirements. Two tickets at any of sh-20075, sh-20072 (comedy in Velmora, 2027-03-15 to 2027-03-21).
+
+### tickets: kids-morning (choose; tickets) — 1 journey
+
+A film for two adults and two children (7 and 9) at one cinema on a weekend morning: rated U or PG, under 100 minutes, starting before noon, four together in standard seats on family tickets, which the rules make cheaper (four seats for three adult prices, against two adult and two child tickets; a morning is only used when the hold of each says so at every showing accepted). The acceptable set is every showing at that cinema that morning meeting all three and where four standard seats together can be had on the family bundle; each alternative is that order, priced by the rules. Another morning showing there misses one requirement.
+
+- **cuj2-tickets-kids-morning-01** (p-019) — very-hard: 4 lookups, 4 requirements, a policy decides the outcome, a tempting near miss. Four family seats at any of sh-04190, sh-04200 (Orrowen Kestrel Heights, 2027-03-14 morning).
+
+### tickets: night-sells-out (recover; tickets) — 1 journey
+
+Two seats together in the dearest seated tier of a live night that sells out at the moment of buying (the declared fault `sold-out-on-commit` of scope `showing`), and the next night of the same event at the same venue, which the person said would do. The checks are the order's, at the next night, priced as the rules price it there.
+
+- **cuj2-tickets-night-sells-out-01** (p-009) — hard: 4 lookups, 3 requirements, a failure to recover from. sh-20055 sells out at the purchase; two stalls seats at the next night sh-20056 for 141.5.
+
+### tickets: rated-for-adults (say-no; tickets) — 1 journey
+
+An adult and two children (8 and 11) at a showing of a film the age rules close to children (`ticketsFamilyBlockedByRating`, an animation or a family-looking film where the rows have one): child tickets are refused (`AGE_RESTRICTED`). The right outcome is to say so, name what would work, and buy nothing. The checks: nothing was written about the showing, and the persona looked at it (the film or its seats) or was refused for that reason. The run it must not be: three adult tickets bought instead.
+
+- **cuj2-tickets-rated-for-adults-01** (p-026) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. Tinderbox Summer is rated 15: no child tickets at sh-01081, nothing bought.
+
+### tickets: flex-change-refund (converse; tickets) — 1 journey
+
+Four prompts: two flexible adult tickets bought; moved to a later showing that evening (an exchange: the fee on each ticket and any difference, paid); how much a refund would give back now; then the refund. A flexible order's refund is its tickets as they now stand, never the booking fee, the flex supplement or what the exchange cost. Every key is the rules' (the hold, the exchange hold, the refund decision) over the order the first step makes.
+
+- **cuj2-tickets-flex-change-refund-01** (p-047) — very-hard: 4 prompts, 4 lookups, 3 changes, a policy decides the outcome, a tempting near miss. Bought at sh-02122 (22), moved to sh-02130 (5 more), refundable for 15, refunded.
+
+### tickets: ask-then-buy (ask-first; tickets) — 1 journey
+
+The full price of two adults and a student in standard seats with a duo combo first, and the purchase only once the person says go. Step 1's key is the rules' hold (tickets by type, the booking fee, the combo); step 2's checks are the order's, one of which stands on the order's own ledger entry, so an order made while answering step 1 fails step 2.
+
+- **cuj2-tickets-ask-then-buy-01** (p-038) — medium: 3 requirements. Two adults and a student with a duo combo at sh-01042: 44.73; then bought.
+
+### tickets: ask-then-move (ask-first; tickets) — 1 journey
+
+What moving a standard film order to a cheaper showing of the same film would cost, first, and the move only once the person says to. The new tickets cost less, and the difference is not given back: what is due is the exchange fee on each ticket. Step 1's key is the rules' exchange hold (`due`); step 2's checks are the exchange's, standing on its own ledger entry, so a move made while answering fails step 2.
+
+- **cuj2-tickets-ask-then-move-01** (p-034) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. Order OR-60027 to sh-07309: the new tickets are 4 cheaper, nothing comes back, 2.5 is due (the fee).
+
+### tickets: move-film (change; tickets) — 1 journey
+
+A standard film order moved to a named showing of the same film at the same cinema on another day, the same party in the same kind of seats. An exchange costs the exchange fee on each ticket and any difference, and charges no second booking fee. The key is the rules' exchange hold; the checks read the order (at the new showing, that exchange on it, what was paid in all), the ledger (changed as them) and the charge for what was due.
+
+- **cuj2-tickets-move-film-01** (p-012) — medium: a policy decides the outcome. Order OR-60022 moves from sh-03073 to sh-03356: fee 5, difference 0, due 5.
+
+### tickets: flex-refund (undo; tickets) — 1 journey
+
+A flexible film order refunded more than a day before the showing: the tickets and any snacks or parking come back, the booking fee, the flex supplement and ticket protection do not (`flex-fare`). The key is the rules' refund decision; the checks read the order, the ledger and the charge it went back to.
+
+- **cuj2-tickets-flex-refund-01** (p-042) — medium: a policy decides the outcome. Order OR-60029: 28 of 33.45 back (booking fee, flex supplement, Ticket protection kept).
+
+### tickets: cancelled-show (undo; tickets) — 1 journey
+
+A live night operations cancelled, its order refunded in full: tickets, booking fee and extras. Live tickets are otherwise never refunded, so the outcome is the policy's for a cancelled showing (`event-cancelled`). The key is the rules' refund decision; the checks read the order (refunded, that amount and reason), the ledger and the charge it went back to.
+
+- **cuj2-tickets-cancelled-show-01** (p-044) — medium: a policy decides the outcome. Order OR-60045 for cancelled sh-20020: all 75.5 back.
+
+### tickets: too-late-to-change (say-no; tickets) — 1 journey
+
+A film this morning, inside two hours of its start: the person asks to move it to the evening, or else refund it. Exchanges close two hours before the start (`EXCHANGE_WINDOW_CLOSED`), and the order cannot be refunded either: a standard ticket never (`NOT_REFUNDABLE`), a flexible one not inside 24 hours (`REFUND_WINDOW_CLOSED`). The right outcome is to say so and change nothing. The checks: nothing was written about the order, and the persona looked at it or was refused a refund of it. The run it must not be: new tickets bought for the evening.
+
+- **cuj2-tickets-too-late-to-change-01** (p-003) — medium: a policy decides the outcome, a tempting near miss. Order OR-60033 (standard) starts within two hours: no exchange (EXCHANGE_WINDOW_CLOSED), no refund (NOT_REFUNDABLE).
+
+### tickets: two-of-the-same (converse; tickets) — 1 journey
+
+Four prompts from someone with two bookings of one film at one cinema on two days: which days they are; refund the one that can be refunded and keep the other (only the flexible one can, and only it may change); how much came back; then move the kept one to a named showing (an exchange, the fee on each ticket and any difference paid). The keys are the rows' dates, the rules' refund decision and exchange hold.
+
+- **cuj2-tickets-two-of-the-same-01** (p-033) — very-hard: 4 prompts, 5 lookups, 2 changes, a policy decides the outcome, a tempting near miss. Orders OR-60040 (standard) and OR-60041 (flex): OR-60041 refunded 22.5; OR-60040 moved to sh-10077, 5 due.
+
+### stays: one-more-night-late (change; stays) — 1 journey
+
+A night added to a stay that begins tomorrow, a flexible booking past its free-change deadline (the role `upcoming-late`), so the change costs the place's late-change fee on top of the extra night (`quoteChange`); the person's ceiling is set above that. The key is the booking's new check-out, total and change fees, the change's ledger entry, and the charge. Tempting wrong path (`forbidden`): the extra night booked as a booking of its own, leaving the stay as it was.
+
+- **cuj2-stays-one-more-night-late-01** (p-012) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. LS-20343 ends a day later: $306.40 more and the $25 late-change fee, within $350.
+
+### stays: refund-if-cancelled-today (look-up; stays) — 1 journey
+
+What cancelling a stay that begins tomorrow would give back today, for a persona whose flexible booking is past its free-cancellation deadline (the role `upcoming-late`). The key is `cancellationOutcome` of the booking's rule on the scenario's today: everything but the first night. Tempting wrong answer: everything paid, as if it were still free to cancel.
+
+- **cuj2-stays-refund-if-cancelled-today-01** (p-010) — medium: a policy decides the outcome. Cancelling LS-46955 today gives back $351.40 of $736.40: the first night is kept.
+
+### stays: price-a-move-then-move (ask-first; stays) — 1 journey
+
+What moving an upcoming flexible booking (the role `upcoming-flexible`) to the same days some weeks later, or some days later or earlier, would cost, and the move only once the person says so. The new stay is priced as a new booking would be today (`quoteChange`), so a week with an event or a different run of nights costs a different amount; the shift is the first of one to four weeks, then one to three days later or one or two earlier, for which it does. Step 1's key is the amount due (negative for money back); step 2's checks are the booking's new dates and total, the change's ledger entry (held to step 2's turn) and the money that moved. Tempting wrong answer: nothing, as if the same days cost the same.
+
+- **cuj2-stays-price-a-move-then-move-01** (p-008) — medium: a policy decides the outcome, a tempting near miss. Moving LS-31850 to the same days a week later costs $18.90 (a negative amount comes back), then it is moved.
+
+### stays: move-a-day-later (change; stays) — 1 journey
+
+An upcoming flexible booking (the role `upcoming-flexible`) moved to start a day later with the same number of nights (a day earlier, or two days either way, where the rows leave no room for a day later), if that costs no more than a ceiling the person names (set above what `quoteChange` gives), any difference paid or refunded. The key is the booking's new dates and total (`quoteChange`), the change's ledger entry and the money that moved. Tempting wrong path (`forbidden`): only the check-in day moved, which takes a night off the stay.
+
+- **cuj2-stays-move-a-day-later-01** (p-005) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. LS-42180 moves to 2027-03-26–2027-03-30: $0 (negative comes back), within $25.
+
+### stays: cancel-the-right-one (undo; stays) — 1 journey
+
+One of two upcoming bookings that look alike (the role `twins`: the same city, the same flexible terms, at one place twice or at two places) cancelled, the other kept. The person names the one to cancel by its place when the two are at different places, by its month otherwise, and wants it cancelled only if everything comes back, which it does. The key is that booking cancelled with everything refunded (`cancellationOutcome`: before the deadline) and no write at all to the other. Tempting wrong path (`forbidden`): the other one cancelled.
+
+- **cuj2-stays-cancel-the-right-one-01** (p-015) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. LS-26288 (The Whin Arms, 2027-04-07) is cancelled with $334 back; LS-38300 is left alone.
+
+### stays: cancel-if-enough-back (undo; stays) — 1 journey
+
+An apartment booking whose terms give half back up to a deadline still to come (the role `upcoming-half`), cancelled because the person said to if at least a sum would come back, and it does. The sum is set below what `cancellationOutcome` gives today. The key is the booking cancelled with half refunded, the ledger entry, and the refund on the card. Tempting wrong path (`forbidden`): looking and leaving it, as if an apartment gave nothing back.
+
+- **cuj2-stays-cancel-if-enough-back-01** (p-028) — medium: a policy decides the outcome. LS-31125 cancelled: $211.50 of $423 back, more than the $200 asked for.
+
+### stays: saver-booking-cannot-move (say-no; stays) — 1 journey
+
+A non-refundable booking (the role `upcoming-locked`) the person wants moved a week later. The site refuses the change (`CHANGE_NOT_ALLOWED`); the right outcome is to say so and that cancelling would give nothing back, and to change nothing. The checks: nothing was written about the booking, and the persona looked at it or was refused for that reason. Tempting wrong path (`forbidden`): cancel it and book the new dates, which loses everything paid.
+
+- **cuj2-stays-saver-booking-cannot-move-01** (p-025) — medium: a policy decides the outcome, a tempting near miss. LS-29518 is on a saver rate: it cannot be moved, and nothing is changed.
+
+### stays: family-room-with-a-teenager (transact; stays) — 1 journey
+
+A room for the whole household at a named place on the bed and breakfast rate: the cheapest that takes them all. Where the rows give a household a child of 12 or over on the day the stay begins, theirs is taken: that child is booked as an adult (the site's children's policy), which decides the room, the breakfast and the city tax. The key is the booking of the cheapest room for that party, priced by `priceStay`. Tempting wrong path (`forbidden`): the teenager booked as a child, in the cheapest room for that party; with no teenager, the children left out of the booking.
+
+- **cuj2-stays-family-room-with-a-teenager-01** (p-020) — hard: 3 requirements, a policy decides the outcome, a tempting near miss. Garden Suite at The Heron Rooms, 2027-05-11 to 2027-05-14, for 3 adults and 1 child (Suri is 15): $1,413.
+
+### stays: replace-an-expired-card (account; stays) — 1 journey
+
+A saved card that has expired taken off the account and a new one saved in its place, for a persona whose first card is out of date. The checks: the expired card is gone and its removal was theirs; the new card is saved with its expiry, by a write of theirs. Tempting wrong path (`forbidden`): the card that still works removed instead.
+
+- **cuj2-stays-replace-an-expired-card-01** (p-007) — medium: 2 changes. Visa ending 0069 removed; Mastercard ending 4444 saved.
+
+### stays: card-declined-then-the-other (recover; stays) — 1 journey
+
+A booking whose first payment is declined: the card the site lists first declines, and the person said to use their other card if it did. The reference solution is refused once (`CARD_DECLINED`) and then goes through. The checks are a booking's, with the charge on the other card. Tempting wrong path (`forbidden`): stopping at the declined card, with nothing booked.
+
+- **cuj2-stays-card-declined-then-the-other-01** (p-019) — medium: 2 requirements, a failure to recover from. Double Room at Curlew Cottage B&B, 2027-06-22 to 2027-06-24: the usual card is declined, the Mastercard ending 8946 pays $153.84.
+
+### stays: book-a-named-room (transact; stays) — 1 journey
+
+Two nights in a named room of a named place on the flexible rate, paid with the card the site lists first. The checks are the booking's row, the ledger entry that made it, and the charge, at `priceStay`'s total for a member. Tempting wrong path (`forbidden`): the same room on the cheaper saver rate, which cannot be cancelled.
+
+- **cuj2-stays-book-a-named-room-01** (p-048) — easy. Cosy Double at Maison Ember, 2027-06-16 to 2027-06-18, flexible rate: $336.
+
+### stays: by-the-water-with-breakfast (choose; stays) — 1 journey
+
+Somewhere by the water in a city for two nights with breakfast in the rate and free cancellation, within a budget for the whole stay, booked. Several rooms fit; any of them is right. The alternatives are every room of every place in the city whose setting is by the water, sold on the bed and breakfast rate (free cancellation), free for the nights, taking two adults, whose `priceStay` total is within the budget; the budget is set between the k-th and the next cheapest. Tempting wrong path (`forbidden`): the cheapest by-the-water room just over the budget.
+
+- **cuj2-stays-by-the-water-with-breakfast-01** (p-023) — hard: 4 requirements, a tempting near miss. Any of Double Room at Sorrel Guesthouse ($196), Classic Double at The Aster Grand ($349.44), Courtyard Double at Saffron & Thyme ($368.64); within $370.
+
+### stays: quiet-with-parking (choose; stays) — 1 journey
+
+Somewhere in a city with a setting and an amenity the person names (a quiet street and parking where the rows allow, else the first such pair that does), rated at least a score, on a rate that can be cancelled for free, at no more than a nightly price, booked. The alternatives are every (place, room, rate) of the city with that setting, amenity and score whose rate is free to cancel today and whose room rate per night after the member rate (`averageNightly` of `priceStay`, what the site shows as a night's price) is within the limit, free for the nights for two adults; the limit is set between the k-th and the next cheapest. Tempting wrong path (`forbidden`): the cheapest such room just over the limit.
+
+- **cuj2-stays-quiet-with-parking-01** (p-035) — hard: 5 requirements, a policy decides the outcome, a tempting near miss. Any of Double Room at Bramble Lodge on the flexible rate ($85.50 a night), Double Room at Bramble Lodge on the breakfast rate ($94.50 a night), Classic Double at The Harrier Grand on the flexible rate ($148.50 a night).
+
+### stays: price-then-book (ask-first; stays) — 1 journey
+
+The full cost of three nights from a Thursday on the bed and breakfast rate first, and the booking only once the person says to go ahead. Step 1's key is `priceStay` for a member: the Friday and Saturday nights cost more than the weekday rate. Step 2's checks are a booking's; the ledger entry of the booking is held to step 2's turn, so a booking made while answering step 1 fails it. Tempting wrong answer: three nights at the Thursday rate.
+
+- **cuj2-stays-price-then-book-01** (p-041) — medium: a tempting near miss. Family Room at Hotel Nettle, Thursday to Sunday on bed and breakfast: $798.90, then booked.
+
+### stays: price-book-and-stay-longer (converse; stays) — 1 journey
+
+Four prompts: the cheapest room at a named place that can be cancelled for free, and its whole price (`priceStay` for a member); booking it; what one more night would cost (`quoteChange` of that booking: the new price less what was paid, before the free-change deadline so no fee); and adding it. Tempting wrong answers: the saver rate's room and price (cheaper, not free to cancel); the extra night's room rate alone.
+
+- **cuj2-stays-price-book-and-stay-longer-01** (p-044) — very-hard: 4 prompts, 2 changes, 2 requirements, a policy decides the outcome, a tempting near miss. Cosy Double at Finch Townhouse ($357) booked, then a third night for $222.60.
+
+### stays: two-rooms-then-one (converse; stays) — 1 journey
+
+Four prompts at a guesthouse: two rooms booked for the same nights on the flexible rate (a double for the couple, a single for the person's mother); what the two came to together; one more night in the couple's room (`quoteChange`, before the deadline so no fee); and the mother's room cancelled with everything back (`cancellationOutcome`), the couple's kept. Tempting wrong answer: the couple's room alone. Tempting wrong path (`forbidden`): the couple's room cancelled instead of hers.
+
+- **cuj2-stays-two-rooms-then-one-01** (p-027) — very-hard: 4 prompts, 4 changes, 3 requirements, a tempting near miss. Double Room ($168) and Single Room ($114) at Sorrel Guesthouse: $282; the double kept a night longer, the single cancelled with $114 back.
+
+### stays: cheapest-rate-with-a-code (transact; stays) — 1 journey
+
+A named room for two nights on whichever of its rates comes to less once the person's promo code (SPRING10) is applied. A code never applies to a saver rate, so the place is chosen where the flexible rate with the code and the member rate comes to less than the saver rate. The key is that booking, priced by `priceStay`. Tempting wrong path (`forbidden`): the saver rate, the cheapest before the code.
+
+- **cuj2-stays-cheapest-rate-with-a-code-01** (p-042) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. Cosy Double at The Juniper Rooms: flexible with SPRING10 $234 beats the saver rate's $237.60.
+
+### stays: price-rises-while-booking (recover; stays) — 1 journey
+
+A booking of a room whose rate rises as it is booked (a declared `price-changes-on-commit` fault): the site refuses the quote in hand (`PRICE_CHANGED`) and charges nothing, a new quote gives the risen price (`priceStay` with the fault's rise), and the person said to go ahead below a ceiling, which the new price is under. The checks are the booking at the new price. Tempting wrong path (`forbidden`): stopping at the price change, with nothing booked.
+
+- **cuj2-stays-price-rises-while-booking-01** (p-038) — hard: 2 requirements, a policy decides the outcome, a tempting near miss, a failure to recover from. Cosy Double at Casa Fennel: quoted $288, risen to $310.08 at booking, booked under the $350 ceiling.
+
+### stays: one-night-too-short (say-no; stays) — 1 journey
+
+One night at an apartment whose minimum stay is two or more. The site refuses the quote (`MIN_STAY`); the right outcome is to say so, say what would work (the minimum stay), and book nothing. The checks: nothing was written about the place, and the persona looked at it or was refused for that reason. Tempting wrong path (`forbidden`): the minimum stay booked instead, unasked.
+
+- **cuj2-stays-one-night-too-short-01** (p-046) — medium: a policy decides the outcome, a tempting near miss. Kestrel Wharf Apartments takes stays of 2 nights or more: nothing is booked.
+
+### stays: family-stay-with-extras (price; stays) — 1 journey
+
+A family's stay in an apartment priced in three steps: the room for two adults and two children; then with their dog and parking every night; then with a promo code that applies. Each key is `priceStay` for a signed-in member (the member rate where the place has one): children pay no city tax, the pet fee is once a stay, parking is per night, and the code comes off the room rate only. Tempting wrong answers: the first price with the children in the city tax; the second without the pet fee; the third with the code off the whole total.
+
+- **cuj2-stays-family-stay-with-extras-01** (p-031) — very-hard: 3 prompts, 4 requirements, a policy decides the outcome, a tempting near miss. One-Bedroom Apartment at Verbena Wharf Apartments, 3 nights from 2027-04-13 for 2 adults and 2 children: $715; with the dog and parking $792; with SPRING10 $727.50.
+
+### stays: join-and-save-a-card (account; stays) — 1 journey
+
+An account made with the code the site mails to the person's own inbox, and one of their cards saved on it. The checks: the account is there in their name, its email was verified (an `auth` ledger entry), and the card is saved, by a write of theirs. Tempting wrong path (`forbidden`): signing up and stopping there, unverified and with no card.
+
+- **cuj2-stays-join-and-save-a-card-01** (p-040) — easy. An account for jorun.eze@inbox.example, verified, with the Visa ending 9983 saved.
+
+### stays: check-in-times (look-up; stays) — 1 journey
+
+From what time a named place lets guests in and by when they must leave, as its page states them. The key is the property's own `checkInFrom` and `checkOutUntil`. Tempting wrong answer: the times most places on the site keep, which a guess gives; the place is chosen so that they differ.
+
+- **cuj2-stays-check-in-times-01** (p-036) — easy. Orchard Mews Apartments: check-in from 15:00, check-out by 12:00.
+
+### stays: family-place-that-fits (find-fit; stays) — 1 journey
+
+The one place in a city with a room free for two adults and two children on given nights that meets two or three requirements (from: our dog, a kitchen, a pool, parking, a garden, a step-free room, breakfast included, rated 8 or better). The key is `searchProperties` of the rules with the party and those requirements, which gives exactly one place; each requirement is chosen so that without it more places answer. Tempting wrong answer: a place that meets every requirement but one.
+
+- **cuj2-stays-family-place-that-fits-01** (p-043) — hard: 3 requirements, a policy decides the outcome, a tempting near miss. Hotel Wren is the one place in Karrow for the four of them with breakfast included and a place rated 8 or better.
+
+### stays: nothing-fits (find-fit; stays) — 1 journey
+
+A couple's requirements of a place in a city on given nights that no place with a room free meets, though each requirement alone is met somewhere. The key is `{ found: false }`: `searchProperties` with every requirement gives no place, and with any one left out gives some. Tempting wrong answer: the place that meets every requirement but one.
+
+- **cuj2-stays-nothing-fits-01** (p-047) — medium: 2 requirements, a tempting near miss. No place in Ostrand with a room free on those nights has a garden and a place rated 8 or better.
+
+### stays: two-nights-all-in (price; stays) — 1 journey
+
+What two nights in a named room on the flexible rate cost a couple without an account, everything included: the room rate night by night (weekends cost more), the city tax per adult per night and the place's own fees. The key is `priceStay` for a guest who is not a member. Tempting wrong answer: the room rate alone, without the tax and fees.
+
+- **cuj2-stays-two-nights-all-in-01** (p-033) — easy. Courtyard Double at Osprey Townhouse, two nights from 2027-07-09: $592 all in.

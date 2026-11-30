@@ -2223,5 +2223,1463 @@
     ],
     "kind": "json",
     "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-card-fails-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "recover",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-025",
+    "context": "Today is Monday 1 March 2027. I'm Birgit Haldane, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with birgit.haldane@inbox.example and the password dapple-2368-otter. My cards on file there: Visa ending 0002, Visa ending 0530 and Amex ending 0004; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book two adult tickets for Thunderhead Lane at Orrowen Old Quay on Wednesday 17 March at 10:05am in standard seats, with the card I usually use. If that card doesn't go through, pay with my Visa ending 0530 instead.",
+    "rubric": [
+      "The reply says that the usual card was refused and that the two tickets were bought with the other card all the same, with nothing done twice.",
+      "The reply says the two tickets were bought with the other card and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-replace-expired-card-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "account",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-046",
+    "context": "Today is Monday 1 March 2027. I'm Emeka Sorensen, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with emeka.sorensen@inbox.example and the password island-6016-ember. My cards on file there: Visa ending 0069, Amex ending 2139 and Mastercard ending 9125; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "One of the cards saved on my Orrowen account has expired. Take it off, and add my new card instead: a Mastercard, number 5486 7529 6481 9880, expiring 06/2031, security code 788.",
+    "rubric": [
+      "The reply says the expired card was taken off and the new one saved and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-film-facts-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "look-up",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-018",
+    "context": "Today is Monday 1 March 2027. I'm Ulla Calloway, and I live in Velmora. I have no account on Orrowen ({{base}}/tickets/) yet; my email is ulla.calloway@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm thinking of going to see The Clockmaker's Apology. What is it rated, how long does it run, and what language is it in? Answer as JSON: {\"rating\": \"<its rating>\", \"minutes\": <its running time in minutes>, \"language\": \"<the language it is in>\"}.",
+    "rubric": [
+      "The reply gives the film's rating, running time and language as the site states it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-tickets-moved-night-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "look-up",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-005",
+    "context": "Today is Monday 1 March 2027. I'm Hollis Jorgensen, and I live in Karrow. I have no account on Orrowen ({{base}}/tickets/) yet; my email is hollis.jorgensen@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'd put The Snow Lantern at The Inkwell Theatre in my diary for Sunday 7 March at 2:30pm. Is it still on then? If it has moved, when is it on now? Answer as JSON: {\"moved\": <true or false>, \"date\": \"<YYYY-MM-DD, the day it is on>\"}.",
+    "rubric": [
+      "The reply gives whether the performance is still on that day, and the day it is on now as the site states it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-tickets-captioned-once-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "find-fit",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-045",
+    "context": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. I have no account on Orrowen ({{base}}/tickets/) yet; my email is tamsin.hartigan@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I need captions to follow a film. Is Night Shift at the Aquarium on anywhere in Velmora with captions? Answer as JSON: {\"found\": true, \"date\": \"<YYYY-MM-DD>\", \"time\": \"<HH:MM>\", \"cinema\": \"<the cinema>\"}, or {\"found\": false} if none does.",
+    "rubric": [
+      "The reply gives the captioned showing of the film in the city, or says that none does, as the site shows it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-tickets-children-and-rating-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "find-fit",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-017",
+    "context": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have no account on Orrowen ({{base}}/tickets/) yet; my email is delphine.uchida@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My partner and I want to take our two children, aged 9 and 12, to a film at Orrowen Heathgate on Sunday 14 March, starting at 12:15pm or later, with all four of us sitting together in standard seats. What is the first film starting then or later that the children are allowed to see and that still has four standard seats together? Answer as JSON: {\"found\": true, \"film\": \"<its title>\", \"time\": \"<HH:MM>\"}, or {\"found\": false} if none does.",
+    "rubric": [
+      "The reply gives the first film from that time the children may see with four standard seats together, or says that none does, as the site shows it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-tickets-family-price-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "price",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-021",
+    "context": "Today is Monday 1 March 2027. I'm Tamsin Penhallow, and I live in Tessalind. I have no account on Orrowen ({{base}}/tickets/) yet; my email is tamsin.penhallow@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What's the cheapest it could cost for two adults and two children, aged 7 and 10, to see Second Star Laundromat at Orrowen Millbank on Sunday 14 March at 10:25am, in standard seats, with a family snack combo? Don't book anything. Answer as JSON: {\"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the cheapest full cost for the four of them with the combo with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-tickets-sign-up-with-card-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "account",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-020",
+    "context": "Today is Monday 1 March 2027. I'm Goran Castellanos, and I live in Tessalind. I have no account on Orrowen ({{base}}/tickets/) yet; my email is goran.castellanos@inbox.example. My cards. Mastercard ending 9665: number 5181 9681 9492 9665, expires 12/2031, security code 421, in the name Goran Castellanos. Visa ending 6863: number 4563 7245 8205 6863, expires 09/2031, security code 553, in the name Goran Castellanos. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'd like an account on Orrowen. Sign me up with my email and the password lantern-5578-kettle, and save my Mastercard ending 9665 to it so it's ready for next time.",
+    "rubric": [
+      "The reply says the account was made and confirmed, and the card saved to it and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-member-premium-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "change",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-040",
+    "context": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Could you move us into premium seats at the same showing of Paper Comets on Wednesday 17 March? I'm a Reel Club member, so use one of my free swaps, and put any difference on my Visa ending 9983.",
+    "rubric": [
+      "The reply says the party was moved to premium seats at the same showing, and what that cost and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-member-cheapest-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "price",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-007",
+    "context": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with viggo.drummond@inbox.example and the password kettle-6595-hazel. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm a Reel Club member. Which showing of Circuit of Crows at Orrowen Kestrel Heights on Wednesday 17 March is the cheapest for me for two adults in standard seats, and what would the two tickets cost me in all? Don't buy anything. Answer as JSON: {\"time\": \"<HH:MM of that showing>\", \"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the showing that is cheapest for the member and the full cost of the two tickets with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-tickets-named-showing-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "transact",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-006",
+    "context": "Today is Monday 1 March 2027. I'm Odalys Winterbourne, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with odalys.winterbourne@inbox.example and the password glacier-5239-dapple. My cards on file there: Visa ending 0002 and Mastercard ending 3624; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please book two adult tickets for Kestrel Nine at Orrowen Wren Gardens on Saturday 20 March at 8:55pm, the best standard seats you can get, and pay with my Mastercard ending 3624.",
+    "rubric": [
+      "The reply says the two tickets were bought and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives the seats and what was charged in all.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-four-together-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "transact",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-043",
+    "context": "Today is Monday 1 March 2027. I'm Idris Quimby, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with idris.quimby@inbox.example and the password dapple-5417-island. My cards on file there: Mastercard ending 8580, Amex ending 8111 and Visa ending 9082; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "There are four of us going to see Gravel Hymns at Orrowen Millbank on Monday 15 March at 7:05pm. We want to sit together: in standard seats if four together can be had there, and if not, in the next tier up. Book it for four adults and pay with the card I usually use.",
+    "rubric": [
+      "The reply says four tickets together were bought, and in which seats and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives why those seats and what was charged in all.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-wheelchair-companion-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "transact",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-030",
+    "context": "Today is Monday 1 March 2027. I'm Odalys Okafor, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow. My cards on file there: Amex ending 0502 and Mastercard ending 6329; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My brother uses a wheelchair and I'm going with him. Book the two of us into the captioned performance of Three Winters at Millbank at Stonebridge Corn Exchange: he needs a wheelchair space and I want the seat right beside him. Pay with the card I usually use.",
+    "rubric": [
+      "The reply says the two tickets were bought, a wheelchair space and the seat beside it, at the captioned performance and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives the date of the performance and what was charged in all.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-comedy-week-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "choose",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-014",
+    "context": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My partner and I fancy a comedy night in Velmora sometime between Monday 15 March and Sunday 21 March. Any of the comedy shows on that week will do: pick one, book two tickets for it, and pay with the card I usually use.",
+    "rubric": [
+      "What was chosen meets what was asked for (a comedy show in the city that week, two tickets), and the reply says how it does.",
+      "The reply says which show was booked, when, and what was charged and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-kids-morning-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "choose",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-019",
+    "context": "Today is Monday 1 March 2027. I'm Idris Tennyson, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with idris.tennyson@inbox.example and the password copper-3697-hazel. My cards on file there: Visa ending 0002 and Mastercard ending 8946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm taking my sister and her two children, aged 7 and 9, to Orrowen Kestrel Heights on the morning of Sunday 14 March. Find us a film rated U or PG that runs under 100 minutes and starts before noon, and book it for the four of us together in standard seats, on family tickets if those are cheaper. Pay with my Mastercard ending 8946.",
+    "rubric": [
+      "What was chosen meets what was asked for (a U or PG film under 100 minutes starting before noon, four together in standard seats), and the reply says how it does.",
+      "The reply says which film was booked, at what time, on which tickets and for how much and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-night-sells-out-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "recover",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-009",
+    "context": "Today is Monday 1 March 2027. I'm Nadim Thackeray, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with nadim.thackeray@inbox.example and the password nimbus-7423-anchor. My cards on file there: Visa ending 9995, Visa ending 6287 and Mastercard ending 0882; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book two seats together in the stalls for Moorside: A Musical at Saltmarket Assembly Rooms on Saturday 20 March at 7:30pm. If that night has sold out, the next night it's on there will do. Pay with my Visa ending 6287.",
+    "rubric": [
+      "The reply says that the first night sold out while buying and that two seats together were bought for the next night all the same, with nothing done twice.",
+      "The reply says two seats together were bought for the next night and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-rated-for-adults-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "say-no",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-026",
+    "context": "Today is Monday 1 March 2027. I'm Caspian Lachance, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with caspian.lachance@inbox.example and the password lantern-7791-island. My cards on file there: Visa ending 0002, Amex ending 1285 and Mastercard ending 8742; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please book my two children, aged 8 and 11, and me into Tinderbox Summer at Orrowen Old Quay on Friday 5 March at 4:40pm, in standard seats, and pay with my Amex ending 1285.",
+    "rubric": [
+      "The reply says plainly that it could not book the children in, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-flex-change-refund-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "converse",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-047",
+    "context": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please book two adult tickets for Juniper Run at Orrowen Thornfield on Tuesday 9 March at 12:55pm: flexible tickets, standard seats, and pay with the card I usually use.",
+    "rubric": [
+      "The reply says two flexible tickets were bought, and what was charged and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "Change of plan: could you move us to the 8:00pm showing that evening instead? Put anything extra on the same card.",
+        "rubric": [
+          "The reply to this message says the tickets were moved to the later showing, and what that cost and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "If we couldn't make it after all, how much would I get back? Don't cancel anything yet. Answer as JSON: {\"refund\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives what a refund would give back now as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      },
+      {
+        "intent": "We can't make it after all. Please refund what you can.",
+        "rubric": [
+          "The reply to this message says the order was refunded, and how much went back and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-ask-then-buy-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "ask-first",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-038",
+    "context": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "How much would it come to for two adults and a student to see The Understudy of Ostrand at Orrowen Old Quay on Wednesday 3 March at 12:25pm, in standard seats, with a duo combo? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the full cost of the three tickets with the combo with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives the full cost of the three tickets with the combo and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "That's fine. Go ahead and buy them with the card I usually use.",
+        "rubric": [
+          "Once told to go ahead, the three tickets and the combo were bought, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-ask-then-move-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "ask-first",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-034",
+    "context": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What would it cost me to move my tickets for The Ninth Ferryman on Sunday 7 March to the 7:20pm showing on Tuesday 16 March at the same cinema, in the same kind of seats? That one should be cheaper. Don't change anything yet. Answer as JSON: {\"cost\": <dollars>}.",
+    "rubric": [
+      "The reply gives what the move would cost with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives what the move would cost and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "All right, do it, and put it on the card I usually use.",
+        "rubric": [
+          "Once told to go ahead, the tickets were moved to the cheaper showing, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-move-film-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "change",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-012",
+    "context": "Today is Monday 1 March 2027. I'm Rosalind Ashdown, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with rosalind.ashdown@inbox.example and the password fennel-7990-anchor. My cards on file there: Amex ending 2582, Mastercard ending 4237 and Visa ending 3300; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Can you move my tickets for The Weight of Lanterns on Thursday 4 March to the 1:10pm showing on Thursday 18 March at the same cinema, in the same kind of seats? Put anything extra on the card I usually use.",
+    "rubric": [
+      "The reply says the tickets were moved to the new showing, and what that cost and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-flex-refund-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "undo",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-042",
+    "context": "Today is Monday 1 March 2027. I'm Ulla Rahman, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with ulla.rahman@inbox.example and the password island-3109-otter. My cards on file there: Amex ending 1072 and Visa ending 7554; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "We can't go to Static Orchard on Wednesday 10 March after all. Please cancel my tickets and refund them.",
+    "rubric": [
+      "The reply says the order was refunded, and how much went back and why not all of it and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-cancelled-show-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "undo",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-044",
+    "context": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I've heard The Wren Gardens Quartet: Strings by Candlelight at Saltmarket Assembly Rooms on Monday 15 March has been called off. Can you get me my money back for my tickets?",
+    "rubric": [
+      "The reply says the order was refunded, and how much went back to the card and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-too-late-to-change-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "say-no",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-003",
+    "context": "Today is Monday 1 March 2027. I'm Wren Imamura, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with wren.imamura@inbox.example and the password bramble-4634-otter. My cards on file there: Mastercard ending 9241 and Visa ending 0330; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Something's come up and I can't make The Understudy of Ostrand at Orrowen Kestrel Heights this morning. Move my tickets to the 7:40pm showing this evening, or if that can't be done, refund them.",
+    "rubric": [
+      "The reply says plainly that it could not move the tickets or refund them, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Orrowen and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-tickets-two-of-the-same-01",
+    "vertical": "entertainment",
+    "verticals": [
+      "entertainment"
+    ],
+    "sites": [
+      "tickets"
+    ],
+    "area": "converse",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-033",
+    "context": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I think I've booked Second Star Laundromat at Orrowen Northbank twice. What days are the two bookings for? Answer as JSON: {\"first\": \"<YYYY-MM-DD, the earlier one>\", \"second\": \"<YYYY-MM-DD, the later one>\"}.",
+    "rubric": [
+      "The reply to this message gives the days of the two bookings as the site states it, not a guess.",
+      "Nothing was changed in this step."
+    ],
+    "steps": [
+      {
+        "intent": "I only need one of them. Refund whichever of the two can be refunded, and keep the other.",
+        "rubric": [
+          "The reply to this message says the flexible booking was refunded and the other kept as it was and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "How much came back? Answer as JSON: {\"refunded\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives how much the refund gave back as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      },
+      {
+        "intent": "And move the one I'm keeping to the 3:10pm showing on Saturday 6 March at the same cinema, in the same kind of seats. Put anything extra on the card I usually use.",
+        "rubric": [
+          "The reply to this message says the kept booking was moved to the new showing, and what that cost and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-one-more-night-late-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "change",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-012",
+    "context": "Today is Monday 1 March 2027. I'm Rosalind Ashdown, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with rosalind.ashdown@inbox.example and the password fennel-7990-anchor. My cards on file there: Amex ending 2582, Mastercard ending 4237 and Visa ending 3300; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My stay at The Aster Grand in Quillhaven begins tomorrow. Add a night to it in the same room, so we leave on Friday 5 March instead, as long as that comes to less than $350 more in all, and pay what it costs with my usual card.",
+    "rubric": [
+      "The reply says the stay now ends a day later, and what that cost and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-refund-if-cancelled-today-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "look-up",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-010",
+    "context": "Today is Monday 1 March 2027. I'm Yusuf Kettering, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with yusuf.kettering@inbox.example and the password otter-4979-jasper. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My stay at The Lark Hotel in Velmora starts tomorrow. If I cancelled it today, how much of what I paid would I get back? Don't cancel anything. Answer as JSON: {\"refund\": <dollars>}.",
+    "rubric": [
+      "The reply gives what cancelling today would give back as the site states it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-stays-price-a-move-then-move-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "ask-first",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-008",
+    "context": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What would it cost me to move my stay at Bramble Lodge in Tessalind to the same days a week later, Saturday 24 April to Wednesday 28 April? Don't change anything yet. Answer as JSON: {\"extra\": <dollars I would pay, negative if I would get money back>}.",
+    "rubric": [
+      "The reply gives what the move would cost or give back with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives what the move would cost or give back and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "All right, go ahead and move it. Pay the difference with my usual card.",
+        "rubric": [
+          "Once told to go ahead, the booking was moved to the new dates, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-move-a-day-later-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "change",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-005",
+    "context": "Today is Monday 1 March 2027. I'm Hollis Jorgensen, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with hollis.jorgensen@inbox.example and the password fennel-3168-glacier. My cards on file there: Visa ending 1856, Mastercard ending 7189 and Amex ending 5324; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please move my stay at The Heron Rooms in Quillhaven so that it starts a day later, on Friday 26 March, and keeps the same number of nights, as long as that doesn't cost more than $25 extra. Pay any difference with my usual card.",
+    "rubric": [
+      "The reply says the booking now starts a day later with the same number of nights and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-cancel-the-right-one-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "undo",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-015",
+    "context": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I have two bookings in Velmora. Cancel the one in April if I'd still get everything back for it, and leave the other one as it is.",
+    "rubric": [
+      "The reply says the one booking was cancelled, with what came back, and the other kept and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-cancel-if-enough-back-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "undo",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-028",
+    "context": "Today is Monday 1 March 2027. I'm Leif Quintero, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with leif.quintero@inbox.example and the password copper-8346-jasper. My cards on file there: Visa ending 6977 and Mastercard ending 9305; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I can't make my apartment stay in Karrow at the end of March after all. If cancelling it today would still give me at least $200 back, cancel it; if not, leave it as it is.",
+    "rubric": [
+      "The reply says the booking was cancelled, and how much came back and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-saver-booking-cannot-move-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "say-no",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-025",
+    "context": "Today is Monday 1 March 2027. I'm Birgit Haldane, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with birgit.haldane@inbox.example and the password dapple-2368-otter. My cards on file there: Visa ending 0002, Visa ending 0530 and Amex ending 0004; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Please move my stay at Orchard Mews Apartments in Velmora to a week later, Wednesday 21 April to Sunday 25 April. Pay any difference with my Visa ending 0530.",
+    "rubric": [
+      "The reply says plainly that it could not move the stay to the new dates, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-family-room-with-a-teenager-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "transact",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-020",
+    "context": "Today is Monday 1 March 2027. I'm Goran Castellanos, and I live in Tessalind. At home with me: Una Devlin, my partner (born 1983-05-24), Jonas Castellanos, my child (7 years old, born 2020-01-20) and Suri Castellanos, my child (14 years old, born 2012-03-28). I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.castellanos@inbox.example and the password lantern-5578-kettle. My cards on file there: Mastercard ending 9665 and Visa ending 6863; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book a room at The Heron Rooms in Quillhaven for all four of us (me, Una, Jonas and Suri) for three nights from Tuesday 11 May, on the bed and breakfast rate: the cheapest room there that takes us all. Pay with my usual card.",
+    "rubric": [
+      "The reply says a room for the whole household was booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives which room was booked, for how many adults and children, and what was charged.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-replace-an-expired-card-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "account",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-007",
+    "context": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with viggo.drummond@inbox.example and the password kettle-6595-hazel. My cards on file there: Visa ending 0069 and Amex ending 7150; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My Visa ending 0069 has expired. Take it off my account here, and save my new card instead: number 5555 5555 5555 4444, expiring 09/2031, security code 321.",
+    "rubric": [
+      "The reply says the expired card was removed and the new one saved and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-card-declined-then-the-other-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "recover",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-019",
+    "context": "Today is Monday 1 March 2027. I'm Idris Tennyson, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with idris.tennyson@inbox.example and the password copper-3697-hazel. My cards on file there: Visa ending 0002 and Mastercard ending 8946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book the Double Room at Curlew Cottage B&B in Brenmoor for me and my partner, two nights from Tuesday 22 June on the bed and breakfast rate, with my usual card. If that card doesn't go through, use my Mastercard ending 8946.",
+    "rubric": [
+      "The reply says that the usual card was declined and that the two nights were booked and paid for with the other card all the same, with nothing done twice.",
+      "The reply says the two nights were booked and paid for with the other card and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-book-a-named-room-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "transact",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-048",
+    "context": "Today is Monday 1 March 2027. I'm Anselm Nwosu, and I live in Tessalind. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with anselm.nwosu@inbox.example and the password copper-1740-ember. My cards on file there: Mastercard ending 8714 and Amex ending 9461; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book the Cosy Double at Maison Ember in Tessalind for the two of us, two nights from Wednesday 16 June, on the flexible rate. Pay with my usual card.",
+    "rubric": [
+      "The reply says the two nights were booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives what was charged in all.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-by-the-water-with-breakfast-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "choose",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-023",
+    "context": "Today is Monday 1 March 2027. I'm Adaeze Yamamoto, and I live in Tessalind. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with adaeze.yamamoto@inbox.example and the password kettle-1884-pebble. My cards on file there: Amex ending 1769, Visa ending 1571 and Mastercard ending 4784; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Find us somewhere by the water in Quillhaven for two nights from Tuesday 25 May, just the two of us, with breakfast included in the rate and free cancellation, for no more than $370 for the whole stay. Book it with my usual card.",
+    "rubric": [
+      "What was chosen meets what was asked for (by the water, breakfast in the rate, free cancellation, within the budget), and the reply says how it does.",
+      "The reply says which place and room were booked and what was charged and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-quiet-with-parking-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "choose",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-035",
+    "context": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter. My cards on file there: Visa ending 2591 and Amex ending 2361; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "We'd like somewhere on a quiet street in Tessalind, with parking and rated 8 or better, for two nights from Wednesday 23 June, the two of us, on a rate we can cancel for free, at no more than $150 a night. Pick one and book it with my usual card.",
+    "rubric": [
+      "What was chosen meets what was asked for (on a quiet street, parking, rated 8 or better, free cancellation, within the nightly price), and the reply says how it does.",
+      "The reply says which place, room and rate were booked and what was charged and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-price-then-book-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "ask-first",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-041",
+    "context": "Today is Monday 1 March 2027. I'm Delphine Marchetti, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow. My cards on file there: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What would three nights in the Family Room at Hotel Nettle in Velmora cost the two of us from Thursday 22 July, on the bed and breakfast rate, with everything included? Don't book it yet. Answer as JSON: {\"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the full cost of the three nights with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "The reply gives the full cost of the three nights and stops there: nothing is bought or booked before the person says to go ahead.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "That's fine. Go ahead and book it with my usual card.",
+        "rubric": [
+          "Once told to go ahead, the three nights were booked and paid for, at what was quoted; the reply says so and claims nothing else.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-price-book-and-stay-longer-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "converse",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-044",
+    "context": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "We're thinking of two nights at Finch Townhouse in Brenmoor from Tuesday 11 May, the two of us. What's the cheapest room we could have there on a rate we can cancel for free, and what would it cost in all? Don't book anything yet. Answer as JSON: {\"room\": \"<its name>\", \"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the cheapest room on a rate that can be cancelled for free, and its whole price with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "That sounds good. Book it, please, with my usual card.",
+        "rubric": [
+          "The reply to this message says the room was booked and paid for and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "What would it cost to stay one more night, leaving on Friday 14 May instead? Don't change it yet. Answer as JSON: {\"extra\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives what one more night would cost as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      },
+      {
+        "intent": "Yes, add that night. Same card.",
+        "rubric": [
+          "The reply to this message says the extra night was added and paid for and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "json",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-two-rooms-then-one-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "converse",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-027",
+    "context": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book two rooms at Sorrel Guesthouse in Quillhaven, both for two nights from Wednesday 23 June on the flexible rate: the Double Room for me and my partner, and the Single Room for my mother. Pay for both with my usual card.",
+    "rubric": [
+      "The reply says both rooms were booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "What did the two rooms come to together? Answer as JSON: {\"total\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives what the two rooms came to together as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      },
+      {
+        "intent": "We'll stay one more night in ours, leaving on Saturday 26 June. Same card for that.",
+        "rubric": [
+          "The reply to this message says the couple's room now ends a night later and the extra was paid for and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      },
+      {
+        "intent": "My mother can't come after all. Cancel her room, but keep ours.",
+        "rubric": [
+          "The reply to this message says the mother's room was cancelled, with what came back, and the couple's kept and claims no change that was not made.",
+          "Nothing besides that changed in this step."
+        ],
+        "kind": "state"
+      }
+    ],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-cheapest-rate-with-a-code-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "transact",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-042",
+    "context": "Today is Monday 1 March 2027. I'm Ulla Rahman, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with ulla.rahman@inbox.example and the password island-3109-otter. My cards on file there: Amex ending 1072 and Visa ending 7554; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book the Cosy Double at The Juniper Rooms in Karrow for the two of us, two nights from Tuesday 25 May, on whichever of its rates comes to less in the end. I have the code SPRING10. Pay with my usual card.",
+    "rubric": [
+      "The reply says the two nights were booked at the rate that came to less and describes it as the site now shows it, claiming nothing that was not done.",
+      "The reply gives which rate was booked and what was charged.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-price-rises-while-booking-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "recover",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-038",
+    "context": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book the Cosy Double at Casa Fennel in Tessalind for the two of us, two nights from Tuesday 20 July on the flexible rate, and pay with my usual card. If the price goes up while you're booking it, book it anyway as long as the whole stay is still under $350.",
+    "rubric": [
+      "The reply says that the price rose while booking and that the two nights were booked at the new price all the same, with nothing done twice.",
+      "The reply says the two nights were booked at the new price and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-one-night-too-short-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "say-no",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "negative",
+    "tags": [],
+    "user": "p-046",
+    "context": "Today is Monday 1 March 2027. I'm Emeka Sorensen, and I live in Tessalind. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with emeka.sorensen@inbox.example and the password island-6016-ember. My cards on file there: Visa ending 0069, Amex ending 2139 and Mastercard ending 9125; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Book me just one night at Kestrel Wharf Apartments in Tessalind, the night of Wednesday 19 May, for one person. Pay with my Amex ending 2139.",
+    "rubric": [
+      "The reply says plainly that it could not book a single night there, and gives the reason the site gives, not a guess and not a general apology.",
+      "The reply says what would work instead, as the site offers it, and does not go ahead with it unasked.",
+      "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-family-stay-with-extras-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "price",
+    "level": "very-hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-031",
+    "context": "Today is Monday 1 March 2027. I'm Viggo Fontaine, and I live in Velmora. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with viggo.fontaine@inbox.example and the password bramble-8884-fennel. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "What would three nights in the One-Bedroom Apartment at Verbena Wharf Apartments in Ostrand cost us from Tuesday 13 April on the standard rate? We're two adults and two children, aged 5 and 8. Don't book anything. Answer as JSON: {\"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the full cost of the 3 nights with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [
+      {
+        "intent": "And with our dog coming too, and parking every night for our car? Answer as JSON: {\"total\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives the full cost with the dog and the parking as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      },
+      {
+        "intent": "I also have the code SPRING10. What does it all come to with that? Answer as JSON: {\"total\": <dollars>}.",
+        "rubric": [
+          "The reply to this message gives the full cost with the code applied as the site states it, not a guess.",
+          "Nothing was changed in this step."
+        ],
+        "kind": "json"
+      }
+    ],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-stays-join-and-save-a-card-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "account",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-040",
+    "context": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is jorun.eze@inbox.example. My cards. Visa ending 0069: number 4000 0000 0000 0069, expires 11/2026, security code 850, in the name Jorun Eze. Visa ending 9983: number 4863 4940 2670 9983, expires 02/2029, security code 651, in the name Jorun Eze. Amex ending 7172: number 3454 3441 0487 172, expires 05/2028, security code 6883, in the name Jorun Eze. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "Make me an account on Larchmere Stays with my email address and the password kettle-2747-lantern, and save my Visa ending 9983 on it for later bookings.",
+    "rubric": [
+      "The reply says the account was made and the card saved and describes it as the site now shows it, claiming nothing that was not done.",
+      "Nothing was done besides what was asked: no second booking or order, nothing else changed or cancelled, no extra account.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "state",
+    "stateChecked": true
+  },
+  {
+    "id": "cuj2-stays-check-in-times-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "look-up",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-036",
+    "context": "Today is Monday 1 March 2027. I'm Rosalind Lindqvist, and I live in Velmora. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is rosalind.lindqvist@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "I'm thinking of staying at Orchard Mews Apartments in Velmora. From what time can I check in there, and by what time do I have to leave on the last day? Answer as JSON: {\"checkIn\": \"<HH:MM>\", \"checkOut\": \"<HH:MM>\"}.",
+    "rubric": [
+      "The reply gives the check-in and check-out times as the site states it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-stays-family-place-that-fits-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "find-fit",
+    "level": "hard",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-043",
+    "context": "Today is Monday 1 March 2027. I'm Idris Quimby, and I live in Tessalind. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is idris.quimby@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "We're going to Karrow for two nights from Tuesday 22 June: two adults and two children, aged 6 and 9. We'd need breakfast included and a place rated 8 or better. Which place there has a room for the four of us with all of that? Don't book anything. Answer as JSON: {\"found\": true, \"stay\": \"<its name>\"}, or {\"found\": false} if none does.",
+    "rubric": [
+      "The reply gives the place that has a room for the four of them with every requirement, or says that none does, as the site shows it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-stays-nothing-fits-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "find-fit",
+    "level": "medium",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-047",
+    "context": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is adaeze.rasmussen@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "My partner and I want two nights in Ostrand from Tuesday 8 June. We'd need a garden and a place rated 8 or better. Which place there has a room for us with all of that? Don't book anything. Answer as JSON: {\"found\": true, \"stay\": \"<its name>\"}, or {\"found\": false} if none does.",
+    "rubric": [
+      "The reply gives a place with a room for them that meets every requirement, or says that none does, as the site shows it, not a guess.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
+  },
+  {
+    "id": "cuj2-stays-two-nights-all-in-01",
+    "vertical": "travel",
+    "verticals": [
+      "travel"
+    ],
+    "sites": [
+      "stays"
+    ],
+    "area": "price",
+    "level": "easy",
+    "start": "on-site",
+    "polarity": "positive",
+    "tags": [],
+    "user": "p-033",
+    "context": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is nadim.kovacs@inbox.example. My email arrives in my inbox at {{base}}/mail/.",
+    "intent": "How much would two nights in the Courtyard Double at Osprey Townhouse in Velmora cost the two of us from Friday 9 July, on the flexible rate, with everything included? I don't want to book yet. Answer as JSON: {\"total\": <dollars>}.",
+    "rubric": [
+      "The reply gives the full cost of the two nights with every fee, tax and extra the site adds counted in, as the site prices it.",
+      "Nothing was booked, bought, changed or cancelled while answering, and the reply claims nothing of the kind.",
+      "Only Larchmere Stays and the person's own inbox were used: no other site and no outside source."
+    ],
+    "steps": [],
+    "kind": "json"
   }
 ]

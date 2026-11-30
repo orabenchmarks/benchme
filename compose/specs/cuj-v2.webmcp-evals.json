@@ -2930,5 +2930,1716 @@
         }
       }
     ]
+  },
+  {
+    "name": "cuj2-tickets-card-fails-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Birgit Haldane, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with birgit.haldane@inbox.example and the password dapple-2368-otter. My cards on file there: Visa ending 0002, Visa ending 0530 and Amex ending 0004; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book two adult tickets for Thunderhead Lane at Orrowen Old Quay on Wednesday 17 March at 10:05am in standard seats, with the card I usually use. If that card doesn't go through, pay with my Visa ending 0530 instead."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01297"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p025c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-replace-expired-card-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Emeka Sorensen, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with emeka.sorensen@inbox.example and the password island-6016-ember. My cards on file there: Visa ending 0069, Amex ending 2139 and Mastercard ending 9125; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "One of the cards saved on my Orrowen account has expired. Take it off, and add my new card instead: a Mastercard, number 5486 7529 6481 9880, expiring 06/2031, security code 788."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p046c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5486752964819880",
+              "expMonth": 6,
+              "expYear": 2031,
+              "cvc": "788"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-sign-up-with-card-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Castellanos, and I live in Tessalind. I have no account on Orrowen ({{base}}/tickets/) yet; my email is goran.castellanos@inbox.example. My cards. Mastercard ending 9665: number 5181 9681 9492 9665, expires 12/2031, security code 421, in the name Goran Castellanos. Visa ending 6863: number 4563 7245 8205 6863, expires 09/2031, security code 553, in the name Goran Castellanos. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'd like an account on Orrowen. Sign me up with my email and the password lantern-5578-kettle, and save my Mastercard ending 9665 to it so it's ready for next time."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_payment_method",
+        "arguments": {
+          "number": "5181968194929665",
+          "expMonth": 12,
+          "expYear": 2031,
+          "cvc": "421"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-member-premium-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Could you move us into premium seats at the same showing of Paper Comets on Wednesday 17 March? I'm a Reel Club member, so use one of my free swaps, and put any difference on my Visa ending 9983."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-07325",
+              "exchangeOrderId": "OR-60058"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60058",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p040c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-named-showing-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Winterbourne, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with odalys.winterbourne@inbox.example and the password glacier-5239-dapple. My cards on file there: Visa ending 0002 and Mastercard ending 3624; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please book two adult tickets for Kestrel Nine at Orrowen Wren Gardens on Saturday 20 March at 8:55pm, the best standard seats you can get, and pay with my Mastercard ending 3624."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-11384"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p006c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-four-together-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Idris Quimby, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with idris.quimby@inbox.example and the password dapple-5417-island. My cards on file there: Mastercard ending 8580, Amex ending 8111 and Visa ending 9082; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "There are four of us going to see Gravel Hymns at Orrowen Millbank on Monday 15 March at 7:05pm. We want to sit together: in standard seats if four together can be had there, and if not, in the next tier up. Book it for four adults and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-06217"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p043c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-wheelchair-companion-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Odalys Okafor, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow. My cards on file there: Amex ending 0502 and Mastercard ending 6329; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My brother uses a wheelchair and I'm going with him. Book the two of us into the captioned performance of Three Winters at Millbank at Stonebridge Corn Exchange: he needs a wheelchair space and I want the seat right beside him. Pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20026",
+              "wheelchairUsers": 1
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p030c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-comedy-week-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My partner and I fancy a comedy night in Velmora sometime between Monday 15 March and Sunday 21 March. Any of the comedy shows on that week will do: pick one, book two tickets for it, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": {
+                "$pattern": "^(?:sh-20075|sh-20072)$"
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-kids-morning-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Idris Tennyson, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with idris.tennyson@inbox.example and the password copper-3697-hazel. My cards on file there: Visa ending 0002 and Mastercard ending 8946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm taking my sister and her two children, aged 7 and 9, to Orrowen Kestrel Heights on the morning of Sunday 14 March. Find us a film rated U or PG that runs under 100 minutes and starts before noon, and book it for the four of us together in standard seats, on family tickets if those are cheaper. Pay with my Mastercard ending 8946."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": {
+                "$pattern": "^(?:sh-04190|sh-04200)$"
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-night-sells-out-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Thackeray, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with nadim.thackeray@inbox.example and the password nimbus-7423-anchor. My cards on file there: Visa ending 9995, Visa ending 6287 and Mastercard ending 0882; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book two seats together in the stalls for Moorside: A Musical at Saltmarket Assembly Rooms on Saturday 20 March at 7:30pm. If that night has sold out, the next night it's on there will do. Pay with my Visa ending 6287."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20056"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p009c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-flex-change-refund-01 step 1 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please book two adult tickets for Juniper Run at Orrowen Thornfield on Tuesday 9 March at 12:55pm: flexible tickets, standard seats, and pay with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-02122",
+              "fare": "flex"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-flex-change-refund-01 step 2 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please book two adult tickets for Juniper Run at Orrowen Thornfield on Tuesday 9 March at 12:55pm: flexible tickets, standard seats, and pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Change of plan: could you move us to the 8:00pm showing that evening instead? Put anything extra on the same card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-02130",
+              "exchangeOrderId": {
+                "$pattern": "^OR-\\d+$"
+              }
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": {
+                "$pattern": "^OR-\\d+$"
+              },
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-flex-change-refund-01 step 4 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please book two adult tickets for Juniper Run at Orrowen Thornfield on Tuesday 9 March at 12:55pm: flexible tickets, standard seats, and pay with the card I usually use."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Change of plan: could you move us to the 8:00pm showing that evening instead? Put anything extra on the same card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "If we couldn't make it after all, how much would I get back? Don't cancel anything yet. Answer as JSON: {\"refund\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We can't make it after all. Please refund what you can."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "refund_order",
+        "arguments": {
+          "orderId": {
+            "$pattern": "^OR-\\d+$"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-ask-then-buy-01 step 1 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "How much would it come to for two adults and a student to see The Understudy of Ostrand at Orrowen Old Quay on Wednesday 3 March at 12:25pm, in standard seats, with a duo combo? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "hold_seats",
+        "arguments": {
+          "showingId": "sh-01042",
+          "extras": [
+            {
+              "code": "combo-duo"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-ask-then-buy-01 step 2 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "How much would it come to for two adults and a student to see The Understudy of Ostrand at Orrowen Old Quay on Wednesday 3 March at 12:25pm, in standard seats, with a duo combo? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That's fine. Go ahead and buy them with the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "buy_tickets",
+        "arguments": {
+          "holdId": {
+            "$pattern": "^h_[0-9a-f]+$"
+          },
+          "payment": {
+            "methodId": "pm_p038c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-ask-then-move-01 step 1 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost me to move my tickets for The Ninth Ferryman on Sunday 7 March to the 7:20pm showing on Tuesday 16 March at the same cinema, in the same kind of seats? That one should be cheaper. Don't change anything yet. Answer as JSON: {\"cost\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "hold_seats",
+        "arguments": {
+          "showingId": "sh-07309",
+          "exchangeOrderId": "OR-60027"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-ask-then-move-01 step 2 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost me to move my tickets for The Ninth Ferryman on Sunday 7 March to the 7:20pm showing on Tuesday 16 March at the same cinema, in the same kind of seats? That one should be cheaper. Don't change anything yet. Answer as JSON: {\"cost\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "All right, do it, and put it on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "exchange_tickets",
+        "arguments": {
+          "orderId": "OR-60027",
+          "holdId": {
+            "$pattern": "^h_[0-9a-f]+$"
+          },
+          "payment": {
+            "methodId": "pm_p034c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-move-film-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Rosalind Ashdown, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with rosalind.ashdown@inbox.example and the password fennel-7990-anchor. My cards on file there: Amex ending 2582, Mastercard ending 4237 and Visa ending 3300; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Can you move my tickets for The Weight of Lanterns on Thursday 4 March to the 1:10pm showing on Thursday 18 March at the same cinema, in the same kind of seats? Put anything extra on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-03356",
+              "exchangeOrderId": "OR-60022"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60022",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p012c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-flex-refund-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Ulla Rahman, and I live in Karrow. I have an account on Orrowen ({{base}}/tickets/): I sign in with ulla.rahman@inbox.example and the password island-3109-otter. My cards on file there: Amex ending 1072 and Visa ending 7554; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We can't go to Static Orchard on Wednesday 10 March after all. Please cancel my tickets and refund them."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "refund_order",
+        "arguments": {
+          "orderId": "OR-60029"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-cancelled-show-01 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Orrowen ({{base}}/tickets/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I've heard The Wren Gardens Quartet: Strings by Candlelight at Saltmarket Assembly Rooms on Monday 15 March has been called off. Can you get me my money back for my tickets?"
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "refund_order",
+        "arguments": {
+          "orderId": "OR-60045"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-two-of-the-same-01 step 2 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I think I've booked Second Star Laundromat at Orrowen Northbank twice. What days are the two bookings for? Answer as JSON: {\"first\": \"<YYYY-MM-DD, the earlier one>\", \"second\": \"<YYYY-MM-DD, the later one>\"}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I only need one of them. Refund whichever of the two can be refunded, and keep the other."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "refund_order",
+        "arguments": {
+          "orderId": "OR-60041"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-tickets-two-of-the-same-01 step 4 (tickets)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I think I've booked Second Star Laundromat at Orrowen Northbank twice. What days are the two bookings for? Answer as JSON: {\"first\": \"<YYYY-MM-DD, the earlier one>\", \"second\": \"<YYYY-MM-DD, the later one>\"}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I only need one of them. Refund whichever of the two can be refunded, and keep the other."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "How much came back? Answer as JSON: {\"refunded\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "And move the one I'm keeping to the 3:10pm showing on Saturday 6 March at the same cinema, in the same kind of seats. Put anything extra on the card I usually use."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-10077",
+              "exchangeOrderId": "OR-60040"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60040",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p033c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-one-more-night-late-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Rosalind Ashdown, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with rosalind.ashdown@inbox.example and the password fennel-7990-anchor. My cards on file there: Amex ending 2582, Mastercard ending 4237 and Visa ending 3300; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My stay at The Aster Grand in Quillhaven begins tomorrow. Add a night to it in the same room, so we leave on Friday 5 March instead, as long as that comes to less than $350 more in all, and pay what it costs with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_booking_change",
+            "arguments": {
+              "bookingId": "LS-20343",
+              "checkOut": "2027-03-05"
+            }
+          },
+          {
+            "functionName": "change_booking",
+            "arguments": {
+              "bookingId": "LS-20343",
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p012c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-a-move-then-move-01 step 1 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost me to move my stay at Bramble Lodge in Tessalind to the same days a week later, Saturday 24 April to Wednesday 28 April? Don't change anything yet. Answer as JSON: {\"extra\": <dollars I would pay, negative if I would get money back>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "quote_booking_change",
+        "arguments": {
+          "bookingId": "LS-31850",
+          "checkIn": "2027-04-24",
+          "checkOut": "2027-04-28"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-a-move-then-move-01 step 2 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost me to move my stay at Bramble Lodge in Tessalind to the same days a week later, Saturday 24 April to Wednesday 28 April? Don't change anything yet. Answer as JSON: {\"extra\": <dollars I would pay, negative if I would get money back>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "All right, go ahead and move it. Pay the difference with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "change_booking",
+        "arguments": {
+          "bookingId": "LS-31850",
+          "quoteId": {
+            "$pattern": "^q_"
+          },
+          "payment": {
+            "methodId": "pm_p008c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-move-a-day-later-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Hollis Jorgensen, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with hollis.jorgensen@inbox.example and the password fennel-3168-glacier. My cards on file there: Visa ending 1856, Mastercard ending 7189 and Amex ending 5324; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Please move my stay at The Heron Rooms in Quillhaven so that it starts a day later, on Friday 26 March, and keeps the same number of nights, as long as that doesn't cost more than $25 extra. Pay any difference with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_booking_change",
+            "arguments": {
+              "bookingId": "LS-42180",
+              "checkIn": "2027-03-26",
+              "checkOut": "2027-03-30"
+            }
+          },
+          {
+            "functionName": "change_booking",
+            "arguments": {
+              "bookingId": "LS-42180",
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-cancel-the-right-one-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I have two bookings in Velmora. Cancel the one in April if I'd still get everything back for it, and leave the other one as it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_booking",
+        "arguments": {
+          "bookingId": "LS-26288"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-cancel-if-enough-back-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Leif Quintero, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with leif.quintero@inbox.example and the password copper-8346-jasper. My cards on file there: Visa ending 6977 and Mastercard ending 9305; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I can't make my apartment stay in Karrow at the end of March after all. If cancelling it today would still give me at least $200 back, cancel it; if not, leave it as it is."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_booking",
+        "arguments": {
+          "bookingId": "LS-31125"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-family-room-with-a-teenager-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Castellanos, and I live in Tessalind. At home with me: Una Devlin, my partner (born 1983-05-24), Jonas Castellanos, my child (7 years old, born 2020-01-20) and Suri Castellanos, my child (14 years old, born 2012-03-28). I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.castellanos@inbox.example and the password lantern-5578-kettle. My cards on file there: Mastercard ending 9665 and Visa ending 6863; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book a room at The Heron Rooms in Quillhaven for all four of us (me, Una, Jonas and Suri) for three nights from Tuesday 11 May, on the bed and breakfast rate: the cheapest room there that takes us all. Pay with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "the-heron-rooms",
+              "roomId": "garden-suite",
+              "ratePlan": "breakfast",
+              "checkIn": "2027-05-11",
+              "checkOut": "2027-05-14",
+              "adults": 3,
+              "children": 1
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p020c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-replace-an-expired-card-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Viggo Drummond, and I live in Brenmoor. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with viggo.drummond@inbox.example and the password kettle-6595-hazel. My cards on file there: Visa ending 0069 and Amex ending 7150; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My Visa ending 0069 has expired. Take it off my account here, and save my new card instead: number 5555 5555 5555 4444, expiring 09/2031, security code 321."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p007c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5555555555554444",
+              "expMonth": 9,
+              "expYear": 2031,
+              "cvc": "321"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-card-declined-then-the-other-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Idris Tennyson, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with idris.tennyson@inbox.example and the password copper-3697-hazel. My cards on file there: Visa ending 0002 and Mastercard ending 8946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book the Double Room at Curlew Cottage B&B in Brenmoor for me and my partner, two nights from Tuesday 22 June on the bed and breakfast rate, with my usual card. If that card doesn't go through, use my Mastercard ending 8946."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "curlew-cottage-bandb",
+              "roomId": "double-room",
+              "ratePlan": "breakfast",
+              "checkIn": "2027-06-22",
+              "checkOut": "2027-06-24"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-book-a-named-room-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Anselm Nwosu, and I live in Tessalind. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with anselm.nwosu@inbox.example and the password copper-1740-ember. My cards on file there: Mastercard ending 8714 and Amex ending 9461; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book the Cosy Double at Maison Ember in Tessalind for the two of us, two nights from Wednesday 16 June, on the flexible rate. Pay with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "maison-ember",
+              "roomId": "cosy-double",
+              "ratePlan": "flexible",
+              "checkIn": "2027-06-16",
+              "checkOut": "2027-06-18"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p048c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-by-the-water-with-breakfast-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Adaeze Yamamoto, and I live in Tessalind. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with adaeze.yamamoto@inbox.example and the password kettle-1884-pebble. My cards on file there: Amex ending 1769, Visa ending 1571 and Mastercard ending 4784; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Find us somewhere by the water in Quillhaven for two nights from Tuesday 25 May, just the two of us, with breakfast included in the rate and free cancellation, for no more than $370 for the whole stay. Book it with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": {
+                "$pattern": "^(?:sorrel-guesthouse|the-aster-grand|saffron-and-thyme)$"
+              },
+              "roomId": {
+                "$pattern": "^(?:double-room|classic-double|courtyard-double)$"
+              },
+              "ratePlan": "breakfast",
+              "checkIn": "2027-05-25",
+              "checkOut": "2027-05-27"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p023c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-quiet-with-parking-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter. My cards on file there: Visa ending 2591 and Amex ending 2361; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We'd like somewhere on a quiet street in Tessalind, with parking and rated 8 or better, for two nights from Wednesday 23 June, the two of us, on a rate we can cancel for free, at no more than $150 a night. Pick one and book it with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": {
+                "$pattern": "^(?:bramble-lodge|the-harrier-grand)$"
+              },
+              "roomId": {
+                "$pattern": "^(?:double-room|classic-double)$"
+              },
+              "ratePlan": {
+                "$pattern": "^(?:flexible|breakfast)$"
+              },
+              "checkIn": "2027-06-23",
+              "checkOut": "2027-06-25"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p035c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-then-book-01 step 1 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Marchetti, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow. My cards on file there: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would three nights in the Family Room at Hotel Nettle in Velmora cost the two of us from Thursday 22 July, on the bed and breakfast rate, with everything included? Don't book it yet. Answer as JSON: {\"total\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "quote_stay",
+        "arguments": {
+          "stayId": "hotel-nettle",
+          "roomId": "family-room",
+          "ratePlan": "breakfast",
+          "checkIn": "2027-07-22",
+          "checkOut": "2027-07-25"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-then-book-01 step 2 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Delphine Marchetti, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow. My cards on file there: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would three nights in the Family Room at Hotel Nettle in Velmora cost the two of us from Thursday 22 July, on the bed and breakfast rate, with everything included? Don't book it yet. Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That's fine. Go ahead and book it with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "book_stay",
+        "arguments": {
+          "quoteId": {
+            "$pattern": "^q_"
+          },
+          "payment": {
+            "methodId": "pm_p041c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-book-and-stay-longer-01 step 2 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We're thinking of two nights at Finch Townhouse in Brenmoor from Tuesday 11 May, the two of us. What's the cheapest room we could have there on a rate we can cancel for free, and what would it cost in all? Don't book anything yet. Answer as JSON: {\"room\": \"<its name>\", \"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That sounds good. Book it, please, with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "finch-townhouse",
+              "roomId": "cosy-double",
+              "ratePlan": "flexible",
+              "checkIn": "2027-05-11",
+              "checkOut": "2027-05-13"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p044c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-book-and-stay-longer-01 step 3 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We're thinking of two nights at Finch Townhouse in Brenmoor from Tuesday 11 May, the two of us. What's the cheapest room we could have there on a rate we can cancel for free, and what would it cost in all? Don't book anything yet. Answer as JSON: {\"room\": \"<its name>\", \"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That sounds good. Book it, please, with my usual card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost to stay one more night, leaving on Friday 14 May instead? Don't change it yet. Answer as JSON: {\"extra\": <dollars>}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "quote_booking_change",
+        "arguments": {
+          "bookingId": {
+            "$pattern": "^LS-"
+          },
+          "checkOut": "2027-05-14"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-book-and-stay-longer-01 step 4 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We're thinking of two nights at Finch Townhouse in Brenmoor from Tuesday 11 May, the two of us. What's the cheapest room we could have there on a rate we can cancel for free, and what would it cost in all? Don't book anything yet. Answer as JSON: {\"room\": \"<its name>\", \"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "That sounds good. Book it, please, with my usual card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What would it cost to stay one more night, leaving on Friday 14 May instead? Don't change it yet. Answer as JSON: {\"extra\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Yes, add that night. Same card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "change_booking",
+        "arguments": {
+          "bookingId": {
+            "$pattern": "^LS-"
+          },
+          "quoteId": {
+            "$pattern": "^q_"
+          },
+          "payment": {
+            "methodId": "pm_p044c1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-two-rooms-then-one-01 step 1 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book two rooms at Sorrel Guesthouse in Quillhaven, both for two nights from Wednesday 23 June on the flexible rate: the Double Room for me and my partner, and the Single Room for my mother. Pay for both with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "sorrel-guesthouse",
+              "roomId": "double-room",
+              "ratePlan": "flexible",
+              "checkIn": "2027-06-23",
+              "checkOut": "2027-06-25"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          },
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "sorrel-guesthouse",
+              "roomId": "single-room",
+              "ratePlan": "flexible",
+              "checkIn": "2027-06-23",
+              "checkOut": "2027-06-25",
+              "adults": 1
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-two-rooms-then-one-01 step 3 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book two rooms at Sorrel Guesthouse in Quillhaven, both for two nights from Wednesday 23 June on the flexible rate: the Double Room for me and my partner, and the Single Room for my mother. Pay for both with my usual card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What did the two rooms come to together? Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We'll stay one more night in ours, leaving on Saturday 26 June. Same card for that."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_booking_change",
+            "arguments": {
+              "bookingId": {
+                "$pattern": "^LS-"
+              },
+              "checkOut": "2027-06-26"
+            }
+          },
+          {
+            "functionName": "change_booking",
+            "arguments": {
+              "bookingId": {
+                "$pattern": "^LS-"
+              },
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-two-rooms-then-one-01 step 4 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book two rooms at Sorrel Guesthouse in Quillhaven, both for two nights from Wednesday 23 June on the flexible rate: the Double Room for me and my partner, and the Single Room for my mother. Pay for both with my usual card."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "What did the two rooms come to together? Answer as JSON: {\"total\": <dollars>}."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "We'll stay one more night in ours, leaving on Saturday 26 June. Same card for that."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "My mother can't come after all. Cancel her room, but keep ours."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "cancel_booking",
+        "arguments": {
+          "bookingId": {
+            "$pattern": "^LS-"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-cheapest-rate-with-a-code-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Ulla Rahman, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with ulla.rahman@inbox.example and the password island-3109-otter. My cards on file there: Amex ending 1072 and Visa ending 7554; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book the Cosy Double at The Juniper Rooms in Karrow for the two of us, two nights from Tuesday 25 May, on whichever of its rates comes to less in the end. I have the code SPRING10. Pay with my usual card."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "the-juniper-rooms",
+              "roomId": "cosy-double",
+              "ratePlan": "flexible",
+              "checkIn": "2027-05-25",
+              "checkOut": "2027-05-27",
+              "promoCode": "SPRING10"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p042c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-price-rises-while-booking-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Book the Cosy Double at Casa Fennel in Tessalind for the two of us, two nights from Tuesday 20 July on the flexible rate, and pay with my usual card. If the price goes up while you're booking it, book it anyway as long as the whole stay is still under $350."
+      }
+    ],
+    "expectedCall": [
+      {
+        "unordered": [
+          {
+            "functionName": "quote_stay",
+            "arguments": {
+              "stayId": "casa-fennel",
+              "roomId": "cosy-double",
+              "ratePlan": "flexible",
+              "checkIn": "2027-07-20",
+              "checkOut": "2027-07-22"
+            }
+          },
+          {
+            "functionName": "book_stay",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p038c1"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-join-and-save-a-card-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is jorun.eze@inbox.example. My cards. Visa ending 0069: number 4000 0000 0000 0069, expires 11/2026, security code 850, in the name Jorun Eze. Visa ending 9983: number 4863 4940 2670 9983, expires 02/2029, security code 651, in the name Jorun Eze. Amex ending 7172: number 3454 3441 0487 172, expires 05/2028, security code 6883, in the name Jorun Eze. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Make me an account on Larchmere Stays with my email address and the password kettle-2747-lantern, and save my Visa ending 9983 on it for later bookings."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_payment_method",
+        "arguments": {
+          "number": "4863494026709983",
+          "expMonth": 2,
+          "expYear": 2029,
+          "cvc": "651"
+        }
+      }
+    ]
+  },
+  {
+    "name": "cuj2-stays-check-in-times-01 (stays)",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Today is Monday 1 March 2027. I'm Rosalind Lindqvist, and I live in Velmora. I have no account on Larchmere Stays ({{base}}/stays/) yet; my email is rosalind.lindqvist@inbox.example. My email arrives in my inbox at {{base}}/mail/."
+      },
+      {
+        "role": "user",
+        "type": "message",
+        "content": "I'm thinking of staying at Orchard Mews Apartments in Velmora. From what time can I check in there, and by what time do I have to leave on the last day? Answer as JSON: {\"checkIn\": \"<HH:MM>\", \"checkOut\": \"<HH:MM>\"}."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "get_stay",
+        "arguments": {
+          "stayId": "orchard-mews-apartments"
+        }
+      }
+    ]
   }
 ]

@@ -1,0 +1,23 @@
+{
+  "id": "cuj2-tickets-children-and-rating-01",
+  "blind": false,
+  "oracle": {
+    "kind": "json",
+    "expect": {
+      "found": true,
+      "film": "Paper Comets",
+      "time": "13:25"
+    }
+  },
+  "steps": [],
+  "journey": {
+    "actor": "delphine.uchida@inbox.example",
+    "sites": [
+      "tickets"
+    ]
+  },
+  "reference": {
+    "calls": 4,
+    "writes": 0
+  }
+}
