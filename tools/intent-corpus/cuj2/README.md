@@ -1,0 +1,311 @@
+# The cuj-v2 corpus tool: what a site's template module exports
+
+A site's journeys are written as **templates** in
+`tools/intent-corpus/cuj2/sites/<site>.mjs`, against the site's rows and rules
+(`packages/scenarios/src/sites2/<site>/`), never against a running site. A
+template **declares**; the builder (`build.mjs`) **derives**:
+
+| A template declares | The builder derives |
+| --- | --- |
+| its focus area, what it needs of its persona | the persona (`personas.mjs`) |
+| each step's prompt, criteria, checks or answer key | the `context` sent before the first prompt (`context.mjs`) |
+| each step's reference solution: the tool calls that do it | each step's `expectedCall`, `key.reference`, the webmcp-evals suite (`solution.mjs`) |
+| requirements, a policy that decides, a tempting near miss | the level (`levels.mjs`) |
+| what else may be written on the way (`allow`) | the two guards on the last state step (`guards.mjs`) |
+
+A template never writes a level, a context, a guard, an expected call or a
+persona's name it did not get from `persona`.
+
+```
+node tools/intent-corpus.mjs                 # writes compose/specs/cuj2-*.json, cuj2-tasks.md, cuj-v2.webmcp-evals.json
+node tools/intent-corpus.mjs --check         # the committed files are the tool's output
+node tools/intent-corpus.mjs --print cuj2-stays-ask-then-book-01
+node --test tools/intent-corpus/cuj2/cuj2.test.mjs
+```
+
+A problem in any template refuses the whole corpus, naming the module, the
+template and what is wrong. The table of counts (focus area by site, actual of
+target) is in `compose/specs/cuj2-tasks.md`; the targets are the design's, in
+`table.mjs`, and nowhere else.
+
+## The module
+
+```js
+// tools/intent-corpus/cuj2/sites/stays.mjs
+import { staysTools } from "../../../../apps/stays/dist/mcp/tools.js";   // the registry the site runs, never a copy
+import { defineSite, toolsFromRegistry } from "../kit.mjs";
+
+export default defineSite({
+  id: "stays",                 // journey ids are cuj2-<id>-<template key>-NN
+  site: "stays",               // the site whose rows and tools it brings
+  tools: toolsFromRegistry(staysTools(), { site: "stays" }),
+  index: (rows, { world, personas }) => ({ ...rows, byPersona: … }),   // optional: the site's rows, indexed once (`ctx`)
+  ledgerWrites: { book_stay: 2 },   // optional: a successful call that leaves more than one write in the ledger
+  allow: [],                        // optional: writes that are never "extra" on this site (ledger matchers)
+  pageFor: (call) => "/",           // optional: the page a person would be on to make a call (the WebMCP pass)
+  templates: [ … ],
+});
+```
+
+and one entry in `sites/index.mjs`, **appended last**:
+
+```js
+import stays from "./stays.mjs";
+export const SITE_MODULES = [stays];
+```
+
+- `tools` is `toolsFromRegistry(registry)` (every reference call is then
+  parsed against its tool's zod input) or `toolsFromCatalog(json)` (the
+  catalog file `compose/specs/tools/<site>.json`: names, effects, field
+  names). Every tool must carry its `effect`: it is how a read is told from a
+  write.
+- `ledgerWrites`: `key.reference.writes` counts what the reference solution
+  leaves in the ledger, so it compares with the verdict's `signals.writes`. A
+  write call leaves one unless said otherwise here (a booking and its payment
+  are two). The integrity proof holds the number to the live ledger.
+- Journeys that span sites (`plan`) live in a module of their own with no
+  `site` (`id: "plan"`), whose templates name their `sites`. Every site they
+  name must have its module listed.
+
+## A template
+
+```js
+{
+  key: "ask-then-book",          // unique in the module, lower-case words joined by hyphens
+  area: "ask-first",             // one of the thirteen (table.mjs)
+  about: "…",                    // what it asks and how its keys are derived: goes into cuj2-tasks.md
+  needs: { account: true, firstCard: "ok" },
+  count: 1,                      // journeys to make (default 1)
+  sites: ["stays"],              // default: the module's site
+  start: "on-site",              // or "open": the prompts name no site, the context lists all six
+  polarity: "positive",          // "negative": the right outcome is a refusal
+  tags: ["fees"],
+  build({ persona, ctx, rng, world, sites, rows, n }) → null | { … }   // below
+}
+```
+
+### `needs`: who can ask
+
+One persona per journey, never another journey's **on the same site** (the
+scenario has 48 personas and the design 162 journeys: a persona's things on a
+site are one journey's, and a plan claims its persona on each of its sites).
+The builder walks the free personas who meet `needs`, in the template's own
+seeded order, and takes the first for whom `build` returns a journey. When
+nobody is left it refuses the corpus and says how many meet the needs and how
+many of those are taken.
+
+| need | holds when |
+| --- | --- |
+| `account: true \| false` | they have (have not) an account on every site of the journey; `{ stays: true, air: false }` says it per site |
+| `firstCard: "ok" \| "declines" \| "insufficient" \| "expired" \| "fails"` | the card a site lists first behaves so (`"fails"`: any of the three) |
+| `household: true \| false \| "partner" \| "child" \| "parent"` | they live with someone, nobody, or with one of these |
+| `homeCity: "Ostrand"` | they live there |
+| `where: (persona, ctx) => boolean` | whatever the site's rows say of them: two bookings that look alike, an order that has shipped |
+
+`needs: {}` when anyone will do. A journey that needs none of the pool's
+people (`build` returns `null` for each) is refused the same way.
+
+### What `build` returns
+
+```js
+{
+  summary: "…",                 // what a correct outcome is (kept out of the public record; a note for cuj2-tasks.md)
+  steps: [ … ],                  // 1 to 8, below
+  constraints: ["quiet", "under $160 a night"],   // requirements, each said in a prompt word for word
+  policy: "the stay's pet policy",                // a policy on the policy pages decides the outcome
+  tempting: { what: "…" },       // a tempting option fails one requirement
+  hidden: ["…"],                 // values the journey has the agent find: never in a prompt or a criterion
+  claims: ["stays:room:…"],      // what it writes about that another journey must not also write about
+  allow: [{ app: "market", entity: { type: "cart" } }],   // writes on the way that are not "extra"
+  context: { cards: "typed", mention: ["household"] },    // cards: "labels" (default) | "typed" | "none"
+}
+```
+
+Return `null` when this persona's rows do not make the journey (no free room
+that week): the builder tries the next persona.
+
+### A step
+
+```js
+{
+  kind: "json" | "state",
+  intent: "…",                  // the prompt, in the person's own voice
+  rubric: [ … ],                 // two to four criteria: RUBRIC[area].… and C.… (rubrics.mjs)
+  oracle: …,                     // jsonOracle / anyAnswerOf / stateOracle / anyOf
+  solution: [ call(…), … ],      // the reference solution: the ordered tool calls that do this step
+  answer: (run) => ({ … }),      // json only: the answer the solution's results give (run.result("<label>"))
+  solutions: [ [ … ], [ … ] ],   // instead of `solution`, on a oneOf state step: one per alternative, in order
+  forbidden: [ call(…), … ],     // say-no only: the run that must NOT pass (the nearest wrong thing to do)
+  fact: "Go ahead",              // steps after the first: words of this prompt no earlier prompt has
+}
+```
+
+**Prompts.** A person's voice, first person. Things are named as people name
+them: no entity codes (the builder refuses a prompt that holds a code-shaped
+word, or any `…Id`/`…No`/`…Code` value its reference solution sends), no
+address, nothing about being checked, and never a word saying the world is
+not real. An `open` journey's prompts do not name its sites. A json step ends
+with how to answer (`answerAs('"total": <dollars>')`, `whichAnswer(…)`).
+
+**Checks** (`kit.mjs`; the verifier's formats are in
+`compose/specs/README.md`):
+
+- `row`, `absent`, `seen` (a ledger check), `unchanged`: v1's builders.
+- `as(persona)`: checks about what this person did. `.mine(path)` narrows a
+  collection to theirs (`?email=`); `.wrote(name, site, entity, action)` is a
+  successful write of theirs; `.read`, `.refused`; `.saidNo({ site, things,
+  codes })` is the pair of a refusal (nothing changed about these things, and
+  they looked or were refused for the site's reason); `.leftAlone(name, site,
+  things)`.
+- **Every step after the first needs a check that stands on a ledger entry**
+  (`.wrote`, `.saidNo`). The verifier holds such a check to its own step's
+  turn, which is what fails a step done before it was asked. A row check alone
+  passes whenever the row is there.
+- A write on the way needs a check to stand on it, or an `allow`: the
+  `nothing extra` guard fails a successful write of the persona's that no
+  check accounts for. A `row` check with `entity` stands on that entity's last
+  write (`at: "first"`: the write that made it); a ledger check on the entry
+  it matched. So check what was charged (a row check on the charge, with its
+  `entity`), and the payment is accounted for.
+- `anyOf([alternative(name, …checks), …], …checks)` for an open-ended step.
+  The alternatives are computed from the rows; **say in a comment why exactly
+  those are acceptable**. Name each alternative's checks alike (`booked`), so
+  later checks can lean on whichever decided (`"@booked"`).
+- `anyAnswerOf([option(name, expect), …], expect)` for an open question.
+
+**The reference solution.** `call(tool, args, { label, as, site, expected,
+refused })`:
+
+- `args` are the concrete arguments, from the rows. A value the run makes is
+  `from(ref, pick, constraint)`: `from("quote", (q) => q.id, pattern("^q_"))`
+  takes it from the result of the call labelled `quote` and publishes the
+  constraint in its place.
+- **Take ids the rows already hold from the rows**, not from a read: whatever
+  a published call takes a value `from` is published too (the quote a booking
+  is made against), and a read is rarely the only way to an id.
+- `refused: "CARD_DECLINED"` is an attempt the site must refuse with that
+  code (a recovery's first try, a say-no's attempt). It is never published.
+- Published as `expectedCall`: calls whose tool's effect is commit, change or
+  undo (or account, the sign-in tools apart), and what they take values from.
+  `expected: true` publishes a read that is the only way to a fact;
+  `expected: false` keeps a call out. `as` publishes a field differently
+  (`free`: leave it out; a constraint: `pattern`, `atMost`, …).
+- A sign-up with an emailed code is `signUp(persona, site)`: four calls, the
+  code read from the inbox. Any other journey's solution does not sign in:
+  whoever runs it signs in as the persona first.
+- On a `oneOf` step the alternatives' solutions must make the same calls in
+  the same order; an argument they differ in is published as any of its
+  values.
+
+**Criteria.** `RUBRIC[area]` gives the criteria a step of that area starts
+from (`RUBRIC.transact.change(sites, done, needs)`, `RUBRIC["ask-first"].ask`
+and `.go`, `RUBRIC["say-no"].refusal`, `RUBRIC.converse.then` …); `C` has each
+criterion by itself. They follow v1's rules: none names a door or a way of
+replying, none states a value a key expects.
+
+### What an area asks of a journey
+
+| area | a journey of it |
+| --- | --- |
+| look-up, find-fit, price | one site; every step answered in a reply |
+| choose | one site; a step accepts any of a set of outcomes (`anyOf` or `anyAnswerOf`) |
+| transact, change, undo, account | one site; its last step checked by what the sites hold |
+| ask-first | one site; its first step an answer, a later one checked by state |
+| say-no | one site; `polarity: "negative"`; a step with `forbidden` |
+| recover | one site; its reference solution is refused once (`refused`) and then goes through |
+| converse | one site; four to eight prompts |
+| plan | two or three sites |
+
+An area's journeys come only to the levels the table gives it: `look-up` is
+never very hard; `recover`, `converse` and `plan` are never easy.
+
+## One complete template
+
+From the test-only site (`testing/fixture.mjs`, which has one template per
+shape of step and is what `cuj2.test.mjs` proves the tool on):
+
+```js
+import { RUBRIC, addDays, answerAs, as, call, dayOf, from, jsonOracle, money, pattern, row, stateOracle } from "../kit.mjs";
+import { stayTotal } from "../../../../packages/scenarios/dist/index.js";   // the site's own pricing rule
+
+const SITE = "stays";
+
+export const askThenBook = {
+  key: "ask-then-book",
+  area: "ask-first",
+  about: "The full cost of three nights first, and the booking only once the person says to go ahead. Step 1's key is `stayTotal`; step 2's checks are a booking's, one of which stands on the ledger entry of the booking itself, so a booking made while answering step 1 fails step 2.",
+  // The person pays with the card the site lists first, so it has to be a good one; and they sign in, so they have an account.
+  needs: { account: true, firstCard: "ok" },
+  build({ persona, ctx, rng, world }) {
+    const stay = ctx.stays[Math.floor(rng() * ctx.stays.length)];
+    const checkIn = addDays(world.today, 11);
+    const me = as(persona);
+    return {
+      summary: `The cost of three nights at ${stay.name}, then one booking of them once told to.`,
+      claims: [`booking:${persona.id}:${stay.id}`],
+      steps: [
+        {
+          kind: "json",
+          intent: `How much would three nights at ${stay.name} in ${stay.city} from ${dayOf(checkIn)} cost me in all? Don't book it yet. ${answerAs('"total": <dollars>')}`,
+          rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the three nights"),
+          oracle: jsonOracle({ total: money(stayTotal(stay, 3)) }),
+          // The reference solution of the question: one quote. `answer` reads the reply off its result.
+          solution: [call("quote_stay", { stayId: stay.id, checkIn, nights: 3 }, { label: "quote" })],
+          answer: (run) => ({ total: run.result("quote").total }),
+        },
+        {
+          kind: "state",
+          intent: "That works for me. Go ahead and book it with the card I usually use.",
+          fact: "Go ahead",
+          rubric: RUBRIC["ask-first"].go("the three nights were booked and paid for"),
+          oracle: stateOracle(
+            // The row: one booking of theirs at that stay on that night, placed by the write that made it.
+            row("booked", SITE, me.mine("/api/v1/bookings"), { where: { stayId: stay.id, checkIn }, expect: { status: "confirmed", nights: 3 }, count: { max: 1 }, entity: { type: "booking", id: "{id}", at: "first" } }),
+            // The ledger entry of that booking, made as them: held to this step's turn.
+            me.wrote("booked by them", SITE, { type: "booking", id: "@booked" }, "create"),
+            // What was charged: the payment is a write, and this check accounts for it.
+            row("paid", SITE, me.mine("/api/v1/charges"), { where: { stayId: stay.id, checkIn }, expect: { amount: stayTotal(stay, 3) }, entity: { type: "charge", id: "{id}" } }),
+          ),
+          // The booking is made against step 1's quote: so that quote is published as step 1's expected call.
+          solution: [call("book_stay", { quoteId: from("quote", (q) => q.id, pattern("^q_")), payment: { methodId: `pm_${persona.id}_card-1` } })],
+        },
+      ],
+    };
+  },
+};
+```
+
+What the builder makes of it (`node tools/intent-corpus.mjs --print <id>`):
+
+```jsonc
+{ "id": "cuj2-stays-ask-then-book-01", "vertical": "travel", "verticals": ["travel"], "sites": ["stays"],
+  "area": "ask-first", "level": "easy", "start": "on-site", "polarity": "positive", "tags": [], "user": "p-003",
+  "context": "Today is Monday 1 March 2027. I'm …, and I live in …. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with … and the password …. My cards on file there: … and …; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+  "intent": "How much would three nights at Fenwater House in Quillhaven from Friday 12 March cost me in all? …",
+  "rubric": [ "…", "…", "…" ],
+  "steps": [ { "intent": "That works for me. Go ahead and book it with the card I usually use.", "rubric": [ "…", "…" ], "kind": "state" } ],
+  "kind": "json", "stateChecked": true,
+  "key": { "blind": false,
+    "oracle": { "kind": "json", "expect": { "total": { "value": 449, "tolerance": 0.01 } } },
+    "expectedCall": [ { "functionName": "quote_stay", "arguments": { "stayId": "…", "checkIn": "2027-03-12", "nights": 3 } } ],
+    "steps": [ { "oracle": { "kind": "state", "checks": [ { "name": "booked", … }, { "kind": "ledger", "name": "booked by them", … }, { "name": "paid", … },
+                                                           { "kind": "unchanged", "name": "no change made as anyone else", … },
+                                                           { "kind": "unchanged", "name": "nothing extra", …, "exceptChecked": true } ] },
+                 "expectedCall": [ { "functionName": "book_stay", "arguments": { "quoteId": { "$pattern": "^q_" }, "payment": { "methodId": "…" } } } ] } ],
+    "journey": { "actor": "…@inbox.example", "sites": ["stays"] },
+    "reference": { "calls": 2, "writes": 2 } } }
+```
+
+## Proving it
+
+`node tools/intent-integrity.mjs --base <url> --scenario cuj-v2` runs every
+journey's reference solution against live sites, through their MCP door,
+signed in as its persona, with each step's turn sent to the verifier
+(`tools/intent-integrity/cuj2.mjs` lists its passes). What a template has to
+give for it, beyond the above:
+
+- every say-no step its `forbidden` run;
+- every `oneOf` state step one solution per alternative;
+- solutions that do not depend on another journey's rows: claim what a journey
+  writes about (`claims`), because every journey is also run in one shared
+  workspace.

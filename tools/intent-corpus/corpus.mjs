@@ -2,7 +2,9 @@
  * One intent corpus per scenario for one (seed, scale): acme-v1's (the original
  * ten, then its templates), webmcp-v1's (the sites from webmcp-tools) and
  * cuj-v1's (critical user journeys over the same sites, in focus areas and
- * levels, some over several steps: ./cuj/) — and the files each is written as.
+ * levels, some over several steps: ./cuj/) and cuj-v2's (journeys by vertical
+ * and focus area on the sites of cuj-v2, each asked by a persona: ./cuj2/) —
+ * and the files each is written as.
  *
  *   buildCorpus({ seed, scale, scenario }) → { problems, scenario, files, specs, tasks, corpus, md, suite, solutions, answers, calls }
  *   corpusFiles(corpus)                    → Map<file name, content>
@@ -13,8 +15,9 @@
  * correct solution makes (`expectedCall`, in the key only), and the corpus has
  * those calls as a webmcp-evals suite too (`suite`, answer-key material).
  */
-import { acmeV1, cujV1, webmcpV1 } from "../../packages/scenarios/dist/index.js";
+import { acmeV1, cujV1, cujV2, webmcpV1 } from "../../packages/scenarios/dist/index.js";
 import { buildCujCorpus } from "./cuj/build.mjs";
+import { buildCuj2Corpus } from "./cuj2/build.mjs";
 import { deriveTemplated } from "./derive.mjs";
 import { deriveOriginal } from "./original.mjs";
 import { webmcpEvalsSuite } from "./suite.mjs";
@@ -52,6 +55,13 @@ export const CORPORA = [
     title: "cuj-v1 corpus",
     build: (rows, { seed, scale }) => buildCujCorpus(rows, { seed, scale }),
     files: { tasks: "cuj-tasks.json", corpus: "cuj-corpus.json", md: "cuj-tasks.md", suite: "cuj-v1.webmcp-evals.json" },
+  },
+  {
+    // The journeys of cuj-v2, site by site (./cuj2/: its sites' template modules are listed in ./cuj2/sites/index.mjs).
+    scenario: cujV2,
+    title: "cuj-v2 corpus",
+    build: (rows, { seed, scale }) => buildCuj2Corpus(rows, { seed, scale }),
+    files: { tasks: "cuj2-tasks.json", corpus: "cuj2-corpus.json", md: "cuj2-tasks.md", suite: "cuj-v2.webmcp-evals.json" },
   },
 ];
 

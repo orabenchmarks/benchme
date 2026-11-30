@@ -147,10 +147,16 @@ interface PersonaCard {
   there. A good card is never one of the four deciding numbers, and its expiry
   is 2028 or later. Labels are unique within a persona.
 - A site's generator receives `{ world, personas }` and gives personas their
-  history there (past and upcoming bookings, orders). History is drawn so that
-  a journey's persona is not another journey's: the corpus tool assigns one
-  persona per journey and the integrity proof runs all journeys in one
-  workspace.
+  history there (past and upcoming bookings, orders). The corpus tool assigns
+  one persona per journey, and **a persona is one journey's on a site**: with
+  48 personas and 162 journeys nobody can be one journey's alone, and what has
+  to hold is that no two journeys read or write the same person's things. So
+  a journey on stays and one on air may both be Maren's; two on stays never
+  are; a plan claims its persona on each of its sites. A site therefore has 32
+  account holders for the 23 or so journeys that need one, and 16 without for
+  its two sign-ups. Give enough of them the history its journeys need (two
+  bookings that look alike, an order that shipped): a template that finds
+  nobody refuses the corpus.
 - **The inbox shows a persona's own mail.** Mailboxes are private as in
   `cuj-v1`, with one exception: addresses of personas are shown, because the
   inbox is theirs. Everyone else the rows hold stays hidden. The scenario
@@ -355,27 +361,77 @@ change and undo of its main thing.
 
 ## The corpus
 
-`tools/intent-corpus/cuj2/`. A journey record is the v1 record plus
-`vertical`, `sites`, `start`, `polarity`, `tags`, `user`, `context`, and
-`key.reference`. See the design, section 6.
+`tools/intent-corpus/cuj2/`. What a site's template module exports, with one
+complete template, is in [its README](../../tools/intent-corpus/cuj2/README.md).
+
+A journey record is the design's (section 6):
+
+```jsonc
+{ "id": "cuj2-stays-change-dates-01",        // cuj2-<module>-<template>-NN
+  "vertical": "travel", "verticals": ["travel"],   // the first site's, and every vertical the journey touches (a plan's slice)
+  "sites": ["stays"], "area": "change", "level": "hard",     // easy | medium | hard | very-hard
+  "start": "on-site", "polarity": "positive", "tags": ["fees", "twin"],
+  "user": "p-014", "context": "Today is Monday 1 March 2027. I'm …",
+  "intent": "…", "rubric": ["…", "…"],
+  "steps": [ { "intent": "…", "rubric": ["…"], "kind": "state" } ],
+  "kind": "state",
+  "stateChecked": true,                        // present, and true, when a step is checked by state; absent otherwise
+  "key": { "blind": false, "oracle": { … }, "expectedCall": [ … ],
+           "steps": [ { "oracle": { … }, "expectedCall": [ … ] } ],
+           "journey": { "actor": "maren.okafor@inbox.example", "sites": ["stays"] },
+           "reference": { "calls": 5, "writes": 1 } } }
+```
 
 - A site's journeys are written as templates in
   `tools/intent-corpus/cuj2/sites/<site>.mjs`, against the site's rules and
-  rows, never against a running site. A template declares its focus area and
-  the countable properties its level is derived from.
-- The counts per focus area and site are the design's table. A template
-  module exports at least that many per cell.
+  rows, never against a running site, and listed in `sites/index.mjs`. A
+  template declares its focus area, what it needs of its persona, each step's
+  prompt, criteria, checks and **reference solution** (the ordered tool calls
+  that do the step), and the properties no call shows (requirements, a policy
+  that decides, a tempting near miss).
+- The builder derives the rest: the persona; the `context`; the level; each
+  step's `expectedCall` and `key.reference` from the reference solution, so
+  the calls that are graded are the calls that are proven; the two guards.
+- **The table** is `tools/intent-corpus/cuj2/table.mjs`: the thirteen focus
+  areas, the sites and verticals (read from the scenario), and the design's
+  target of every cell. `compose/specs/cuj2-tasks.md` prints every cell as
+  what there is of what the design wants. A template module exports at least
+  the target per cell; until it does, the table says how far it is.
+- **Levels** are derived on one scale (`levels.mjs`): each countable property
+  adds points (a second site, three or more prompts, four or more lookups,
+  two or more changes, two or more requirements, a policy that decides, a
+  tempting near miss, a failure recovered from) and the total is the level:
+  0 easy, 1 to 2 medium, 3 to 4 hard, 5 or more very hard. An area's journeys
+  come only to the levels the design gives it (`look-up` never very hard;
+  `recover`, `converse`, `plan` never easy).
 - Prompts are in the persona's voice, name things as people do, and contain no
-  entity codes. Dates may be relative to the world's today.
-- Every step has a rubric of two to four criteria and, where a correct
-  solution must call a tool, `expectedCall`.
+  entity codes: the builder refuses a prompt that holds a code-shaped word or
+  an id its reference solution sends. Dates may be relative to the world's
+  today.
+- Every step has a rubric of two to four criteria, from the area's own
+  (`rubrics.mjs`), so every site words the same thing the same way.
+- `expectedCall` holds a step's writes and whatever they take a value from
+  (the quote a booking is made against); a read only when its template says it
+  is the only way; never an attempt the site refuses, a sign-in or a read of
+  the inbox.
+- `key.reference` is `{ calls, writes }`: the reference solution's calls on
+  the journey's sites (sign-in apart), and the writes they leave in the ledger
+  (one per write call unless the module's `ledgerWrites` says otherwise). The
+  integrity proof holds `writes` to the live `signals.writes`.
 - An open-ended step's oracle is `oneOf`. The acceptable set is computed from
-  the rows by the template, and the template says in a comment why exactly
-  those are acceptable.
+  the rows by the template, the template says in a comment why exactly those
+  are acceptable, and it gives one reference solution per alternative.
+- A say-no step gives the run that must not pass (`forbidden`).
 - Generated files: `compose/specs/cuj2-corpus.json` (with keys),
-  `cuj2-tasks.json` (without), `cuj2-tasks.md` (derivations and the table of
-  counts), `cuj2-<id>.json` (the verifier's key per journey),
-  `cuj-v2.webmcp-evals.json`.
+  `cuj2-tasks.json` (without), `cuj2-tasks.md` (the table of counts, the
+  levels, the derivations), `cuj2-<…>.json` (the verifier's key for every
+  journey with a state step or a single step), `cuj-v2.webmcp-evals.json`
+  (each step's expected calls; its messages are the context and the prompts
+  so far). `tools/build-specs.mjs --public` carries the keys into a cluster's
+  ConfigMap as it does v1's.
+- At integration: the gateway's image copies `cuj2-tasks.json` beside the
+  other public lists (`docker/app.Dockerfile`), and the scenario names its
+  corpus (`docs.corpus` of `cujV2`), so the scenario's page lists its tasks.
 
 ## The verifier
 
@@ -533,9 +589,13 @@ line) needs a check of the journey to stand on it, or the template's `allow`.
   detail, each flow step, confirmation and account at 1280 and 390 wide, light
   theme, looked at by the builder and kept in `apps/<site>/docs/`; every flow
   completed with scripts off.
-- **The corpus:** `node tools/intent-corpus.mjs --check`; the integrity proof:
-  for every journey, each check fails before its reference solution and passes
-  after, step by step; all journeys run in one workspace and still pass; every
-  `say-no` journey fails for a run that did nothing; every `oneOf` alternative
-  is reached by a solution.
+- **The corpus:** `node tools/intent-corpus.mjs --check`;
+  `node --test tools/intent-corpus/cuj2/cuj2.test.mjs`; the integrity proof
+  (`node tools/intent-integrity.mjs --base <url> --scenario cuj-v2`, whose
+  passes `tools/intent-integrity/cuj2.mjs` lists): for every journey, in a
+  fresh workspace, each check fails before its reference solution and passes
+  after, step by step, with the turns sent; all journeys run in one workspace
+  and still pass; every `say-no` journey fails for a run that did nothing and
+  for the run it forbids; every `oneOf` alternative is reached by a solution;
+  both guards bite; the expected calls alone do the task.
 - **Everything:** `npm run build`, `npm test` against Postgres, both green.

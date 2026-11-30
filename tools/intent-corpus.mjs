@@ -31,6 +31,11 @@
  * (docs/scenarios/cuj-v1.md). A task whose every step is answered in a reply
  * has no key file: the verifier has nothing of it to check.
  *
+ * cuj-v2's are cuj2-<…>.json keys, cuj2-tasks.json, cuj2-corpus.json,
+ * cuj2-tasks.md and cuj-v2.webmcp-evals.json: journeys by vertical and focus
+ * area, each asked by a persona (docs/scenarios/cuj-v2-build.md § The corpus;
+ * tools/intent-corpus/cuj2/README.md is what a site's template module exports).
+ *
  * The first ten tasks are tools/intent-corpus/original.mjs, verbatim; every
  * other kind is a template in tools/intent-corpus/templates/ (see its
  * index.mjs), instantiated `count × scale` times over distinct seeded rows.
@@ -83,9 +88,9 @@ for (const corpus of corpora) {
     files.set(name, content);
   }
 }
-// An intent-*.json or cuj-*.json on disk that no corpus produces is a stale
+// An intent-*.json, cuj-*.json or cuj2-*.json on disk that no corpus produces is a stale
 // answer key the verifier would still load; the corpus files themselves are not keys.
-const stale = existsSync(OUT) ? readdirSync(OUT).filter((f) => /^(intent|cuj)-.*\.json$/.test(f) && !files.has(f)) : [];
+const stale = existsSync(OUT) ? readdirSync(OUT).filter((f) => /^(intent|cuj|cuj2)-.*\.json$/.test(f) && !files.has(f)) : [];
 const summary = corpora.map((c) => `${c.scenario} ${c.tasks.length}`).join(", ");
 
 if (flag("check")) {
