@@ -96,36 +96,48 @@ const FACADES = ["#FFFFFF", "#F6EFE3", "#EAF3F1", "#FBF0E8"] as const;
 const ROOFS = ["#0E5A57", "#2E8C83", "#0A3B3A"] as const;
 const AWNINGS = ["#F2A277", "#F7C3A2", "#6FBDB0"] as const;
 
-/** A clinic's front, drawn: the same building for the same clinic every time, no two neighbours alike. */
-export function clinicFront(id: string, label: string): Html {
+/** A clinic's front, drawn: the same building for the same clinic every time, no two neighbours alike, its name over the door. */
+export function clinicFront(id: string, label: string, sign = ""): Html {
   const r = rng(hashOf(id));
   const pick = <T>(items: readonly T[]): T => items[Math.floor(r() * items.length)] as T;
   const [facade, roof, awning] = [pick(FACADES), pick(ROOFS), pick(AWNINGS)];
   const floors = 2 + Math.floor(r() * 2);
   const cols = 4 + Math.floor(r() * 3);
   const w = cols * 44 + 28;
-  const h = floors * 54 + 62;
+  // Short enough that the roof stays in the picture when a card crops it to two by one.
+  const h = floors * 46 + 66;
   const x = Math.round((480 - w) / 2 + (r() - 0.5) * 40);
   const y = 250 - h;
-  const pitched = r() < 0.4;
+  const pitched = floors === 2 && r() < 0.5;
   const door = Math.floor(cols / 2);
+  const tall = r() < 0.5;
   let cells = "";
   for (let f = 0; f < floors; f++) {
     for (let c = 0; c < cols; c++) {
-      const [cx, cy] = [x + 20 + c * 44, y + 20 + f * 54];
-      if (f === floors - 1 && c === door) continue;
-      cells += `<rect x="${cx}" y="${cy}" width="28" height="${f === floors - 1 ? 40 : 34}" rx="5" fill="${r() < 0.25 ? "#FCE6D6" : "#CFE7E3"}"/>`;
+      const [cx, cy] = [x + 20 + c * 44, y + 18 + f * 46];
+      if (f === floors - 1 && Math.abs(c - door) <= 1) continue;
+      const wh = f === floors - 1 ? 40 : tall ? 32 : 28;
+      const warm = r() < 0.22;
+      cells += `<rect x="${cx}" y="${cy}" width="28" height="${wh}" rx="5" fill="${warm ? "#FCE6D6" : "#CFE7E3"}"/><path d="M${cx + 14} ${cy + 3}v${wh - 6}M${cx + 3} ${cy + wh / 2}h22" stroke="${facade}" stroke-width="2" opacity=".85"/>${r() < 0.3 ? `<rect x="${cx - 2}" y="${cy + wh - 3}" width="32" height="5" rx="2.500" fill="#2E8C83" opacity=".55"/>` : ""}`;
     }
   }
-  const dx = x + 20 + door * 44 - 4;
-  const top = pitched ? `<path d="M${x - 10} ${y + 2}L${x + w / 2} ${y - 46}L${x + w + 10} ${y + 2}Z" fill="${roof}"/>` : `<rect x="${x - 8}" y="${y - 12}" width="${w + 16}" height="16" rx="6" fill="${roof}"/>`;
+  // The ground floor's middle: a glass entrance under a canopy, the sign above it.
+  const ex = x + 20 + (door - 1) * 44 - 6;
+  const ew = 44 * 2 + 40;
+  const ey = 250 - 58;
+  const entrance = `<rect x="${ex}" y="${ey}" width="${ew}" height="58" rx="4" fill="#BFDDD8"/><path d="M${ex + ew / 2} ${ey}v58M${ex + ew / 4} ${ey}v58M${ex + (3 * ew) / 4} ${ey}v58" stroke="#fff" stroke-width="2.500" opacity=".8"/><rect x="${ex + ew / 2 - 18}" y="${ey + 10}" width="36" height="48" rx="3" fill="#0E5A57"/><path d="M${ex + ew / 2} ${ey + 10}v48" stroke="#BFDDD8" stroke-width="2"/>
+<path d="M${ex - 10} ${ey}h${ew + 20}l-6 -12h-${ew + 8}Z" fill="${awning}"/>`;
+  const signText = sign ? `<rect x="${ex - 6}" y="${ey - 36}" width="${ew + 12}" height="20" rx="5" fill="#0E5A57"/><text x="${ex + ew / 2}" y="${ey - 22}" text-anchor="middle" font-size="10.500" font-weight="700" letter-spacing="1.600" fill="#fff">${esc(sign.toUpperCase())}</text>` : "";
+  const top = pitched ? `<path d="M${x - 10} ${y + 2}L${x + w / 2} ${y - 36}L${x + w + 10} ${y + 2}Z" fill="${roof}"/>` : `<rect x="${x - 8}" y="${y - 12}" width="${w + 16}" height="16" rx="6" fill="${roof}"/>`;
   const sky = pick(["#E3F1EE", "#EEF4FB", "#FBF1E9"] as const);
+  const lamp = (lx: number) => `<path d="M${lx} 252v-58" stroke="#0A3B3A" stroke-width="3" stroke-linecap="round"/><path d="M${lx} 196c0-6 10-8 14-4" stroke="#0A3B3A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="${lx + 15}" cy="196" r="4" fill="#F7C3A2"/>`;
+  const planter = (px: number) => `<rect x="${px}" y="236" width="26" height="16" rx="3" fill="#0E5A57" opacity=".85"/><circle cx="${px + 7}" cy="232" r="8" fill="#2E8C83"/><circle cx="${px + 18}" cy="230" r="9" fill="#6FBDB0"/>`;
   return `<svg class="cv-front" viewBox="0 0 480 300" role="img" aria-label="${esc(label)}" preserveAspectRatio="xMidYMid slice"><rect width="480" height="300" fill="${sky}"/><circle cx="${Math.round(60 + r() * 360)}" cy="${Math.round(50 + r() * 30)}" r="26" fill="#F7C3A2" opacity=".75"/>
-<path d="M0 232c80-22 150-26 240-16s170 8 240-12v96H0Z" fill="#C5E3DD"/><rect y="250" width="480" height="50" fill="#A9D6CE"/>
+<path d="M0 232c80-22 150-26 240-16s170 8 240-12v96H0Z" fill="#C5E3DD"/><rect y="250" width="480" height="50" fill="#A9D6CE"/><rect y="262" width="480" height="38" fill="#97CBC2"/><path d="M0 281h480" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" opacity=".7"/>
 ${tree(Math.round(x - 34), 216, 0.9, "#2E8C83")}${tree(Math.round(x + w + 36), 222, 0.75, "#6FBDB0")}
-<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${facade}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="#0A3B3A" stroke-opacity=".1" stroke-width="2"/>${top}${cells}
-<rect x="${dx}" y="${250 - 52}" width="36" height="52" rx="6" fill="#0E5A57"/><path d="M${dx - 8} ${250 - 52}h52l6-12h-64Z" fill="${awning}"/>
-<g transform="translate(${x + w - 46} ${y + (pitched ? -30 : -50)})"><rect width="30" height="30" rx="9" fill="#fff"/><path d="M15 6.500a2.900 2.900 0 0 1 2.900 2.900v2.700h2.700a2.900 2.900 0 0 1 0 5.800h-2.700v2.700a2.900 2.900 0 0 1-5.800 0v-2.700H9.400a2.900 2.900 0 0 1 0-5.800h2.700V9.400A2.900 2.900 0 0 1 15 6.500Z" fill="#0E5A57"/></g>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${facade}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="#0A3B3A" stroke-opacity=".1" stroke-width="2"/>${top}${cells}${entrance}${signText}
+${planter(ex - 40)}${planter(ex + ew + 14)}${lamp(Math.round(x + w + 62 > 470 ? x - 70 : x + w + 62))}
+<g transform="translate(${x + w - 4} ${y + 22})"><rect x="0" y="12" width="10" height="4" fill="#0A3B3A"/><rect x="8" width="30" height="30" rx="9" fill="#fff" stroke="#0A3B3A" stroke-opacity=".12" stroke-width="2"/><g transform="translate(8 0)"><path d="M15 6.500a2.900 2.900 0 0 1 2.900 2.900v2.700h2.700a2.900 2.900 0 0 1 0 5.800h-2.700v2.700a2.900 2.900 0 0 1-5.800 0v-2.700H9.400a2.900 2.900 0 0 1 0-5.800h2.700V9.400A2.900 2.900 0 0 1 15 6.500Z" fill="#0E5A57"/></g></g>
 </svg>`;
 }
 

@@ -49,9 +49,13 @@ is called: payments, quotes and faults are tables of the site's own schema.
 - `.github/workflows/images.yml`: `care` in the build matrix.
 - `docker/app.Dockerfile`: `COPY apps/care/package.json apps/care/` beside
   the other apps' lines, and `care` in the comment that lists the `APP`
-  values. Nothing else: the app has no build step of its own beyond `tsc`,
-  and no static assets yet (phase B adds `apps/care/public/`, which the image
-  must then carry, as `apps/shops/public` is carried).
+  values. The app has no build step of its own beyond `tsc`. Its pages serve
+  `apps/care/public/` (`css/care.css`; resolved from the compiled file's own
+  directory, `../../public` from `dist/ui`) and the kit's
+  `packages/site-ui/public/`: the image must carry both, as it carries
+  `apps/stays/public`.
+- The app depends on `@benchme/site-ui` (its `package.json`, the lock
+  file's workspace entry and its `tsconfig.json` reference say so).
 
 ## `package-lock.json`
 

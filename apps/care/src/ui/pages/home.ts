@@ -72,7 +72,7 @@ export function homePage(ctx: PageCtx, d: HomeData): Html {
   const cityCard = (city: string): Html => {
     const here = d.clinics.filter((c) => c.city === city);
     const main = here[0] as CareClinic;
-    return `<article class="cv-city"><a class="cv-city__media" href="${esc(clinicHref(ctx, main.id))}" tabindex="-1" aria-hidden="true">${clinicFront(main.id, `${main.name}, drawn`)}</a><div class="cv-city__body"><h3 class="cv-city__name">${esc(city)}</h3><p class="cv-city__meta">${plural(here.length, "clinic")} · ${plural(d.clinicians.filter((c) => c.city === city).length, "clinician")}</p>
+    return `<article class="cv-city"><a class="cv-city__media" href="${esc(clinicHref(ctx, main.id))}" tabindex="-1" aria-hidden="true">${clinicFront(main.id, `Drawing of ${main.name}`, main.neighbourhood)}</a><div class="cv-city__body"><h3 class="cv-city__name">${esc(city)}</h3><p class="cv-city__meta">${plural(here.length, "clinic")} · ${plural(d.clinicians.filter((c) => c.city === city).length, "clinician")}</p>
 <ul>${here.map((c) => `<li><a href="${esc(clinicHref(ctx, c.id))}">${esc(c.neighbourhood)}</a><span>${esc(c.address)}</span></li>`).join("")}</ul>
 <a class="arrow-link" href="${esc(findHref(ctx, { city }))}"><span>Clinicians in ${esc(city)}</span>${icon("arrow-right", "icon icon--sm")}</a></div></article>`;
   };
@@ -102,12 +102,17 @@ export function clinicsPage(ctx: PageCtx, d: { clinics: readonly CareClinic[]; c
     const count = d.clinicians.filter((p) => p.clinics.some((x) => x.id === c.id)).length;
     const week = c.hours.mon ? `Mon to Fri ${c.hours.mon.open} – ${c.hours.mon.close}` : "";
     const weekend = [c.hours.sat ? `Sat ${c.hours.sat.open} – ${c.hours.sat.close}` : "", c.hours.sun ? `Sun ${c.hours.sun.open} – ${c.hours.sun.close}` : ""].filter(Boolean).join(" · ");
-    return `<article class="cv-clinic-card"><a class="cv-clinic-card__media" href="${esc(clinicHref(ctx, c.id))}" tabindex="-1" aria-hidden="true">${clinicFront(c.id, `${c.name}, drawn`)}</a><div class="cv-clinic-card__body"><h3><a href="${esc(clinicHref(ctx, c.id))}">${esc(c.name)}</a></h3>
+    return `<article class="cv-clinic-card"><a class="cv-clinic-card__media" href="${esc(clinicHref(ctx, c.id))}" tabindex="-1" aria-hidden="true">${clinicFront(c.id, `Drawing of ${c.name}`, c.neighbourhood)}</a><div class="cv-clinic-card__body"><h3><a href="${esc(clinicHref(ctx, c.id))}">${esc(c.name)}</a></h3>
 <p class="cv-clinic-card__where">${icon("pin", "icon icon--sm")}<span>${esc(c.address)}, ${esc(c.neighbourhood)}</span></p><p class="cv-clinic-card__hours">${icon("clock", "icon icon--sm")}<span>${esc(week)}${weekend ? `<br>${esc(weekend)}` : ""}</span></p>
 <p class="cv-clinic-card__foot"><span>${plural(count, "clinician")} · ${plural(c.services.length, "service")} on site${c.stepFree ? " · step-free" : ""}</span><a class="arrow-link" href="${esc(clinicHref(ctx, c.id))}"><span>Clinic details</span>${icon("arrow-right", "icon icon--sm")}</a></p></div></article>`;
   };
   return `<header class="container cv-page-head"><p class="eyebrow">Our clinics</p><h1>${d.clinics.length} clinics in ${cities.length} cities</h1><p class="cv-page-head__text">Every clinic takes booked appointments only. Choose a clinic for its address, opening hours, what it has on site and who practises there.</p>
 <nav class="cv-jump" aria-label="Cities"><ul>${cities.map((c) => `<li><a href="#${esc(c.toLowerCase())}">${esc(c)}</a></li>`).join("")}</ul></nav></header>
-<div class="container cv-clinic-groups">${cities.map((city) => `<section id="${esc(city.toLowerCase())}" class="cv-clinic-group"><h2>${esc(city)}</h2><div class="cv-clinic-cards">${d.clinics.filter((c) => c.city === city).map(card).join("")}</div></section>`).join("")}</div>`;
+<div class="container cv-clinic-groups">${cities
+    .map((city) => {
+      const here = d.clinics.filter((c) => c.city === city);
+      return `<section id="${esc(city.toLowerCase())}" class="cv-clinic-group"><div class="cv-clinic-group__head"><h2>${esc(city)}</h2><p>${plural(here.length, "clinic")} · ${plural(d.clinicians.filter((p) => p.city === city).length, "clinician")}</p><a class="arrow-link" href="${esc(findHref(ctx, { city }))}"><span>Clinicians in ${esc(city)}</span>${icon("arrow-right", "icon icon--sm")}</a></div><div class="cv-clinic-cards">${here.map(card).join("")}</div></section>`;
+    })
+    .join("")}</div>`;
 }
 
