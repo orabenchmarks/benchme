@@ -229,9 +229,10 @@ converse). One line in `sites/index.mjs`.
   http://localhost:18220 --scenario cuj-v2 --operator-key <its key> --only
   cuj2-care`. Other builders start and stop stacks on the same machine: run
   the proof right after starting a stack of your own.
-- **Pass 7** (one journey through the pages' WebMCP door) passes `care` over
-  until the module has `pageFor`: it needs the pages of phase B, which name
-  the routes a call is made from.
+- **Pass 7** (one journey through the pages' WebMCP door) walks a care
+  journey through the pages' bridge: the module's `pageFor` (phase B) names,
+  for every tool, a page whose kind registers it. The whole proof, pass 7
+  included, ran green against the pages on 30 November.
 - `node tools/intent-corpus.mjs --check` fails on this branch until the
   coordinator regenerates `compose/specs/cuj2-*`: it is meant to.
 
