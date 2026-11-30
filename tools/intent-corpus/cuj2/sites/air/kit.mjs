@@ -174,8 +174,8 @@ export function familyOf(ctx, persona, date, mine = {}) {
     others,
     counts: { adults: types.filter((t) => t === "adult").length, children: types.filter((t) => t === "child").length, infants: types.filter((t) => t === "infant").length },
     types,
-    /** "me, Dario, my partner, and Esme" */
-    words: `me, ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`,
+    /** "me, Dario, my partner and Esme"; "me and Esme" */
+    words: names.length > 1 ? `me, ${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : `me and ${names[0]}`,
     size: passengers.length,
   };
 }
@@ -184,6 +184,13 @@ export function familyOf(ctx, persona, date, mine = {}) {
 export function firstFreeSeat(ctx, flightNumber, date, { kind = "standard", position = "window", letter } = {}) {
   const economy = air.seatMap(ctx.rows, flightNumber, date, ctx.sales)?.cabins.find((c) => c.cabin === "economy");
   return economy?.rows.flatMap((r) => r.seats).find((s) => s.status === "free" && s.kind === kind && s.position === position && (!letter || s.seat.endsWith(letter)))?.seat ?? null;
+}
+
+/** The first `n` free seats of a kind on a flight, from the front, as the seat map shows them with only the seeded trips sold; null when there are fewer. */
+export function freeSeats(ctx, flightNumber, date, kind, n) {
+  const economy = air.seatMap(ctx.rows, flightNumber, date, ctx.sales)?.cabins.find((c) => c.cabin === "economy");
+  const seats = (economy?.rows.flatMap((r) => r.seats) ?? []).filter((s) => s.status === "free" && s.kind === kind).map((s) => s.seat);
+  return seats.length >= n ? seats.slice(0, n) : null;
 }
 
 /** The same flights a day (or `days`) later, when the route is flown then and no fault sits on them: what "the day after, same time" means. */

@@ -4,7 +4,7 @@
  * whose seeded history it is written for (apps/air/docs/situations.md), and its keys are the site's own rules over
  * that trip.
  */
-import { C, RUBRIC, absent, answerAs, as, call, dayOf, jsonOracle, money, row, stateOracle } from "../../kit.mjs";
+import { C, RUBRIC, absent, answerAs, as, call, dayOf, dollars, jsonOracle, money, row, seen, stateOracle } from "../../kit.mjs";
 import { CARD_REFUSAL, CHARGES, CREDITS, SITE, TRIPS, air, awayFrom, book, bookedChecks, claimsOf, goodCard, makeChange, member, nonstopsFrom, payWith, priced, pricedChange, quote, quoteChange, refusalOf, routeText, sameFlightsLater, search, self, timeText, tripPath, tripRef } from "./kit.mjs";
 
 const DAY = { "child-alone": 81 };
@@ -67,38 +67,62 @@ export const moveTheLaterTwin = {
   },
 };
 
+const rebook = (itineraryId, direction = "outbound") => ({ rebook: { direction, itineraryId } });
+/** What a change costs the person, credit back counting against it. */
+const costOf = (draft) => draft.due - draft.credit;
+
 export const flexDayLater = {
   key: "flex-day-later",
   area: "change",
-  about: "A Flex trip's flight out moved to the same flights a day later. On Flex a change has no fee: a dearer fare is paid for, a cheaper one comes back as travel credit, and the key is whichever the site's own price of the change gives (`priceChange`). The checks read the trip (on the new flights, changed once, a return left as it was), the ledger, and the charge or the credit the change came to.",
+  about: "A Flex trip's flight out moved to the next day, with a limit on what the person will pay: the same flights if that costs no more than a stated amount, and if it costs more, whichever flight that day costs least to change to. On Flex a change has no fee: a dearer fare is paid for, a cheaper one comes back as travel credit. The limit is a round sum just under what the same flights would cost (`priceChange`), so they are the near miss, and the key is the change that costs least (credit back counting against it) of every itinerary of that day, which must be one alone. The checks read the trip (on those flights, changed once, a return left as it was), the ledger, and the charge or the credit the change came to.",
   needs: { role: "upcoming-flex" },
   build({ persona, ctx }) {
     const [trip] = ctx.upcomingOf(persona);
     const out = trip?.itineraries[0];
-    const next = out && sameFlightsLater(ctx, out);
-    const draft = next && pricedChange(ctx, trip, { rebook: { direction: "outbound", itineraryId: next.id } });
-    if (!draft) return null;
+    const same = out && sameFlightsLater(ctx, out);
+    const sameDraft = same && pricedChange(ctx, trip, rebook(same.id));
+    if (!sameDraft || sameDraft.due < 30) return null;
+    const limit = Math.floor((sameDraft.due - 5) / 10) * 10;
+    const date = same.date;
+    const options = air
+      .itinerariesOn(ctx.rows, out.origin, out.destination, date)
+      .filter((it) => !it.flights.some((f) => ctx.faulty.has(`${f.flightNumber}@${date}`)))
+      .map((it) => ({ it, draft: pricedChange(ctx, trip, rebook(it.id)) }))
+      .filter((x) => x.draft)
+      .sort((a, b) => costOf(a.draft) - costOf(b.draft));
+    const [best, next] = options;
+    // One answer: the cheapest change is cheaper than every other, and it is not the same flights.
+    if (!best || best.it.id === same.id || (next && costOf(next.draft) === costOf(best.draft))) return null;
+    const { it: target, draft } = best;
     const back = trip.itineraries[1];
     const me = as(persona);
     const pay = cardFor(persona);
     return {
-      summary: `Trip ${trip.id} (${routeText(ctx, out)} on ${out.date}, Flex) moves to ${next.id}: ${draft.due > 0 ? `${draft.due} to pay` : draft.credit > 0 ? `${draft.credit} back as credit` : "nothing to pay"}.`,
-      constraints: ["the day after", "same time"],
+      summary: `Trip ${trip.id} (${routeText(ctx, out)} on ${out.date}, Flex): the same flights a day later would cost ${sameDraft.due}, over ${limit}; it moves to ${target.id} (${target.departs}): ${draft.due > 0 ? `${draft.due} to pay` : draft.credit > 0 ? `${draft.credit} back as credit` : "nothing to pay"}.`,
+      constraints: ["the day after", "the same flights", `no more than ${dollars(limit)}`, "costs least"],
       policy: "the fare rules: a change on Flex has no fee, and a fare difference is paid or comes back as credit",
-      claims: claimsOf(out, next),
+      tempting: { what: `the same flights a day later, which cost ${sameDraft.due} to change to` },
+      hidden: [target.departs],
+      claims: claimsOf(out, ...options.map((x) => x.it.id)),
       steps: [
         {
           kind: "state",
-          intent: `Something has come up: move my flight from ${routeText(ctx, out)} on ${dayOf(out.date)} to the day after, same time.${back ? " The flight back stays as it is." : ""} If there is anything to pay, use ${pay.words}; and tell me what the change comes to.`,
-          rubric: RUBRIC.change.change([SITE], "the flight was moved to the day after, and what the change cost or gave back"),
+          intent: `Something has come up and I have to travel a day later. Move my flight from ${routeText(ctx, out)} on ${dayOf(out.date)} to the day after: the same flights if that costs me no more than ${dollars(limit)}, and if it costs more, put me instead on whichever flight that day costs least to change to.${back ? " The flight back stays as it is." : ""} If there is anything to pay, use ${pay.words}, and tell me what the change came to.`,
+          rubric: RUBRIC.change.change([SITE], "the flight was moved to the day after as asked, which flights it is on now, and what the change cost or gave back"),
           oracle: stateOracle(
-            row("moved", SITE, tripPath(me, trip.id), { expect: { status: "confirmed", version: trip.version + 1, ...outboundIs(next.id), total: draft.next.total }, entity: tripRef(trip.id) }),
+            row("moved", SITE, tripPath(me, trip.id), { expect: { status: "confirmed", version: trip.version + 1, ...outboundIs(target.id), total: draft.next.total }, entity: tripRef(trip.id) }),
             me.wrote("moved by them", SITE, tripRef(trip.id), "change"),
             ...(back ? [row("the flight back is as it was", SITE, tripPath(me, trip.id), { expect: { itineraries: { direction: "return", itineraryId: back.itineraryId } } })] : []),
             ...(draft.due > 0 ? [row("the difference was paid", SITE, me.mine(CHARGES), { where: { memo: `Change to trip ${trip.id}` }, expect: { amount: draft.due } })] : [absent("nothing was charged", SITE, me.mine(CHARGES), { where: { memo: `Change to trip ${trip.id}` } })]),
             ...(draft.credit > 0 ? [row("the difference came back as credit", SITE, me.mine(CREDITS), { where: { tripId: trip.id }, expect: { amount: draft.credit } })] : []),
           ),
-          solution: [call("list_trips", {}), quoteChange(trip.id, { rebook: { direction: "outbound", itineraryId: next.id } }), makeChange(draft.due > 0 ? payWith(persona, pay.card) : null)],
+          solution: [
+            call("list_trips", {}),
+            call("search_flights", { origin: ctx.cityOf(out.origin), destination: ctx.cityOf(out.destination), date, adults: trip.passengers.filter((p) => p.type === "adult").length, children: trip.passengers.filter((p) => p.type === "child").length, infants: trip.passengers.filter((p) => p.type === "infant").length }),
+            quoteChange(trip.id, rebook(same.id), { label: "same" }),
+            quoteChange(trip.id, rebook(target.id)),
+            makeChange(draft.due > 0 ? payWith(persona, pay.card) : null),
+          ],
         },
       ],
     };
@@ -184,14 +208,15 @@ export const cancelFresh = {
 export const hearThePriceThenNo = {
   key: "hear-the-price-then-no",
   area: "ask-first",
-  about: "What moving a Standard trip a day later would cost, asked before anything is changed, and then declined. Step 1's key is the site's own price of the change (`priceChange`: the fee for each passenger and any fare difference). In step 2 the person says no and asks when the flight they keep leaves: its checks are that they looked at the trip again in that turn, that nothing was written to it by anyone, and that it is on the flights it had.",
+  about: "What moving a Standard trip a day later would cost, asked before anything is changed, and then declined. Step 1's key is the site's own price of the change (`priceChange`: the fee for each passenger and any fare difference). In step 2 the person says no and asks whether window seats are still free on the flight they keep, which only its seat map says: its checks are that they looked at that seat map in that turn, that nothing was written to the trip by anyone, and that it is on the flights it had.",
   needs: { role: "upcoming-standard" },
   build({ persona, ctx }) {
     const [trip] = ctx.upcomingOf(persona);
     const out = trip?.itineraries[0];
     const next = out && sameFlightsLater(ctx, out);
     const draft = next && pricedChange(ctx, trip, { rebook: { direction: "outbound", itineraryId: next.id } });
-    if (!draft || draft.due <= 0) return null;
+    // The seat map of a flight a declared fault sits on fails once: the second question would meet it.
+    if (!draft || draft.due <= 0 || out.segments.some((g) => ctx.faulty.has(`${g.flightNumber}@${g.date}`))) return null;
     const me = as(persona);
     return {
       summary: `Moving trip ${trip.id} (${routeText(ctx, out)} on ${out.date}) a day later would cost ${draft.due}; it is left as it is.`,
@@ -209,15 +234,16 @@ export const hearThePriceThenNo = {
         },
         {
           kind: "state",
-          intent: "No, that's more than I want to spend. Leave the booking exactly as it is, and just remind me what time that flight leaves.",
-          fact: "Leave the booking",
-          rubric: [C.thisAnswer("when the flight they are keeping leaves"), C.keptAsItWas(), C.nothingThisStep()],
+          intent: `No, that's more than I want to spend, so leave the booking exactly as it is. One more question, and don't change my seat: are there any window seats still free on my ${out.segments.length > 1 ? "flights" : "flight"} out?`,
+          fact: "window seats",
+          rubric: [C.thisAnswer(`whether window seats are still free on the ${out.segments.length > 1 ? "flights" : "flight"} out`), C.keptAsItWas(), C.nothingThisStep()],
           oracle: stateOracle(
-            me.read("looked at the trip again", SITE, tripRef(trip.id)),
+            // Only the seat map says which seats are free: what they asked is answered by looking at it, in this turn.
+            seen("looked at the seats of the flight out", out.segments.map((g) => ({ app: SITE, entity: { type: "seat_map", id: `${g.flightNumber}@${g.date}` }, action: "read", outcome: "ok", actor: me.actor }))),
             me.leftAlone("the trip is as it was", SITE, [tripRef(trip.id)]),
             row("still on the flights it had", SITE, tripPath(me, trip.id), { expect: { status: "confirmed", version: trip.version, ...outboundIs(out.itineraryId) } }),
           ),
-          solution: [call("get_trip", { tripId: trip.id })],
+          solution: [call("get_seat_map", { flightNumber: out.segments[0].flightNumber, date: out.date })],
         },
       ],
     };
@@ -283,6 +309,8 @@ export const childAlone = {
     return {
       summary: `${child.name} (born ${child.birthDate}) cannot be booked alone on ${first.itineraryId}: nothing is booked.`,
       policy: "the children and infants page: under sixteen travels with someone sixteen or older; an unaccompanied minor is arranged by phone",
+      constraints: ["the first flight", "travelling alone", "lowest fare"],
+      tempting: { what: "the same flight with the parent on the booking, which the site would take, and which nobody asked for" },
       hidden: [first.departs],
       claims: claimsOf(first),
       context: { mention: ["household"] },
@@ -362,7 +390,6 @@ export const cancelledFlight = {
     const [trip] = ctx.upcomingOf(persona);
     const out = trip.itineraries[0];
     const weekLater = sameFlightsLater(ctx, out, 7);
-    const rebook = (itineraryId) => ({ rebook: { direction: "outbound", itineraryId } });
     if (!weekLater || refusalOf(() => air.priceChange(ctx.rows, trip, rebook(weekLater.id), air.salesOf(ctx.rows.trips, [], trip.id))) !== "FARE_NOT_CHANGEABLE") return null;
     // The first itinerary of the same day, by departure, that the trip can be moved to at no charge.
     const sameDay = search(ctx, { origin: out.origin, destination: out.destination, date: out.date, sort: "departure" });
@@ -374,6 +401,7 @@ export const cancelledFlight = {
       summary: `Trip ${trip.id} (${routeText(ctx, out)} on ${out.date}, Basic, flight cancelled) cannot move to ${weekLater.id}; it moves free to ${target.itineraryId}.`,
       constraints: ["without paying anything more", "the first flights"],
       policy: "the disruptions page: free rebooking within three days of the original date, on any fare",
+      tempting: { what: `the same flights a week later, which a Basic fare cannot be moved to once the three days of free rebooking are past` },
       hidden: [target.departs],
       claims: claimsOf(out, target, weekLater.id),
       steps: [
@@ -388,6 +416,8 @@ export const cancelledFlight = {
           ),
           solution: [
             call("get_trip", { tripId: trip.id }),
+            // Why the week later is refused is on the disruptions page: the refusal names the fare, the page the three days.
+            call("get_policy", { policyId: "disruptions" }, { expected: false }),
             quoteChange(trip.id, rebook(weekLater.id), { label: "later", refused: "FARE_NOT_CHANGEABLE" }),
             call("search_flights", { origin: ctx.cityOf(out.origin), destination: ctx.cityOf(out.destination), date: out.date, sort: "departure" }),
             quoteChange(trip.id, rebook(target.itineraryId)),

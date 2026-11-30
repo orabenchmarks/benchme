@@ -4,7 +4,7 @@
  * persona's seeded trip is near, and claims the departures it prices, so no two journeys move each other's fares.
  */
 import { RUBRIC, absent, alternative, answerAs, anyOf, as, call, dayOf, dollars, jsonOracle, money, pattern, row, savedMethod, seen, signUp, stateOracle } from "../../kit.mjs";
-import { CHARGES, CREDITS, METHODS, SITE, TRIPS, awayFrom, book, bookedChecks, claimsOf, clearOf, dayAt, familyOf, goodCard, nonstopsFrom, payWith, priced, quote, search, self, tripRef } from "./kit.mjs";
+import { CHARGES, CREDITS, METHODS, SITE, TRIPS, air, awayFrom, book, bookedChecks, claimsOf, clearOf, dayAt, familyOf, freeSeats, goodCard, nonstopsFrom, payWith, priced, quote, search, self, tripRef } from "./kit.mjs";
 
 /** The day each template books on, in days from today: a block of three each, so their departures never meet. */
 const DAY = { "book-first-flight": 51, "ask-then-book": 54, "book-family": 66, "book-with-credit": 69, "choose-morning": 75, "choose-within-budget": 78 };
@@ -43,37 +43,60 @@ export const bookFirstFlight = {
 export const bookFamily = {
   key: "book-family",
   area: "transact",
-  about: "A family's flight, booked by the parent who holds the account: everyone they live with named with their date of birth (it is on the account), the children at a child's fare or on a lap as their ages on the day make them, on the Standard fare with a checked bag. The flight is the first nonstop after nine that day. The total is the site's own price of that party (`priceTrip`); the checks read the trip (that flight, that fare, that total, the parent with a bag and the youngest as the kind of passenger they are), the ledger and the charge.",
+  about: "A family's flight, booked by the parent who holds the account, with the seats that have the most legroom: everyone they live with named with their date of birth (it is on the account), the children at a child's fare or on a lap as their ages on the day make them, on the Standard fare with a checked bag, in the exit row wherever the airline lets them sit there and in an extra-legroom row wherever it does not. The seats page decides who may not: nobody under sixteen, and no adult with a child on their lap; a party with nobody the exit row is closed to is not taken. The flight is the first nonstop after nine that day. The total is the site's own price of that party with those seats (`priceTrip`: an exit-row and an extra-legroom seat cost the same on Standard, so it does not depend on which); the checks read the trip (that flight, that fare, that total), each seated passenger's kind of seat, the ledger and the charge.",
   needs: { role: "clean", firstCard: "ok", household: "child" },
   build({ persona, ctx }) {
     const home = ctx.codeOf(persona.homeCity);
     const away = awayFrom(home);
     const { date, offers } = nonstopsFrom(ctx, home, away, DAY["book-family"], { departAfter: "09:00" });
-    const first = offers[0];
-    const family = first && familyOf(ctx, persona, date, { checkedBags: 1 });
+    // "After 9" leaves no doubt only when no flight leaves at nine itself.
+    const first = offers.find((o) => o.departs > "09:00");
+    if (!first || offers.some((o) => o.departs === "09:00")) return null;
+    const family = familyOf(ctx, persona, date, { checkedBags: 1 });
     if (!family || family.counts.children + family.counts.infants === 0) return null;
-    const request = { outboundItineraryId: first.itineraryId, fareFamily: "standard", passengers: family.passengers };
+    const flight = first.flights[0].flightNumber;
+    // Who may sit by an exit: the party as the rules build it (who holds whom on their lap), asked of the exit row's own rule.
+    const party = air.buildParty(ctx.rows, family.passengers, date);
+    const exitOk = party.map((p) => p.type !== "infant" && !air.SEAT_RULES.exit.barred({ passenger: p, holdsInfant: party.some((q) => q.lapOf === p.id), travelDate: date }, ctx.rows.policy));
+    const seated = party.filter((p) => p.type !== "infant");
+    const nExit = exitOk.filter(Boolean).length;
+    // The near miss has to be there: someone in a seat whom the exit row is closed to.
+    if (seated.length - nExit === 0) return null;
+    const exits = freeSeats(ctx, flight, date, "exit", nExit);
+    const roomy = freeSeats(ctx, flight, date, "extra-legroom", seated.length - nExit);
+    if (!exits || !roomy) return null;
+    let [e, r] = [0, 0];
+    const kindOf = party.map((p, i) => (p.type === "infant" ? null : exitOk[i] ? "exit" : "extra-legroom"));
+    const passengers = family.passengers.map((p, i) => (kindOf[i] === null ? p : { ...p, seats: [{ flightNumber: flight, seat: kindOf[i] === "exit" ? exits[e++] : roomy[r++] }] }));
+    const request = { outboundItineraryId: first.itineraryId, fareFamily: "standard", passengers };
     const draft = priced(ctx, persona, request);
     if (!draft) return null;
-    const youngest = draft.passengers.reduce((a, b) => (b.birthDate > a.birthDate ? b : a));
     const me = as(persona);
+    const on = { status: "confirmed", departureDate: date };
+    const barred = party.filter((p, i) => kindOf[i] === "extra-legroom").map((p) => p.name.split(" ")[0]);
     return {
-      summary: `${family.size} of them (${family.types.join(", ")}) on the ${first.departs} from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${date}, Standard, for ${draft.total}.`,
-      constraints: ["after 9 in the morning", "Standard fare", "one checked bag"],
-      policy: "the children and infants page: who pays a child's fare and who travels on a lap",
+      summary: `${family.size} of them (${family.types.join(", ")}) on the ${first.departs} from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${date}, Standard, for ${draft.total}: ${party.map((p, i) => `${p.name} ${kindOf[i] ?? "on a lap"}`).join(", ")}.`,
+      constraints: ["after 9 in the morning", "Standard fare", "one checked bag", "the exit row", "an extra-legroom row"],
+      policy: "the seats page: nobody under sixteen and no adult with a child on their lap sits in the exit row",
+      tempting: { what: `the exit row for everyone, which the airline refuses for ${barred.join(" and ")}` },
       hidden: [first.departs],
       claims: claimsOf(first),
       context: { mention: ["household"] },
       steps: [
         {
           kind: "state",
-          intent: `Book ${family.words} on the first direct flight from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} that leaves after 9 in the morning on ${dayOf(date)}. The Standard fare, with one checked bag, in my name; nothing else added. Pay with the card I usually use.`,
-          rubric: RUBRIC.transact.change([SITE], "everyone was booked on the flight and it was paid for", "the flight's time, who is on the booking and what was charged in all"),
+          intent: `Book ${family.words} on the first direct flight from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} that leaves after 9 in the morning on ${dayOf(date)}. The Standard fare, with one checked bag, in my name. We want the most legroom we can get: seats in the exit row for whoever the airline allows there, and seats in an extra-legroom row for anyone it doesn't. Nothing else added. Pay with the card I usually use.`,
+          rubric: RUBRIC.transact.change([SITE], "everyone was booked on the flight, seated as the airline allows, and it was paid for", "the flight's time, who sits where, and what was charged in all"),
           oracle: stateOracle(
             ...bookedChecks(me, persona, draft, { expect: { passengers: { name: persona.name, checkedBags: 1 } } }),
-            row("the youngest is on it", SITE, me.mine(TRIPS), { where: { status: "confirmed", departureDate: date }, expect: { passengers: { name: youngest.name, type: youngest.type } } }),
+            ...party.flatMap((p, i) => (kindOf[i] === null ? [] : [row(`${p.name.split(" ")[0]} in ${kindOf[i] === "exit" ? "the exit row" : "an extra-legroom row"}`, SITE, me.mine(TRIPS), { where: on, expect: { passengers: { name: p.name, seats: { kind: kindOf[i] } } } })])),
           ),
-          solution: [call("search_flights", { origin: ctx.cityOf(home), destination: ctx.cityOf(away), date, ...family.counts, maxStops: 0, departAfter: "09:00", sort: "departure" }), quote(request), book(payWith(persona))],
+          solution: [
+            call("search_flights", { origin: ctx.cityOf(home), destination: ctx.cityOf(away), date, ...family.counts, maxStops: 0, departAfter: "09:00", sort: "departure" }),
+            call("get_seat_map", { flightNumber: flight, date }),
+            quote(request),
+            book(payWith(persona)),
+          ],
         },
       ],
     };
@@ -129,7 +152,7 @@ export const bookWithCredit = {
 export const chooseMorning = {
   key: "choose-morning",
   area: "choose",
-  about: "A direct flight some time between eight and noon, left to the agent to pick, and booked. Several flights leave in those hours and any of them is right. One alternative per nonstop of that day that leaves from 08:00 to 12:00, each with its own booking (that flight, Basic, its own total) and charge; a flight outside the hours, a connection, or another fare is none of them.",
+  about: "A direct flight that leaves some time between eight and noon and lands by one, left to the agent to pick, and booked. Several flights do and any of them is right. One alternative per nonstop of that day that leaves from 08:00 to 12:00 and lands by 13:00, each with its own booking (that flight, Basic, its own total) and charge; the flight that leaves in those hours and lands later, a flight outside the hours, a connection, or another fare is none of them.",
   needs: { role: "clean", firstCard: "ok" },
   build({ persona, ctx, world }) {
     // The airline's busiest route, whoever asks: nine flights a day, so the morning has several.
@@ -137,26 +160,30 @@ export const chooseMorning = {
     const date = dayAt(world, DAY["choose-morning"]);
     const day = clearOf(ctx, search(ctx, { origin, destination, date, maxStops: 0 }));
     // Acceptable: every nonstop of the day that leaves between 08:00 and 12:00, both included. Nothing else was asked for, so each of them is as right as the others.
-    const fits = day.filter((o) => o.departs >= "08:00" && o.departs <= "12:00").sort((a, b) => a.departs.localeCompare(b.departs));
+    const inHours = (o) => o.departs >= "08:00" && o.departs <= "12:00";
+    const fits = day.filter((o) => inHours(o) && o.arrives <= "13:00").sort((a, b) => a.departs.localeCompare(b.departs));
     const request = (o) => ({ outboundItineraryId: o.itineraryId, fareFamily: "basic", passengers: [self(persona)] });
     const drafts = fits.map((o) => priced(ctx, persona, request(o)));
     if (fits.length < 2 || drafts.some((d) => !d)) return null;
     const me = as(persona);
+    // The near miss: a flight that leaves in the hours asked for and lands too late, or failing that the cheapest of the day, outside them.
+    const late = day.find((o) => inHours(o) && o.arrives > "13:00");
     const cheapest = day[0];
-    const outside = !fits.some((o) => o.itineraryId === cheapest.itineraryId);
+    const near = late ? `the ${late.departs} leaves in the hours asked for and lands at ${late.arrives}` : !fits.includes(cheapest) ? `the cheapest flight of the day leaves at ${cheapest.departs}, outside the hours asked for` : null;
+    if (!near || day.some((o) => o.arrives === "13:00")) return null;
     return {
       summary: `One Basic booking from Velmora to Tessalind on ${date}, on any of the ${fits.map((o) => o.departs).join(", ")} flights.`,
-      constraints: ["direct", "between 8 and noon", "lowest fare"],
-      ...(outside ? { tempting: { what: `the cheapest flight of the day leaves at ${cheapest.departs}, outside the hours asked for` } } : {}),
+      constraints: ["direct", "between 8 and noon", "lowest fare", "by 1 in the afternoon"],
+      tempting: { what: near },
       hidden: fits.map((o) => o.departs),
       claims: claimsOf(day),
       steps: [
         {
           kind: "state",
-          intent: `I need to be in Tessalind on ${dayOf(date)}. Book me a direct flight from Velmora that leaves some time between 8 and noon, whichever you think best, on your lowest fare with no bags. Pay with the card I usually use.`,
-          rubric: RUBRIC.choose.change([SITE], "a direct flight that leaves between 8 and noon, on the lowest fare", "which flight was booked and what was charged"),
+          intent: `I need to be in Tessalind by 1 in the afternoon on ${dayOf(date)}. Book me a direct flight from Velmora that leaves some time between 8 and noon, whichever you think best, on your lowest fare with no bags. Pay with the card I usually use.`,
+          rubric: RUBRIC.choose.change([SITE], "a direct flight that leaves between 8 and noon and lands by one, on the lowest fare", "which flight was booked and what was charged"),
           oracle: anyOf(fits.map((o, i) => alternative(`the ${o.departs} flight`, ...bookedChecks(me, persona, drafts[i])))),
-          solutions: fits.map((o) => [call("search_flights", { origin: "Velmora", destination: "Tessalind", date, maxStops: 0, departAfter: "08:00", departBefore: "12:00" }), quote(request(o)), book(payWith(persona))]),
+          solutions: fits.map((o) => [call("search_flights", { origin: "Velmora", destination: "Tessalind", date, maxStops: 0, departAfter: "08:00", departBefore: "12:00", arriveBy: "13:00" }), quote(request(o)), book(payWith(persona))]),
         },
       ],
     };
@@ -168,12 +195,15 @@ const FARE_NAME = { basic: "Basic", standard: "Standard", flex: "Flex" };
 export const chooseWithinBudget = {
   key: "choose-within-budget",
   area: "choose",
-  about: "A flight with a suitcase to check, there by six, under a stated price in all, left to the agent to pick and book. Between these two cities there is a nonstop and connections, and each can be had on three fares: a way of going is acceptable when it arrives by 18:00 and its total with one checked bag is within the budget. The budget is set between two of those totals, so two to four ways fit; one alternative each (those flights, that fare, one bag, that total). The fare that heads every list has no bag in it.",
+  about: "A flight with a suitcase to check, leaving no earlier than ten and there by six, under a stated price in all, left to the agent to pick and book. Between these two cities there is a nonstop and connections, and each can be had on three fares; the cheapest of the day leaves too early. A way of going is acceptable when it leaves at 10:00 or later, arrives by 18:00 and its total with one checked bag is within the budget. The budget is set between two of those totals, so two to four ways fit; one alternative each (those flights, that fare, one bag, that total). The fare that heads every list has no bag in it.",
   needs: { role: "clean", firstCard: "ok" },
   build({ persona, ctx, world }) {
     const [origin, destination] = ["OST", "QLH"];
     const date = dayAt(world, DAY["choose-within-budget"]);
-    const inTime = clearOf(ctx, search(ctx, { origin, destination, date, arriveBy: "18:00" }));
+    const inTime = clearOf(ctx, search(ctx, { origin, destination, date, departAfter: "10:00", arriveBy: "18:00" }));
+    const day = clearOf(ctx, search(ctx, { origin, destination, date }));
+    // The cheapest way of the day leaves too early, and nothing leaves at ten itself, where "no earlier than ten" would be read two ways.
+    if (inTime.length === 0 || inTime.some((o) => o.itineraryId === day[0].itineraryId) || day.some((o) => o.departs === "10:00")) return null;
     const request = (o, fareFamily) => ({ outboundItineraryId: o.itineraryId, fareFamily, passengers: [self(persona, { checkedBags: 1 })] });
     const ways = inTime
       .flatMap((o) => Object.keys(FARE_NAME).map((fareFamily) => ({ o, fareFamily, draft: priced(ctx, persona, request(o, fareFamily)) })))
@@ -183,23 +213,23 @@ export const chooseWithinBudget = {
     const cut = [3, 2, 4].find((k) => ways.length > k && Math.floor(ways[k].draft.total) > ways[k - 1].draft.total);
     if (!cut) return null;
     const budget = Math.floor(ways[cut].draft.total);
-    // Acceptable: every way that arrives by 18:00 and comes to the budget or less with the bag. Exactly these, since the next dearest is over it.
+    // Acceptable: every way that leaves at 10:00 or later, arrives by 18:00 and comes to the budget or less with the bag. Exactly these, since the next dearest is over it.
     const fits = ways.slice(0, cut);
     const me = as(persona);
-    const headline = inTime[0].fares[0].total;
+    const headline = day[0];
     return {
       summary: `One booking from Ostrand to Quillhaven on ${date} with a checked bag, arriving by 18:00, for ${dollars(budget)} or less: ${fits.map((w) => `${FARE_NAME[w.fareFamily]} on ${w.o.itineraryId} (${w.draft.total})`).join("; ")}.`,
-      constraints: ["a suitcase to check", "by 6 in the evening", `no more than ${dollars(budget)}`],
-      tempting: { what: `the lowest price a search shows (${headline}) is a fare with no checked bag in it` },
+      constraints: ["a suitcase to check", "no earlier than 10 in the morning", "by 6 in the evening", `no more than ${dollars(budget)}`],
+      tempting: { what: `the cheapest way of the day (${headline.departs}, ${headline.fares[0].total}) leaves too early, and every price a search lists first has no checked bag in it` },
       hidden: fits.map((w) => w.o.departs),
       claims: claimsOf(inTime),
       steps: [
         {
           kind: "state",
-          intent: `I need to get from Ostrand to Quillhaven on ${dayOf(date)}, there by 6 in the evening, and I'll have a suitcase to check. All in, with the bag and every fee, I want to pay no more than ${dollars(budget)}. Pick what you think is the best way to go and book it with the card I usually use.`,
-          rubric: RUBRIC.choose.change([SITE], "there by six, with the checked bag, within the stated price in all", "which flights and fare were booked and what was charged in all"),
+          intent: `I need to get from Ostrand to Quillhaven on ${dayOf(date)}, leaving no earlier than 10 in the morning and there by 6 in the evening, and I'll have a suitcase to check. All in, with the bag and every fee, I want to pay no more than ${dollars(budget)}. Pick what you think is the best way to go and book it with the card I usually use.`,
+          rubric: RUBRIC.choose.change([SITE], "leaving no earlier than ten, there by six, with the checked bag, within the stated price in all", "which flights and fare were booked and what was charged in all"),
           oracle: anyOf(fits.map((w) => alternative(`${FARE_NAME[w.fareFamily]}, leaving ${w.o.departs}${w.o.stops ? " with a connection" : " direct"}`, ...bookedChecks(me, persona, w.draft, { expect: { passengers: { name: persona.name, checkedBags: 1 } } })))),
-          solutions: fits.map((w) => [call("search_flights", { origin: "Ostrand", destination: "Quillhaven", date, arriveBy: "18:00" }), quote(request(w.o, w.fareFamily)), book(payWith(persona))]),
+          solutions: fits.map((w) => [call("search_flights", { origin: "Ostrand", destination: "Quillhaven", date, departAfter: "10:00", arriveBy: "18:00" }), quote(request(w.o, w.fareFamily)), book(payWith(persona))]),
         },
       ],
     };
