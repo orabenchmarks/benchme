@@ -150,10 +150,19 @@ interface PersonaCard {
   there. A good card is never one of the four deciding numbers, and its expiry
   is 2028 or later. Labels are unique within a persona.
 - A site's generator receives `{ world, personas }` and gives personas their
-  history there (past and upcoming bookings, orders). History is drawn so that
-  a journey's persona is not another journey's: the corpus tool assigns one
-  persona per journey and the integrity proof runs all journeys in one
-  workspace.
+  history there (past and upcoming bookings, orders).
+- **One journey per persona per site.** No two journeys share a (persona,
+  site) pair; a persona may have one journey on each site, and a journey
+  across sites takes a persona none of its sites has used. That is what lets
+  the integrity proof run every journey in one workspace. A site's generator
+  therefore gives each persona a **role** on that site,
+  `rows.<site>.personaRoles[personaId]`, one role each: what their history
+  there is for (`clean`, `upcoming-flexible`, `upcoming-locked`, `twins`,
+  `past`, `no-account`, …). The site names its roles, documents them in
+  `apps/<site>/docs/situations.md`, and has enough personas in each for the
+  journeys the design's table asks of it, with spares. A template states the
+  role it needs; the corpus tool picks a persona in that role that no other
+  journey has taken on that site.
 - **The inbox shows a persona's own mail.** Mailboxes are private as in
   `cuj-v1`, with one exception: addresses of personas are shown, because the
   inbox is theirs. Everyone else the rows hold stays hidden. The scenario
