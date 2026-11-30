@@ -1,4 +1,4 @@
-import { MAILBOXES, UnknownScenarioError, cujV1, scenarios, webmcpV1, type Scenario, type ScenarioRows } from "@benchme/scenarios";
+import { MAILBOXES, UnknownScenarioError, cujV1, cujV2, mailboxesOf, scenarios, webmcpV1, type Scenario, type ScenarioRows } from "@benchme/scenarios";
 import { describe, expect, it } from "vitest";
 import { heldAddressesOf } from "./held-addresses.js";
 import type { HeldAddressesRepo } from "./held-repo.js";
@@ -92,15 +92,30 @@ class MemoryHeld implements HeldAddressesRepo {
 }
 
 describe("seeding a workspace's mailboxes", () => {
-  it("holds cuj-v1's people and nobody in any other scenario's workspace", async () => {
+  it("holds cuj-v1's people, and nobody in a workspace of a scenario whose mailboxes are shared", async () => {
     const repo = new MemoryHeld();
     const seeder = new MailboxesSeeder(scenarios, repo);
-    for (const s of scenarios.list()) {
+    for (const s of scenarios.list().filter((x) => mailboxesOf(x) === "shared" || x.key === "cuj-v1")) {
       const answer = await seeder.seed(`ws_${s.key}`, s.key, 4242);
       expect([s.key, answer]).toEqual([s.key, s.key === "cuj-v1" ? { mailboxes: "private", held: held.size } : { mailboxes: "shared", held: 0 }]);
       expect([s.key, await repo.any(`ws_${s.key}`)]).toEqual([s.key, s.key === "cuj-v1"]);
     }
     expect(repo.sets.get("ws_cuj-v1")).toEqual([...held].sort());
+    // Every scenario is one or the other: the private ones are the journey scenarios, each covered by name.
+    expect(scenarios.list().filter((x) => mailboxesOf(x) === "private").map((x) => x.key)).toEqual(["cuj-v1", "cuj-v2"]);
+  });
+
+  it("holds none of cuj-v2's personas, whose inbox it is, and everyone else its rows hold", async () => {
+    const repo = new MemoryHeld();
+    const rows = cujV2.generate(4242);
+    const personas = rows.personas.map((p) => p.email);
+    const answer = await new MailboxesSeeder(scenarios, repo).seed("ws_v2", "cuj-v2", 4242);
+    expect(answer.mailboxes).toBe("private");
+    const heldSet = repo.sets.get("ws_v2") ?? [];
+    for (const address of personas) expect(heldSet).not.toContain(address);
+    // Whoever else the rows hold is held: the rows' addresses, less the personas', and nothing more.
+    expect(heldSet).toEqual(heldAddressesOf(rows).filter((a) => !personas.includes(a)));
+    expect(heldAddressesOf(rows)).toEqual(expect.arrayContaining(personas));
   });
 
   it("replaces the held set on a re-seed, and refuses a scenario it does not know", async () => {

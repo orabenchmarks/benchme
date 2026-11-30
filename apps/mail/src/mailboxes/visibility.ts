@@ -15,5 +15,15 @@ export const SHOWN_IN_INBOX = "NOT EXISTS (SELECT 1 FROM mail.held_addresses h W
 /** The one line a private workspace's inbox page carries: why the mail a site sends to some people never shows here. */
 export const PRIVATE_MAILBOXES_NOTE = '<p role="note">Mail to people who already exist in this workspace goes to their own mailboxes and is not shown here.</p>';
 
-/** The inbox page's note for one workspace: that line when its people's mailboxes are private, nothing otherwise. */
-export const inboxNote = async (held: HeldAddressesRepo, ws: string): Promise<string> => ((await held.any(ws)) ? PRIVATE_MAILBOXES_NOTE : "");
+/**
+ * The same line where the inbox has owners (`Scenario.inboxOwners`): their mail is shown, so the line must not tell
+ * them it is not. It says whose mail is here and whose is not.
+ */
+export const OWNED_INBOX_NOTE =
+  '<p role="note">This inbox shows mail to the people it belongs to and to any address new to this workspace. Mail to anyone else who already exists here goes to their own mailbox and is not shown.</p>';
+
+/**
+ * The inbox page's note for one workspace: nothing where no address is held (every message is shown, and there is
+ * nothing to explain), else the line its mailboxes' policy gives for its scenario (`MailboxPolicy.note`).
+ */
+export const inboxNote = async (held: HeldAddressesRepo, ws: string, note: () => string | Promise<string> = () => PRIVATE_MAILBOXES_NOTE): Promise<string> => ((await held.any(ws)) ? note() : "");

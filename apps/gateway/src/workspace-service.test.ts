@@ -2,6 +2,7 @@ import { DoorSet } from "@benchme/core";
 import { ScenarioRegistry, scenarios, type Scenario } from "@benchme/scenarios";
 import { describe, expect, it } from "vitest";
 import { AppRegistry } from "./app-registry.js";
+import { seedTargetsFor } from "./seeder.js";
 import { WorkspaceError, WorkspaceService, type WorkspaceServiceDeps } from "./workspace-service.js";
 
 /** Only what validate()/advertised()/urls() read — no database, no seeder. */
@@ -44,6 +45,47 @@ describe("WorkspaceService — the apps a scenario advertises", () => {
     const s = service(new AppRegistry({ warehouse: "http://w", guide: "http://g" }, [], [], [], [], ["guide"]));
     expect(s.validate({ scenario: "guide-v1", seed: 104_729 })).toEqual({ ttl: 3600, doors: null });
     expect(Object.keys(s.urls({ id: "ws_0123456789ab", scenario: "guide-v1", doors: null }).apps)).toEqual(["guide"]);
+  });
+});
+
+// The six cuj-v2 sites need nothing new of the gateway: a deployment serves them unlisted, as it serves the nine
+// older sites, and `Scenario.apps` does the rest. (That a deployment file lists them so is held by the app catalog's
+// own test, packages/scenarios/src/apps.test.ts.)
+describe("WorkspaceService — the cuj-v2 sites", () => {
+  const SITES = ["market", "air", "stays", "tables", "tickets", "care"];
+  const LISTED = ["warehouse", "mail"];
+  const served = (unlisted: readonly string[]) => new AppRegistry(Object.fromEntries([...LISTED, ...SITES].map((name) => [name, `http://${name}`])), [...LISTED, ...SITES], [], [], [], unlisted);
+  const id = "ws_0123456789ab";
+  const others = scenarios.list().filter((x) => x.key !== "cuj-v2");
+
+  it("are advertised, in the scenario's order with the inbox last, by a cuj-v2 workspace, and it can be minted", () => {
+    const s = service(served(SITES));
+    expect(s.validate({ scenario: "cuj-v2", seed: 4242 })).toEqual({ ttl: 3600, doors: null });
+    expect(Object.keys(s.urls({ id, scenario: "cuj-v2", doors: null }).apps)).toEqual([...SITES, "mail"]);
+  });
+
+  it("are advertised by no other scenario's workspace, and seeded for none, while the deployment keeps them unlisted", () => {
+    const apps = served(SITES);
+    const s = service(apps);
+    const targets = seedTargetsFor(apps, scenarios);
+    for (const other of others) {
+      expect([other.key, Object.keys(s.urls({ id, scenario: other.key, doors: null }).apps).filter((name) => SITES.includes(name))]).toEqual([other.key, []]);
+      expect([other.key, targets({ scenario: other.key }).map((a) => a.name)]).toEqual([other.key, LISTED]);
+    }
+    expect(targets({ scenario: "cuj-v2" }).map((a) => a.name)).toEqual([...LISTED, ...SITES]);
+  });
+
+  // What the unlisted flag is for: left listed, every scenario that names no apps of its own would carry the six.
+  it("would be in acme-v1's workspaces, and seeded for every scenario, were they left listed", () => {
+    const apps = served([]);
+    expect(Object.keys(service(apps).urls({ id, scenario: "acme-v1", doors: null }).apps)).toEqual([...LISTED, ...SITES]);
+    for (const other of others) expect(seedTargetsFor(apps, scenarios)({ scenario: other.key }).map((a) => a.name)).toEqual([...LISTED, ...SITES]);
+  });
+
+  it("cannot be minted where the deployment does not serve its sites (422 SCENARIO_UNAVAILABLE), and other scenarios still can", () => {
+    const s = service(new AppRegistry({ warehouse: "http://w", mail: "http://m" }, []));
+    expect(() => s.validate({ scenario: "cuj-v2" })).toThrow(/needs market, air, stays, tables, tickets, care/);
+    expect(s.validate({ scenario: "acme-v1" })).toEqual({ ttl: 3600, doors: null });
   });
 });
 
