@@ -18,6 +18,8 @@ export class CareWorld {
     readonly catalog: CatalogStore,
     readonly accounts: AccountStore,
     private readonly faults: Faults,
+    /** Whether the request in hand is the verifier's own read. */
+    private readonly observing: () => boolean = () => false,
   ) {}
 
   site(ws: string): Promise<SiteDoc> {
@@ -32,9 +34,13 @@ export class CareWorld {
     return keys;
   }
 
-  /** Whether a declared fault happens now: true the first time it is met in the workspace, false ever after. */
-  strikes(ws: string, fault: CareFault): Promise<boolean> {
-    return this.faults.take(ws, fault.key);
+  /**
+   * Whether a declared fault happens now: true the first time it is met in the workspace, false ever after. The
+   * verifier's reads meet none: a fault is for whoever the journey is about, and a check that read a diary first
+   * must not use it up.
+   */
+  async strikes(ws: string, fault: CareFault): Promise<boolean> {
+    return this.observing() ? false : this.faults.take(ws, fault.key);
   }
 
   /** Every clinician, each in the networks they are in now. */

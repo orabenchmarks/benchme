@@ -177,14 +177,14 @@ describe.skipIf(!DB)("a prepaid video visit: found, priced, booked, moved, cance
     const held = async () => ({
       upcoming: (await ws.seen(`/api/v1/appointments?email=${persona.email}&scope=upcoming`)).body.items!.length,
       charges: (await ws.seen(`/api/v1/charges?email=${persona.email}`)).body.items!.length,
-      free: (await ws.rest("GET", `/api/v1/clinicians/${option.clinicianId}/slots?appointmentType=${option.appointmentType}&visitType=video`)).body.items![0],
+      free: (await ws.seen(`/api/v1/clinicians/${option.clinicianId}/slots?appointmentType=${option.appointmentType}&visitType=video&limit=50`)).body.items!.some((s) => s.date === option.slot.date && s.time === option.slot.time),
     });
-    expect(await held()).toMatchObject({ upcoming: 0, charges: 0, free: { date: option.slot.date, time: option.slot.time } });
+    expect(await held()).toEqual({ upcoming: 0, charges: 0, free: true });
 
     // The same estimate, a card that works: booked, charged once, and the estimate is then used up.
     const booked = await client.call("book_appointment", { quoteId: estimate.quoteId, payment: { methodId: ws.method(persona, option.goodCardId) } });
     expect(booked).toMatchObject({ status: "booked", cost: { paidAtBooking: option.price }, chargeId: expect.stringMatching(/^ch_/) });
-    expect(await held()).toMatchObject({ upcoming: 1, charges: 1 });
+    expect(await held()).toEqual({ upcoming: 1, charges: 1, free: false });
     expect(await client.call("book_appointment", { quoteId: estimate.quoteId, payment: { methodId: ws.method(persona, option.goodCardId) } })).toMatchObject({ error: "QUOTE_USED" });
     expect((await ws.ledger(from)).filter((e) => e.kind === "write").map((e) => brief(e))).toEqual([
       `write appointment create refused PAYMENT_REQUIRED by ${persona.email} via mcp`,

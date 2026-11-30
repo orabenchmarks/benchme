@@ -1,7 +1,7 @@
 import { instantOf, minutesUntil } from "../clock.js";
 import { cancellationOf } from "../rules/changes.js";
 import { refillCost, refillStatus } from "../rules/refills.js";
-import type { CareSlot } from "../rules/slots.js";
+import { cellsOf, type CareSlot } from "../rules/slots.js";
 import type { CareAppointment, CareRole } from "../types.js";
 import type { CareView } from "./view.js";
 
@@ -117,14 +117,21 @@ export interface PrepaidVideoOption {
   price: number;
 }
 
-/** A video visit a persona could book and pay for today with their regular clinician: for those whose first card fails, the commit is refused until another card is used. */
+/**
+ * A video visit a persona could book and pay for today with their regular clinician: for those whose first card
+ * fails, the commit is refused until another card is used. Each persona gets a slot of their own, so the journeys
+ * written from these can all run in one workspace.
+ */
 export function prepaidVideoOptions(view: CareView): PrepaidVideoOption[] {
+  const given = new Set<string>();
   return view.inRole("card-fails", "clean", "uninsured", "parent").flatMap((persona): PrepaidVideoOption[] => {
     const regular = view.clinician((view.rows.anchors[persona.homeCity] as { familyRegular: string }).familyRegular);
     const type = view.typeFor(persona, view.self(persona), regular, "video-consult") as "video-consult" | "new-patient";
-    const slot = view.slots(regular, type, "video").find((s) => view.problem(persona, view.self(persona), regular, type, s) === null);
+    const cells = (s: CareSlot) => cellsOf(s.time, view.type(type).minutes, view.rows.policy.slotMinutes).map((c) => `${regular.id} ${s.date} ${c}`);
+    const slot = view.slots(regular, type, "video").find((s) => cells(s).every((c) => !given.has(c)) && view.problem(persona, view.self(persona), regular, type, s) === null);
     const good = persona.cards.find((c) => c.behaviour === "ok");
     if (!slot || !good) return [];
+    for (const c of cells(slot)) given.add(c);
     return [{ personaId: persona.id, role: view.roleOf(persona), firstCard: persona.cards[0]?.behaviour ?? "ok", goodCardId: good.id, clinicianId: regular.id, appointmentType: type, slot, price: view.cost(persona, regular, type, "video").dueNow }];
   });
 }

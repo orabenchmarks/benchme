@@ -131,7 +131,10 @@ describe.each(SEEDS)("the situations planted at seed %i", (seed) => {
       expect([o.role, o.price > 0, o.appointmentType]).toEqual(["card-fails", true, "video-consult"]);
       expect(persona(o.personaId).cards.find((c) => c.id === o.goodCardId)?.behaviour).toBe("ok");
     }
-    expect(found.prepaidVideoOptions(view).length).toBeGreaterThanOrEqual(10);
+    // Every option has a slot of its own: the journeys written from them can share a workspace.
+    const all = found.prepaidVideoOptions(view);
+    expect(all.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(all.map((o) => `${o.clinicianId} ${o.slot.date} ${o.slot.time}`)).size).toBe(all.length);
   });
 
   it("every declared fault with someone who can meet it, and what is true once it has happened", () => {

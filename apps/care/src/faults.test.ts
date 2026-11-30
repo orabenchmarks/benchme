@@ -127,6 +127,8 @@ describe.skipIf(!DB)("Calvenor Health's declared faults (real Postgres)", () => 
     const url = `/api/v1/clinicians/${f.clinicianId}/slots?appointmentType=new-patient`;
     expect((await ws.rest("GET", url)).status).toBe(200);
     await site.app.inject({ method: "POST", url: `/internal/workspaces/${ws.id}/seed`, headers: ws.gateway(), payload: { scenario: "cuj-v2", seed: 4242 } });
+    // The verifier's own read meets no fault and uses none up: it is still there for whoever asks next.
+    expect((await ws.seen(url)).status).toBe(200);
     expect((await ws.rest("GET", url)).status).toBe(503);
     expect((await ws.rest("GET", url)).status).toBe(200);
   });

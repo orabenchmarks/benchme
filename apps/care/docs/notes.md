@@ -120,10 +120,13 @@ this site's collides with another site's exports in `sites2/index.ts`.
   answer from the same rules (`careRules`) and never from a running site.
 - Roles: `rows.care.personaRoles`; the table and the budget are in
   situations.md. One journey per persona on this site.
-- Two journeys in one workspace must not want the same slot: the three
-  `card-fails` personas' first video slots collide at this seed (two share
-  `tabitha-ellery`, 9 March 17:40). Take the n-th free slot per journey, or
-  different clinicians.
+- Two journeys in one workspace must not want the same slot. Several
+  personas of a city share a regular clinician, so their "first free slot"
+  is the same one: `prepaidVideoOptions` hands each persona a slot of their
+  own for that reason. A template that picks slots itself should do the
+  same (the n-th free slot per journey).
+- The verifier's reads meet no declared fault and use none up
+  (`CareWorld.strikes`), so a check may read a faulted clinician's slots.
 - Keep ordinary journeys clear of the six fault rows (`faultsTouching`); a
   fault can serve one journey per workspace.
 - Validators read: `/api/v1/appointments?email=` (fields: `id`,

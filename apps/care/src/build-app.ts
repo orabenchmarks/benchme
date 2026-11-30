@@ -79,7 +79,7 @@ export async function buildCare(d: BuildDeps): Promise<FastifyInstance> {
   const account = doors.ledgered<AccountReader>(new Accounts({ users, profiles }), ACCOUNT_LEDGER);
 
   // The services read the catalogue and each other's rows themselves: those are not a door's reads, so they get the stores as they are.
-  const world = new CareWorld(new CatalogStore(db.pool), new AccountStore(db.pool), faults);
+  const world = new CareWorld(new CatalogStore(db.pool), new AccountStore(db.pool), faults, () => doors.callers.current()?.observer === true);
   const directory = new PatientDirectory(world.accounts, users, profiles);
   const catalog = doors.ledgered<CareCatalog>(new CatalogService(world), CATALOG_LEDGER);
   const patients = doors.ledgered<CarePatients>(new PatientsService(world, async (ws, email) => (await directory.self(ws, email)).name), PATIENTS_LEDGER);
