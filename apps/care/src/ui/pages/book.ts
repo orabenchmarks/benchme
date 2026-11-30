@@ -160,11 +160,17 @@ export function paymentPage(ctx: PageCtx, d: PayData): Html {
   const asked: Asked = { clinicianId: e.clinician.id, appointmentType: e.appointmentType, visitType: e.visitType, date: e.date, time: e.time, patientId: e.patient.id ?? undefined, joiningFrom: e.joiningFrom ?? undefined };
   const reviewHref = href(ctx.prefix, `/book${askedQuery(asked)}`);
   const timeHref = `${providerHref(ctx, e.clinician.id, { visit: `${e.appointmentType}~${e.visitType}`, for: e.patient.id ?? undefined, week: e.date })}#times`;
+  // Nothing due now (a visit paid at the clinic): this step only confirms, as the review step does.
+  if (e.dueNow <= 0) {
+    const confirm = `${d.error ? notice({ tone: "error", title: "That did not go through", body: `<p>${esc(d.error)}</p>` }) : ""}${panel({ title: "Nothing to pay now", body: `<p>You pay ${esc(usd(e.dueAtVisit))} at the clinic on the day. No card is needed to book.</p>` })}
+<form class="cv-flow-actions" method="post" action="${esc(href(ctx.prefix, "/book"))}"><input type="hidden" name="quote" value="${esc(e.quoteId)}">${button({ label: "Confirm booking", size: "lg", icon: "check" })}<a class="link" href="${esc(reviewHref)}">Back to the review</a></form>`;
+    return flowLayout({ stepper: steps(ctx, false, "review", { time: timeHref }), title: "Confirm your appointment", intro: `${titled(d.provider)} · ${whenFull(e.date, e.time)}`, main: confirm, rail: rail(ctx, { provider: d.provider, estimate: e, typeName: d.typeName }) });
+  }
   const main = `${d.error ? notice({ tone: "error", title: "The payment did not go through", body: `<p>${esc(d.error)}</p><p>Nothing was charged and nothing was booked. Choose another card and try again.</p>` }) : ""}
 <form class="cv-pay" method="post" action="${esc(href(ctx.prefix, "/book/pay"))}"><input type="hidden" name="quote" value="${esc(e.quoteId)}">
 ${panel({ title: "Pay with", intro: `A video visit is paid for when it is booked: ${usd(e.dueNow)} now.`, body: paymentChoices(d.methods, d.chosen) })}
 <div class="cv-flow-actions">${button({ label: `Pay ${money(e.dueNow, { cents: true })} and book`, size: "lg", icon: "lock" })}${secureLine("Your card details are sent over an encrypted connection.")}</div>
-<p class="cv-muted">Estimates are held for 15 minutes. Cancel by ${esc(moment(e.terms.freeCancellationUntil))} for a full refund. By booking you accept the <a class="link" href="${esc(helpHref(ctx, "cancellations"))}">cancellation terms</a>.</p></form>`;
+<p class="cv-muted cv-pay__terms">Estimates are held for 15 minutes. Cancel by ${esc(moment(e.terms.freeCancellationUntil))} for a full refund. By booking you accept the <a class="link" href="${esc(helpHref(ctx, "cancellations"))}">cancellation terms</a>.</p></form>`;
   return flowLayout({ stepper: steps(ctx, true, "payment", { time: timeHref, review: reviewHref }), title: "Payment", intro: `${titled(d.provider)} · ${whenFull(e.date, e.time)}`, main, rail: rail(ctx, { provider: d.provider, estimate: e, typeName: d.typeName }) });
 }
 

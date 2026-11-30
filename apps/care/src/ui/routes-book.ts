@@ -3,7 +3,7 @@ import { DomainError, cardShape, type ChargeWith } from "@benchme/site-kit";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { EstimateView } from "../services/appointment-views.js";
-import { askedQuery, confirmationPage, notHeldPage, paymentPage, reviewPage, type Asked } from "./pages/book.js";
+import { confirmationPage, notHeldPage, paymentPage, reviewPage, type Asked } from "./pages/book.js";
 import { notFoundPage } from "./pages/help.js";
 import { dated, providerHref, sentence } from "./parts.js";
 import { formOf, one, queryOf, refusalOf, type Ui } from "./site.js";
@@ -113,8 +113,6 @@ export function registerBookingFlow(app: FastifyInstance, ui: Ui): void {
     } catch (err) {
       return notHeld(req, reply, refusalOf(err));
     }
-    // A visit with nothing to pay now is confirmed on the review step.
-    if (estimate.dueNow <= 0) return reply.redirect(ui.at(req, `/book${askedQuery(estimateAsked(estimate))}`), 303);
     const provider = await catalog.getProvider(ws(req), estimate.clinician.id);
     if (!provider) return notHeld(req, reply, new DomainError("NOT_FOUND", "that clinician is no longer listed", 404));
     const methods = await payments.listMethods(ws(req), ctx.user.email);

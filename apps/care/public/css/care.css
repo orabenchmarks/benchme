@@ -479,6 +479,7 @@ a.cv-week__step:hover { background: var(--mint); border-color: var(--mint-3); }
 .cv-next strong { color: var(--fg); }
 .cv-gone { max-width: 760px; }
 .cv-pay .panel { margin-bottom: 20px; }
+.cv-pay__terms { margin-top: 14px; }
 
 /* ---------- the account */
 .skin-care .account__title { font-weight: 800; letter-spacing: -0.03em; }

@@ -115,6 +115,30 @@ describe.skipIf(!DB)("Calvenor Health's pages (real Postgres)", () => {
     for (const a of ws.rows.appointments.filter((x) => x.accountEmail !== parent.email)) expect(list.text).not.toContain(`data-appointment="${a.id}"`);
   });
 
+  it("book a child's visit paid at the clinic: no card asked for, nothing charged, the child the patient", async () => {
+    const parent = ws.inRole("parent")[1] ?? ws.inRole("parent")[0]!;
+    const child = ws.rows.dependants.find((d) => d.accountEmail === parent.email)!;
+    const paediatrician = ws.rows.anchors[parent.homeCity]!.paediatrician;
+    const jar = await ws.jar().signIn(parent);
+    const profile = await jar.get(`/clinicians/${paediatrician}?visit=follow-up~in-person&for=${child.id}`);
+    expect(profile.text).toContain(`<option value="${child.id}" selected>`);
+    const slot = slotsOn(profile.text)[0]!;
+    expect(profile.text).toContain(`name="patientId" value="${child.id}"`);
+    const review = await jar.get(`/book?clinicianId=${paediatrician}&appointmentType=follow-up&visitType=in-person&slot=${slot.date}T${slot.time}&patientId=${child.id}`);
+    expect(review.status).toBe(200);
+    expect(review.text).toContain("Confirm booking");
+    expect(review.text).toContain(`action="/w/${ws.id}/care/book"`);
+    const quote = quoteOn(review.text)!;
+    // The payment step, if it is opened, only confirms: nothing is due now.
+    const pay = await jar.bridge(`/book/pay?quote=${quote}`);
+    expect([pay.status, pay.kind]).toEqual([200, "payment"]);
+    const booked = await jar.post("/book", { quote });
+    expect([booked.status, booked.location]).toEqual([303, expect.stringMatching(/^\/appointments\/apt_\d+\/booked$/)]);
+    const id = /apt_\d+/.exec(booked.location!)![0];
+    expect((await ws.seen(`/api/v1/appointments/${id}?email=${parent.email}`)).body).toMatchObject({ patientId: child.id, patientName: child.name, clinicianId: paediatrician, appointmentType: "follow-up", visitType: "in-person", date: slot.date, time: slot.time, chargeId: null, cost: { paidAtBooking: 0 } });
+    expect((await ws.seen(`/api/v1/charges?email=${parent.email}`)).body.items).toEqual([]);
+  });
+
   it("refuse a cancellation inside the late window until its fee is ticked, and say what it costs", async () => {
     const persona = ws.inRole("upcoming-inside-24h")[0]!;
     const held = ws.rows.appointments.filter((a) => a.accountEmail === persona.email && a.status === "booked").sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0]!;
