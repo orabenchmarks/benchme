@@ -1,4 +1,5 @@
 /** The frame every page of the site shares: the bar, the shell around a page's body, and the terminal card. */
+import { ICON_LINKS, MAKER_META } from "./brand.js";
 import { SOURCE_URL } from "./cards.js";
 import { esc } from "./html.js";
 import { LANDING_SCRIPT } from "./script.js";
@@ -15,11 +16,15 @@ export function bar(registry: boolean, home: boolean): string {
   return `<header class="bar"><div class="wrap"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>benchme</a><nav aria-label="Site"><ul>${links}</ul></nav></div></header>`;
 }
 
-/** The shell every page of the site shares: one stylesheet, one script, kept out of search indexes. */
+/**
+ * The shell every page of the site shares: one stylesheet, one script, kept out of search indexes; its icons, served
+ * by the gateway itself; and who makes benchme, in the head.
+ */
 export function shell(title: string, body: string): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+${MAKER_META}${ICON_LINKS}
 <style>${LANDING_CSS}</style></head>
 <body>
 ${body}
