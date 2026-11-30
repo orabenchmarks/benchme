@@ -1,4 +1,5 @@
 import type { Door } from "@benchme/core";
+import { agentsStrip } from "./agents.js";
 import { DOOR_LABELS, matches, mintsWhat, queryTerms, type ScenarioCard } from "./cards.js";
 import { esc, spoken, tiles } from "./html.js";
 import { bar, shell, terminal } from "./layout.js";
@@ -125,6 +126,7 @@ export function landingPage(v: LandingView, query = ""): string {
 ${bar(v.registry, true)}
 <main>
 ${hero(v)}
+${agentsStrip()}
 ${how(v)}
 <section class="block" aria-labelledby="scenarios-h"><div class="wrap">
 <h2 id="scenarios-h">Scenarios</h2>

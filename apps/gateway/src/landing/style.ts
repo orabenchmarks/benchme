@@ -1,3 +1,5 @@
+import { AGENTS_CSS } from "./agents.js";
+
 /**
  * The style of the front page and the scenario pages, inline: nothing is fetched from another host (a per-run stack
  * may have no network). One set of colour tokens, light and dark; the terminal card stays dark in both, like a
@@ -188,4 +190,4 @@ footer.foot .made{flex-basis:100%}
 .v-door rect{fill:var(--surface);stroke:var(--line)}
 .v-door text{font:700 12px var(--mono);fill:var(--ink-2)}
 @media (prefers-reduced-motion:no-preference){.v-flow{opacity:1;animation:v-flow 2.6s linear infinite}@keyframes v-flow{to{stroke-dashoffset:-164}}}
-`;
+${AGENTS_CSS}`;
