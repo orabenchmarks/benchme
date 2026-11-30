@@ -110,6 +110,12 @@
 
 /* ---------- a restaurant in a list */
 .tt-tiles { display: grid; gap: 22px; }
+/* On a phone a row of the guide is a strip to swipe along, as a guide's app shows it; a collection's own page stays a list. */
+@media (max-width: 639px) {
+  .tt-row .tt-tiles, [data-section="nearby"] .tt-tiles { grid-auto-flow: column; grid-auto-columns: 82%; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .tt-row .tt-tiles::-webkit-scrollbar, [data-section="nearby"] .tt-tiles::-webkit-scrollbar { display: none; }
+  .tt-row .tt-card, [data-section="nearby"] .tt-card { scroll-snap-align: start; }
+}
 @media (min-width: 640px) { .tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1080px) { .tt-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tt-tiles--page { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .tt-card { position: relative; display: grid; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: box-shadow 0.2s, border-color 0.2s; }
@@ -208,7 +214,8 @@
 .tt-rest__grid { display: grid; gap: 8px; }
 .tt-rest__main { min-width: 0; }
 .tt-rest__aside { order: -1; margin-top: 18px; }
-@media (min-width: 1040px) { .tt-rest__grid { grid-template-columns: minmax(0, 1fr) 390px; gap: 56px; align-items: start; } .tt-rest__aside { order: 0; position: sticky; top: calc(var(--header-h) + 64px); margin-top: 32px; } }
+/* Beside the page on a wide screen, the box stays in view; taller than the window, it scrolls within itself so its foot is always reachable. */
+@media (min-width: 1040px) { .tt-rest__grid { grid-template-columns: minmax(0, 1fr) 390px; gap: 56px; align-items: start; } .tt-rest__aside { order: 0; position: sticky; top: calc(var(--header-h) + 60px); max-height: calc(100vh - var(--header-h) - 76px); margin-top: 28px; padding: 4px 8px 16px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } .tt-rest__aside .tt-book { box-shadow: var(--shadow-1); } }
 .tt-block { display: grid; gap: 18px; padding-block: 40px; border-bottom: 1px solid var(--line); }
 .tt-block:last-child { border-bottom: 0; }
 .tt-block > h2, .tt-block__head h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.15rem); }

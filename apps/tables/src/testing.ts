@@ -1,6 +1,6 @@
 import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
 import { cujV2, scenarios, type Persona, type TablesRows } from "@benchme/scenarios";
-import { MCP_SESSION_HEADER, type LedgerEntry, type Mailer } from "@benchme/site-kit";
+import { BRIDGE_TOKEN_HEADER, MCP_SESSION_HEADER, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
 import { dirname, join } from "node:path";
 import { z } from "zod";
@@ -48,7 +48,75 @@ export interface Site {
   ledgerEnd(): Promise<number>;
   /** A fresh workspace on the same app, seeded the same: every fault ready, no write made. */
   workspace(seed?: number): Promise<Site>;
+  /** A browser with no one signed in: it keeps the cookies the site sets, the pages' session and the bridge's own. */
+  jar(): Jar;
   close(): Promise<void>;
+}
+
+/** A page or a form post as a browser gets it: the status, the page, and where a redirect sends it (below the prefix). */
+export type Got = { status: number; body: string; location: string | null };
+
+/**
+ * A browser on the site, through the gateway: every request carries the cookies the site has set, a form posts as a
+ * browser posts one (urlencoded, redirects not followed), and a page's WebMCP bridge can be called as the page's own
+ * script calls it, with the page's token and these cookies.
+ */
+export class Jar {
+  private readonly cookies = new Map<string, string>();
+  constructor(
+    private readonly send: (method: string, path: string, o: { headers?: Headers; body?: string }) => Promise<Response>,
+    private readonly prefix: string,
+  ) {}
+
+  private header(): Headers {
+    return this.cookies.size ? { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {};
+  }
+
+  private async request(method: string, path: string, o: { headers?: Headers; body?: string } = {}): Promise<Response> {
+    const res = await this.send(method, path, { ...o, headers: { ...this.header(), ...o.headers } });
+    for (const line of res.headers.getSetCookie()) {
+      const [pair] = line.split(";");
+      const at = (pair ?? "").indexOf("=");
+      const [name, value] = [(pair ?? "").slice(0, at).trim(), (pair ?? "").slice(at + 1).trim()];
+      if (value === "" || /expires=Thu, 01 Jan 1970/i.test(line)) this.cookies.delete(name);
+      else this.cookies.set(name, value);
+    }
+    return res;
+  }
+
+  private async got(res: Response): Promise<Got> {
+    return { status: res.status, body: await res.text(), location: res.headers.get("location")?.replace(this.prefix, "") ?? null };
+  }
+
+  get = async (path: string): Promise<Got> => this.got(await this.request("GET", path));
+  post = async (path: string, form: Record<string, string> = {}): Promise<Got> => this.got(await this.request("POST", path, { headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(form).toString() }));
+
+  /** Signs in on the site's own sign-in page. */
+  async signIn(p: Pick<Persona, "email" | "password">): Promise<this> {
+    const res = await this.post("/login", { email: p.email, password: p.password });
+    if (res.status !== 303) throw new Error(`sign-in as ${p.email} answered ${res.status}`);
+    return this;
+  }
+
+  /** A page's WebMCP bridge: the tools it registers, and a call through it with the page's own token and this jar's cookies. */
+  async bridge(path: string): Promise<{ kind: string | null; tools: string[]; call: (name: string, args?: Record<string, unknown>) => Promise<Answer> }> {
+    const page = await this.get(path);
+    const found = /data-webmcp="bridge">\(function\(\)\{var cfg=(\{.*?\});var seq=0/s.exec(page.body);
+    if (!found) throw new Error(`the page at ${path} (${page.status}) carries no WebMCP bridge`);
+    const cfg = JSON.parse(found[1] as string) as { token: string; tools: { name: string }[] };
+    return {
+      kind: /data-page="([^"]+)"/.exec(page.body)?.[1] ?? null,
+      tools: cfg.tools.map((t) => t.name),
+      call: async (name, args = {}) => {
+        const res = await this.request("POST", "/mcp", { headers: { "content-type": "application/json", accept: "application/json, text/event-stream", [BRIDGE_TOKEN_HEADER]: cfg.token }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) });
+        const text = await res.text();
+        const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
+        const message = JSON.parse(line ? line.slice(5) : text) as { result?: { isError?: boolean; content: { text: string }[] } };
+        if (!message.result) throw new Error(`the bridge answered ${text.slice(0, 300)}`);
+        return { ...(JSON.parse(message.result.content[0]?.text ?? "{}") as Record<string, unknown>), http: message.result.isError ? 400 : 200 };
+      },
+    };
+  }
 }
 
 /** One line of the ledger, as a test compares it. */
@@ -142,6 +210,7 @@ export async function startSite(seed = 4242): Promise<Site | null> {
       ledger: async (after = 0) => ((await site.verifier(`/internal/workspaces/${ws}/ledger?cursor=${after}&limit=1000`)).items as LedgerEntry[]) ?? [],
       ledgerEnd: async () => Number((await pool.query<{ seq: string }>("SELECT COALESCE(max(seq), 0) AS seq FROM tables.ledger WHERE workspace_id = $1", [ws])).rows[0]?.seq ?? 0),
       workspace: (other = wsSeed) => open(other),
+      jar: () => new Jar((method, path, o) => fetch(`${baseUrl}${path}`, { method, redirect: "manual", headers: { ...gateway(), ...o.headers }, ...(o.body !== undefined ? { body: o.body } : {}) }), `/w/${ws}/tables`),
       close: async () => {
         await app.close();
         await pool.end();
