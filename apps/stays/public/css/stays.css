@@ -150,6 +150,8 @@
 .ls-stay__grid { display: grid; gap: 32px; padding-top: 8px; }
 .ls-stay__main { min-width: 0; }
 @media (min-width: 1020px) { .ls-stay__grid { grid-template-columns: minmax(0, 1fr) 372px; gap: 64px; align-items: start; } }
+/* On a phone the dates come before the rooms they price, not after the reviews. */
+@media (max-width: 1019px) { .ls-stay__grid > .ls-book { order: -1; } }
 .ls-block { display: grid; gap: 16px; padding-block: 40px; border-bottom: 1px solid var(--border); }
 .ls-block:last-child { border-bottom: 0; }
 .ls-block > h2, .ls-block__head h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); font-weight: 380; }
