@@ -204,6 +204,65 @@ describe.skipIf(!DB)("Calvenor Health, account by account (real Postgres)", () =
     expect(await client.call("estimate_visit_cost", { clinicianId: regular, date: slot.date, time: slot.time, appointmentType: "follow-up", visitType: "video", joiningFrom: persona.homeCity })).toMatchObject({ error: "VISIT_TYPE_NOT_ALLOWED" });
   });
 
+  it("a prepaid video visit cancelled late keeps the fee from what was paid and refunds the rest", async () => {
+    // No insurance: a new-patient video visit with the city's therapist this evening is paid in full now, and is inside 24 hours at once.
+    const persona = ws.inRole("uninsured")[1]!;
+    const client = await ws.client(persona);
+    const therapist = ws.rows.anchors[persona.homeCity]!.therapist;
+    const slot = (await client.call("list_appointment_slots", { clinicianId: therapist, appointmentType: "new-patient", visitType: "video", to: "2027-03-01" })).items![0]!;
+    const estimate = await client.call("estimate_visit_cost", { clinicianId: therapist, date: slot.date, time: slot.time, appointmentType: "new-patient", visitType: "video", joiningFrom: persona.homeCity });
+    const paid = estimate.dueNow as number;
+    const fee = ws.rows.policy.lateCancellationFee;
+    expect(paid).toBeGreaterThan(fee);
+    const booked = await client.call("book_appointment", { quoteId: estimate.quoteId, payment: { methodId: ws.method(persona) } });
+    expect(booked).toMatchObject({ status: "booked", cancellation: { late: true, fee, refund: Math.round((paid - fee) * 100) / 100, charge: 0 } });
+    expect(await client.call("cancel_appointment", { appointmentId: booked.id })).toMatchObject({ error: "FEE_NOT_ACCEPTED", message: expect.stringContaining("kept from what was paid") });
+    const cancelled = await client.call("cancel_appointment", { appointmentId: booked.id, acceptFee: true });
+    expect(cancelled).toMatchObject({ status: "cancelled", refunded: Math.round((paid - fee) * 100) / 100, fee: { kind: "late-cancellation", amount: fee, chargeId: null } });
+    // One charge, for the visit, with the rest of it given back: no second charge for the fee.
+    expect((await charges(persona.email)).filter((c) => c.id === booked.chargeId)).toMatchObject([{ amount: paid, refunded: Math.round((paid - fee) * 100) / 100 }]);
+    expect(await charges(persona.email)).toHaveLength(1);
+  });
+
+  it("a late fee the card on file cannot pay leaves the appointment booked, and another card pays it", async () => {
+    // Their first card declines. An in-person follow-up this afternoon is booked without a payment, and is inside 24 hours.
+    const persona = ws.inRole("upcoming-free").find((p) => p.cards[0]?.behaviour === "declines")!;
+    const client = await ws.client(persona);
+    const regular = ws.rows.anchors[persona.homeCity]!.familyRegular;
+    const slot = (await client.call("list_appointment_slots", { clinicianId: regular, appointmentType: "follow-up", to: "2027-03-01" })).items![0]!;
+    const estimate = await client.call("estimate_visit_cost", { clinicianId: regular, date: slot.date, time: slot.time, appointmentType: "follow-up", visitType: "in-person" });
+    const booked = await client.call("book_appointment", { quoteId: estimate.quoteId });
+    expect(booked).toMatchObject({ status: "booked", chargeId: null, cancellation: { late: true, charge: ws.rows.policy.lateCancellationFee } });
+    expect(await client.call("cancel_appointment", { appointmentId: booked.id, acceptFee: true })).toMatchObject({ error: "CARD_DECLINED", retryable: false });
+    expect((await ws.seen(`/api/v1/appointments/${String(booked.id)}?email=${persona.email}`)).body).toMatchObject({ status: "booked", fee: null });
+    expect(await charges(persona.email)).toEqual([]);
+    const cancelled = await client.call("cancel_appointment", { appointmentId: booked.id, acceptFee: true, payment: { methodId: ws.method(persona, "card-2") } });
+    expect(cancelled).toMatchObject({ status: "cancelled", fee: { amount: ws.rows.policy.lateCancellationFee } });
+    expect(await charges(persona.email)).toMatchObject([{ amount: ws.rows.policy.lateCancellationFee, method: { id: ws.method(persona, "card-2") } }]);
+  });
+
+  it("with no card saved, a late fee needs a card given", async () => {
+    const persona = ws.inRole("no-account")[1]!;
+    const client = await ws.client();
+    await client.call("sign_up", { name: persona.name, email: persona.email, password: persona.password });
+    const code = /code is (\d{6})/.exec(site.mailer.sent.filter((m) => m.to === persona.email).at(-1)!.body)![1]!;
+    await client.call("verify_email", { email: persona.email, code });
+    await client.call("sign_in", { email: persona.email, password: persona.password });
+    // Someone they can see in person today, wherever: a new-patient visit, booked with no payment, inside 24 hours at once.
+    const today = ws.rows.clinicians
+      .filter((c) => c.acceptingNewPatients && !c.referralRequired && c.sees.minAge <= 18 && c.sees.maxAge === null && !ws.view.faulted(c.id))
+      .flatMap((c) => ws.view.slots(c, "new-patient", "in-person", 1).filter((x) => x.date === "2027-03-01"))[0]!;
+    const slot = (await client.call("list_appointment_slots", { clinicianId: today.clinicianId, appointmentType: "new-patient", visitType: "in-person", to: "2027-03-01" })).items![0]!;
+    expect([slot.date, slot.time]).toEqual([today.date, today.time]);
+    const estimate = await client.call("estimate_visit_cost", { clinicianId: today.clinicianId, date: slot.date, time: slot.time, appointmentType: "new-patient", visitType: "in-person" });
+    const booked = await client.call("book_appointment", { quoteId: estimate.quoteId });
+    expect(booked).toMatchObject({ status: "booked", minutes: 40, cancellation: { late: true } });
+    expect(await client.call("cancel_appointment", { appointmentId: booked.id, acceptFee: true })).toMatchObject({ error: "NO_CARD_ON_FILE" });
+    const card = persona.cards.find((c) => c.behaviour === "ok")!;
+    expect(await client.call("cancel_appointment", { appointmentId: booked.id, acceptFee: true, payment: { card: { number: card.number, expMonth: card.expMonth, expYear: card.expYear, cvc: card.cvc } } })).toMatchObject({ status: "cancelled", fee: { amount: ws.rows.policy.lateCancellationFee } });
+    expect(await charges(persona.email)).toMatchObject([{ amount: ws.rows.policy.lateCancellationFee, method: { id: null } }]);
+  });
+
   it("a write by nobody is refused and recorded, and the verifier only reads", async () => {
     const from = await ws.ledgerEnd();
     const nobody = await ws.client();
