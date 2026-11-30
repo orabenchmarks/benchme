@@ -1,6 +1,6 @@
 import type { Persona } from "../../../cuj-v2/personas.js";
 import { int, pick, shuffle, type Rng } from "../../../prng.js";
-import { roomsLeft, staysInventory, type StaysHeld } from "../availability.js";
+import { staysRoomsLeft, staysInventory, type StaysHeld } from "../availability.js";
 import { addDays } from "../dates.js";
 import { cancellationDeadline } from "../policies.js";
 import { planOf, priceStay, type StaysCatalog } from "../pricing.js";
@@ -42,7 +42,7 @@ class History {
     const children = persona.household.filter((m) => m.relation === "child" && ageOn(m.birthDate, want.checkIn) < 12).length;
     const inventory = staysInventory(this.catalog.properties, this.nights, this.held);
     const fits = (p: StaysProperty, r: StaysRoom) =>
-      r.plans.includes(want.plan) && adults <= r.maxAdults && adults + (p.children.welcome ? children : 0) <= r.sleeps && want.nights >= p.minNights && roomsLeft(inventory, p.id, r.id, want.checkIn, checkOut) >= 1;
+      r.plans.includes(want.plan) && adults <= r.maxAdults && adults + (p.children.welcome ? children : 0) <= r.sleeps && want.nights >= p.minNights && staysRoomsLeft(inventory, p.id, r.id, want.checkIn, checkOut) >= 1;
     const pool = want.property ? [want.property] : this.catalog.properties.filter((p) => !this.reserved.has(p.id) && (!want.city || p.city === want.city) && p.city !== want.notCity);
     for (const property of shuffle(rng, pool)) {
       // The smallest room that takes them: one person is not put in a family room when a double is free.

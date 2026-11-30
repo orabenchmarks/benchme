@@ -33,7 +33,7 @@ export function staysInventory(properties: readonly StaysProperty[], nights: rea
 }
 
 /** Rooms of a type free on EVERY night of a stay: the fewest left on any one of them. */
-export function roomsLeft(inventory: StaysInventory, stayId: string, roomId: string, checkIn: string, checkOut: string): number {
+export function staysRoomsLeft(inventory: StaysInventory, stayId: string, roomId: string, checkIn: string, checkOut: string): number {
   const dates = stayNights(checkIn, checkOut);
   return dates.length === 0 ? 0 : Math.min(...dates.map((date) => inventory.left(stayId, roomId, date)));
 }
@@ -80,7 +80,7 @@ export function stayRefusal(catalog: Pick<StaysCatalog, "properties">, inventory
   if (dates) return dates;
   const party = partyRefusal(property, room, request);
   if (party) return party;
-  if (roomsLeft(inventory, property.id, room.id, request.checkIn, request.checkOut) < 1) {
+  if (staysRoomsLeft(inventory, property.id, room.id, request.checkIn, request.checkOut) < 1) {
     return { code: "SOLD_OUT", message: `${room.name} at ${property.name} is sold out on at least one night of ${request.checkIn} to ${request.checkOut}` };
   }
   return null;

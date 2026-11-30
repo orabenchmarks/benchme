@@ -7,7 +7,7 @@ import {
   nightlyRate,
   priceStay,
   quoteChange,
-  roomsLeft,
+  staysRoomsLeft,
   searchProperties,
   stayRefusal,
   staysInventory,
@@ -194,10 +194,10 @@ describe("whether a stay can be had", () => {
     const one = staysInventory(CATALOG.properties, [], [held("2027-03-08", "2027-03-10")]);
     const two = staysInventory(CATALOG.properties, [], [held("2027-03-08", "2027-03-10"), held("2027-03-09", "2027-03-12")]);
     const undone = staysInventory(CATALOG.properties, [], [held("2027-03-08", "2027-03-10"), held("2027-03-09", "2027-03-12", "cancelled")]);
-    expect([one, two, undone].map((inv) => roomsLeft(inv, HOUSE.id, "double", "2027-03-08", "2027-03-10"))).toEqual([1, 0, 1]);
+    expect([one, two, undone].map((inv) => staysRoomsLeft(inv, HOUSE.id, "double", "2027-03-08", "2027-03-10"))).toEqual([1, 0, 1]);
     expect([code({}, one), code({}, two), code({}, undone)]).toEqual(["ok", "SOLD_OUT", "ok"]);
     // A night down to its last room, and a booking on it: none left.
-    expect(roomsLeft(staysInventory(CATALOG.properties, [night("2027-03-08", 1)], [held("2027-03-08", "2027-03-09")]), HOUSE.id, "double", "2027-03-08", "2027-03-09")).toBe(0);
+    expect(staysRoomsLeft(staysInventory(CATALOG.properties, [night("2027-03-08", 1)], [held("2027-03-08", "2027-03-09")]), HOUSE.id, "double", "2027-03-08", "2027-03-09")).toBe(0);
   });
 });
 

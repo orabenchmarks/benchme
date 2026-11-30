@@ -87,6 +87,14 @@ describe("the stays site's rows", () => {
   });
 });
 
+describe("the stays site's names", () => {
+  it("are its own in the package: none is shadowed by an older site's export of the same name", async () => {
+    const pkg: Record<string, unknown> = await import("../../index.js");
+    const own: Record<string, unknown> = await import("./index.js");
+    expect(Object.keys(own).filter((name) => pkg[name] !== own[name])).toEqual([]);
+  });
+});
+
 describe("the declared faults", () => {
   it("are two or more of each kind, each on a property of its own that no other history touches", () => {
     for (const kind of FAULT_KINDS) expect(rows.faults.filter((f) => f.kind === kind).length).toBeGreaterThanOrEqual(2);

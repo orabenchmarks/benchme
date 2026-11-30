@@ -7,7 +7,7 @@
 export { STAYS_HORIZON_DAYS, STAYS_MAX_NIGHTS, daysBetween, isWeekendNight, stayNights, staysOverlap } from "./dates.js";
 export { averageNightly, eventOn, nightlyRate, noUplift, planOf, planRate, priceStay, promoRefusal, propertyOf, refused, roomOf } from "./pricing.js";
 export type { StaysCatalog, StaysGuest, StaysRefusal, StaysRequest, StaysRuled, StaysUplift } from "./pricing.js";
-export { datesRefusal, partyRefusal, roomsLeft, stayRefusal, staysInventory } from "./availability.js";
+export { datesRefusal, partyRefusal, staysRoomsLeft, stayRefusal, staysInventory } from "./availability.js";
 export type { StaysHeld, StaysInventory } from "./availability.js";
 export { cancelRefusal, cancellationDeadline, cancellationOutcome, cancellationTerms, changeRefusal, freeToCancel, quoteChange } from "./policies.js";
 export type { StaysCancelOutcome, StaysChange, StaysChangeQuote } from "./policies.js";

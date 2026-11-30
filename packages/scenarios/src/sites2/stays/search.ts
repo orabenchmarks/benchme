@@ -1,4 +1,4 @@
-import { datesRefusal, partyRefusal, roomsLeft, type StaysInventory } from "./availability.js";
+import { datesRefusal, partyRefusal, staysRoomsLeft, type StaysInventory } from "./availability.js";
 import { freeToCancel } from "./policies.js";
 import { averageNightly, noUplift, planOf, priceStay, type StaysCatalog, type StaysGuest, type StaysRefusal, type StaysRuled, type StaysUplift } from "./pricing.js";
 import type { StaysAmenity, StaysKind, StaysPlanId, StaysProperty, StaysReview } from "./types.js";
@@ -125,7 +125,7 @@ export function searchProperties(catalog: StaysCatalog, reviews: readonly StaysR
     for (const room of p.rooms) {
       if (partyRefusal(p, room, search)) continue;
       if (search.stepFree && !room.stepFree) continue;
-      const left = dates.value ? roomsLeft(inventory, p.id, room.id, dates.value.checkIn, dates.value.checkOut) : null;
+      const left = dates.value ? staysRoomsLeft(inventory, p.id, room.id, dates.value.checkIn, dates.value.checkOut) : null;
       if (left !== null && left < 1) continue;
       for (const planId of room.plans) {
         const plan = planOf(p, planId);

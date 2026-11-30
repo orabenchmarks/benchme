@@ -14,6 +14,9 @@
       "path": "packages/storefront"
     },
     {
+      "path": "packages/site-ui"
+    },
+    {
       "path": "apps/gateway"
     },
     {
@@ -69,6 +72,9 @@
     },
     {
       "path": "apps/guide"
+    },
+    {
+      "path": "apps/stays"
     }
   ]
 }
