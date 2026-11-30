@@ -12,17 +12,19 @@
  */
 import { defineSite } from "../kit.mjs";
 import { indexAir } from "./plan/air.mjs";
+import { landThenDine } from "./plan/arrival.mjs";
 import { PLAN } from "./plan/kit.mjs";
 import { indexStays } from "./plan/stays.mjs";
+import { indexTables } from "./plan/tables.mjs";
 import { weekendAway } from "./plan/trips.mjs";
 
 /** Every site's rows as the plan templates read them (`ctx`), indexed once. */
 function indexPlan(_rows, { world, personas, rows }) {
-  return { world, personas, rows, air: indexAir(rows.air, { world, personas }), stays: indexStays(rows.stays, world) };
+  return { world, personas, rows, air: indexAir(rows.air, { world, personas }), stays: indexStays(rows.stays, world), tables: indexTables(rows.tables) };
 }
 
 export default defineSite({
   id: PLAN,
   index: indexPlan,
-  templates: [weekendAway],
+  templates: [landThenDine, weekendAway],
 });
