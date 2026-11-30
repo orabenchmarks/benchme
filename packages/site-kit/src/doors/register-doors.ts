@@ -40,7 +40,10 @@ export type Doors = {
   auth: AuthService;
   /** The site's rules with the ledger kept, and a sign-in asked of every write: see `ledgered`. */
   ledgered<R extends object>(repo: R, rules: LedgerRules<R>): R;
-  /** Adds the sign-in tools to the site's own, so its MCP server and its pages' WebMCP bridge both carry them. */
+  /**
+   * Adds the sign-in tools to the site's own, so its MCP server and its pages' WebMCP bridge both carry them. A
+   * cuj-v2 site calls `registerKitTools` instead (the same five, each saying what it is, with the account and payment tools).
+   */
   withSignIn<C extends { workspaceId: string }>(tools: ToolRegistry<C>): ToolRegistry<C>;
 };
 

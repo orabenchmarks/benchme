@@ -15,7 +15,9 @@ change, no file moves. Everything here is added beside them.
 | --- | --- | --- |
 | `packages/site-ui/` | the UI kit: layout, skins, components, base CSS, client JS, the WebMCP page registration helper | UI kit |
 | `packages/site-kit/src/{payments,quotes,faults}/` | payment methods and charges, quotes, declared faults | platform |
+| `packages/site-kit/src/accounts/` | profiles, `get_account`, the described account tools, `seedPersonaAccounts` | platform |
 | `packages/site-kit/src/tool-registry.ts` | tool metadata (below) | platform |
+| `packages/site-kit/src/{kit-tools,tool-catalog,paging}.ts` | the kit's tools on a site's own, the catalog, list paging | platform |
 | `packages/scenarios/src/cuj-v2/` | the scenario, the world, the personas | platform |
 | `packages/scenarios/src/sites2/<site>/` | one site's rows and rules: `generate.ts`, `rules.ts`, tests | that site |
 | `apps/<site>/` | one site: `market`, `air`, `stays`, `tables`, `tickets`, `care` | that site |
@@ -258,6 +260,60 @@ nothing fails at random. A fault that asking again gets past is refused as
 `transactions(pool).pool`.** A fault refuses the write that asked for it, and
 a refused write is rolled back: taken on the write's connection, the fault
 would be rolled back too and happen on every retry.
+
+## Accounts and seeding
+
+`packages/site-kit/src/accounts/`.
+
+- `get_account` and `GET /api/v1/account`: `{ email, name, phone, birthDate, address, household? }`.
+  `household` is there only on a site that keeps one. The read is
+  `new Accounts({ users, profiles })`, ledgered with `ACCOUNT_LEDGER` (a `read`
+  of `account`).
+- `registerKitTools(tools, { auth, callers, account, payments })` adds the
+  nine tools every site carries, each with full metadata: `sign_up`,
+  `verify_email`, `sign_in`, `sign_out`, `whoami` (the older sites' handlers,
+  described), `get_account`, and the three payment tools. `KIT_TOOLS` names
+  them. `pages` puts them on some page kinds only; the default is every page.
+- `seedPersonaAccounts({ pool, schema, site, ws, personas, payments, profiles, household })`:
+  for every persona whose `accounts` name `site`, a verified user with the
+  persona's password, their profile, and each card as a saved method in the
+  persona's order. The method ids are derived: `personaMethodId("p-014", "card-1")`
+  is `pm_p014c1`, the same on every site, so a key can name the method a
+  correct solution pays with. Running it again changes nothing.
+
+## A site's migrations and composition
+
+Each app owns its schema and carries the kit's tables as migration files with
+the kit's text, as the ledger's are carried (a test holds every copy to it):
+`NNN_ledger.sql`, `NNN_ledger_subject.sql`, `NNN_verification_attempts.sql`,
+and `NNN_payments.sql` (`PAYMENT_MIGRATIONS`), `NNN_quotes.sql`
+(`QUOTE_MIGRATIONS`), `NNN_faults.sql` (`FAULT_MIGRATIONS`),
+`NNN_profiles.sql` (`PROFILE_MIGRATIONS`). Each exports `{ suffix, sql(schema) }`.
+
+```ts
+const db = transactions(d.pool);
+const users = new PgUsersRepo(db.pool, "stays");
+const profiles = new PgProfilesRepo(db.pool, "stays");
+const paymentsRepo = new PgPaymentsRepo(db.pool, "stays");
+const quotes = new Quotes({ repo: new PgQuotesRepo(db.pool, "stays") });
+const faults = new PgFaults(d.pool, "stays");                       // the site's own pool
+const doors = registerDoors(app, { ledger: new PgLedger(db, "stays"), transactions: db, auth, cookie, gatewaySecret });
+const pay = sitePayments(doors, { repo: paymentsRepo, today: CUJ2_TODAY });   // { payments, account, callers }
+const account = doors.ledgered<AccountReader>(new Accounts({ users, profiles }), ACCOUNT_LEDGER);
+const stays = doors.ledgered<StaysRepo>(new PgStaysRepo(db.pool, quotes, pay.payments, faults), STAYS_LEDGER);
+const tools = registerKitTools(staysTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+registerAccountRoutes(app, { account, callers: doors.callers });
+registerPaymentRoutes(app, { ...pay, today: CUJ2_TODAY, page: (req, part) => page(skin, ctx(req), part) });
+// in the seed hook, after the site's own rows:
+await seedPersonaAccounts({ pool: d.pool, schema: "stays", site: "stays", ws, personas: rows.personas, payments: paymentsRepo, profiles });
+```
+
+`packages/site-kit/src/site2.test.ts` is this, whole, in miniature: a quote,
+a commit with a payment method, a declared fault and every door, on real
+Postgres. `signedIn(callers)` is the email signed in (or the door's refusal);
+`writerOf(callers)` is the account a write is made as, which the ledgered
+rules refuse when it is nobody's; `ownerOf(callers, query.email)` is whose
+rows a REST read is for.
 
 ## A site
 
