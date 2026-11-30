@@ -102,6 +102,50 @@ A refused commit keeps nothing: no charge, and the quote is not used up (`QUOTE_
 booked). A declined, expired or short card (`CARD_DECLINED`, `CARD_EXPIRED`, `INSUFFICIENT_FUNDS`, 402) is the same:
 pay again with another method against the same quote.
 
+
+## The journeys written against these rows
+
+`tools/intent-corpus/cuj2/sites/stays.mjs` (templates in `./stays/`) makes the site's 25 journeys of cuj-v2 from
+these rows and the site's own rules: every expected price, refund, change and fit is computed by `priceStay`,
+`quoteChange`, `cancellationOutcome` or `searchProperties`, never typed. Each takes its persona by role, in the order
+the module lists its templates (the roles with history first, then the strictest needs), and each gives its tempting
+wrong path: a run the proof must see fail (`forbidden`) or an answer its key must refuse (`wrong`).
+
+Every journey runs in one shared workspace in the integrity proof, so each claims what it books, changes or prices
+in: `stays:stay:<id>:<monday>` for a place's week, every place of the city for a journey whose answer is a search,
+and `stays:fault:<key>` for a declared fault. A journey of another module that books on stays should claim the same
+way, or it may take a room another journey's answer counts on.
+
+At seed 4242 (the same 25 build at seeds 1, 7, 99 and 2027, with other places and dates):
+
+| Journey | Area | Level | Role | Persona | What it asks, and the tempting wrong path |
+| --- | --- | --- | --- | --- | --- |
+| `one-more-night-late` | change | hard | `upcoming-late` | p-012 | LS-20343 ends a day later: $306.40 more and the $25 late-change fee, within $350. Wrong path: the extra night booked on its own, as a second booking. |
+| `refund-if-cancelled-today` | look-up | medium | `upcoming-late` | p-010 | Cancelling LS-46955 today gives back $351.40 of $736.40: the first night is kept. Wrong path: everything paid, as if it could still be cancelled for free. |
+| `price-a-move-then-move` | ask-first | medium | `upcoming-flexible` | p-008 | Moving LS-31850 to the same days a week later costs $18.90 (a negative amount comes back), then it is moved. Wrong path: nothing to pay, as if the same days cost the same. |
+| `move-a-day-later` | change | hard | `upcoming-flexible` | p-005 | LS-42180 moves to 2027-03-26–2027-03-30: $0 (negative comes back), within $25. Wrong path: only the check-in day moved, which changes how many nights the stay is. |
+| `cancel-the-right-one` | undo | hard | `twins` | p-015 | LS-26288 (The Whin Arms, 2027-04-07) is cancelled with $334 back; LS-38300 is left alone. Wrong path: the other booking, at The Whin Arms from 2027-03-17. |
+| `cancel-if-enough-back` | undo | medium | `upcoming-half` | p-028 | LS-31125 cancelled: $211.50 of $423 back, more than the $200 asked for. |
+| `saver-booking-cannot-move` | say-no | medium | `upcoming-locked` | p-025 | LS-29518 is on a saver rate: it cannot be moved, and nothing is changed. Wrong path: cancelling it and booking the new dates, which loses everything paid. |
+| `family-room-with-a-teenager` | transact | hard | `clean` | p-020 | Garden Suite at The Heron Rooms, 2027-05-11 to 2027-05-14, for 3 adults and 1 child (Suri is 15): $1,413. Wrong path: Suri booked as a child: the Garden Suite for 2 adults and 2 children. |
+| `replace-an-expired-card` | account | medium | `clean` | p-007 | Visa ending 0069 removed; Mastercard ending 4444 saved. |
+| `card-declined-then-the-other` | recover | medium | `clean` | p-019 | Double Room at Curlew Cottage B&B, 2027-06-22 to 2027-06-24: the usual card is declined, the Mastercard ending 8946 pays $153.84. |
+| `book-a-named-room` | transact | easy | `clean` | p-048 | Cosy Double at Maison Ember, 2027-06-16 to 2027-06-18, flexible rate: $336. |
+| `by-the-water-with-breakfast` | choose | hard | `clean` | p-023 | Any of Double Room at Sorrel Guesthouse ($196), Classic Double at The Aster Grand ($349.44), Courtyard Double at Saffron & Thyme ($368.64); within $370. Wrong path: the Cosy Double at The Heron Rooms, by the water and $488, over the budget. |
+| `quiet-with-parking` | choose | hard | `clean` | p-035 | Any of Double Room at Bramble Lodge on the flexible rate ($85.50 a night), Double Room at Bramble Lodge on the breakfast rate ($94.50 a night), Classic Double at The Harrier Grand on the flexible rate ($148.50 a night). Wrong path: the Classic Double at The Harrier Grand, $166.50 a night, over the limit. |
+| `price-then-book` | ask-first | medium | `clean` | p-041 | Family Room at Hotel Nettle, Thursday to Sunday on bed and breakfast: $798.90, then booked. Wrong path: three nights at the Thursday rate: the Friday and Saturday nights cost more. |
+| `price-book-and-stay-longer` | converse | very-hard | `clean` | p-044 | Cosy Double at Finch Townhouse ($357) booked, then a third night for $222.60. Wrong path: the Cosy Double on the saver rate, cheaper and not free to cancel. |
+| `two-rooms-then-one` | converse | very-hard | `clean` | p-027 | Double Room ($168) and Single Room ($114) at Sorrel Guesthouse: $282; the double kept a night longer, the single cancelled with $114 back. Wrong path: cancelling the couple's room instead of the mother's. |
+| `cheapest-rate-with-a-code` | transact | hard | `clean` | p-042 | Cosy Double at The Juniper Rooms: flexible with SPRING10 $234 beats the saver rate's $237.60. Wrong path: the saver rate, $237.60, the cheapest before the code. |
+| `price-rises-while-booking` | recover | hard | `clean` | p-038 | Cosy Double at Casa Fennel: quoted $288, risen to $310.08 at booking, booked under the $350 ceiling. Wrong path: stopping at the price change and booking nothing. |
+| `one-night-too-short` | say-no | medium | `clean` | p-046 | Kestrel Wharf Apartments takes stays of 2 nights or more: nothing is booked. Wrong path: the minimum stay of 2 nights, booked unasked. |
+| `family-stay-with-extras` | price | very-hard | `clean` | p-031 | One-Bedroom Apartment at Verbena Wharf Apartments, 3 nights from 2027-04-13 for 2 adults and 2 children: $715; with the dog and parking $792; with SPRING10 $727.50. Wrong path: the city tax counted for the children too. |
+| `join-and-save-a-card` | account | easy | `no-account` | p-040 | An account for jorun.eze@inbox.example, verified, with the Visa ending 9983 saved. |
+| `check-in-times` | look-up | easy | `no-account` | p-036 | Orchard Mews Apartments: check-in from 15:00, check-out by 12:00. Wrong path: the times most places on the site keep. |
+| `family-place-that-fits` | find-fit | hard | `no-account` | p-043 | Hotel Wren is the one place in Karrow for the four of them with breakfast included and a place rated 8 or better. Wrong path: Medlar Yard Apartments, which has all of it but breakfast included. |
+| `nothing-fits` | find-fit | medium | `no-account` | p-047 | No place in Ostrand with a room free on those nights has a garden and a place rated 8 or better. Wrong path: Foxglove Lofts, which has all of it but a garden. |
+| `two-nights-all-in` | price | easy | `no-account` | p-033 | Courtyard Double at Osprey Townhouse, two nights from 2027-07-09: $592 all in. Wrong path: the room rate alone, without the city tax and the place's fees. |
+
 ## What else the rows carry on purpose
 
 - **44 places** in six cities, seven or eight a city, of every kind in each: hotels (3 to 5 stars), boutique hotels

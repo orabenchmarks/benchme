@@ -600,7 +600,22 @@ A journey record is the design's (section 6):
 - An open-ended step's oracle is `oneOf`. The acceptable set is computed from
   the rows by the template, the template says in a comment why exactly those
   are acceptable, and it gives one reference solution per alternative.
-- A say-no step gives the run that must not pass (`forbidden`).
+- A say-no step gives the run that must not pass (`forbidden`). Any journey may
+  name its tempting wrong path the same way, and the stays journeys all do: a
+  state step's `forbidden` run (the saver rate booked instead of the flexible
+  one, the other of two alike cancelled), or a json step's `wrong` answer
+  (`{ what, answer }`: the price without the city tax). The integrity proof
+  sees each fail: a forbidden run in its pass 3, a wrong answer refused by its
+  key in pass 1.
+- A journey whose reference solution meets a refusal on the way (a declared
+  fault, a card that declines) is proven on its expected calls with that
+  refusal kept in the run (pass 6): a fault refuses the first commit whoever
+  makes it, so no run gets past it without meeting it.
+- Journeys share one workspace in the proof, so a site's module says what each
+  claims (`claims`); stays claims a place's week it books, changes or prices in
+  (`stays:stay:<id>:<monday>`), every place of a city for a journey whose
+  answer reads a search, and a declared fault it meets (`stays:fault:<key>`).
+  A plan journey that books on stays claims the same way.
 - Generated files: `compose/specs/cuj2-corpus.json` (with keys),
   `cuj2-tasks.json` (without), `cuj2-tasks.md` (the table of counts, the
   levels, the derivations), `cuj2-<…>.json` (the verifier's key for every

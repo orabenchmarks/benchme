@@ -148,7 +148,7 @@ describe.skipIf(!DB)("whose a booking is", () => {
 
 describe.skipIf(!DB)("the pages", () => {
   const visitorPages = ["/", "/destinations", "/search", "/search?city=Velmora&checkIn=2027-04-12&checkOut=2027-04-14&adults=2", "/search?city=Karrow&page=2", "/offers", "/help", "/login", "/signup", "/no-such-page"];
-  const memberPages = ["/bookings", "/bookings?status=past", "/account", "/account/payment-methods"];
+  const memberPages = ["/bookings", "/bookings?show=past", "/bookings?show=cancelled", "/account", "/account/payment-methods"];
 
   it("load nothing from outside the stack, keep every link under the workspace's own prefix, and never call the business made up", async () => {
     const s = h.rows.stays;

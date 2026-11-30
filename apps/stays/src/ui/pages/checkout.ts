@@ -114,7 +114,7 @@ export function paymentPage(ctx: PageCtx, d: PayData): Html {
 <form class="ls-pay" method="post" action="${esc(href(ctx.prefix, "/book/pay"))}"><input type="hidden" name="quote" value="${esc(q.quoteId)}">
 ${panel({ title: "Pay with", intro: "The whole stay is charged now.", body: paymentChoices(d.methods, d.chosen) })}
 <div class="ls-flow-actions">${button({ label: `Pay ${money(q.total, { cents: true })} and book`, size: "lg", icon: "lock" })}${secureLine("Your card details are sent over an encrypted connection.")}</div>
-<p class="ls-muted">This price is held for you until ${esc(new Date(q.expiresAt).toISOString().slice(11, 16))} UTC. By booking you accept the <a class="link" href="${esc(href(ctx.prefix, "/help/terms"))}">terms</a> and the cancellation terms shown.</p></form>`;
+<p class="ls-muted">This price is held for you for fifteen minutes. By booking you accept the <a class="link" href="${esc(href(ctx.prefix, "/help/terms"))}">terms</a> and the cancellation terms shown.</p></form>`;
   return flowLayout({
     stepper: steps(ctx, 1, back),
     title: "Payment",

@@ -71,7 +71,7 @@ describe("with no site module", () => {
     assert.match(empty.md, /\| \*\*total\*\* \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| 0 of 25 \| \*\*0 of 162\*\* \|/);
   });
 
-  test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files", () => {
+  test("is what the shipped tool writes today: cuj-v2 is a corpus beside the others, with its own files and a key for each journey the verifier answers", () => {
     const shipped = buildCorpus({ seed: SEED, scenario: "cuj-v2" });
     assert.deepEqual(shipped.problems, []);
     // Its five lists (the last, the keyed corpus with {{base}} filled), and the verifier's key of every journey the
@@ -406,7 +406,7 @@ describe("a template's mistakes refuse the corpus, by name", () => {
   });
 
   test("a module for a site the scenario generates no rows for", () => {
-    // The sites have generators now (stays among them): the scenario's rows with the stays site's taken out.
+    // Every site of cuj-v2 has its rows now: take one site's away, as a scenario without its generator would give them.
     const { stays: _stays, ...without } = cujV2.generate(SEED);
     assert.ok(buildCuj2Corpus(without, { seed: SEED, modules: [fixtureModule] }).problems.some((p) => /the scenario generates no rows for stays/.test(p)));
   });
