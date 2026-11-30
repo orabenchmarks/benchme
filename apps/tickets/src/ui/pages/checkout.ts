@@ -111,8 +111,8 @@ export function paymentChoices(methods: readonly PaymentMethod[], chosen?: strin
   const pick = chosen ?? methods[0]?.id ?? "new";
   const choices: Choice[] = [
     ...methods.map((m, i) => ({ value: m.id, title: m.label, detail: [`Expires ${String(m.expMonth).padStart(2, "0")}/${m.expYear}`], checked: pick === m.id, ...(i === 0 ? { badge: "Default" } : {}) })),
-    // Not `required`: the fields sit under a choice that may not be the chosen one, and the server says what a card typed in lacks.
-    { value: "new", title: "Another card", detail: ["Used for this payment only; it is not saved."], checked: pick === "new", reveal: cardFields().replace(/ required(?=[\s>])/g, "") },
+    // The kit's card fields are required only while "another card" is the chosen one; the server says what a card typed in lacks.
+    { value: "new", title: "Another card", detail: ["Used for this payment only; it is not saved."], checked: pick === "new", reveal: cardFields() },
   ];
   return choiceCards({ legend: "Pay with", name: "method", choices, hideLegend: true });
 }
