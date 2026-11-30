@@ -1,7 +1,7 @@
 import { TICKETS_AGE_RULE_DEFS, TICKETS_TICKET_TYPE_DEFS, TICKETS_TICKET_TYPES, type TicketsAgeRule, type TicketsTicketType } from "@benchme/scenarios";
 import { attrs, counter, date, esc, href, icon, money, notice, plural, stepper, type Html, type PageCtx } from "@benchme/site-ui";
 import type { SeatMapView } from "../../services/views.js";
-import { ACCESS_LABEL, FORMAT_NOTE, ageBadge, eventHref, posterOf, runtime } from "../parts.js";
+import { ACCESS_LABEL, FORMAT_NOTE, KIND_LABEL, ageBadge, eventHref, posterOf, runtime } from "../parts.js";
 import { seatLegend, seatMap } from "../seat-map.js";
 
 /** What a buyer has chosen on the seats page so far: kept across a refusal and a sign-in, so nothing is chosen twice. */
@@ -64,6 +64,14 @@ function ticketsStep(d: SeatsData): Html {
 <div class="tk-ttype-list" data-role="counts">${rows}</div><p class="tk-note">${icon("info", "icon icon--sm")}<span>Up to ${d.map.maxTickets} tickets in an order.${notSold.length ? ` ${notSold.map((t) => TICKETS_TICKET_TYPE_DEFS[t].label).join(" and ")} tickets are not sold for this ${d.event.kind === "film" ? "film" : "event"}.` : ""}</span></p></section>`;
 }
 
+/** What the map asks of a buyer, by what this room has: pairs only where there are recliners, companions only where there are spaces. */
+function introOf(map: SeatsData["map"]): string {
+  const has = (code: string) => map.rows.some((r) => r.layout.includes(code));
+  const notes = [has("r") ? "Recliners come in pairs." : "", has("c") ? "A companion seat goes with its wheelchair space." : "", has("v") ? "Restricted-view seats are marked with stripes." : ""].filter(Boolean);
+  const standing = map.areas.length ? " Standing places are not numbered: ask for them below." : "";
+  return `Pick your seats on the map, one for each ticket.${notes.length ? ` ${notes.join(" ")}` : ""}${standing}`;
+}
+
 function seatsStep(d: SeatsData, chosen: ReadonlySet<string>): Html {
   const cinema = d.map.showing.format !== "live";
   const tiers = d.map.tiers.map((t) => `<option${attrs({ value: t.tier, selected: d.choice.tier === t.tier, disabled: t.free === 0 })}>${esc(t.name)}${t.onRequest ? " (on request)" : ""}${t.free === 0 ? " (sold out)" : ` · ${t.free} free, up to ${t.largestBlock} together`}</option>`).join("");
@@ -72,7 +80,7 @@ function seatsStep(d: SeatsData, chosen: ReadonlySet<string>): Html {
 <div class="tk-best__form"><label class="field__label" for="f-tier">Where</label><select class="field__input field__select" id="f-tier" name="tier"><option value="">${standing ? "Anywhere, cheapest first" : "Cheapest tier with room"}</option>${tiers}</select><button class="btn btn--secondary" type="submit" name="how" value="best">${icon("sparkle", "icon icon--sm")}<span>Find the best ${standing ? "places" : "seats"}</span></button></div></div>`;
   const map = `<div class="tk-mapwrap">${seatMap(d.map, { cinema, chosen })}${seatLegend(d.map, { member: d.member })}</div>`;
   return `<section class="tk-step" aria-labelledby="step-seats"><h2 class="tk-step__title" id="step-seats"><span class="tk-step__n">2</span>${standing ? "Places" : "Seats"}</h2>
-<p class="tk-step__intro">Pick your seats on the map, one for each ticket. Recliners come in pairs; a companion seat goes with its wheelchair space.</p>${map}
+<p class="tk-step__intro">${esc(introOf(d.map))}</p>${map}
 <div class="tk-pick-actions"><button class="btn btn--primary" type="submit" name="how" value="pick">${icon("check", "icon icon--sm")}<span>Hold the seats I picked</span></button><span class="tk-or">or</span></div>${best}</section>`;
 }
 
@@ -137,7 +145,7 @@ export function seatsPage(ctx: PageCtx, d: SeatsData): Html {
   const fare = fareStep(d, n);
   if (fare) n += 1;
   const extras = extrasStep(d, n);
-  const head = `<header class="tk-seats__head"><div><p class="tk-eyebrow">${esc(s.kind === "film" ? "Film" : "Live")} · ${esc(FORMAT_NOTE[s.format] ?? s.format)}</p><h1 class="tk-seats__title"><a href="${esc(eventHref(ctx, s.eventId))}">${esc(s.title)}</a></h1>
+  const head = `<header class="tk-seats__head"><div><p class="tk-eyebrow">${esc(KIND_LABEL[s.kind] ?? s.kind)} · ${esc(s.format === "live" ? `Doors ${s.doorsTime}` : (FORMAT_NOTE[s.format] ?? s.format))}</p><h1 class="tk-seats__title"><a href="${esc(eventHref(ctx, s.eventId))}">${esc(s.title)}</a></h1>
 <p class="tk-seats__facts">${ageBadge(s.ageRule)}<span>${esc(date(s.date, "full"))}</span><span><strong>${esc(s.time)}</strong>${s.kind === "film" ? "" : ` · doors ${esc(s.doorsTime)}`}</span><span>${esc(s.venue.name)}, ${esc(s.screen)}</span><span>${esc(runtime(s.runtimeMinutes))}</span>${s.bandLabel !== "Standard" ? `<span class="tk-band">${esc(s.bandLabel)} prices</span>` : ""}</p></div></header>`;
   const error = d.error ? notice({ tone: "error", title: d.error.title, body: `<p>${esc(d.error.text)}</p>` }) : "";
   const exchange = d.exchange ? notice({ tone: "info", title: `Exchanging order ${d.exchange.orderId}`, body: `<p>The seats you hold here replace the ones you have. Your fare (${esc(d.exchange.fare)}) and any extras stay as they are; you see what it costs before you confirm.</p>` }) : "";

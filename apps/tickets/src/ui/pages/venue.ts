@@ -3,7 +3,7 @@ import { breadcrumb, button, date, esc, href, icon, money, plural, type Html, ty
 import type { ShowtimeView, VenueView } from "../../services/views.js";
 import { ageBadge, dayLabel, eventHref, posterOf, runtime, timeButton, venueHref, venuePhoto } from "../parts.js";
 
-const ROOM: Readonly<Record<string, string>> = { standard: "Screen", large: "Vista large-format screen", theatre: "Playhouse: stalls, circle and balcony", hall: "Concert hall with a standing floor" };
+const ROOM: Readonly<Record<string, string>> = { standard: "Standard screen", large: "Vista large-format screen", theatre: "Playhouse: stalls, circle and balcony", hall: "Concert hall with a standing floor" };
 
 export function venuesPage(ctx: PageCtx, venues: readonly VenueView[]): Html {
   const cities = [...new Set(venues.map((v) => v.city))];

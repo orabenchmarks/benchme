@@ -54,7 +54,7 @@ const plain = rows.showings.filter((s) => s.format === "2d" && s.status === "sch
 const pairs = plain.flatMap((a) => plain.filter((b) => b.eventId === a.eventId && b.date > a.date && b.band === "peak" && a.band !== "peak").map((b) => [a, b]));
 const [first, second] = pairs[noJs ? 2 : 1];
 const vista = rows.showings.find((s) => s.format === "large" && s.status === "scheduled" && !busy.has(s.id) && ticketsHoursUntil(s) > 72 && s.sold.length > 10);
-const hall = rows.showings.find((s) => venue.get(s.venueId).screens[0].areas.length > 0 && s.status === "scheduled" && !busy.has(s.id) && ticketsHoursUntil(s) > 72);
+const hall = rows.showings.find((s) => venue.get(s.venueId).screens[0].areas.length > 0 && s.status === "scheduled" && !busy.has(s.id) && ticketsHoursUntil(s) > 72 && s.sold.length < 50 && Object.values(s.areaSold).every((n) => n < 250));
 const liveEvent = event.get(hall.eventId);
 
 const browser = await chromium.launch();
@@ -72,13 +72,18 @@ async function shot(name) {
       await page.setViewportSize({ width, height: 844 });
       await page.reload({ waitUntil: "networkidle" });
     }
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += 700) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 40));
-      }
-      window.scrollTo(0, 0);
-    });
+    // With scripts off a browser loads lazy pictures at once, and a page's timers do not run: nothing to scroll for,
+    // but the page is shown from its top (a click on the map scrolled it, and the summary beside it is sticky).
+    if (noJs) await page.evaluate(() => window.scrollTo(0, 0));
+    else {
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 700) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 40));
+        }
+        window.scrollTo(0, 0);
+      });
+    }
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(250);
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -94,6 +99,13 @@ const go = (path) => page.goto(`${base}${path}`, { waitUntil: "networkidle" });
 const expectAt = (re, step) => {
   if (!re.test(page.url())) throw new Error(`${step}: ended at ${page.url()}`);
 };
+/** Answers the cookie notice, and waits until the answer is kept. */
+async function acceptCookies() {
+  const accept = page.locator('.cookie-notice button[value="all"]');
+  if (!(await accept.count())) return;
+  await Promise.all([page.waitForResponse((r) => r.url().includes("/preferences/cookies")).catch(() => null), accept.click()]);
+  await page.waitForLoadState("networkidle");
+}
 async function signIn(p) {
   await go("/login");
   await page.fill('main input[name="email"]', p.email);
@@ -105,8 +117,7 @@ async function signIn(p) {
 try {
   await go("/");
   await shot("home");
-  const accept = page.locator('.cookie-notice button[value="all"]');
-  if (await accept.count()) await accept.click();
+  await acceptCookies();
   await go("/whats-on?kind=film&city=Velmora");
   await shot("listing");
   await go(`/events/${first.eventId}`);
@@ -196,15 +207,14 @@ try {
   // A Reel Club member with a history: their tickets and their membership.
   await context.clearCookies();
   await go("/");
-  const again = page.locator('.cookie-notice button[value="all"]');
-  if (await again.count()) await again.click();
+  await acceptCookies();
   await signIn(member);
   await go("/account/orders");
   await shot("my-tickets");
   await go("/account/membership");
   await shot("membership");
 } catch (err) {
-  console.error(`walk stopped: ${err.message}`);
+  console.error(`walk stopped: ${err.stack ?? err.message}`);
   process.exitCode = 1;
 }
 console.log(problems.size ? [...problems].join("\n") : "no browser problems");

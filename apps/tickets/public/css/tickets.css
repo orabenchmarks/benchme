@@ -730,3 +730,13 @@ label.tk-seat:hover .tk-seat__n { opacity: 0.85; }
 .tk-datefield { display: grid; gap: 6px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
 .tk-datefield input { height: 42px; color-scheme: dark; }
 .tk-time__club { color: var(--gold); font-weight: 600; }
+.account > *, .article > *, .listing > * { min-width: 0; }
+.site-header--flow .header-link { display: block; min-width: 0; max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-header--flow .logo { flex: none; }
+@media (max-width: 559px) { .site-header--flow .header-link { max-width: 46%; font-size: 0.8rem; } .tk-logo__word { font-size: 1.45rem; } .tk-logo .tk-logo__mark { width: 30px; height: 30px; } }
+.account__main, .article__main, .flow__main, .tk-seats__main { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 480px) { .btn { white-space: normal; } }
+.tk-age { flex: none; }
+.tk-vhero { min-height: 480px; }
+.tk-vhero__img { opacity: 1; object-position: 50% 60%; }
+.tk-vhero::before { background: linear-gradient(0deg, #0b0b10 3%, rgba(11, 11, 16, 0.45) 45%, rgba(11, 11, 16, 0.12) 100%), linear-gradient(90deg, rgba(11, 11, 16, 0.82) 0%, rgba(11, 11, 16, 0.35) 55%, transparent 80%); }
