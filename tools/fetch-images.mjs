@@ -31,6 +31,13 @@
  * part of the request: preview with the --edge the entry will carry, and the sheet shows the very
  * response the fetch will pick from. The sheet itself is drawn from 500 px renderings.
  *
+ * A Commons `query` is its search syntax, and two operators are worth knowing. Only a few of a plain
+ * search's 50 candidates are CC0 or public domain; `haswbstatement:P275=Q6938433` ("hotel room
+ * haswbstatement:P275=Q6938433") asks for CC0 files alone, so all 50 count. And `intitle:` narrows by
+ * file name: "intitle:Unsplash intitle:kitchen" finds the CC0 stock photographs imported under names
+ * ending "(Unsplash)", which are large and well made. Commons has no daily quota, so prefer it when
+ * Openverse's is short.
+ *
  * Openverse's anonymous quota (20 requests a minute, 200 a day) is shared by every process and every
  * checkout on this machine, so nothing below lives in a checkout: the cache is
  * ~/.cache/benchme/fetch-images/ (or $BENCHME_IMAGE_CACHE). Each search response is cached in
