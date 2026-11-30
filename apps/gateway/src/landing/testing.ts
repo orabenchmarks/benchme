@@ -23,14 +23,21 @@ export const SPECS_DIR = fileURLToPath(new URL("../../../../compose/specs/", imp
 export const PUBLIC_LISTS: ITaskLists = new DirectoryTaskLists(SPECS_DIR);
 export const NO_LISTS: ITaskLists = { listOf: () => null };
 
-/** The chart's apps and flags (charts/benchme/templates/apps.yaml). */
+/** The six cuj-v2 sites, which a deployment serves as it serves the nine older sites: seeded, with every door, unlisted. */
+const CUJ2 = ["market", "air", "stays", "tables", "tickets", "care"];
+
+/**
+ * The chart's apps and flags (charts/benchme/templates/apps.yaml), and the cuj-v2 sites as the chart will carry them
+ * (docs/scenarios/cuj-v2-build.md: they join it when the sites are wired in), so the pages are tested as a deployment
+ * that mints every scenario shows them.
+ */
 const CHART = {
-  apps: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail", "data", "verify", "wrenfield", "halden", "quillfeather", "paylantern", "wallet", "guide", "web"],
-  seeded: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail", "verify"],
-  mcp: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail"],
+  apps: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail", "data", "verify", "wrenfield", "halden", "quillfeather", "paylantern", "wallet", "guide", "web", ...CUJ2],
+  seeded: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail", "verify", ...CUJ2],
+  mcp: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail", ...CUJ2],
   ask: ["warehouse", "helpdesk", "vaultdocs"],
-  webmcp: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail"],
-  unlisted: ["paylantern", "wallet", "guide", "web", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events"],
+  webmcp: ["warehouse", "helpdesk", "vaultdocs", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", "mail", ...CUJ2],
+  unlisted: ["paylantern", "wallet", "guide", "web", "hotels", "flights", "dining", "pizza", "cinema", "sports", "homes", "clinic", "events", ...CUJ2],
 };
 
 /** A deployment of the chart's apps with its flags, or of fewer apps (each flag kept for the apps it still has). */

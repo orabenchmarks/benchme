@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { UnknownScenarioError, type ScenarioRegistry } from "@benchme/scenarios";
 import { PgHeldAddressesRepo } from "./mailboxes/held-repo.js";
+import { noteFor } from "./mailboxes/policies.js";
 import { MailboxesSeeder } from "./mailboxes/seeder.js";
 import { inboxNote } from "./mailboxes/visibility.js";
 import { mailTools } from "./mcp/tools.js";
@@ -28,6 +29,8 @@ export async function buildMail(d: BuildDeps): Promise<FastifyInstance> {
   const mailboxes = new MailboxesSeeder(d.scenarios, held);
   const repo: MessagesRepo = new PgMessagesRepo(d.pool);
   const tools = mailTools();
+  /** The scenario a workspace was minted for: what its inbox page words its one line by. */
+  const scenarioOf = async (ws: string) => (await d.pool.query<{ scenario: string }>("SELECT scenario FROM core.workspaces WHERE id = $1", [ws])).rows[0]?.scenario;
   const app = createApp({ name: "mail", readiness: async () => (await d.pool.query("SELECT 1")).rowCount === 1, ...(d.logLevel ? { logLevel: d.logLevel } : {}) });
   // Everything but /internal/ is scoped by the gateway's signed header.
   registerWorkspaceScope(app, d.gatewaySecret, ["/internal/"]);
@@ -62,7 +65,7 @@ export async function buildMail(d: BuildDeps): Promise<FastifyInstance> {
 
   app.get("/", async (req, reply) => {
     const to = (req.query as { to?: string }).to;
-    const note = await inboxNote(held, req.workspaceId);
+    const note = await inboxNote(held, req.workspaceId, async () => noteFor(d.scenarios, await scenarioOf(req.workspaceId)));
     const msgs = await repo.list(req.workspaceId, to);
     const rows = msgs.map((m: Message) => `<tr class="${m.readAt ? "" : "unread"}"><td><a href="${req.prefix}/m/${m.id}">${esc(m.subject)}</a></td><td>${esc(m.to)}</td><td>${esc(m.from)}</td><td>${esc(m.receivedAt)}</td></tr>`).join("");
     return reply.type("text/html").send(page("Inbox", `<h1>Workspace inbox</h1>${note}<form method="get"><input name="to" placeholder="filter by recipient" value="${esc(to ?? "")}"> <button>Filter</button></form><table><tr><th>Subject</th><th>To</th><th>From</th><th>Received</th></tr>${rows || "<tr><td colspan=4>No messages yet.</td></tr>"}</table>`, webmcpBridge(req, tools)));

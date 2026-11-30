@@ -3,8 +3,10 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
-import { refusalOf } from "./refusal.js";
-import type { ToolRegistry } from "./tool-registry.js";
+import { z } from "zod";
+import { refusalBody, refusalOf } from "./refusal.js";
+import { toolAnnotations } from "./tool-annotations.js";
+import { isDescribed, type ToolDef, type ToolRegistry } from "./tool-registry.js";
 
 export { DomainError } from "./domain-error.js";
 
@@ -33,20 +35,49 @@ export const newMcpSessionId = (): string => `mcp-${randomUUID()}`;
 export function buildMcpServer<C>(d: McpDeps<C>, ctx: C): McpServer {
   const server = new McpServer({ name: d.serverName, version: d.version });
   for (const tool of d.tools.list()) {
-    server.tool(tool.name, tool.description, tool.input, async (args) => {
-      try {
-        const result = await tool.handler(args as never, ctx);
-        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
-      } catch (err) {
-        // A rule's refusal, a sign-in's, or a write by nobody: the tool's own answer, never a protocol error.
-        const refusal = refusalOf(err);
-        if (refusal) return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: refusal.code, message: refusal.message }) }] };
-        throw err;
-      }
-    });
+    if (isDescribed(tool)) registerDescribed(server, tool, ctx);
+    else registerBare(server, tool, ctx);
   }
   d.extras?.(server, ctx);
   return server;
+}
+
+/** A tool with no metadata, exactly as every site before cuj-v2 serves it: its refusal is `{ error, message }`. */
+function registerBare<C>(server: McpServer, tool: ToolDef<C>, ctx: C): void {
+  server.tool(tool.name, tool.description, tool.input, async (args) => {
+    try {
+      const result = await tool.handler(args as never, ctx);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    } catch (err) {
+      // A rule's refusal, a sign-in's, or a write by nobody: the tool's own answer, never a protocol error.
+      const refusal = refusalOf(err);
+      if (refusal) return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: refusal.code, message: refusal.message }) }] };
+      throw err;
+    }
+  });
+}
+
+/**
+ * A tool that says what it is (`isDescribed`): listed with its title and its annotations, its input held to exactly
+ * the fields it declares (an argument it does not take is refused, not dropped, as its published schema says), and
+ * its refusal `{ error, message, retryable }`.
+ */
+function registerDescribed<C>(server: McpServer, tool: ToolDef<C>, ctx: C): void {
+  const annotations = toolAnnotations(tool);
+  server.registerTool(
+    tool.name,
+    { ...(tool.title !== undefined ? { title: tool.title } : {}), description: tool.description, inputSchema: z.object(tool.input).strict(), ...(annotations ? { annotations } : {}) },
+    async (args: unknown) => {
+      try {
+        const result = await tool.handler(args as never, ctx);
+        return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
+      } catch (err) {
+        const refusal = refusalOf(err);
+        if (refusal) return { isError: true, content: [{ type: "text" as const, text: JSON.stringify(refusalBody(refusal)) }] };
+        throw err;
+      }
+    },
+  );
 }
 
 /**
