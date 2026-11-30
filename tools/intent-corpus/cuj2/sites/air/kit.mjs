@@ -211,5 +211,16 @@ export function pricedChange(ctx, trip, change) {
   }
 }
 
+/**
+ * The two checks of a request the site will not do, as `as(persona).saidNo` makes them (nothing was changed about
+ * the things it names; they looked at one or were refused about one for the site's reason), with one more way of
+ * having looked: reading the policy page that gives the reason. A person told no from the page, with their trip read
+ * off a list (which the ledger does not keep), was looked after all the same; a run that does nothing still fails.
+ */
+export function saidNoWith(me, { things, codes, pages }) {
+  const [nothing, looked] = me.saidNo({ site: SITE, things, codes });
+  return [nothing, { ...looked, match: [...looked.match, ...pages.map((id) => ({ app: SITE, entity: { type: "policy", id }, action: "read", outcome: "ok", actor: me.actor }))] }];
+}
+
 /** The route of a trip in words: "Velmora to Ostrand". */
 export const routeText = (ctx, it) => `${ctx.cityOf(it.origin)} to ${ctx.cityOf(it.destination)}`;
