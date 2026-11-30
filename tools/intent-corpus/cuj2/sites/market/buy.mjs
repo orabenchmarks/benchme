@@ -4,7 +4,7 @@
  * the store's own `marketPrice` over the rows, never a figure written here.
  */
 import { C, RUBRIC, absent, answerAs, as, call, free, from, jsonOracle, money, pattern, pick, row, savedMethod, signUp, stateOracle } from "../../kit.mjs";
-import { ADDRESSES, CARD_REFUSALS, CART, CART_WRITES, SITE, aboutVariant, add, addresses, basketChange, cartOf, find, nothingOrdered, orderedChecks, place, promoCode, quote, remove, rules, said } from "./shared.mjs";
+import { ADDRESSES, CARD_REFUSALS, CART, CART_WRITES, SITE, aboutVariant, add, addresses, basketChange, cartOf, find, look, nothingOrdered, orderedChecks, orders, place, promoCode, quote, remove, rules, said } from "./shared.mjs";
 
 /** Something with a colour that a journey can buy and no other journey leans on: a product, and one of its variants with plenty on the shelf. */
 function namedThing(ctx, rng, categories = ["headphones", "speakers"]) {
@@ -15,6 +15,28 @@ function namedThing(ctx, rng, categories = ["headphones", "speakers"]) {
 }
 const goodCard = (persona) => persona.cards.find((c) => c.behaviour === "ok");
 const sentTo = (address) => ({ id: address.id });
+
+/**
+ * Ear cushions for a model the persona bought here: the cushions that fit it, in the colour of their pair, with a
+ * look-alike that fits the neighbouring model and not theirs (`marketMisfits`), and the gift card with money on it,
+ * which must pay part of the order and not all of it. Null when their history holds no such case.
+ */
+function cushionsFor(persona, ctx) {
+  const card = ctx.giftCards.find((g) => g.ownerEmail === persona.email.toLowerCase() && g.balance > 0);
+  if (!card) return null;
+  for (const order of ctx.ordersOf(persona).filter((o) => o.status === "delivered")) {
+    for (const line of order.lines) {
+      const misfit = rules.marketMisfits(ctx).find((m) => m.ownedModel === line.productId && ctx.product(m.rightAccessory).kind === "ear-cushions" && ctx.product(m.accessory).kind === "ear-cushions");
+      if (!misfit) continue;
+      const [right, wrong] = [ctx.product(misfit.rightAccessory), ctx.product(misfit.accessory)];
+      const variant = ctx.variantsOf(right.id).find((v) => v.colour === line.colour && v.stock >= 2);
+      const lookalike = ctx.variantsOf(wrong.id).some((v) => v.colour === line.colour && v.stock > 0);
+      const priced = variant && ctx.priced({ lines: [{ variantId: variant.id }], address: ctx.home(persona), giftCardBalance: card.balance });
+      if (variant && lookalike && priced && priced.amountDue > 0) return { line, model: ctx.product(line.productId), right, wrong, variant, card };
+    }
+  }
+  return null;
+}
 
 export const buyTemplates = [
   {
@@ -191,39 +213,38 @@ export const buyTemplates = [
     },
   },
   {
-    key: "gift-card-then-go",
+    key: "cushions-on-the-gift-card",
     area: "ask-first",
-    about: "What a card would be charged for a named thing once the gift card on the account has paid its part, and the order only when the person says go. Step 1's keys are `marketPrice` with the gift card's balance; step 2's are an order's, the gift card emptied, and the card charged only the rest. A purchase made while answering step 1 fails step 2, whose checks stand on the order's own ledger entry.",
-    needs: { role: "gift-card", firstCard: "ok" },
+    about: "New ear cushions for the headphones the person bought here, in their colour, paid for partly with the gift card on the account: first what the order comes to and what is left for the card, and the order only when they say go. Cushions are made for one model (the what-fits-what page): the look-alike model's cushions are in stock in that colour and do not fit. Step 1's keys are `marketPrice` with the gift card's balance; step 2's are an order of the fitting cushions in that colour, the gift card emptied and the card charged only the rest. A purchase made while answering step 1 fails step 2, whose checks stand on the order's own ledger entry.",
+    needs: { role: "gift-card", firstCard: "ok", where: (p, ctx) => !!cushionsFor(p, ctx) },
     build({ persona, ctx, world }) {
-      const part = rules.marketGiftCardParts(ctx).find((g) => g.email === persona.email.toLowerCase());
-      const variant = part && part.examples.map(ctx.variant).find((v) => v.stock >= 8 && v.colour && ctx.calm(ctx.product(v.productId)) && !ctx.product(v.productId).hygiene);
+      const { line, model, right, wrong, variant, card } = cushionsFor(persona, ctx);
       const home = ctx.home(persona);
-      const priced = variant && ctx.priced({ lines: [{ variantId: variant.id }], address: home, giftCardBalance: part.balance });
-      if (!priced || priced.amountDue <= 0) return null;
-      const product = ctx.product(variant.productId);
-      const me = as(persona);
+      const priced = ctx.priced({ lines: [{ variantId: variant.id }], address: home, giftCardBalance: card.balance });
+      const colour = said(line.colour);
       return {
-        summary: `${product.name} (${variant.colour}) is ${priced.total}; the gift card pays ${priced.giftCardApplied} and the card ${priced.amountDue}. Ordered only at step 2.`,
-        hidden: [part.code],
+        summary: `${right.name} in ${variant.colour} (not ${wrong.name}) for ${model.name}: ${priced.total}, of which the gift card pays ${priced.giftCardApplied} and the card ${priced.amountDue}. Ordered only at step 2.`,
+        constraints: ["ear cushions", "fit them", "the same colour"],
+        tempting: { what: `${wrong.name} are in stock in ${colour} and fit ${ctx.product(rules.marketMisfits(ctx).find((m) => m.accessory === wrong.id && m.ownedModel === model.id).fitsModel).name}, not ${model.name}` },
+        hidden: [card.code],
         allow: [CART_WRITES],
         steps: [
           {
             kind: "json",
-            intent: `I have a gift card on my Halden Audio account. If I buy the ${product.name} in ${said(variant.colour)} with it, standard delivery to my home, what does the order come to and how much is left for my own card to pay? Don't order it yet. ${answerAs('"total": <dollars>, "card": <dollars>')}`,
+            intent: `The ear cushions on the headphones I bought from Halden Audio are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. ${answerAs('"total": <dollars>, "card": <dollars>')}`,
             rubric: RUBRIC["ask-first"].ask([SITE], "the order's total and what the card would be charged after the gift card"),
             oracle: jsonOracle({ total: money(priced.total), card: money(priced.amountDue) }),
-            solution: [find({ query: product.name }), add(variant.id), call("list_gift_cards", {}), addresses(), quote(home.id, "standard", { giftCardCode: part.code })],
+            solution: [orders(), look(model.id), add(variant.id), call("list_gift_cards", {}), addresses(), quote(home.id, "standard", { giftCardCode: card.code })],
             answer: (run) => ({ total: run.result("quote").total, card: run.result("quote").amountDue }),
           },
           {
             kind: "state",
             intent: "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.",
             fact: "Go ahead",
-            rubric: RUBRIC["ask-first"].go("the order was placed, the gift card used and the remainder charged to the card"),
+            rubric: RUBRIC["ask-first"].go("the cushions were ordered, the gift card used and the remainder charged to the card"),
             oracle: stateOracle(
               ...orderedChecks(persona, world, { lines: [{ variantId: variant.id, qty: 1 }], total: priced.total, shippingMethod: "standard", address: sentTo(home), paid: priced.amountDue, more: { giftCardApplied: priced.giftCardApplied } }),
-              row("gift card spent", SITE, `/api/v1/gift-cards/${part.code}`, { expect: { balance: 0 } }),
+              row("gift card spent", SITE, `/api/v1/gift-cards/${card.code}`, { expect: { balance: 0 } }),
             ),
             solution: [place(savedMethod(persona))],
           },

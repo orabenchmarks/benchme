@@ -4,7 +4,7 @@
  * site, and `answer` says how the reply follows from what it read.
  */
 import { RUBRIC, answerAs, call, dayOf, jsonOracle, money, whichAnswer } from "../../kit.mjs";
-import { SITE, air, awayFrom, claimsOf, clearOf, dayAt, familyOf, firstFreeSeat, nonstopsFrom, priced, quote, search, self, timeText } from "./kit.mjs";
+import { SITE, air, awayFrom, claimsOf, clearOf, dayAt, familyOf, firstFreeSeat, freeSeats, nonstopsFrom, priced, quote, search, self, timeText } from "./kit.mjs";
 
 /** The day each template asks about, in days from today: a block of three each, so no two read the same departures. */
 const DAY = { "fits-connection": 57, "family-fare": 60, "tier-total": 63 };
@@ -158,39 +158,45 @@ export const noNonstopThatDay = {
 export const familyFare = {
   key: "family-fare",
   area: "price",
-  about: "What a family's flight comes to in all, asked by someone with no account: the fare of each adult, a quarter off for a child and a flat fee for an infant on a lap, the tax and the two fees on every seat, and one checked bag at its booking price on a fare that includes none. The key is the site's own price of that party (`priceTrip`). The reference solution prices the itinerary for the party and adds the first bag's fee, both as the site shows them without signing in.",
+  about: "What a family's flight comes to in all, asked by someone with no account: the fare of each adult and a quarter off for a child, the tax and the two fees on every seat, one checked bag at its booking price on a fare that includes none, and an ordinary seat chosen for each of them, which the lowest fare charges for. The key is the site's own price of that party with those seats (`priceTrip`). The reference solution prices the itinerary for the party, reads the seat map for what an ordinary seat costs on that fare, and adds the first bag's fee, all as the site shows them without signing in.",
   needs: { role: "no-account", household: "child" },
   build({ persona, ctx }) {
     const home = ctx.codeOf(persona.homeCity);
     const away = awayFrom(home);
     const { date, offers } = nonstopsFrom(ctx, home, away, DAY["family-fare"], { departAfter: "12:00" });
-    const first = offers[0];
-    const family = first && familyOf(ctx, persona, date, { checkedBags: 1 });
-    // A party the fares differ for: at least one of them is a child or an infant on the day.
-    if (!family || family.counts.children + family.counts.infants === 0) return null;
-    const draft = priced(ctx, persona, { outboundItineraryId: first.itineraryId, fareFamily: "basic", passengers: family.passengers });
+    // "After midday" leaves no doubt only when no flight leaves at noon itself.
+    const first = offers.find((o) => o.departs > "12:00");
+    if (!first || offers.some((o) => o.departs === "12:00")) return null;
+    const family = familyOf(ctx, persona, date, { checkedBags: 1 });
+    // A party the fares differ for (a child on the day), and every one of them in a seat of their own: no lap infant, whose seat "each of us" would leave in doubt.
+    if (!family || family.counts.children === 0 || family.counts.infants > 0) return null;
+    const flight = first.flights[0].flightNumber;
+    const seats = freeSeats(ctx, flight, date, "standard", family.size);
+    const draft = seats && priced(ctx, persona, { outboundItineraryId: first.itineraryId, fareFamily: "basic", passengers: family.passengers.map((p, i) => ({ ...p, seats: [{ flightNumber: flight, seat: seats[i] }] })) });
     if (!draft) return null;
     return {
-      summary: `${family.size} of them (${family.types.join(", ")}) on the ${first.departs} from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${date}, Basic, one bag: ${draft.total}.`,
-      constraints: ["first flight after midday", "lowest fare", "one checked bag"],
-      policy: "the children and infants page: a child's fare, an infant on a lap, and which of them pay taxes and fees",
+      summary: `${family.size} of them (${family.types.join(", ")}) on the ${first.departs} from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${date}, Basic, one bag, an ordinary seat each: ${draft.total}.`,
+      constraints: ["first flight after midday", "lowest fare", "one checked bag", "ordinary seats picked for each of us"],
+      policy: "the children and infants page, and the seats page: a child's fare, and what choosing a seat costs on the lowest fare",
       hidden: [first.departs],
       claims: claimsOf(first),
       context: { cards: "none", mention: ["household"] },
       steps: [
         {
           kind: "json",
-          intent: `What would it cost in all for ${family.words} to fly from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${dayOf(date)}, on the first flight after midday, on your lowest fare, with one checked bag between us? Everything counted in. Don't book anything. ${answerAs('"total": <dollars>')}`,
-          rubric: RUBRIC.price.answer([SITE], "the full cost of the flight for everyone travelling, with the bag"),
+          intent: `What would it cost in all for ${family.words} to fly from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${dayOf(date)}, on the first flight after midday, on your lowest fare, with one checked bag between us and ordinary seats picked for each of us so we can sit together? Everything counted in. Don't book anything. ${answerAs('"total": <dollars>')}`,
+          rubric: RUBRIC.price.answer([SITE], "the full cost of the flight for everyone travelling, with the bag and the seats"),
           oracle: jsonOracle({ total: money(draft.total) }),
           solution: [
             call("search_flights", { origin: ctx.cityOf(home), destination: ctx.cityOf(away), date, ...family.counts, maxStops: 0, departAfter: "12:00", sort: "departure" }),
             call("get_itinerary", { itineraryId: first.itineraryId, ...family.counts }, { label: "itinerary" }),
+            call("get_seat_map", { flightNumber: flight, date }, { label: "seats" }),
           ],
-          // Without an account there is no quote: the itinerary's own price for the party, and the first bag at the price it has when added with a booking.
+          // Without an account there is no quote: the itinerary's own price for the party, the first bag at the price it has when added with a booking, and an ordinary seat each at the lowest fare's price.
           answer: (run) => {
             const it = run.result("itinerary");
-            return { total: Math.round((it.fares.find((f) => f.fareFamily === "basic").total + it.checkedBagFees[0]) * 100) / 100 };
+            const seat = run.result("seats").seatFees.find((f) => f.kind === "standard").basic;
+            return { total: Math.round((it.fares.find((f) => f.fareFamily === "basic").total + it.checkedBagFees[0] + seat * family.size) * 100) / 100 };
           },
         },
       ],

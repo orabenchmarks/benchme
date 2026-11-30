@@ -166,6 +166,14 @@ tools are site-wide, as a footer's links are. If phase B adds a kind (`help`, `o
   ledger (`write cart change` about a `variant` or a `promo`, in the step's own turn).
 - A step in the middle of a conversation is checked by the ledger entry it left in its own turn,
   not by the basket's rows: two prompts later the basket has changed again.
+- `pageFor` (the proof's WebMCP pass) makes a call from `/` when the home page registers its tool,
+  else from `/account/payment-methods` (an `account` page). Those are the only two pages that
+  register tools until the store's own pages are built, so the journey the pass samples (the first
+  that changes something, by someone with an account, that is no refusal) is the change of an
+  order's address, listed first: every call it makes is on one of those two pages. When the
+  checkout, basket, order and returns pages exist, add their paths to `PAGES` in `market.mjs`; the
+  pass then can sample any journey. Phase B must keep `/` a `home` page and
+  `/account/payment-methods` an `account` page, or change `PAGES` with them.
 - The proof: `DATABASE_URL=… node tools/dev-site.mjs market --port 18240`, then
   `node tools/intent-integrity.mjs --base http://localhost:18240 --scenario cuj-v2 --operator-key
   <its key> --only market`. The regenerated `compose/specs/cuj2-*` files are not committed on this

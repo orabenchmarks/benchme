@@ -1,3 +1,5 @@
+import { AGENTS_CSS } from "./agents.js";
+
 /**
  * The style of the front page and the scenario pages, inline: nothing is fetched from another host (a per-run stack
  * may have no network). One set of colour tokens, light and dark; the terminal card stays dark in both, like a
@@ -97,26 +99,48 @@ h2{font:800 30px/1.15 var(--font);letter-spacing:-.02em;margin:0 0 10px;text-wra
 .hint{color:var(--ink-3);font-size:13px;margin:0}
 .count{color:var(--ink-3);font-size:14px;margin:8px 0 18px}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:18px;color:var(--ink-2)}
-/* scenario cards */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
-@media (max-width:400px){.cards{grid-template-columns:minmax(0,1fr)}}
-.card{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);min-width:0}
-.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.card h3{font:750 19px/1.25 var(--font);letter-spacing:-.01em;margin:0}
-.card h3 a{color:inherit;text-decoration:none}.card h3 a:hover{color:var(--accent);text-decoration:underline}
-.card .mint-code{display:block;width:100%;margin-top:10px;font-size:12.5px;white-space:pre;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+/*
+ * scenario cards: in a row every card is as wide and as tall as the others, and its five parts (head, caption, summary,
+ * facts, foot) sit on lines the row shares, because each card is a subgrid of the five rows it spans. Each text has the
+ * lines it is given and is clamped there by design: the scenarios' docs are held to lengths that fit (docs.test.ts).
+ */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:1139px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:759px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 18px;box-shadow:var(--shadow);min-width:0}
+.card>*{min-width:0;align-self:start}
+.card-kicker{display:flex;align-items:center;gap:10px;margin:0 0 10px;min-height:22px}
+.card-kicker .key{font-size:12px}
+.current-tag{font:650 11.5px/1 var(--font);letter-spacing:.02em;color:var(--ink);border:1px solid var(--ink-3);border-radius:999px;padding:4px 9px}
+.card h3{font:750 20px/1.25 var(--font);letter-spacing:-.015em;margin:0}
+.card h3 a{color:inherit;text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card .caption{margin:6px 0 0;font:15.5px/1.4 var(--font);color:var(--ink)}
+.card .summary{margin:12px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.card h3,.card .caption,.card .summary,.facts .fact-check,.card-note{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.card h3,.card .caption,.facts .fact-check,.card-note{-webkit-line-clamp:2;line-clamp:2}
+.card .summary{-webkit-line-clamp:6;line-clamp:6}
+.card-facts{margin-top:18px}
+.facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.4;color:var(--ink-3)}
+.facts b{font:700 16px/1 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.facts .fact-check{flex:1 0 100%;color:var(--ink-2)}
+.card-note{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--ink-3)}
+.card-foot{align-self:end;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.tasks-link{display:inline-flex;align-items:baseline;gap:6px;font:650 15px/1.3 var(--font);color:var(--ink);text-decoration:none}
+@media (max-width:759px){.card{padding:20px 18px 16px}}
+@media (max-width:359px){.card h3{-webkit-line-clamp:3;line-clamp:3}.card .summary{-webkit-line-clamp:8;line-clamp:8}}
+/* without subgrid: each part keeps the lines it is given, so the parts still start on shared lines and the foot ends the card */
+@supports not (grid-template-rows:subgrid){
+.card{display:flex;flex-direction:column;grid-row:auto}
+.card h3{min-height:2.5em}.card .caption{min-height:2.8em}.card .summary{min-height:9.3em}
+.card-facts{margin-bottom:18px}.card-foot{margin-top:auto}
+}
 .key{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
-.card .about{margin:0;color:var(--ink-2);font-size:15px}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .tiles li{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px}
 .tiles li .key{font-size:11.5px}
 .tiles li i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font:700 10px/1 var(--font);color:#fff;font-style:normal}
 .doors{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .doors li{font:600 12px/1 var(--mono);color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
-.card-foot{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}
-.tasks-link{display:inline-flex;align-items:baseline;gap:6px;font-weight:650;text-decoration:none;padding-top:10px}
-.tasks-link b{font:800 22px/1 var(--font);letter-spacing:-.02em}
-.card-foot .copy{margin-left:auto;margin-top:10px}
 .missing,.unavailable{font-size:13px;color:var(--ink-3);margin:0}
 .a0{background:var(--a0)}.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}.a4{background:var(--a4)}.a5{background:var(--a5)}
 /* the scenario page */
@@ -188,4 +212,4 @@ footer.foot .made{flex-basis:100%}
 .v-door rect{fill:var(--surface);stroke:var(--line)}
 .v-door text{font:700 12px var(--mono);fill:var(--ink-2)}
 @media (prefers-reduced-motion:no-preference){.v-flow{opacity:1;animation:v-flow 2.6s linear infinite}@keyframes v-flow{to{stroke-dashoffset:-164}}}
-`;
+${AGENTS_CSS}`;

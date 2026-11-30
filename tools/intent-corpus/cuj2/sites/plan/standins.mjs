@@ -8,10 +8,9 @@
  */
 import { toolCatalog as careCatalog } from "../../../../../apps/care/dist/mcp/tools.js";
 import { toolCatalog as staysCatalog } from "../../../../../apps/stays/dist/mcp/tools.js";
-import { toolCatalog as tablesCatalog } from "../../../../../apps/tables/dist/mcp/tools.js";
 import { toolCatalog as ticketsCatalog } from "../../../../../apps/tickets/dist/mcp/tools.js";
 import { defineSite, toolsFromRegistry } from "../../kit.mjs";
 
 const standIn = (site, catalog) => defineSite({ id: site, site, tools: toolsFromRegistry(catalog(), { site }), templates: [] });
 
-export const STAND_INS = [standIn("stays", staysCatalog), standIn("tables", tablesCatalog), standIn("tickets", ticketsCatalog), standIn("care", careCatalog)];
+export const STAND_INS = [standIn("stays", staysCatalog), standIn("tickets", ticketsCatalog), standIn("care", careCatalog)];

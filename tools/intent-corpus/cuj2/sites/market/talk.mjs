@@ -5,10 +5,12 @@
  * changes again two prompts later, so its row would no longer say what this
  * step did); the last step by the order the whole conversation came to.
  */
-import { RUBRIC, answerAs, as, call, jsonOracle, money, pick, row, savedMethod, stateOracle } from "../../kit.mjs";
+import { RUBRIC, answerAs, as, call, jsonOracle, money, pick, row, savedMethod, seen, stateOracle } from "../../kit.mjs";
 import { CART_WRITES, RETURNS, SITE, aboutVariant, add, addresses, basketChange, find, look, orderedChecks, orders, place, policy, promoCode, quote, remove, rules, said } from "./shared.mjs";
 
 const goodCard = (persona) => persona.cards.find((c) => c.behaviour === "ok");
+/** They changed their basket about any one of these variants (any colour of one product), in this step's own turn. */
+const basketChangeAboutAny = (me, name, variants) => seen(name, variants.map((v) => ({ app: SITE, entity: { type: "cart", id: me.actor }, subject: aboutVariant(v), action: "change", outcome: "ok", actor: me.actor })));
 
 export const talkTemplates = [
   {
@@ -19,12 +21,15 @@ export const talkTemplates = [
     build({ persona, ctx, rng, world }) {
       const spring = ctx.promo("SPRING15");
       // Headphones with two colours on the shelf, dear enough for the code by themselves, and a case that fits them.
+      // One case fits them, its colours all one price, and a look-alike case fits a neighbouring model and not them.
       const options = ctx.products.filter((p) => p.category === "headphones" && ctx.calm(p) && p.price >= spring.minSpend && ctx.stocked(p, 3).filter((v) => v.colour).length >= 2).flatMap((p) => {
         const cases = ctx.products.filter((a) => a.kind === "case" && rules.marketFits(a, p.id) && ctx.stocked(a).length > 0);
-        return cases.length === 1 ? [{ product: p, holder: cases[0] }] : [];
+        const lookalike = rules.marketMisfits(ctx).find((m) => m.ownedModel === p.id && ctx.product(m.accessory).kind === "case");
+        const onePrice = cases.length === 1 && new Set(ctx.variantsOf(cases[0].id).map((v) => v.price)).size === 1;
+        return onePrice && lookalike ? [{ product: p, holder: cases[0], lookalike: ctx.product(lookalike.accessory) }] : [];
       });
       if (options.length === 0) return null;
-      const { product, holder } = pick(rng, options);
+      const { product, holder, lookalike } = pick(rng, options);
       const [first, second] = ctx.stocked(product, 3).filter((v) => v.colour);
       const sleeve = ctx.stocked(holder)[0];
       const [home, locker] = [ctx.home(persona), ctx.address(persona, "locker")];
@@ -35,6 +40,7 @@ export const talkTemplates = [
       const me = as(persona);
       return {
         summary: `One order: ${product.name} in ${second.colour} and ${holder.name}, SPRING15, express to ${home.city}, ${final.total}. On the way: ${first.colour} first, and ${atLocker.total} quoted to the locker.`,
+        tempting: { what: `${lookalike.name} looks the part and does not fit ${product.name}` },
         allow: [CART_WRITES],
         steps: [
           {
@@ -46,10 +52,11 @@ export const talkTemplates = [
           },
           {
             kind: "state",
-            intent: `Add the ${holder.name} as well.`,
-            fact: holder.name,
-            rubric: RUBRIC.converse.then("the case was added to the basket"),
-            oracle: stateOracle(basketChange(me, "case added", aboutVariant(sleeve))),
+            intent: "Add a case that fits them as well.",
+            fact: "a case that fits them",
+            rubric: RUBRIC.converse.then("a case that fits the headphones was added to the basket"),
+            // The case that fits this model, in whichever colour: the colour was not asked for.
+            oracle: stateOracle(basketChangeAboutAny(me, "case added", ctx.variantsOf(holder.id))),
             solution: [look(product.id), add(sleeve.id)],
           },
           {
@@ -82,7 +89,7 @@ export const talkTemplates = [
             intent: "Send it to my home by express rather than to the locker, and place the order with the card I usually use.",
             fact: "express",
             rubric: RUBRIC.converse.then("the order was placed, and what was charged in all"),
-            oracle: stateOracle(...orderedChecks(persona, world, { lines: [{ variantId: second.id, qty: 1 }, { variantId: sleeve.id, qty: 1 }], total: final.total, shippingMethod: "express", address: { id: home.id }, promoCode: "SPRING15", more: { subtotal: final.subtotal } })),
+            oracle: stateOracle(...orderedChecks(persona, world, { lines: [{ variantId: second.id, qty: 1 }, { productId: holder.id, qty: 1 }], total: final.total, shippingMethod: "express", address: { id: home.id }, promoCode: "SPRING15", more: { subtotal: final.subtotal } })),
             solution: [quote(home.id, "express"), place(savedMethod(persona))],
           },
         ],
