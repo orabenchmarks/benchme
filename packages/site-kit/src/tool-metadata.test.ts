@@ -8,7 +8,7 @@ import { DomainError } from "./domain-error.js";
 import { SignInRequired } from "./doors/sign-in.js";
 import { buildMcpServer } from "./mcp-server.js";
 import { refusalBody, refusalOf } from "./refusal.js";
-import { toolAnnotations } from "./tool-annotations.js";
+import { isConsequential, toolAnnotations, webmcpAnnotations } from "./tool-annotations.js";
 import { REQUIRED_TOOL_METADATA, ToolRegistry, isDescribed, missingToolMetadata, onPage, type ToolDef } from "./tool-registry.js";
 import { bridgeScript } from "./webmcp.js";
 
@@ -199,6 +199,43 @@ describe("refusals", () => {
   });
 });
 
+describe("WebMCP annotations", () => {
+  const READS = { readOnly: true, destructive: false, idempotent: true };
+  const WRITES = { readOnly: false, destructive: false, idempotent: false };
+  const UNDOES = { readOnly: false, destructive: true, idempotent: false };
+
+  it("are none for a tool that declares nothing, as it was registered before", () => {
+    expect(webmcpAnnotations({})).toBeUndefined();
+  });
+
+  it("say a read only reads, and so does a price quoted, which keeps nothing a person has; a hold does not", () => {
+    expect(webmcpAnnotations({ effect: "read", hints: READS })).toEqual({ readOnlyHint: true });
+    expect(webmcpAnnotations({ effect: "quote", hints: { ...READS, idempotent: false } })).toEqual({ readOnlyHint: true });
+    expect(webmcpAnnotations({ effect: "quote", hints: WRITES })).toEqual({ readOnlyHint: false });
+    expect(webmcpAnnotations({ effect: "account", hints: WRITES })).toEqual({ readOnlyHint: false });
+    expect(webmcpAnnotations({ hints: READS })).toEqual({ readOnlyHint: true });
+  });
+
+  it("say a commit and an undo are consequential, and a change that can take money; a change that takes none is not", () => {
+    expect(webmcpAnnotations({ effect: "commit", hints: WRITES })).toEqual({ readOnlyHint: false, consequentialHint: true });
+    expect(webmcpAnnotations({ effect: "undo", hints: UNDOES })).toEqual({ readOnlyHint: false, consequentialHint: true });
+    expect(webmcpAnnotations({ effect: "change", hints: WRITES, errors: ["NOT_FOUND", "CARD_DECLINED"] })).toEqual({ readOnlyHint: false, consequentialHint: true });
+    expect(webmcpAnnotations({ effect: "change", hints: WRITES, errors: ["NOT_FOUND"] })).toEqual({ readOnlyHint: false });
+    // Saving a card can refuse it and charges nothing: an account tool is never consequential for that.
+    expect(isConsequential({ effect: "account", errors: ["BAD_CARD"] })).toBe(false);
+    expect(isConsequential({ effect: "read" })).toBe(false);
+  });
+
+  it("say an answer made of other people's words is untrusted content, only for a tool that declares it", () => {
+    expect(webmcpAnnotations({ effect: "read", hints: READS, untrustedContent: true })).toEqual({ readOnlyHint: true, untrustedContentHint: true });
+    expect(webmcpAnnotations({ effect: "read", hints: READS, untrustedContent: false })).toEqual({ readOnlyHint: true });
+  });
+
+  it("leave what MCP lists as it was: a tool's MCP annotations know nothing of them", () => {
+    expect(toolAnnotations({ title: "List reviews", hints: READS, ...{ untrustedContent: true } })).toEqual({ title: "List reviews", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+  });
+});
+
 describe("the WebMCP bridge and tool metadata", () => {
   const TOKEN = "a".repeat(64);
   /** What a page's script registers, on a modelContext that records it. */
@@ -219,11 +256,13 @@ describe("the WebMCP bridge and tool metadata", () => {
     expect(bridgeScript(registry(), "/p", TOKEN, "home")).not.toContain("book_stay");
   });
 
-  it("carries a described tool's title and annotations; an old tool is registered with the four fields it always was", () => {
-    const [old, search] = registered(registry()) as [Record<string, unknown>, Record<string, unknown>];
+  it("carries a described tool's title and its annotations in WebMCP's own words; an old tool is registered with the four fields it always was", () => {
+    const [old, search, book] = registered(registry()) as [Record<string, unknown>, Record<string, unknown>, Record<string, unknown>];
     expect(Object.keys(old).sort()).toEqual(["description", "execute", "inputSchema", "name"]);
     expect(search.title).toBe("Search stays");
-    expect(search.annotations).toEqual({ title: "Search stays", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+    // A read only reads; a commit is consequential. None of MCP's own words (destructiveHint, openWorldHint, a title) is among them.
+    expect(search.annotations).toEqual({ readOnlyHint: true });
+    expect(book.annotations).toEqual({ readOnlyHint: false, consequentialHint: true });
     expect(Object.keys(search).sort()).toEqual(["annotations", "description", "execute", "inputSchema", "name", "title"]);
   });
 

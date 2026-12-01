@@ -1,9 +1,12 @@
 import { DOORS_HEADER, DOORS_SIG_HEADER, DoorSet, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, doorsHeaders, signWorkspaceHeader } from "@benchme/core";
 import Fastify, { type FastifyInstance } from "fastify";
 import { createContext, runInContext } from "node:vm";
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { BRIDGE_COOKIE, BRIDGE_TOKEN_HEADER, bridgeToken } from "./doors/bridge-credential.js";
+import { WEBMCP_TOOL_NAME } from "./tool-annotations.js";
 import { ToolRegistry } from "./tool-registry.js";
 import { bridgeScript, webmcpBridge, WEBMCP_SCRIPT_MARKER } from "./webmcp.js";
 import { registerWorkspaceScope } from "./workspace-scope.js";
@@ -114,12 +117,11 @@ function spyContext(): { mc: { registerTool: (t: { name: string }) => void }; na
   return { mc: { registerTool: (t) => names.push(t.name) }, names };
 }
 
-// Cloudflare's Kitesurf (2026-09-28) implements the WebMCP Community Group
-// draft's `document.modelContext`; Chromium's testing flag and agent shims use
-// `navigator.modelContext`. A page registered on navigator alone showed
-// Kitesurf agents "No WebMCP tools available".
+// The registry is `document.modelContext` (the WebMCP draft); `navigator.modelContext` is its older name, which a
+// browser keeps as an alias of the same object and some injected stand-ins install alone. A page registered on
+// navigator alone showed a browser that has only the document's "no tools available".
 describe("the bridge on each WebMCP global", () => {
-  it("registers on document.modelContext when navigator has none (the CG draft, Kitesurf)", () => {
+  it("registers on document.modelContext when navigator has none (the draft's own registry)", () => {
     const doc = spyContext();
     runInContext(body(), createContext({ document: { modelContext: doc.mc }, navigator: {}, window: {} }));
     expect(doc.names).toEqual(["get_stock"]);
@@ -131,6 +133,13 @@ describe("the bridge on each WebMCP global", () => {
     runInContext(body(), createContext({ document: { modelContext: doc.mc }, navigator: { modelContext: nav.mc }, window: {} }));
     expect(doc.names).toEqual(["get_stock"]);
     expect(nav.names).toEqual(["get_stock"]);
+  });
+
+  it("registers on document.modelContext first: navigator's is the older name", () => {
+    const order: string[] = [];
+    const ctx = createContext({ document: { modelContext: { registerTool: () => order.push("document") } }, navigator: { modelContext: { registerTool: () => order.push("navigator") } }, window: {} });
+    runInContext(body(), ctx);
+    expect(order).toEqual(["document", "navigator"]);
   });
 
   it("registers once when both names are the same object", () => {
@@ -168,6 +177,86 @@ describe("the bridge on each WebMCP global", () => {
     expect(window.__benchmeWebmcpRegister?.()).toBe(true);
     expect(doc.names).toEqual(["get_stock"]);
     expect(nav.names).toEqual(["get_stock"]);
+  });
+});
+
+// WebMCP takes a tool back through the abort signal it was registered with. A page that changes what a person can do
+// on it (a form gone, a step done) can take its tools out and offer them again.
+describe("registering with a signal, and unregistering", () => {
+  type Win = { __benchmeWebmcpRegister?: () => boolean; __benchmeWebmcpUnregister?: () => void };
+  /** A registry that keeps tools by name and drops one when the signal it came with aborts, as a browser's does. */
+  function liveContext() {
+    const tools = new Map<string, unknown>();
+    const options: unknown[] = [];
+    return {
+      tools,
+      options,
+      mc: {
+        registerTool(t: { name: string }, o?: { signal?: AbortSignal }) {
+          if (tools.has(t.name)) throw new Error("InvalidStateError: duplicate name");
+          options.push(o);
+          tools.set(t.name, t);
+          o?.signal?.addEventListener("abort", () => tools.delete(t.name));
+        },
+      },
+    };
+  }
+
+  it("hands every registration an abort signal that has not fired", () => {
+    const live = liveContext();
+    runInContext(body(), createContext({ document: { modelContext: live.mc }, window: {}, AbortController }));
+    expect([...live.tools.keys()]).toEqual(["get_stock"]);
+    expect((live.options[0] as { signal: AbortSignal }).signal.aborted).toBe(false);
+  });
+
+  it("takes every tool back out on __benchmeWebmcpUnregister, and offers them again on the next register", () => {
+    const live = liveContext();
+    const window: Win = {};
+    runInContext(body(), createContext({ document: { modelContext: live.mc }, window, AbortController }));
+    window.__benchmeWebmcpUnregister?.();
+    expect([...live.tools.keys()]).toEqual([]);
+    expect((live.options[0] as { signal: AbortSignal }).signal.aborted).toBe(true);
+    // Unregistering twice is nothing; registering again uses a signal of its own.
+    window.__benchmeWebmcpUnregister?.();
+    expect(window.__benchmeWebmcpRegister?.()).toBe(true);
+    expect([...live.tools.keys()]).toEqual(["get_stock"]);
+    expect((live.options[1] as { signal: AbortSignal }).signal.aborted).toBe(false);
+  });
+
+  it("asks a registry that predates the signal by name, or through the handle it returned", () => {
+    const byName: string[] = [];
+    const byHandle: string[] = [];
+    const older = { registerTool: (_t: { name: string }) => undefined, unregisterTool: (name: string) => byName.push(name) };
+    const oldest = { registerTool: (t: { name: string }) => ({ unregister: () => byHandle.push(t.name) }) };
+    const window: Win = {};
+    runInContext(body(), createContext({ document: { modelContext: older }, navigator: { modelContext: oldest }, window }));
+    window.__benchmeWebmcpUnregister?.();
+    expect([byName, byHandle]).toEqual([["get_stock"], ["get_stock"]]);
+  });
+
+  it("registers as before where the runtime has no AbortController: one argument, no signal", () => {
+    const seen: unknown[][] = [];
+    runInContext(body(), createContext({ document: { modelContext: { registerTool: (...args: unknown[]) => seen.push(args) } }, window: {} }));
+    expect(seen.map((args) => args.length)).toEqual([1]);
+  });
+});
+
+// A browser's registry refuses a name outside WebMCP's rule, and the page would then lack that tool without a word.
+describe("tool names", () => {
+  const dir = fileURLToPath(new URL("../../../compose/specs/tools/", import.meta.url));
+  const catalogs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`${dir}${f}`, "utf8")) as { site: string; tools: { name: string }[] });
+
+  it("the rule: 1 to 128 characters of letters, digits, underscore, dot and hyphen", () => {
+    for (const ok of ["a", "search_stays", "Get.Stay-2", "x".repeat(128)]) expect([ok, WEBMCP_TOOL_NAME.test(ok)]).toEqual([ok, true]);
+    for (const bad of ["", "x".repeat(129), "search stays", "book/stay", "réserver", "a:b"]) expect([bad, WEBMCP_TOOL_NAME.test(bad)]).toEqual([bad, false]);
+  });
+
+  it("every tool of every cuj-v2 site's catalog has a name a browser's registry takes", () => {
+    expect(catalogs.map((c) => c.site).sort()).toEqual(["air", "care", "market", "stays", "tables", "tickets"]);
+    for (const catalog of catalogs) {
+      expect(catalog.tools.length).toBeGreaterThan(0);
+      for (const tool of catalog.tools) expect([catalog.site, tool.name, WEBMCP_TOOL_NAME.test(tool.name)]).toEqual([catalog.site, tool.name, true]);
+    }
   });
 });
 

@@ -19,7 +19,7 @@ export {
   type ToolRegistryOptions,
   type ToolVertical,
 } from "./tool-registry.js";
-export { toolAnnotations, type ToolAnnotations } from "./tool-annotations.js";
+export { WEBMCP_TOOL_NAME, isConsequential, toolAnnotations, webmcpAnnotations, type ToolAnnotations, type WebmcpAnnotations } from "./tool-annotations.js";
 export { NATIVE_TOOLSET, catalogProblems, catalogText, toolCatalog, type ToolCatalog, type ToolCatalogEntry } from "./tool-catalog.js";
 export { KIT_TOOLS, listingOnly, registerKitTools, type KitToolsDeps } from "./kit-tools.js";
 export { toolInputJsonSchema, type JsonSchemaObject } from "./tool-schema.js";
@@ -62,7 +62,7 @@ export { ledgered, untransacted, type LedgeredDeps } from "./ledger/ledgered.js"
 export { about, authAttempt, authStep, quote, read, unrecorded, write, type LedgerRule, type LedgerRules, type Recorded, type Subject, type Unrecorded } from "./ledger/rules.js";
 export { LEDGER_MIGRATIONS, ledgerSql, ledgerSubjectSql, ledgerTableSql } from "./ledger/schema.js";
 export { esc, money, shell, authPages, type NavLink, type ShellCtx } from "./html.js";
-export { bridgeScript, webmcpBridge, WEBMCP_SCRIPT_MARKER, WEBMCP_REGISTER_GLOBAL } from "./webmcp.js";
+export { bridgeScript, webmcpBridge, WEBMCP_SCRIPT_MARKER, WEBMCP_REGISTER_GLOBAL, WEBMCP_UNREGISTER_GLOBAL } from "./webmcp.js";
 export { registerAuthRoutes, requireSession, sessionUser, apiUser, type AuthRoutesDeps, type SessionUser } from "./auth-routes.js";
 export {
   SCHEMA_CONTEXT,
