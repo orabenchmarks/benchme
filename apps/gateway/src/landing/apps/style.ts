@@ -47,7 +47,10 @@ export const APPS_CSS = `
 @media (max-width:420px){.views a{padding:8px 10px;font-size:13px}}
 #tools{scroll-margin-top:60px}
 /* the graph: the app, its pages, its tools, a line from a page to each tool on it */
-.graph-says{margin:0 0 16px;font-size:14px;color:var(--ink-3)}
+.graph-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:16px}
+.graph-says{margin:0;font-size:14px;color:var(--ink-3)}
+.graph-key{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:0;padding:0;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.graph-key li{display:inline-flex;align-items:center;gap:6px}
 .graph{padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
 @media (max-width:640px){.graph{padding:12px 8px}}
 .tgraph{display:block;overflow:visible}

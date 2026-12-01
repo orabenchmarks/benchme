@@ -176,7 +176,7 @@ ${v.tasks ? stats(v, tasks) : ""}
 <div class="page-side">${mint}<p class="sources">${links}</p></div>
 </div></section>
 ${appsSection(v.apps, v.pictures)}
-<section class="block" id="tasks" aria-labelledby="tasks-h"><div class="wrap">
+<section class="block" aria-labelledby="tasks-h"><div class="wrap">
 <h2 id="tasks-h">Tasks</h2>
 ${v.tasks ? `<p class="section-lede">Each task is what a person asks the agent, word for word, and how its outcome is checked. The answers are not on this page.</p>\n` : ""}${body}
 </div></section>

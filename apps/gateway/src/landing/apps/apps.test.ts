@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { registerPortal } from "../../routes/portal.js";
 import { landingPage } from "../page.js";
 import { scenarioPage } from "../scenario-page.js";
-import { BASE, CATALOGS, PUBLIC_LISTS, ROOT, SPECS_DIR, byId, deployment, serviceFor, unesc, viewsFor } from "../testing.js";
+import { BASE, CATALOGS, PUBLIC_LISTS, ROOT, SPECS_DIR, appPagesOf, byId, deployment, serviceFor, unesc, viewsFor } from "../testing.js";
 import { toolCatalogOf, type IToolCatalogs } from "../tool-catalogs.js";
 import { EFFECT_LOOKS, effectLook } from "./effects.js";
 import { layoutOf } from "./graph.js";
@@ -265,10 +265,19 @@ describe("a scenario's Apps section", () => {
     expect([closed.includes("data-fact="), closed.includes("/apps/"), closed.includes("card-note"), closed.includes("catalog")]).toEqual([false, false, false, false]);
   });
 
+  it("no page gives two things one id: a card, a page of an app and a tool are each a place an address can name", () => {
+    const pages = [...[...views.scenarios.values()].map((v) => scenarioPage(v)), ...appPagesOf(views).map(([, page]) => page)];
+    expect(pages.length).toBeGreaterThan(25);
+    for (const page of pages) {
+      const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+    }
+  });
+
   it("every scenario's page has the section, between what it is and its tasks", () => {
     for (const s of scenarios.list()) {
       const page = scenarioPage(views.scenarios.get(s.key)!);
-      const [head, apps, tasks] = [page.indexOf('class="page-head"'), page.indexOf('id="apps"'), page.indexOf('id="tasks"')];
+      const [head, apps, tasks] = [page.indexOf('class="page-head"'), page.indexOf('id="apps"'), page.indexOf('id="tasks-h"')];
       expect([s.key, head > 0, apps > head, tasks > apps]).toEqual([s.key, true, true, true]);
     }
   });

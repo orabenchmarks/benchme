@@ -24,12 +24,16 @@ type ToolsView = { key: string; label: string; render(a: ShownApp, links: ListLi
 
 const graphSays = "A line joins a page to each tool on it. Open a page or a tool to read it in the lists.";
 
+/** The graph's key, beside it: each effect its tools have, as the mark the graph draws it with and its word. */
+const graphKey = (m: AppTools): string =>
+  `<ul class="graph-key" aria-label="The marks">${effectCounts(m.tools).map(({ effect }) => `<li>${effectIcon(effect)}${esc(effectLook(effect).label)}</li>`).join("")}</ul>`;
+
 /** The views, in the order the switch offers them; the first is what an address without a view shows. Another view is another entry. */
 export const TOOLS_VIEWS: readonly ToolsView[] = [
   {
     key: "graph",
     label: "Graph",
-    render: (a, links) => `<p class="graph-says" id="graph-says">${graphSays}</p>
+    render: (a, links) => `<div class="graph-head"><p class="graph-says" id="graph-says">${graphSays}<span class="sr"> The lists say the same in words.</span></p>${graphKey(a.tools)}</div>
 <div class="graph">${toolGraph(a.name, a.tools, links)}</div>`,
   },
   { key: "pages", label: "List by page", render: (a, links) => listByPage(a.tools, links) },
