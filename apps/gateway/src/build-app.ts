@@ -4,6 +4,7 @@ import type { ScenarioRegistry } from "@benchme/scenarios";
 import { AppRegistry } from "./app-registry.js";
 import type { RateLimiter } from "./rate-limit.js";
 import type { ITaskLists } from "./landing/task-lists.js";
+import type { IToolCatalogs } from "./landing/tool-catalogs.js";
 import { loadPageFiles, type PageFiles } from "./landing/page-files.js";
 import { useClientBundle } from "./landing/visual.js";
 import { assetPath, loadClientAssets, registerAssets, type ClientAssets } from "./routes/assets.js";
@@ -38,6 +39,8 @@ export type BuildDeps = {
   doors?: DoorSet;
   /** The public task lists the scenario pages show (PUBLIC_TASKS_DIR); default none, and the pages say so. */
   lists?: ITaskLists;
+  /** The sites' tool catalogs the scenario and app pages show (beside the task lists, in `tools/`); default none, and the apps are shown without their tools. */
+  catalogs?: IToolCatalogs;
   /** The icons of the gateway's own pages; default the files in apps/gateway/brand. */
   icons?: readonly ServedIcon[];
   /** The front page's client bundle; default what the build left in apps/gateway/dist/client (none: the page's pictures stay still). */
@@ -100,6 +103,7 @@ export async function buildGateway(d: BuildDeps): Promise<{ app: FastifyInstance
     publicBaseUrl: d.publicBaseUrl,
     doors: service.defaultDoors,
     lists: d.lists ?? NO_LISTS,
+    catalogs: d.catalogs,
     pictures: pageFiles.pictures,
     leaderboardsUrl: d.leaderboardsUrl ?? null,
   });

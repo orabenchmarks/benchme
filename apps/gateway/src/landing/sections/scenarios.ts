@@ -23,9 +23,13 @@ function cardFactsBlock(c: ScenarioCard): string {
   return `<div class="card-facts"><ul class="facts" aria-label="In short">${items.join("")}</ul>${note ? `<p class="card-note">${esc(note)}</p>` : ""}</div>`;
 }
 
+/** The way to a scenario's apps on its own page: to their tools too, where any are shown there. Nothing for a scenario that names no apps. */
+const appsLink = (c: ScenarioCard): string =>
+  c.apps.length === 0 ? "" : `<a class="tasks-link apps-link" href="${esc(c.page)}#apps">${c.toolCount === null ? "Its apps" : "Apps and tools"}<span class="sr">: ${esc(c.title)}</span> <span aria-hidden="true">→</span></a>`;
+
 /**
- * One scenario's card, in plain words: its key, its title, a caption and two sentences (from its `docs`), at most three
- * facts, and one link to its own page. Its doors, its seed, its command and its files are on that page. Every card has
+ * One scenario's card, in plain words: its key, its title, a caption and two sentences (from its `docs`), at most four
+ * facts, and at its foot the way to its own page and to its apps there. Its doors, its seed, its command and its files are on that page. Every card has
  * the same five parts in the same order, so a row of cards shares their lines (the cards' subgrid).
  */
 export function card(c: ScenarioCard): string {
@@ -36,7 +40,7 @@ export function card(c: ScenarioCard): string {
 <p class="caption">${esc(c.caption)}</p>
 <p class="summary">${esc(c.summary)}</p>
 ${cardFactsBlock(c)}
-<div class="card-foot"><a class="tasks-link" href="${esc(c.page)}">${link}<span class="sr">: ${esc(c.title)}</span> <span aria-hidden="true">→</span></a></div>
+<div class="card-foot"><a class="tasks-link" href="${esc(c.page)}">${link}<span class="sr">: ${esc(c.title)}</span> <span aria-hidden="true">→</span></a>${appsLink(c)}</div>
 </article>`;
 }
 
@@ -90,7 +94,8 @@ export const SCENARIOS_CSS = `
 .facts b{font:500 22px/1 var(--font);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:2px}
 .facts .fact-check{flex:1 0 100%;color:var(--ink-3)}
 .card-note{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--ink-3)}
-.card-foot{align-self:end;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.card-foot{align-self:end;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.card-foot .apps-link{font-weight:450;color:var(--ink-2)}
 .tasks-link{display:inline-flex;align-items:baseline;gap:6px;font:500 15px/1.3 var(--font);color:var(--ink);text-decoration:none}
 @media (max-width:700px){.card{padding:22px 20px 18px}}
 @media (max-width:359px){.card h3{-webkit-line-clamp:3;line-clamp:3}.card .summary{-webkit-line-clamp:8;line-clamp:8}}

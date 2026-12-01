@@ -8,14 +8,15 @@ import { CARD_ORDER, DOOR_LABELS, SOURCE_URL, cardFacts, inShowOrder, mintComman
 import { landingPage } from "./page.js";
 import { FONT_FILES, loadPageFiles } from "./page-files.js";
 import { scenarioPage } from "./scenario-page.js";
-import { ACCOUNT_TOOLS, EXAMPLE_SITE, STAY_PAGE_TOOLS } from "./sections/doors.js";
+import { EXAMPLE_SITE } from "./sections/doors.js";
 import { HEADLINE, LEDE } from "./sections/hero.js";
 import { VERDICT_EXAMPLE } from "./sections/how.js";
 import { FEATURED_CARDS } from "./sections/scenarios.js";
 import { SITE_LINES } from "./sites.js";
 import { LANDING_CSS } from "./style.js";
 import type { ITaskLists, PublicTask } from "./task-lists.js";
-import { BASE, NO_LISTS, PUBLIC_LISTS, ROOT, byId, deployment, esc, runScript, serviceFor, unesc, viewsFor } from "./testing.js";
+import { NO_CATALOGS } from "./tool-catalogs.js";
+import { BASE, CATALOGS, NO_LISTS, PUBLIC_LISTS, ROOT, appPagesOf, byId, deployment, esc, runScript, serviceFor, unesc, viewsFor } from "./testing.js";
 import { EXAMPLE_ID } from "./visual.js";
 
 const views = viewsFor();
@@ -187,22 +188,52 @@ describe("the doors", () => {
     expect(doors).toContain('<h2 id="doors-h">Four ways in.');
     expect(doors).toContain("an app's MCP server is at <code>/w/&lt;id&gt;/&lt;app&gt;/mcp</code>");
     expect(doors).toContain('<span class="f">registerTool</span>');
-    for (const t of STAY_PAGE_TOOLS) expect(doors).toContain(`<li><code>${t.name}</code><span class="fx fx-${t.effect}">${t.effect}</span></li>`);
+    expect(doors.match(/<div class="tools-panel">/g)).toHaveLength(1);
     // With fewer doors open, fewer cells, in the same order, and the title counts them.
     const two = sectionOf(landingPage(viewsFor({ doors: DoorSet.of(["rest"]) }).landing), "doors");
     expect([...two.matchAll(/data-door="([a-z]+)"/g)].map((m) => m[1])).toEqual(["page", "rest"]);
     expect(two).toContain('<h2 id="doors-h">Two ways in.');
   });
 
+  /** The example site's catalog file, read here with nothing of the pages' own reader. */
+  const catalog = JSON.parse(readFileSync(join(ROOT, `compose/specs/tools/${EXAMPLE_SITE.key}.json`), "utf8")) as { tools: { name: string; effect: string; pages: string[]; inputSchema: { properties: Record<string, unknown> } }[] };
+  const named = (part: string) => catalog.tools.map((t) => t.name).filter((n) => new RegExp(`\\b${n}\\b`).test(part));
+
   it("are real examples: the tools a stay's page registers are its catalog's, and the stay is the site's own at the seed", () => {
-    const catalog = JSON.parse(readFileSync(join(ROOT, "compose/specs/tools/stays.json"), "utf8")) as { tools: { name: string; effect: string; pages: string[] }[] };
-    const onStayPage = catalog.tools.filter((t) => t.pages.includes("*") || t.pages.includes("stay"));
-    for (const t of STAY_PAGE_TOOLS) expect(onStayPage.find((c) => c.name === t.name)?.effect).toBe(t.effect);
-    expect(onStayPage.length - STAY_PAGE_TOOLS.length).toBe(ACCOUNT_TOOLS);
+    const own = catalog.tools.filter((t) => t.pages.includes(EXAMPLE_SITE.page));
+    const every = catalog.tools.filter((t) => t.pages.includes("*"));
+    expect([own.length > 0, every.length > 0]).toEqual([true, true]);
+    // The panel: that page's own tools, each with its effect, in the catalog's order; how many every page has; the way to them all.
+    const at = doors.indexOf('<div class="tools-panel">');
+    const panel = doors.slice(at, doors.indexOf("</div>", at));
+    expect([...panel.matchAll(/<li><code>([^<]+)<\/code><span class="fx fx-([a-z]+)">([^<]+)<\/span><\/li>/g)].map((m) => [m[1], m[2], m[3]?.toLowerCase()])).toEqual(own.map((t) => [t.name, t.effect, t.effect]));
+    expect(panel).toContain(`<p class="more">+ ${every.length} on every page</p>`);
+    expect(panel).toContain(`<a href="/scenarios/cuj-v2/apps/${EXAMPLE_SITE.key}">See them all`);
+    // The registration the cell writes is one of that page's own; the server's call is a catalog tool that only reads and takes the city.
+    expect(own.map((t) => t.name)).toContain(/name: <span class="s">"([^"]+)"<\/span>/.exec(doors)?.[1]);
+    const call = /tools\/call<\/span> <span class="k">([^<]+)<\/span> \{ <span class="k">"([^"]+)"<\/span>: <span class="s">"([^"]+)"/.exec(doors);
+    const called = catalog.tools.find((t) => t.name === call?.[1]);
+    expect([called?.effect, Object.keys(called?.inputSchema.properties ?? {}).includes(call?.[2] ?? ""), call?.[3]]).toEqual(["read", true, EXAMPLE_SITE.city]);
+    // Every tool the cells name is in the panel or is one of those two.
+    expect(named(doors).sort()).toEqual([...new Set([...own.map((t) => t.name), called?.name ?? ""])].sort());
     const rows = cujV2.generate(4242).stays;
     const inCity = rows.properties.filter((p) => p.city === EXAMPLE_SITE.city);
     expect(inCity.find((p) => p.id === EXAMPLE_SITE.stay.id)?.name).toBe(EXAMPLE_SITE.stay.name);
     expect(textOf(doors)).toContain(`${inCity.length} stays in ${EXAMPLE_SITE.city}`);
+  });
+
+  it("name no tool the deployment does not show: without the site's catalog, or with its tools' doors closed, the cells keep their words", () => {
+    const bare = sectionOf(landingPage(viewsFor({ catalogs: NO_CATALOGS }).landing), "doors");
+    expect([...bare.matchAll(/data-door="([a-z]+)"/g)].map((m) => m[1])).toEqual(["webmcp", "page", "rest", "mcp"]);
+    expect([named(bare), bare.includes("tools-panel"), bare.includes("/apps/")]).toEqual([[], false, false]);
+    expect(bare).toContain('<span class="f">registerTool</span>');
+    expect(bare).toContain('<span class="f">tools/list</span>');
+    // A deployment without the example site names none of its tools either.
+    const without = sectionOf(landingPage(viewsFor({ apps: deployment(["market", "mail"]) }).landing), "doors");
+    expect([named(without), without.includes("tools-panel")]).toEqual([[], false]);
+    // With only the server's door of the two, its call is still the catalog's; with neither, no cell names a tool.
+    expect(named(sectionOf(landingPage(viewsFor({ doors: DoorSet.of(["mcp"]) }).landing), "doors"))).toHaveLength(1);
+    expect(named(sectionOf(landingPage(viewsFor({ doors: DoorSet.of(["rest"]) }).landing), "doors"))).toEqual([]);
   });
 });
 
@@ -217,6 +248,15 @@ describe("the sites", () => {
     expect(shown.map(([name]) => name)).toEqual(keys.map((k) => views.landing.sites.find((s) => s.key === k)?.name));
     expect(shown.map(([, , line]) => line)).toEqual(keys.map((k) => SITE_LINES[k]));
     expect(sites).toContain('<h2 id="sites-h">Six sites, one world.');
+  });
+
+  it("links each site to its tools, with the count its catalog file comes to; no link where this deployment shows no tools", () => {
+    const tiles = (section: string) =>
+      section.split('<li class="site" ').slice(1).map((t) => [/^data-site="([^"]+)"/.exec(t)?.[1], /<p class="site-tools"><a href="([^"]+)"><b>(\d+)<\/b> tools<span class="sr"> on ([^<]+)<\/span>/.exec(t)?.slice(1, 4) ?? null]);
+    const keys = sitesOf(cujV2).filter((k) => k !== "mail");
+    const count = (k: string) => (JSON.parse(readFileSync(join(ROOT, `compose/specs/tools/${k}.json`), "utf8")) as { tools: unknown[] }).tools.length;
+    expect(tiles(sites)).toEqual(keys.map((k) => [k, [`/scenarios/cuj-v2/apps/${k}`, String(count(k)), esc(views.landing.sites.find((s) => s.key === k)?.name ?? "")]]));
+    for (const o of [{ doors: DoorSet.of(["rest"]) }, { catalogs: NO_CATALOGS }]) expect(tiles(sectionOf(landingPage(viewsFor(o).landing), "sites"))).toEqual(keys.map((k) => [k, null]));
   });
 
   it("shows a picture of a site's front page where one was taken, from this origin, sized, lazy, said in words; a drawing where none was", () => {
@@ -237,7 +277,7 @@ describe("the scenarios", () => {
   const featured = CARD_ORDER.slice(0, FEATURED_CARDS);
   const earlier = CARD_ORDER.slice(FEATURED_CARDS);
 
-  it.each(featured.map((key) => [key, scenarios.get(key)] as const))("%s: a card of its key and title, the caption and two sentences its docs give, at most three plain facts, and one link to its own page", (key, s) => {
+  it.each(featured.map((key) => [key, scenarios.get(key)] as const))("%s: a card of its key and title, the caption and two sentences its docs give, at most four plain facts, and at its foot the ways to its own page and to its apps", (key, s) => {
     const card = cardOf(html, key);
     expect(card).toContain(`<p class="card-kicker"><code class="key">${key}</code>`);
     expect(card).toContain(`<h3 id="title-${key}"><a href="/scenarios/${key}">${esc(s.title)}</a></h3>`);
@@ -246,10 +286,13 @@ describe("the scenarios", () => {
     expect(card).not.toContain(esc(s.about));
     const sites = sitesOf(s).filter((k) => k !== "mail").length;
     const tasks = s.docs.corpus?.tasks;
-    expect(factsOf(card)).toEqual([...(sites > 1 ? [`${sites} sites`] : []), ...(tasks ? [`${tasks} tasks`] : []), s.docs.checked]);
+    // Its tools: what its sites' catalog files hold between them, where the repository has any for them.
+    const tools = sitesOf(s).reduce((n, k) => n + (CATALOGS.catalogOf(k)?.tools.length ?? 0), 0);
+    expect([key, tools > 0]).toEqual([key, key === "cuj-v2"]);
+    expect(factsOf(card)).toEqual([...(sites > 1 ? [`${sites} sites`] : []), ...(tools ? [`${tools} tools`] : []), ...(tasks ? [`${tasks} tasks`] : []), s.docs.checked]);
     // The link at its foot is its last part, and it and its title are its only links.
-    expect(card).toMatch(new RegExp(`<div class="card-foot"><a class="tasks-link" href="/scenarios/${key}">${tasks ? "See the tasks" : "About this scenario"}<span class="sr">: ${escRe(esc(s.title))}</span> <span aria-hidden="true">→</span></a></div>\\n</article>$`));
-    expect([...card.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1])).toEqual([`/scenarios/${key}`, `/scenarios/${key}`]);
+    expect(card).toMatch(new RegExp(`<div class="card-foot"><a class="tasks-link" href="/scenarios/${key}">${tasks ? "See the tasks" : "About this scenario"}<span class="sr">: ${escRe(esc(s.title))}</span> <span aria-hidden="true">→</span></a><a class="tasks-link apps-link" href="/scenarios/${key}#apps">${tools ? "Apps and tools" : "Its apps"}<span class="sr">: ${escRe(esc(s.title))}</span> <span aria-hidden="true">→</span></a></div>\\n</article>$`));
+    expect([...card.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1])).toEqual([`/scenarios/${key}`, `/scenarios/${key}`, `/scenarios/${key}#apps`]);
     // None of what its own page carries instead: no door, no site tiles, no seed, no command, no copy button, no file.
     expect(card).not.toMatch(/data-door=|class="doors"|class="tiles"|<li title=|seed|curl|mint|data-copy|\.json|github\.com/i);
   });
@@ -305,8 +348,10 @@ describe("the scenarios", () => {
     expect(facts({ sites: [site("guide")], missing: [], tasks: null, checked: "Every page it reads is recorded" })).toEqual([["checked", null, "Every page it reads is recorded"]]);
     expect(facts({ sites: [site("a"), site("mail")], missing: [site("b")], tasks: 1, checked: "x" })).toEqual([["sites", 2, "sites"], ["tasks", 1, "task"], ["checked", null, "x"]]);
     expect(facts({ sites: [], missing: [site("a"), site("b"), site("c")], tasks: 0, checked: "x" })).toEqual([["sites", 3, "sites"], ["tasks", 0, "tasks"], ["checked", null, "x"]]);
-    // And never more than three.
-    for (const c of views.landing.cards) expect(cardFacts(c).length).toBeLessThanOrEqual(3);
+    // Its tools come second, where any are shown here; and never more than four in all.
+    expect(facts({ sites: [site("a"), site("b")], missing: [], tasks: 9, checked: "x", toolCount: 40 })).toEqual([["sites", 2, "sites"], ["tools", 40, "tools"], ["tasks", 9, "tasks"], ["checked", null, "x"]]);
+    expect(facts({ sites: [site("a"), site("b")], missing: [], tasks: 9, checked: "x", toolCount: null })).toEqual([["sites", 2, "sites"], ["tasks", 9, "tasks"], ["checked", null, "x"]]);
+    for (const c of views.landing.cards) expect(cardFacts(c).length).toBeLessThanOrEqual(4);
   });
 
   it.each(scenarios.list().map((s) => [s.key, s] as const))("%s: what its card leaves out is on its own page: its sites by name, its doors, the command that mints it at its seed, its files", (key, s) => {
@@ -355,7 +400,8 @@ describe("the bar's Leaderboards link", () => {
 });
 
 describe("every page of the site", () => {
-  const pages = [["the front page", landingPage(viewsFor({ pictures: loadPageFiles().pictures }).landing)] as const, ...[...views.scenarios].map(([key, v]) => [key, scenarioPage(v)] as const)];
+  const pictured = viewsFor({ pictures: loadPageFiles().pictures });
+  const pages = [["the front page", landingPage(pictured.landing)] as const, ...[...pictured.scenarios].map(([key, v]) => [key, scenarioPage(v)] as const), ...appPagesOf(views).map(([url, page]) => [url, page] as const)];
   const fonts = FONT_FILES.map((f) => f.path);
 
   it.each(pages)("%s is one page: nothing from elsewhere, its typefaces and pictures from this origin, kept out of search indexes, light and dark, phone-wide", (_name, page) => {
@@ -386,11 +432,12 @@ describe("the pages and closed doors", () => {
     const doors = DoorSet.of(open);
     const v = viewsFor({ doors });
     const home = landingPage(v.landing);
-    for (const [name, page] of [["/", home] as const, ...[...v.scenarios].map(([key, view]) => [key, scenarioPage(view)] as const)]) {
+    for (const [name, page] of [["/", home] as const, ...[...v.scenarios].map(([key, view]) => [key, scenarioPage(view)] as const), ...appPagesOf(v).map(([url, page]) => [url, page] as const)]) {
       for (const door of DOORS) if (!doors.has(door)) expect([name, door, page.includes(`data-door="${door}"`)]).toEqual([name, door, false]);
       // Where an app's MCP server is: the front page says, and only with the MCP door open.
       expect([name, "/mcp", page.includes("/mcp")]).toEqual([name, "/mcp", name === "/" && doors.has("mcp")]);
-      if (!doors.has("rest")) expect([name, "REST", page.includes("REST")]).toEqual([name, "REST", false]);
+      // The door's name as a word of its own: a reason code a tool can refuse with (RESTAURANT_CLOSED) names no door.
+      if (!doors.has("rest")) expect([name, "REST", /\bREST\b/.test(page)]).toEqual([name, "REST", false]);
       if (!doors.has("webmcp")) expect([name, "WebMCP", page.includes("WebMCP")]).toEqual([name, "WebMCP", false]);
       // "MCP" alone only with the MCP door open: WebMCP is its own name.
       if (!doors.has("mcp")) expect([name, "MCP", page.replaceAll("WebMCP", "").includes("MCP")]).toEqual([name, "MCP", false]);

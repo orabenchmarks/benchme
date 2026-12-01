@@ -3,11 +3,13 @@ import type { FastifyInstance } from "fastify";
 import type { AppRegistry } from "../app-registry.js";
 import type { ScenarioRegistry } from "@benchme/scenarios";
 import { openCapabilities } from "../capabilities.js";
+import { appPage, unknownAppPage } from "../landing/apps/page.js";
 import { ICON_LINKS, MAKER_META } from "../landing/brand.js";
-import type { SitePicture } from "../landing/page-files.js";
+import { pictureKey, type SitePicture } from "../landing/page-files.js";
 import { landingPage } from "../landing/page.js";
 import { FILTER_NAMES, scenarioPage, unknownScenarioPage, type TaskFilters } from "../landing/scenario-page.js";
 import type { ITaskLists } from "../landing/task-lists.js";
+import type { IToolCatalogs } from "../landing/tool-catalogs.js";
 import { portalViews } from "../landing/views.js";
 import type { WorkspaceService } from "../workspace-service.js";
 
@@ -20,6 +22,8 @@ export type PortalDeps = {
   doors: DoorSet;
   /** The public task lists the scenario pages show: `*-tasks.json` alone, never a keyed corpus or an answer key. */
   lists: ITaskLists;
+  /** The sites' tool catalogs the scenario and app pages show (landing/tool-catalogs.ts); none by default. */
+  catalogs?: IToolCatalogs;
   /** The pictures of the sites the front page shows (landing/page-files.ts); none by default. */
   pictures?: ReadonlyMap<string, SitePicture>;
   /** Where the pages' "Leaderboards" link goes (BENCHME_LEADERBOARDS_URL); none by default. */
@@ -56,6 +60,7 @@ export function registerPortal(app: FastifyInstance, d: PortalDeps): void {
     publicBaseUrl: d.publicBaseUrl,
     lists: d.lists,
     registry: capable.length > 0,
+    catalogs: d.catalogs,
     pictures: d.pictures ?? new Map(),
     leaderboardsUrl: d.leaderboardsUrl ?? null,
   });
@@ -72,6 +77,16 @@ export function registerPortal(app: FastifyInstance, d: PortalDeps): void {
       if (value !== undefined) filters[name] = value;
     }
     return reply.type("text/html; charset=utf-8").send(scenarioPage(view, filters));
+  });
+
+  // An app's own view, under its scenario: its tools as a graph (the default) or as a list, picked by `?view=`.
+  app.get<{ Params: { key: string; app: string }; Querystring: { view?: unknown } }>("/scenarios/:key/apps/:app", async (req, reply) => {
+    const html = reply.type("text/html; charset=utf-8");
+    const scenario = views.scenarios.get(req.params.key);
+    if (!scenario) return html.code(404).send(unknownScenarioPage(req.params.key, views.landing.nav));
+    const found = scenario.apps.find((a) => a.key === req.params.app);
+    if (!found) return html.code(404).send(unknownAppPage({ key: scenario.key, title: scenario.title }, req.params.app, views.landing.nav));
+    return html.send(appPage(found, { view: param(req.query.view), nav: views.landing.nav, picture: scenario.pictures.get(pictureKey(found.key, "home")) ?? null }));
   });
 
   app.get("/registry", async (_req, reply) => {

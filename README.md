@@ -46,7 +46,7 @@ POST /api/workspaces/<id>/finalize                               → a signed re
 | --- | --- |
 | `packages/core` | config, http (healthz/readyz), ids, receipts (HMAC), pg + migrations, redis, the workspace model, the doors and the headers the gateway signs |
 | `packages/scenarios` | seeded generators (`acme-v1`, `shops-v1`, `guide-v1`, `web-v1`, `webmcp-v1`, `cuj-v1`, `cuj-v2`) and the derived ground truths; each scenario also says what it is (`title`, `about`, `docs`: its write-up and corpus files), which the gateway's front page shows, and a test holds its task counts and links to the repository |
-| `apps/gateway` | workspace API, signed reverse proxy (it decides each request's doors: see [Doors](#doors)), the front page (what benchme is, a copyable command that mints a workspace, and a searchable card for every scenario) and a page per scenario (`/scenarios/<key>`: its public tasks, searchable and filterable, read from the `*-tasks.json` lists the image carries beside the gateway and never from a key) + MCP registry, reaper |
+| `apps/gateway` | workspace API, signed reverse proxy (it decides each request's doors: see [Doors](#doors)), the front page (what benchme is, a copyable command that mints a workspace, and a searchable card for every scenario) and a page per scenario (`/scenarios/<key>`: its apps, and its public tasks, searchable and filterable, read from the `*-tasks.json` lists the image carries beside the gateway and never from a key), with a view per app (`/scenarios/<key>/apps/<app>`: the tools each of its pages registers, as a graph, or with `?view=pages` or `?view=tools` as a list, read from the site's catalog file `compose/specs/tools/<app>.json`, which the image carries too) + MCP registry, reaper |
 | `packages/site-kit` | what every site shares: the gateway-scope hook, signup/verify/login + sessions + api tokens, the MCP server plumbing, the page shell, the doors and the change ledger (see [The change ledger](#the-change-ledger)) |
 | `apps/warehouse` | products, stock, orders, transfers: SSR UI, REST v1, a 14-tool MCP server, NLWeb `/ask`, WebMCP |
 | `apps/helpdesk` | tickets, comments, SLAs, assignment: SSR UI, REST v1, an 11-tool MCP server (with a destructive `delete_ticket`), NLWeb `/ask`, WebMCP |
@@ -1709,6 +1709,15 @@ docker compose down -v               # stop and drop the database volume
   keeps working.
 
 ## Release
+
+_Chart 0.17.0: the front pages show what each app offers. Every scenario page
+lists its apps, and each app has a page of its own with the tools each of its
+pages registers, as a graph and as two lists (by page, by tool), with every
+tool's description, effect, hints and input. All of it is read from the tool
+catalogs (`compose/specs/tools/<site>.json`), which the gateway image now
+carries; a scenario whose apps have no catalog says so and shows none. No new
+image, variable, migration or key; no journey id, prompt or answer key
+changed._
 
 _Chart 0.16.0: the cuj-v2 sites' WebMCP door is proven against a browser's own
 WebMCP and each page offers only the tools for what a person can do on it; and

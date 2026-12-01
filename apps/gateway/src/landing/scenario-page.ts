@@ -1,7 +1,10 @@
 import type { Door } from "@benchme/core";
+import { appsSection } from "./apps/section.js";
+import type { AppView } from "./apps/views.js";
 import { DOOR_LABELS, mintsWhat, normalize, queryTerms, type LinkView } from "./cards.js";
 import { esc, spoken, tiles, type Tile } from "./html.js";
 import { bar, mintTerminal, shell, type NavView } from "./layout.js";
+import type { SitePicture } from "./page-files.js";
 import type { PublicTask } from "./task-lists.js";
 
 /** One scenario's page as a deployment shows it: what it is, how to mint it here, and its public tasks. */
@@ -26,6 +29,10 @@ export type ScenarioPageView = {
   registry: boolean;
   /** Where the bar leads besides the front page's sections. */
   nav: NavView;
+  /** Its apps, each with its tools where there are tools to show (apps/views.ts). */
+  apps: readonly AppView[];
+  /** The pictures of the sites' front pages (page-files.ts), for the apps that have one. */
+  pictures: ReadonlyMap<string, SitePicture>;
 };
 
 /** What a person picked to narrow the list (`?q=&site=&area=&level=&steps=`). */
@@ -127,7 +134,8 @@ function stats(v: ScenarioPageView, tasks: readonly PublicTask[]): string {
 }
 
 /**
- * A scenario's own page: what it is, the command that mints it on this deployment, and its public tasks, each with
+ * A scenario's own page: what it is, the command that mints it on this deployment, its apps (each with a view of its
+ * own for its tools), and its public tasks, each with
  * what the person says (prompt by prompt for a conversation), what checks each prompt's outcome, and the judge's
  * criteria where the list has them. Never an answer: the page is built from the public list alone. Searchable and
  * filterable (by site, and by focus area, level and prompts where the list has them), server-side from the address
@@ -167,6 +175,7 @@ ${v.tasks ? stats(v, tasks) : ""}
 </div>
 <div class="page-side">${mint}<p class="sources">${links}</p></div>
 </div></section>
+${appsSection(v.apps, v.pictures)}
 <section class="block" aria-labelledby="tasks-h"><div class="wrap">
 <h2 id="tasks-h">Tasks</h2>
 ${v.tasks ? `<p class="section-lede">Each task is what a person asks the agent, word for word, and how its outcome is checked. The answers are not on this page.</p>\n` : ""}${body}

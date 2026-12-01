@@ -9,6 +9,7 @@ import { AppRegistry } from "../../apps/gateway/src/app-registry.js";
 import { buildGateway } from "../../apps/gateway/src/build-app.js";
 import { readConfig } from "../../apps/gateway/src/config.js";
 import { DirectoryTaskLists, defaultTaskListsDir } from "../../apps/gateway/src/landing/task-lists.js";
+import { DirectoryToolCatalogs, toolCatalogsDirOf } from "../../apps/gateway/src/landing/tool-catalogs.js";
 import { MemoryRateLimiter } from "../../apps/gateway/src/rate-limit.js";
 import { HttpWorkspaceSeeder, seedTargetsFor } from "../../apps/gateway/src/seeder.js";
 
@@ -24,6 +25,8 @@ const apps = new AppRegistry(cfg.APP_TARGETS, cfg.SEEDED_APPS, cfg.MCP_APPS, cfg
  */
 const scenarios = new ScenarioRegistry();
 for (const s of shipped.list()) scenarios.register(s.apps ? { ...s, apps: s.apps.filter((name) => apps.get(name) !== undefined), generate: (seed) => s.generate(seed) } : s);
+/** Where the public task lists are, and the sites' tool catalogs beside them (in `tools/`). */
+const listsDir = cfg.PUBLIC_TASKS_DIR ?? defaultTaskListsDir();
 const { app } = await buildGateway({
   pool,
   scenarios,
@@ -40,7 +43,8 @@ const { app } = await buildGateway({
   sharedSeed: cfg.SHARED_SEED,
   services: cfg.SERVICE_TARGETS,
   doors: cfg.BENCHME_DOORS,
-  lists: new DirectoryTaskLists(cfg.PUBLIC_TASKS_DIR ?? defaultTaskListsDir()),
+  lists: new DirectoryTaskLists(listsDir),
+  catalogs: new DirectoryToolCatalogs(toolCatalogsDirOf(listsDir)),
   leaderboardsUrl: cfg.BENCHME_LEADERBOARDS_URL ?? null,
   logLevel: cfg.LOG_LEVEL,
 });

@@ -1,4 +1,5 @@
 import { AGENTS_CSS } from "./agents.js";
+import { APPS_CSS } from "./apps/style.js";
 import { FONT_FACES } from "./page-files.js";
 import { SCENARIO_PAGE_CSS } from "./scenario-style.js";
 import { SECTIONS_CSS } from "./sections/style.js";
@@ -132,4 +133,4 @@ export const TERM_CSS = `
 `;
 
 export const LANDING_CSS = `${FONT_FACES}
-${BASE_CSS}${TERM_CSS}${SECTIONS_CSS}${SCENARIO_PAGE_CSS}${AGENTS_CSS}`;
+${BASE_CSS}${TERM_CSS}${SECTIONS_CSS}${SCENARIO_PAGE_CSS}${APPS_CSS}${AGENTS_CSS}`;

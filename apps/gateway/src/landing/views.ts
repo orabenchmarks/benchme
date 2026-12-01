@@ -10,6 +10,7 @@ import type { LandingView } from "./page.js";
 import type { ScenarioPageView } from "./scenario-page.js";
 import { doorPicture, siteTiles } from "./sites.js";
 import type { ITaskLists } from "./task-lists.js";
+import { NO_CATALOGS, type IToolCatalogs } from "./tool-catalogs.js";
 
 export type PortalViewDeps = {
   apps: AppRegistry;
@@ -22,6 +23,8 @@ export type PortalViewDeps = {
   lists: ITaskLists;
   /** Whether the registry has anything behind an open door to list (the bar links it only then). */
   registry: boolean;
+  /** The sites' tool catalogs this deployment carries (tool-catalogs.ts); none, and every app is shown without its tools. */
+  catalogs?: IToolCatalogs;
   /** The pictures of the sites (page-files.ts); none, and the sites are shown without. */
   pictures?: ReadonlyMap<string, SitePicture>;
   /** Where the bar's "Leaderboards" link goes (BENCHME_LEADERBOARDS_URL); null, no such link. */
@@ -35,7 +38,7 @@ export type PortalViews = { landing: LandingView; scenarios: ReadonlyMap<string,
  * pictures do not change while it runs.
  */
 export function portalViews(d: PortalViewDeps): PortalViews {
-  const cards = scenarioCards({ scenarios: d.scenarios, apps: d.apps, service: d.service, doors: d.doors, publicBaseUrl: d.publicBaseUrl, lists: d.lists });
+  const cards = scenarioCards({ scenarios: d.scenarios, apps: d.apps, service: d.service, doors: d.doors, publicBaseUrl: d.publicBaseUrl, lists: d.lists, catalogs: d.catalogs ?? NO_CATALOGS });
   const pictures = d.pictures ?? new Map<string, SitePicture>();
   const nav: NavView = { registry: d.registry, leaderboards: d.leaderboardsUrl ?? null };
   const current = cards.find((c) => c.current) ?? null;
@@ -51,10 +54,10 @@ export function portalViews(d: PortalViewDeps): PortalViews {
     pictures,
     pagePicture: doorPicture(pictures),
   };
-  return { landing, scenarios: new Map(cards.map((c) => [c.key, scenarioView(c, d, nav)])) };
+  return { landing, scenarios: new Map(cards.map((c) => [c.key, scenarioView(c, d, nav, pictures)])) };
 }
 
-function scenarioView(c: ScenarioCard, d: PortalViewDeps, nav: NavView): ScenarioPageView {
+function scenarioView(c: ScenarioCard, d: PortalViewDeps, nav: NavView, pictures: ReadonlyMap<string, SitePicture>): ScenarioPageView {
   const s = d.scenarios.get(c.key);
   return {
     key: c.key,
@@ -69,5 +72,7 @@ function scenarioView(c: ScenarioCard, d: PortalViewDeps, nav: NavView): Scenari
     corpusTasks: s.docs.corpus?.tasks ?? null,
     registry: d.registry,
     nav,
+    apps: c.apps,
+    pictures,
   };
 }

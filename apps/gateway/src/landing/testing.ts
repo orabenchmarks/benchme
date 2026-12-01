@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 import { createContext, runInContext } from "node:vm";
 import { AppRegistry } from "../app-registry.js";
 import { WorkspaceService, type WorkspaceServiceDeps } from "../workspace-service.js";
+import { TOOLS_VIEWS, appPage } from "./apps/page.js";
 import type { SitePicture } from "./page-files.js";
 import { LANDING_SCRIPT } from "./script.js";
 import { DirectoryTaskLists, type ITaskLists } from "./task-lists.js";
+import { DirectoryToolCatalogs, toolCatalogsDirOf, type IToolCatalogs } from "./tool-catalogs.js";
 import { portalViews, type PortalViews } from "./views.js";
 
 /**
@@ -23,6 +25,8 @@ export const SPECS_DIR = fileURLToPath(new URL("../../../../compose/specs/", imp
 /** The public lists in the repository, as a checkout's gateway reads them. */
 export const PUBLIC_LISTS: ITaskLists = new DirectoryTaskLists(SPECS_DIR);
 export const NO_LISTS: ITaskLists = { listOf: () => null };
+/** The tool catalogs in the repository, as a checkout's gateway reads them. */
+export const CATALOGS: IToolCatalogs = new DirectoryToolCatalogs(toolCatalogsDirOf(SPECS_DIR));
 
 /** The six cuj-v2 sites, which a deployment serves as it serves the nine older sites: seeded, with every door, unlisted. */
 const CUJ2 = ["market", "air", "stays", "tables", "tickets", "care"];
@@ -52,7 +56,7 @@ export function serviceFor(apps: AppRegistry, doors: DoorSet): WorkspaceService 
   return new WorkspaceService({ scenarios, apps, publicBaseUrl: BASE, defaultTtlSeconds: 3600, maxTtlSeconds: 7200, doors } as unknown as WorkspaceServiceDeps);
 }
 
-export function viewsFor(o: { doors?: DoorSet; apps?: AppRegistry; lists?: ITaskLists; pictures?: ReadonlyMap<string, SitePicture>; leaderboardsUrl?: string | null } = {}): PortalViews {
+export function viewsFor(o: { doors?: DoorSet; apps?: AppRegistry; lists?: ITaskLists; catalogs?: IToolCatalogs; pictures?: ReadonlyMap<string, SitePicture>; leaderboardsUrl?: string | null } = {}): PortalViews {
   const doors = o.doors ?? DoorSet.ALL;
   const apps = o.apps ?? deployment();
   return portalViews({
@@ -62,10 +66,21 @@ export function viewsFor(o: { doors?: DoorSet; apps?: AppRegistry; lists?: ITask
     doors,
     publicBaseUrl: BASE,
     lists: o.lists ?? PUBLIC_LISTS,
+    catalogs: o.catalogs ?? CATALOGS,
     registry: doors.list().length > 1,
     pictures: o.pictures ?? new Map(),
     leaderboardsUrl: o.leaderboardsUrl ?? null,
   });
+}
+
+/**
+ * Every app's own view a deployment serves, as [its address, its page]: each app of each scenario, in each of its
+ * views where it has tools to show, and its one page where it has none.
+ */
+export function appPagesOf(v: PortalViews): [string, string][] {
+  return [...v.scenarios.values()].flatMap((s) =>
+    s.apps.flatMap((a): [string, string][] => (a.tools ? TOOLS_VIEWS.map((view): [string, string] => [`${a.page}?view=${view.key}`, appPage(a, { view: view.key, nav: v.landing.nav })]) : [[a.page, appPage(a, { nav: v.landing.nav })]])),
+  );
 }
 
 /** Escape as the pages do. */
