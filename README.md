@@ -1711,32 +1711,56 @@ docker compose down -v               # stop and drop the database volume
 ## Release
 
 _Chart 0.16.0: the cuj-v2 sites' WebMCP door is proven against a browser's own
-WebMCP, and each page offers only the tools for what a person can do on it.
-Registration follows the current draft: on `document.modelContext` (and on
-`navigator.modelContext`, its older name, only where that is a different
-object), with an abort signal so a page can take its tools back
-(`window.__benchmeWebmcpUnregister()`), and with WebMCP's own annotations:
-`readOnlyHint` on a read, `consequentialHint` on a tool that commits or takes
-back something a person keeps, `untrustedContentHint` on the two reviews
-tools. What `/mcp` lists has not changed. A new CI job, `webmcp-native`, runs
-the six sites from source and opens them in Chromium started with
-`--enable-features=WebMCP` (Playwright 1.65, Chromium 159): on a page of every
-kind the browser's own registry lists exactly the tools the site's catalog
-gives that kind, and one journey per site through page tools alone leaves the
-rows and the ledger the REST API leaves, every write stamped `webmcp`. Tool
-placement was reviewed on all six sites against one rule, a tool for each
-thing a person can do on the page and no other
-([the table](docs/scenarios/cuj-v2-webmcp-placement.md)): a results page no
-longer offers the tool that reads one result, only the payment page offers the
-tool that pays, a list of bookings or orders no longer offers what is done to
-one, and a few pages gained a tool for something they already showed (saved
-addresses on an order's change, showtimes on a ticket exchange, the people of
-an account where a visit is searched for). The tool catalogs
-(`compose/specs/tools/`) carry the new `pages`; no tool's name, description,
-input or output changed, and no journey's prompt, criteria or key did. Whoever
-drives a browser through WebMCP must now be on the right page to find a tool:
-the site-wide ones (search, sign-in, the account) are everywhere, `/mcp` and
-REST still offer everything. No new image, no migration and no new secret._
+WebMCP and each page offers only the tools for what a person can do on it; and
+the journeys that are conversations carry their person as data, with a
+reference simulated user any platform can play. WebMCP: registration follows
+the current draft, on `document.modelContext` (and on `navigator.modelContext`,
+its older name, only where that is a different object), with an abort signal
+so a page can take its tools back (`window.__benchmeWebmcpUnregister()`), and
+with WebMCP's own annotations: `readOnlyHint` on a read, `consequentialHint` on
+a tool that commits or takes back something a person keeps,
+`untrustedContentHint` on the two reviews tools. Tool placement was reviewed on
+all six sites against one rule, a tool for each thing a person can do on the
+page and no other ([the table](docs/scenarios/cuj-v2-webmcp-placement.md)): a
+results page no longer offers the tool that reads one result, only the payment
+page offers the tool that pays, a list of bookings or orders no longer offers
+what is done to one, and a few pages gained a tool for something they already
+showed. A new CI job, `webmcp-native`, runs the six sites from source and opens
+them in Chromium (Playwright 1.65): on a page of every kind the browser's own
+registry lists exactly the tools the site's catalog gives that kind, and one
+journey per site through page tools alone leaves the rows and the ledger the
+REST API leaves, every write stamped `webmcp`. User cards: the 24 journeys of
+`converse` and `ask-first` carry a `userCard` beside `context` (what the person
+knows, would decide and does not know, each as a sentence they would say), and
+every step after the first carries a `fact`.
+`compose/specs/schema/user-card.v1.json` is the card's shape, and
+`compose/specs/simulated-user/` is the reference simulated user as data: a
+prompt for a reader that is a language model, the schema of what a reader
+returns, and a conformance table of 56 cases
+([docs/scenarios/simulated-user.md](docs/scenarios/simulated-user.md)). The
+verifier takes turns labelled with what opened them (`"kind"`: `beat`,
+`answer`, `confirm`, `nudge`), so a step is graded on everything from its
+prompt to the next. benchme runs no model: `tools/intent-integrity.mjs` gains
+a reactive pass, its eighth, that plays every carded journey with a rule-based
+user. What a platform must know: (1) a tool is now only on the page that has
+its control, so whoever drives a browser through WebMCP must be on the right
+page to find it; the site-wide tools (search, sign-in, the account and its
+saved cards) are on every page, `/mcp` and REST still offer everything, and
+the tool catalogs (`compose/specs/tools/`) carry the new `pages`; (2) reading
+page tools from the browser needs Chromium 159 or later started with
+`--enable-features=WebMCP` (a stand-in that installs `navigator.modelContext`
+in the page still works), and the page's registration no longer carries MCP's
+hints (`destructiveHint`, `idempotentHint`, `openWorldHint`), which `/mcp`
+still lists; (3) the task list gained two fields, `userCard` on 24 records and
+`fact` on the steps after the first (`cuj2-tasks.json`, `cuj2-corpus.json` and
+its local copy), and a reader that ignores fields it does not know needs no
+change; (4) the verifier accepts turn kinds, nothing has to send them, and a
+submission without `kind` is read exactly as before; (5) no id and no answer
+key changed: the 162 journeys have the ids they had, every key file is byte
+for byte what 0.15.0 shipped, each record is what it was once `userCard` and
+`fact` are set aside, and no tool's name, description, input or output
+changed. No new image, no migration, no new environment variable and no new
+secret._
 
 _Chart 0.15.0: a new scenario, `cuj-v2`, and a new front page. `cuj-v2` is
 user journeys on six websites that share one world (six cities, one calendar,
