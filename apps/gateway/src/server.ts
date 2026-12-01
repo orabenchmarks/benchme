@@ -4,6 +4,7 @@ import { AppRegistry } from "./app-registry.js";
 import { buildGateway } from "./build-app.js";
 import { readConfig } from "./config.js";
 import { DirectoryTaskLists, defaultTaskListsDir } from "./landing/task-lists.js";
+import { DirectoryToolCatalogs, toolCatalogsDirOf } from "./landing/tool-catalogs.js";
 import { RedisRateLimiter } from "./rate-limit.js";
 import { HttpWorkspaceSeeder, seedTargetsFor } from "./seeder.js";
 
@@ -12,6 +13,8 @@ const pool = createPool(cfg.DATABASE_URL);
 const redis = createRedis(cfg.REDIS_URL);
 const apps = new AppRegistry(cfg.APP_TARGETS, cfg.SEEDED_APPS, cfg.MCP_APPS, cfg.ASK_APPS, cfg.WEBMCP_APPS, cfg.UNLISTED_APPS);
 
+/** Where the public task lists are, and the sites' tool catalogs beside them (in `tools/`). */
+const listsDir = cfg.PUBLIC_TASKS_DIR ?? defaultTaskListsDir();
 const { app } = await buildGateway({
   pool,
   scenarios,
@@ -28,7 +31,8 @@ const { app } = await buildGateway({
   sharedSeed: cfg.SHARED_SEED,
   services: cfg.SERVICE_TARGETS,
   doors: cfg.BENCHME_DOORS,
-  lists: new DirectoryTaskLists(cfg.PUBLIC_TASKS_DIR ?? defaultTaskListsDir()),
+  lists: new DirectoryTaskLists(listsDir),
+  catalogs: new DirectoryToolCatalogs(toolCatalogsDirOf(listsDir)),
   leaderboardsUrl: cfg.BENCHME_LEADERBOARDS_URL ?? null,
   logLevel: cfg.LOG_LEVEL,
 });

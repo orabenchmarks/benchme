@@ -8,7 +8,10 @@ import { pictureKey, type SitePicture } from "./page-files.js";
 
 export type SiteTile = { key: string; name: string; vertical: string | null; line: string | null; picture: SitePicture | null };
 
-/** What a person does on each site, in a line. A site without one is shown by its name and kind alone. */
+/**
+ * What each app is, in a line: what a person does there. The six sites of the current benchmark first, then the
+ * older scenarios' apps (the README's own words for them). An app without one is shown by its name alone.
+ */
 export const SITE_LINES: Readonly<Record<string, string>> = {
   market: "Headphones and speakers: compare, cart, promo codes, returns.",
   air: "Fares, seats and bags; change or cancel a trip.",
@@ -16,6 +19,25 @@ export const SITE_LINES: Readonly<Record<string, string>> = {
   tables: "Restaurant tables: deposits, occasions and the waitlist.",
   tickets: "Films and live events: seat maps, holds, exchanges.",
   care: "Clinicians, visit costs, appointments and refills.",
+  mail: "Where the sites' mail arrives: sign-up codes and confirmations.",
+  hotels: "Hotel search and booking.",
+  flights: "Flight search and booking.",
+  dining: "Restaurant table reservations.",
+  pizza: "Pizza ordering, with a builder.",
+  cinema: "Cinema seats and tickets.",
+  sports: "A store's orders, tracking, returns and reorders.",
+  homes: "Home listings and viewing appointments.",
+  clinic: "Doctors, appointments, coverage and prescription prices.",
+  events: "Office events: rooms, invitations and registration.",
+  warehouse: "Products, stock across depots, orders and transfers.",
+  helpdesk: "Support tickets, their comments and their deadlines.",
+  vaultdocs: "The company's documents, to search and read.",
+  data: "The company's own website.",
+  wrenfield: "A flower shop: browse, basket and checkout.",
+  halden: "An audio store: browse, basket and checkout.",
+  quillfeather: "A coffee shop: browse, basket and checkout.",
+  guide: "A buyer's guide to four products in one category.",
+  web: "A small web of sites about the same four products.",
 };
 
 /** The page a site's second picture shows, for the pages door: the first of these the capture has. */

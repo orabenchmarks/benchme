@@ -7,15 +7,18 @@ import { MAKER, WORDMARK_BOX, WORDMARK_SHAPES, oraWordmark } from "./brand.js";
 import { SOURCE_URL } from "./cards.js";
 import { landingPage } from "./page.js";
 import { scenarioPage, unknownScenarioPage } from "./scenario-page.js";
-import { PUBLIC_LISTS, ROOT, SPECS_DIR, unesc, viewsFor } from "./testing.js";
+import { unknownAppPage } from "./apps/page.js";
+import { PUBLIC_LISTS, ROOT, SPECS_DIR, appPagesOf, unesc, viewsFor } from "./testing.js";
 
 const BRAND_DIR = join(ROOT, "apps/gateway/brand");
 const views = viewsFor();
-/** Every page the site's shell frames: the front page, each scenario's, and the one for a scenario there is not. */
+/** Every page the site's shell frames: the front page, each scenario's, each app's views, and the ones for a scenario or an app there is not. */
 const pages = [
   ["the front page", landingPage(views.landing)] as const,
   ...[...views.scenarios].map(([key, v]) => [key, scenarioPage(v)] as const),
   ["no such scenario", unknownScenarioPage("no-such-v9", { registry: true, leaderboards: null })] as const,
+  ...appPagesOf(views).map(([url, page]) => [url, page] as const),
+  ["no such app", unknownAppPage({ key: "cuj-v2", title: "Critical user journeys, by vertical" }, "no-such", { registry: true, leaderboards: null })] as const,
 ];
 /** The parts of a page that are benchme's own frame: its head, its bar and its footer. */
 const part = (page: string, open: string, close: string) => page.slice(page.indexOf(open), page.indexOf(close, page.indexOf(open)) + close.length);

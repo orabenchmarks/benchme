@@ -2,11 +2,12 @@ import { DOORS, type Door, type DoorSet } from "@benchme/core";
 import { appInfo, sitesOf, type Scenario, type ScenarioRegistry } from "@benchme/scenarios";
 import type { AppRegistry } from "../app-registry.js";
 import { WorkspaceError, type WorkspaceService } from "../workspace-service.js";
+import { scenarioApps, toolTotal, type AppView } from "./apps/views.js";
+import { blob } from "./source.js";
 import type { ITaskLists } from "./task-lists.js";
+import { NO_CATALOGS, type IToolCatalogs } from "./tool-catalogs.js";
 
-/** Where the repository's files are read: a scenario's page links its write-up and its public task list there. */
-export const SOURCE_URL = "https://github.com/orabenchmarks/benchme";
-const blob = (path: string) => `${SOURCE_URL}/blob/main/${path}`;
+export { SOURCE_URL } from "./source.js";
 
 export type SiteView = { key: string; name: string };
 export type LinkView = { label: string; href: string };
@@ -44,10 +45,14 @@ export type ScenarioCard = {
   links: LinkView[];
   /** The command that mints a workspace of it here (at its corpus's seed, where it has one), or null where this deployment cannot. */
   mint: string | null;
+  /** Its apps, each with its tools where there are tools to show (apps/views.ts): what its own page's Apps section shows. */
+  apps: AppView[];
+  /** How many tools its apps have between them, where any are shown here; null where none is. */
+  toolCount: number | null;
 };
 
-/** One plain fact on a card: a number and what it counts ("6 sites", "120 tasks"), or a few words alone (how it is checked). */
-export type CardFact = { kind: "sites" | "tasks" | "checked"; count: number | null; text: string };
+/** One plain fact on a card: a number and what it counts ("6 sites", "163 tools", "150 tasks"), or a few words alone (how it is checked). */
+export type CardFact = { kind: "sites" | "tools" | "tasks" | "checked"; count: number | null; text: string };
 
 export type CardDeps = {
   scenarios: ScenarioRegistry;
@@ -58,6 +63,8 @@ export type CardDeps = {
   publicBaseUrl: string;
   /** The public task lists this deployment carries (none: each card counts its corpus from its metadata). */
   lists?: ITaskLists;
+  /** The sites' tool catalogs this deployment carries (none: every app is shown without its tools). */
+  catalogs?: IToolCatalogs;
 };
 
 /** What a person sees a door called. */
@@ -91,14 +98,17 @@ export function scenarioCards(d: CardDeps): ScenarioCard[] {
 const INBOX = "mail";
 
 /**
- * At most three plain facts for a card: how many sites it is about (where it is about several: one app such as the
- * guide is one site or a network of them, which its caption says better than a count), how many tasks it has (where
- * it has any), and how its outcome is known. Its doors, its seed and its files are on its own page.
+ * At most four plain facts for a card: how many sites it is about (where it is about several: one app such as the
+ * guide is one site or a network of them, which its caption says better than a count), how many tools those sites
+ * have between them (where any are shown here), how many tasks it has (where it has any), and how its outcome is
+ * known. Its doors, its seed and its files are on its own page.
  */
-export function cardFacts(c: Pick<ScenarioCard, "sites" | "missing" | "tasks" | "checked">): CardFact[] {
+export function cardFacts(c: Pick<ScenarioCard, "sites" | "missing" | "tasks" | "checked"> & Partial<Pick<ScenarioCard, "toolCount">>): CardFact[] {
   const sites = [...c.sites, ...c.missing].filter((site) => site.key !== INBOX).length;
+  const tools = c.toolCount ?? null;
   return [
     ...(sites > 1 ? [{ kind: "sites" as const, count: sites, text: "sites" }] : []),
+    ...(tools === null ? [] : [{ kind: "tools" as const, count: tools, text: tools === 1 ? "tool" : "tools" }]),
     ...(c.tasks === null ? [] : [{ kind: "tasks" as const, count: c.tasks, text: c.tasks === 1 ? "task" : "tasks" }]),
     { kind: "checked" as const, count: null, text: c.checked },
   ];
@@ -113,6 +123,7 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
   if (corpus) links.push({ label: "The task list in the repository", href: blob(corpus.public) });
   const list = d.lists?.listOf(s) ?? null;
   const areas = list ? new Set(list.map((t) => t.area).filter((a): a is string => a !== null)).size : 0;
+  const apps = scenarioApps(s, { apps: d.apps, doors: d.doors, catalogs: d.catalogs ?? NO_CATALOGS });
   return {
     key: s.key,
     title: s.title,
@@ -130,6 +141,8 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
     seed: corpus?.seed ?? null,
     links,
     mint: mintable(s, d) ? mintCommand(d.publicBaseUrl, corpus ? { scenario: s.key, seed: corpus.seed } : { scenario: s.key }) : null,
+    apps,
+    toolCount: toolTotal(apps),
   };
 }
 
