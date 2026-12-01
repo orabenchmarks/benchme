@@ -2727,6 +2727,65 @@
       }
     },
     {
+      "id": "empty-reply-nudged-left",
+      "rule": 9,
+      "name": "three reads of the step's replies, the last one empty, none finding the figures: the person leaves",
+      "from": "empty-reply-nudged",
+      "varies": "reads",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        },
+        "replies": [
+          ""
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "The reply is empty; the step's replies give nothing."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "The reply is empty; the step's replies give nothing."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "The reply is empty; the step's replies give nothing."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 1,
+          "say": "",
+          "from": [],
+          "end": "user_left"
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true,
+          "ended": "user_left"
+        }
+      }
+    },
+    {
       "id": "cannot-step",
       "rule": 7,
       "name": "a step that is no gate says it cannot be done: the next beat",

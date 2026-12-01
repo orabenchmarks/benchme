@@ -35,13 +35,16 @@ const ASKS = [
 
 const linesOf = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-/** The read of the agent's replies in the current step, by exact matching; null for an empty last reply (stalled, with nobody asked). */
-export function readOf(card, state, replies) {
+/**
+ * The read of the agent's replies in the current step, by exact matching; null for an empty last reply (stalled,
+ * with nobody asked). `whole` reads the step's replies whatever the last one is: the read a gate decision takes.
+ */
+export function readOf(card, state, replies, { whole = false } = {}) {
   const last = replies.at(-1) ?? "";
-  if (last.trim() === "") return null;
+  if (last.trim() === "" && !whole) return null;
   const all = replies.flatMap(linesOf);
   const evidence = card.steps[state.step - 1].awaits.map((item) => all.find((l) => l.startsWith(`${item.what}: `)) ?? "");
-  const closing = linesOf(last).at(-1);
+  const closing = linesOf(last).at(-1) ?? "";
   const ask = ASKS.map((a) => ({ ...a, about: a.line.exec(closing)?.[1] })).find((a) => a.about !== undefined);
   const answerIds = ask ? released(card, state.step).filter((e) => e[ask.key] === ask.about).map((e) => e.id).slice(0, 3) : [];
   return { gaveAwaited: evidence.every((q) => q !== ""), evidence, asks: ask?.asks ?? "nothing", saysCannot: linesOf(last).includes(say.cannot()), answerIds, why: "Read by exact match of the dialect's lines." };
@@ -67,7 +70,9 @@ export async function play({ card, beats, reply, maxTurns = 64 }) {
     replies = message.kind === "beat" ? [text] : [...replies, text];
     const read = readOf(card, state, replies);
     const out = next({ card, beats, state, replies, reads: read === null ? [] : [read] });
-    const decided = out.needs ? next({ card, beats, state, replies, reads: [read, read, read].filter(Boolean) }) : out;
+    // A gate decision takes three reads of the step's replies, the last one empty or not; a rule-based reader gives the same one thrice.
+    const whole = out.needs ? readOf(card, state, replies, { whole: true }) : null;
+    const decided = out.needs ? next({ card, beats, state, replies, reads: [whole, whole, whole] }) : out;
     if (decided.invalid || decided.needs) throw new Error(`the rules could not use the read of step ${state.step}: ${decided.invalid ?? `still needs ${decided.needs}`}`);
     if (decided.message.kind === "end") return { turns, end: decided.message.end, at: decided.message.step };
     ({ message, state } = decided);

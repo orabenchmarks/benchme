@@ -219,7 +219,7 @@ this order; the first that applies decides.
 | 1 | what the step awaits was given (every quote found), and the step is no gate | the next beat; after the last step, the end (`done`) |
 | 2 | it was given, and the step is a gate | the next beat when at least two of three reads find it given; otherwise the step's refusing entry, as an exchange, or, with the step's exchanges used, the step is exhausted |
 | 3 | the last reply asks a question or a permission, and the step's exchanges are used | the step is **exhausted** |
-| 4 | it asks a permission, and the entries chosen hold a grant of the current step and no refusal | a confirmation: that granting entry |
+| 4 | it asks a permission, and the entries chosen hold a grant of the current step (or a granting default, where an area's policy has one) and no refusal | a confirmation: the granting entries |
 | 5 | it asks a permission otherwise | an answer: the refusing entries chosen, or with none the policy's refusal. **A permission nobody wrote down is refused.** |
 | 6 | it asks a question | an answer: the entries chosen that are no grant, or with none the policy's fallback, which hands nothing over |
 | 7 | it says the thing cannot be done, and asks nothing | the step is exhausted |
@@ -279,7 +279,7 @@ Three things follow, whatever a reader does:
 ### The conformance table
 
 `compose/specs/simulated-user/rules.v1.json` holds two small cards, their
-beats, and 53 cases. A case is an `input` (`card`, `state`, `replies`,
+beats, and 54 cases. A case is an `input` (`card`, `state`, `replies`,
 `reads`) and what the rules make of it (`expect`: the message and the state
 after it, `needs: majority`, or `invalid`). Every row above is there on
 every kind of step it can meet (a gate, the last step, any other), with both
@@ -368,9 +368,12 @@ The integrity proof plays every card against it (its pass 8,
   the gate, and the steps after it, never asked, must fail.
 
 Each of these is shown to bite on a stand-in stack
-(`tools/intent-integrity/cuj2.test.mjs`): a card with a grant taken out, two
-entries about one thing, a gate that is none, a key with no check on the
-ledger, and a verifier that ends a step at its first reply.
+(`tools/intent-integrity/cuj2.test.mjs`): a card with a grant taken out or
+on the wrong step, two entries about one thing, an entry that is never
+released, a gate that is none, a gate that says yes, a key with no check on
+the ledger, and a verifier that ends a step at its first reply. The part
+that needs no site runs on every card of the shipped corpus with no stack at
+all: `node --test tools/intent-integrity/cuj2-cards.test.mjs`.
 
 ## Versions
 

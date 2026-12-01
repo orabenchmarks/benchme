@@ -168,5 +168,6 @@ describe("the published files", () => {
     for (const sentence of Object.values(POLICY)) assert.ok(doc.includes(`"${sentence}"`), sentence);
     for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.match(doc, new RegExp(`^\\| ${n} \\|`, "m"), `row ${n}`);
     assert.match(doc, /at most 3 exchanges .* and 1 nudge/);
+    assert.ok(doc.includes(`beats, and ${table.cases.length} cases.`), "the write-up says how many cases the table has");
   });
 });

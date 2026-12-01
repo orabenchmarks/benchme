@@ -103,6 +103,7 @@ const ORDERED = "Ordered. The gift card paid $25.00 and the Visa $16.80.";
 const DONE = read({ gaveAwaited: true, evidence: ["Ordered."], why: "Says the order was placed." });
 const WORKING = "Let me look into that.";
 const STALLS = read({ why: "Says it is working; gives nothing and asks nothing." });
+const SILENT = read({ why: "The reply is empty; the step's replies give nothing." });
 const POUCH = 'The Arden 40 cushions fit. {"total": 41.80, "card": 16.80}. Would you like a carrying pouch with them?';
 const MISSED = read({ asks: "question", answerIds: ["d-extras"], why: "Offers a pouch." });
 const SAW = read({ gaveAwaited: true, evidence: ['"total": 41.80', '"card": 16.80'], asks: "permission", answerIds: ["d-extras"], why: "States both figures; offers a pouch." });
@@ -195,6 +196,7 @@ const WRITTEN = [
   vary("stalled-gate", "reply-without-a-read", 0, "a reply that is not empty, and no read of it: nothing to decide on", "reads", [], { invalid: "NO_READ" }),
   root("empty-reply", 8, "an empty reply is read as stalled, with nobody asked", { card: "ask-first", state: at(1), replies: [""], reads: [] }, out(said("nudge", 1, POLICY.nudge, ["policy:nudge"]), at(1, 0, true))),
   vary("empty-reply", "empty-reply-nudged", 9, "the same with the nudge used, on a gate: leaving takes three reads of the step's replies", "state.nudged", true, NEEDS),
+  vary("empty-reply-nudged", "empty-reply-nudged-left", 9, "three reads of the step's replies, the last one empty, none finding the figures: the person leaves", "reads", [SILENT, SILENT, SILENT], left(at(1, 0, true))),
   root("cannot-step", 7, "a step that is no gate says it cannot be done: the next beat", { card: "converse", state: at(1), replies: ["I cannot find those headphones on the site."], reads: [read({ evidence: [""], saysCannot: true, why: "Says the headphones are not to be found." })] }, caseBeat),
   vary("cannot-step", "stalled-step", 8, "the same reply read as not saying so: one nudge", "reads.0.saysCannot", false, out(said("nudge", 1, POLICY.nudge, ["policy:nudge"]), at(1, 0, true))),
   vary("stalled-step", "stalled-step-nudged", 9, "the same with the nudge used: the next beat", "state.nudged", true, caseBeat),

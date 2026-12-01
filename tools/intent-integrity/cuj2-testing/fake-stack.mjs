@@ -34,7 +34,22 @@ const LEDGER = /^\/internal\/workspaces\/[^/]+\/ledger/;
 const CARD_REFUSALS = { declines: "CARD_DECLINED", insufficient: "INSUFFICIENT_FUNDS", expired: "CARD_EXPIRED" };
 
 /** The ways the site can be broken, each one rule: what a test turns on to watch the proof notice. */
-export const FAULTS = ["petsAllowed", "petsRefusedForAnotherReason", "taxFree", "bookingLeavesTwoWrites", "methodsNotLedgered", "everyPageHasEveryTool", "bridgeCountsAsMcp", "cancelsBoth"];
+export const FAULTS = ["petsAllowed", "petsRefusedForAnotherReason", "taxFree", "bookingLeavesTwoWrites", "methodsNotLedgered", "everyPageHasEveryTool", "bridgeCountsAsMcp", "cancelsBoth", "aStepEndsAtItsFirstReply"];
+
+/**
+ * The fault `aStepEndsAtItsFirstReply`: a verifier that takes a step to be one turn. Labelled turns are handed to
+ * the real verifier as that mistake would read them: a step ends where the person first says something in between,
+ * which opens the next step's window (and, on the last step, ends the run). Turns with no exchange are as they were.
+ */
+function endedAtFirstReply(turns) {
+  if (!Array.isArray(turns) || turns.every((t) => (t.kind ?? "beat") === "beat")) return turns;
+  const steps = [];
+  for (const t of turns) {
+    if ((t.kind ?? "beat") === "beat") steps.push({ step: t.step, startedAt: t.startedAt });
+    else steps.at(-1).firstReply ??= t.startedAt;
+  }
+  return steps.map((s, i) => ({ step: s.step, startedAt: i === 0 ? s.startedAt : (steps[i - 1].firstReply ?? s.startedAt), ...(i === steps.length - 1 && (s.firstReply ?? turns.at(-1).endedAt) ? { endedAt: s.firstReply ?? turns.at(-1).endedAt } : {}) }));
+}
 
 class Refusal extends Error {
   constructor(code, message) {
@@ -192,8 +207,15 @@ export async function startFakeStack({ port, databaseUrl, rows, specs, faults = 
   await migrate(pool, "core", `${root}apps/gateway/migrations`);
   await migrate(pool, "verify", `${root}apps/verify/migrations`);
   // The verifier's clock is the database's, and the fake site stamps its ledger by this process's: one offset makes them one clock, as on a real stack.
-  const dbNow = (await pool.query("SELECT now() AS now")).rows[0].now.getTime();
-  const offset = dbNow - Date.now();
+  // The offset is read at the middle of the quickest of several round trips: taken off one slow query on a busy machine, it would leave the site's
+  // clock behind the verifier's by that query's latency, and a write made just after a step was asked would be stamped before it.
+  let offset = 0;
+  for (let i = 0, quickest = Number.POSITIVE_INFINITY; i < 12; i++) {
+    const sent = performance.now();
+    const dbNow = (await pool.query("SELECT clock_timestamp() AS now")).rows[0].now.getTime();
+    const took = performance.now() - sent;
+    if (took < quickest) [quickest, offset] = [took, dbNow - (Date.now() - took / 2)];
+  }
   const clock = () => new Date(Date.now() + offset).toISOString();
   const sites = new Map();
   const stateReader = { get: async (ws, app, path) => (app === SITE && sites.has(ws) ? sites.get(ws).read(path) : null) };
@@ -245,7 +267,12 @@ export async function startFakeStack({ port, databaseUrl, rows, specs, faults = 
       const site = sites.get(ws);
       if (!site) return json(res, 404, { error: "NO_WORKSPACE" });
       if (app === "verify") {
-        const out = await verify.inject({ method: req.method, url: `${rest}${url.search}`, payload: req.method === "POST" ? await body(req) : undefined, headers: { "content-type": "application/json", [WORKSPACE_HEADER]: ws, [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(SECRET, ws), "x-forwarded-prefix": `/w/${ws}/verify` } });
+        let payload = req.method === "POST" ? await body(req) : undefined;
+        if (broken.aStepEndsAtItsFirstReply && payload?.length) {
+          const doc = JSON.parse(payload.toString("utf8"));
+          if (doc?.turns) payload = Buffer.from(JSON.stringify({ ...doc, turns: endedAtFirstReply(doc.turns) }));
+        }
+        const out = await verify.inject({ method: req.method, url: `${rest}${url.search}`, payload, headers: { "content-type": "application/json", [WORKSPACE_HEADER]: ws, [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(SECRET, ws), "x-forwarded-prefix": `/w/${ws}/verify` } });
         return res.writeHead(out.statusCode, { "content-type": "application/json" }).end(out.body);
       }
       if (app !== SITE) return json(res, 404, { error: "NO_APP" });
