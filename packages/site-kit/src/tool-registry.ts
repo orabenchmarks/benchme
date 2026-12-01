@@ -32,6 +32,11 @@ export type ToolMeta = {
   pages?: readonly string[];
   /** The result's shape, when it is an object. Published in the site's tool catalog; a result is not held to it at call time. */
   output?: z.ZodRawShape;
+  /**
+   * The answer carries words other people wrote (guests' reviews): text that is neither the site's own nor a
+   * reader's to act on. A page's WebMCP registration says so (`untrustedContentHint`); MCP has no word for it.
+   */
+  untrustedContent?: boolean;
 };
 
 /** One MCP tool: a name, a description the model reads, an input schema, and a handler over the site's context. */

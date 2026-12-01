@@ -213,8 +213,10 @@ checkout's summary folded on a phone, the buy bar at the foot of a phone's scree
 - A step in the middle of a conversation is checked by the ledger entry it left in its own turn,
   not by the basket's rows: two prompts later the basket has changed again.
 - `pageFor` (the proof's WebMCP pass) makes each call from the first page, in `PAGES`' order, that
-  registers its tool and can be opened for it: `/`, an order's own page (`/orders/<id>`, for a call that
-  names one), `/basket`, `/checkout/address`, `/account/payment-methods`, `/returns`. Each answers 200 to a
+  registers its tool and can be opened for it: `/` (the site-wide tools), a product's own page
+  (`/products/<id>`, for a call that names one), an order's own page (`/orders/<id>`, for a call that
+  names one, and for `change_order`, which carries the quote alone: the order the change was just priced
+  for), `/basket`, `/checkout/address`, `/account/payment-methods`, `/returns`. Each answers 200 to a
   signed-in shopper (the checkout of an empty basket included), as `bridgeDriver` needs (it follows no
   redirect). Keep `/` a `home` page and `/account/payment-methods` an `account` page, or change `PAGES` with
   them.

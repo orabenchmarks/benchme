@@ -5,11 +5,11 @@ import { StateOracle } from "./oracles/state-oracle.js";
 import { taskSpecSchema } from "./specs/spec.js";
 import { judgeTask } from "./steps.js";
 import { FakeSites, T } from "./testing/fake-sites.js";
-import { TurnWindows, turnsOf } from "./turns.js";
+import { MAX_TURNS, TURN_KINDS, TurnWindows, turnsOf } from "./turns.js";
 
 const ctx = { workspaceId: "ws_0123456789ab", taskId: "turns-test" };
 const parse = (spec: unknown) => taskSpecSchema.parse(spec);
-type Turn = { step: number; startedAt: string; endedAt?: string };
+type Turn = { step: number; kind?: string; startedAt: string; endedAt?: string };
 const judge = (sites: FakeSites, spec: unknown, turns?: Turn[]) => {
   const parsed = parse(spec);
   const options = turns ? { turns: TurnWindows.of(turns, 1 + (parsed.steps?.length ?? 0)) } : {};
@@ -119,6 +119,100 @@ describe("a submission that says when each step was asked", () => {
     const at = { ...created, subject: { type: "stay", id: "ST-2" } };
     expect(await step2(judge(sites(at), choose, asked(4)))).toMatchObject({ verdict: "OK", oneOf: { index: 1 } });
     expect(await step2(judge(sites(at), choose, asked(6)))).toMatchObject({ verdict: "FAIL", oneOf: { index: null } });
+  });
+});
+
+describe("turns labelled with what opened them", () => {
+  // The same ask-first task. Step 1's prompt at 10:00; the person answers a question at 10:02; step 2's prompt (the go) at 10:04;
+  // the person confirms at 10:06; the run ends at 10:09.
+  const talk = (over: Partial<Record<"answer" | "go" | "confirm" | "end", number>> = {}): Turn[] => {
+    const at = { answer: 2, go: 4, confirm: 6, end: 9, ...over };
+    return [
+      { step: 1, kind: "beat", startedAt: T(0) },
+      { step: 1, kind: "answer", startedAt: T(at.answer) },
+      { step: 2, kind: "beat", startedAt: T(at.go) },
+      { step: 2, kind: "confirm", startedAt: T(at.confirm), endedAt: T(at.end) },
+    ];
+  };
+  const bookedAt = (minute: number) => sites({ ...created, at: T(minute) });
+  const placed = (turn: number, minute: number) => [{ name: "booked", passed: true, at: T(minute), turn }, { name: "booked on the go", passed: true, at: T(minute), turn }];
+
+  it("run a step's window from the turn that said its prompt to the turn that says the next: a write made while the person's confirmation was being acted on is that step's", async () => {
+    // Booked at 10:07, in the turn the confirmation opened: inside step 2's window, though not in the turn that said "go ahead".
+    expect(await step2(judge(bookedAt(7), askFirst, talk()))).toEqual({ step: 2, verdict: "OK", checks: placed(2, 7) });
+    // And at 10:05, in the turn that said it: the same step.
+    expect(await step2(judge(bookedAt(5), askFirst, talk()))).toEqual({ step: 2, verdict: "OK", checks: placed(2, 5) });
+  });
+
+  it("FAIL the step that waits for the go when the booking was made while a question of step 1 was being answered: that turn is step 1's", async () => {
+    // Booked at 10:03: after the person's answer at 10:02, before "go ahead" at 10:04.
+    const result = await judge(bookedAt(3), askFirst, talk());
+    expect(result.steps).toEqual([{ step: 2, verdict: "FAIL", checks: [{ name: "booked", passed: true, at: T(3), turn: 1 }, { name: "booked on the go", passed: false }] }]);
+    expect(result.checks[1]).toMatchObject({ ok: false, note: `1 matching ledger entry, none inside step 2's turn (the first at ${T(3)})` });
+  });
+
+  it("answer as the same turns do with each step listed once at its prompt: an exchange opens no window", async () => {
+    const perStep = (turns: Turn[]): Turn[] => {
+      const beats = turns.filter((t) => t.kind === "beat").map(({ kind: _kind, ...t }) => t);
+      return beats.map((t, i) => (i === beats.length - 1 ? { ...t, endedAt: turns.at(-1)!.endedAt } : t));
+    };
+    for (const minute of [1, 3, 5, 7, 10]) {
+      const labelled = await judge(bookedAt(minute), askFirst, talk());
+      expect(labelled, `booked at 10:0${minute}`).toEqual(await judge(bookedAt(minute), askFirst, perStep(talk())));
+    }
+  });
+
+  it("take a turn with no kind for the one that said its step's prompt, so a list may label some turns and not others", async () => {
+    const mixed = talk().map((t) => (t.kind === "beat" ? { step: t.step, startedAt: t.startedAt } : t));
+    expect(await step2(judge(bookedAt(7), askFirst, mixed))).toEqual({ step: 2, verdict: "OK", checks: placed(2, 7) });
+  });
+
+  it("end the run with the last turn listed, whatever opened it", async () => {
+    // The confirmation's turn ends at 10:09: a booking at 10:10 is not the run's.
+    expect(await step2(judge(bookedAt(10), askFirst, talk()))).toEqual({ step: 2, verdict: "FAIL", checks: [{ name: "booked", passed: true }, { name: "booked on the go", passed: false }] });
+    // An `endedAt` on the turn that said the prompt, with an exchange after it, ends nothing.
+    const closedEarly = talk().map((t) => (t.step === 2 && t.kind === "beat" ? { ...t, endedAt: T(5) } : t));
+    expect((await step2(judge(bookedAt(7), askFirst, closedEarly))).verdict).toBe("OK");
+  });
+
+  it("count the steps whose prompt was said, not the turns: three turns of step 1 and none of step 2 leave step 2 never asked", async () => {
+    const stuck: Turn[] = [{ step: 1, kind: "beat", startedAt: T(0) }, { step: 1, kind: "answer", startedAt: T(2) }, { step: 1, kind: "nudge", startedAt: T(4) }];
+    const turns = TurnWindows.of(stuck, 2);
+    expect([turns.asked, turns.stepAt(T(5)), turns.inTurn(2, T(5))]).toEqual([1, 1, false]);
+    const result = await judge(bookedAt(5), askFirst, stuck);
+    expect(result.steps![0]).toMatchObject({ step: 2, verdict: "FAIL", checks: [{ name: "step 2 was asked", passed: false }, { name: "booked", passed: true, at: T(5), turn: 1 }, { name: "booked on the go", passed: false }] });
+  });
+
+  it("know every kind by whether it opens a step: only a beat does", () => {
+    expect(Object.entries(TURN_KINDS).map(([kind, k]) => [kind, k.opensStep])).toEqual([["beat", true], ["answer", false], ["confirm", false], ["nudge", false]]);
+  });
+
+  const refusedTurns = (turns: unknown, steps = 2) => {
+    try {
+      TurnWindows.of(turns, steps);
+      return null;
+    } catch (err) {
+      return err as { code: string; status: number; message: string };
+    }
+  };
+  it.each([
+    ["a kind that is none", [{ step: 1, kind: "reply", startedAt: T(0) }], /turns is a list.*kind/],
+    ["an exchange before any prompt", [{ step: 1, kind: "answer", startedAt: T(0) }], /the first turn is the one that says step 1's prompt; turns begins with a turn of kind "answer"/],
+    ["an exchange said to belong to a step whose prompt was not the last said", [{ step: 1, kind: "beat", startedAt: T(0) }, { step: 2, kind: "answer", startedAt: T(1) }], /a turn of kind "answer" belongs to the step whose prompt was said last, step 1; it says step 2/],
+    ["an exchange of an earlier step after the next prompt", [{ step: 1, startedAt: T(0) }, { step: 2, startedAt: T(1) }, { step: 1, kind: "nudge", startedAt: T(2) }], /belongs to the step whose prompt was said last, step 2; it says step 1/],
+    ["a prompt said twice", [{ step: 1, kind: "beat", startedAt: T(0) }, { step: 1, kind: "answer", startedAt: T(1) }, { step: 1, kind: "beat", startedAt: T(2) }], /from 1, in order, none left out; its 2nd is step 1/],
+    ["an exchange that starts before the turn before it", [{ step: 1, kind: "beat", startedAt: T(4) }, { step: 1, kind: "confirm", startedAt: T(0) }], /a turn of step 1 starts before the turn before it/],
+    ["a prompt that starts before the exchange before it", [{ step: 1, kind: "beat", startedAt: T(0) }, { step: 1, kind: "answer", startedAt: T(5) }, { step: 2, kind: "beat", startedAt: T(3) }], /step 2 starts before step 1/],
+    ["an exchange that ends before it starts", [{ step: 1, kind: "beat", startedAt: T(0) }, { step: 1, kind: "answer", startedAt: T(4), endedAt: T(2) }], /step 1 ends before it starts/],
+    ["more prompts than the task has steps, however many turns", [{ step: 1, startedAt: T(0) }, { step: 2, startedAt: T(1) }, { step: 3, kind: "beat", startedAt: T(2) }], /the task has 2 steps; turns lists 3/],
+    ["more turns than a conversation holds", [{ step: 1, startedAt: T(0) }, ...Array.from({ length: MAX_TURNS }, () => ({ step: 1, kind: "answer", startedAt: T(1) }))], /turns lists 257 turns; a conversation is at most 256/],
+  ])("are refused (400 BAD_TURNS) with %s", (_what, turns, message) => {
+    expect(refusedTurns(turns)).toMatchObject({ code: "BAD_TURNS", status: 400, message: expect.stringMatching(message) });
+  });
+
+  it("are not refused for being many: as many turns as steps and exchanges together, up to the bound", () => {
+    const many = [{ step: 1, startedAt: T(0) }, ...Array.from({ length: MAX_TURNS - 1 }, () => ({ step: 1, kind: "answer", startedAt: T(1) }))];
+    expect(TurnWindows.of(many, 1).asked).toBe(1);
   });
 });
 

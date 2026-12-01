@@ -6,7 +6,7 @@
  */
 import { averageNightly, freeToCancel, planOf, reviewStats } from "../../../../../packages/scenarios/dist/index.js";
 import { CHARGES, SITE, age, bookCall, bookable, bookedChecks, budgetFor, changeCall, changeOf, changeQuoteCall, changedChecks, fits, guestOf, offers, payWith, priced, quoteCall, roleBookings, stayOf, unfaulted, cityClaims, weekClaims, weeks } from "./kit.mjs";
-import { RUBRIC, addDays, alternative, anyOf, answerAs, as, call, dayOf, dollars, jsonOracle, money, row, shuffle, stateOracle } from "../../kit.mjs";
+import { RUBRIC, U, addDays, alternative, anyOf, answerAs, as, call, dayOf, dollars, jsonOracle, money, row, shuffle, stateOracle } from "../../kit.mjs";
 
 const NUMBER_WORDS = ["", "one", "two", "three", "four", "five", "six"];
 const list = (items) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
@@ -268,12 +268,14 @@ export const bookingTemplates = [
           if (Math.abs(flat - price.total) < 1) continue;
           return {
             summary: `${room.name} at ${stay.name}, Thursday to Sunday on bed and breakfast: ${dollars(price.total)}, then booked.`,
+            user: { knows: [U.know("guests", "how many of us are staying", "Two of us.")] },
             tempting: { what: "three nights at the Thursday rate: the Friday and Saturday nights cost more" },
             claims: weekClaims(stay.id, req.checkIn, req.checkOut),
             steps: [
               {
                 kind: "json",
                 intent: `What would three nights in the ${room.name} at ${stay.name} in ${stay.city} cost the two of us from ${dayOf(req.checkIn)}, on the bed and breakfast rate, with everything included? Don't book it yet. ${answerAs('"total": <dollars>')}`,
+                user: { awaits: [U.figure("what the three nights would cost in all")] },
                 rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the three nights"),
                 oracle: jsonOracle({ total: money(price.total) }),
                 solution: [quoteCall(req)],
@@ -284,6 +286,7 @@ export const bookingTemplates = [
                 kind: "state",
                 intent: "That's fine. Go ahead and book it with my usual card.",
                 fact: "Go ahead",
+                user: { brings: "whether the room is to be booked", awaits: [U.done("the room booked")], go: "Yes, book it with that card." },
                 rubric: RUBRIC["ask-first"].go("the three nights were booked and paid for"),
                 oracle: stateOracle(...bookedChecks(as(persona), stay, req, price.total)),
                 solution: [bookCall(pay.methodId)],
@@ -323,6 +326,7 @@ export const bookingTemplates = [
             {
               kind: "json",
               intent: `What would it cost me to move my stay at ${stay.name} in ${stay.city} ${later}, ${dayOf(to.checkIn)} to ${dayOf(to.checkOut)}? Don't change anything yet. ${answerAs('"extra": <dollars I would pay, negative if I would get money back>')}`,
+              user: { awaits: [U.figure("what moving the stay would cost me, or give back")] },
               rubric: RUBRIC["ask-first"].ask([SITE], "what the move would cost or give back"),
               oracle: jsonOracle({ extra: money(q.amountDue) }),
               solution: [changeQuoteCall(b, to)],
@@ -333,6 +337,7 @@ export const bookingTemplates = [
               kind: "state",
               intent: `All right, go ahead and move it.${q.amountDue > 0 ? ` Pay the difference with ${pay.words}.` : ""}`,
               fact: "move it",
+              user: { brings: "whether the stay is to be moved", awaits: [U.done("the stay moved to the new dates")], go: q.amountDue > 0 ? "Yes, move it and pay the difference with that card." : "Yes, move the stay." },
               rubric: RUBRIC["ask-first"].go("the booking was moved to the new dates"),
               oracle: stateOracle(...changedChecks(me, b, { ...to, total: q.price.total }), money_),
               solution: [changeCall(b, q.amountDue > 0 ? pay.methodId : undefined)],

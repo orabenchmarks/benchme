@@ -28,7 +28,7 @@ const at = (value) => encodeURIComponent(String(value ?? ""));
  */
 const PAGE_OF = {
   get_event: (a) => `/events/${at(a.eventId)}`,
-  list_showtimes: (a) => (a.eventId ? `/events/${at(a.eventId)}` : a.venueId ? `/venues/${at(a.venueId)}` : "/"),
+  list_showtimes: (a) => (a.eventId ? `/events/${at(a.eventId)}` : a.venueId ? `/venues/${at(a.venueId)}` : `/whats-on${a.city ? `?city=${at(a.city)}` : ""}`),
   list_venues: () => "/venues",
   get_venue: (a) => `/venues/${at(a.venueId)}`,
   get_seat_map: (a) => `/showtimes/${at(a.showingId)}/seats`,

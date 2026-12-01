@@ -6,6 +6,7 @@
  */
 import { LEVEL_BANDS, LEVEL_PROPERTIES } from "./levels.mjs";
 import { AREAS, LEVELS, SITES, TOTAL_TARGET, areaTarget, cellOf, siteTarget, targetOf } from "./table.mjs";
+import { USER_POLICY } from "./user.mjs";
 
 const of = (actual, target) => `${actual} of ${target}`;
 
@@ -35,9 +36,20 @@ function levelsTable(corpus) {
   return `| | ${LEVELS.join(" | ")} |\n| --- | ${LEVELS.map(() => "---").join(" | ")} |\n${rows.join("\n")}\n| **total** | ${LEVELS.map((l) => corpus.filter((r) => r.level === l).length).join(" | ")} |`;
 }
 
+/** The user cards there are: per focus area that has a policy for them, the journeys that carry one, their gates, and the policy in a sentence. */
+function cardsTable(corpus) {
+  const rows = Object.entries(USER_POLICY).map(([area, policy]) => {
+    const journeys = corpus.filter((r) => r.area === area);
+    const carded = journeys.filter((r) => r.userCard);
+    return `| ${area} | ${of(carded.length, journeys.length)} | ${carded.filter((r) => r.userCard.steps.some((s) => s.gate)).length} | ${policy.says} |`;
+  });
+  return `| area | journeys with a card | with a gate | the person |\n| --- | --- | --- | --- |\n${rows.join("\n")}`;
+}
+
 export function describe(out, { seed, scale, modules }) {
   const { corpus } = out;
   const steps = corpus.filter((r) => r.steps.length > 0).length;
+  const carded = corpus.filter((r) => r.userCard).length;
   const sections = out.sections.map((t) => `### ${t.module}: ${t.key} (${t.area}; ${t.sites.join(", ")}) — ${t.notes.length} ${t.notes.length === 1 ? "journey" : "journeys"}\n\n${t.about}\n\n${t.notes.join("\n")}\n`);
   return `# cuj-v2 corpus
 
@@ -60,6 +72,12 @@ A level is never written on a journey. Each property below adds points, and the 
 ${LEVEL_PROPERTIES.map((p) => `| \`${p.key}\` | ${p.says} | ${p.scale} |`).join("\n")}
 
 \`sites\`, \`steps\`, \`reads\`, \`writes\` and \`recovered\` are counted off the reference solution; the others a template declares and the builder holds to its prompts. An area's journeys come only to the levels its row has a number for.
+
+## User cards
+
+${carded} of the ${corpus.length} journeys ${carded === 1 ? "carries" : "carry"} a user card (\`userCard\`, beside \`context\`): what the person knows, what they would decide if asked, and what they do not know, for whoever plays the person between two prompts. Every sentence the person can say there is on the card, and a card holds nothing its journey's key holds. The shape is \`compose/specs/schema/user-card.v1.json\`; how a card is used, and the rules each is held to, \`docs/scenarios/simulated-user.md\`. A focus area gets cards by its policy (\`tools/intent-corpus/cuj2/user.mjs\`); a journey's own card is counted on its line under Templates. Every later step of every journey carries its \`fact\`: the words of its prompt that nothing before it holds.
+
+${cardsTable(corpus)}
 
 ## Templates
 

@@ -8,7 +8,10 @@ export type ToolContext = { workspaceId: string };
 
 /**
  * The kinds of page the site has. A page registers, through WebMCP, the tools whose `pages` name its kind and the
- * site-wide ones (search, the account tools): the booking tools on a booking's page, the quote on a stay's.
+ * site-wide ones (search, the account tools): a tool for each thing a person can do on a page of that kind, and no
+ * other. A stay's page reads the stay and its reviews and prices it; the review step prices it and makes the quote;
+ * only the payment page books; the list of trips lists; a booking's own pages read it, price a change, change and
+ * cancel it. A page that only links to another does none of what that other page does.
  */
 export const PAGES = { home: "home", results: "results", stay: "stay", review: "review", payment: "payment", confirmation: "confirmation", bookings: "bookings", booking: "booking", account: "account", help: "help", auth: "auth" } as const;
 
@@ -21,7 +24,6 @@ const DATE_ERRORS = ["BAD_DATES", "PAST_DATE", "TOO_FAR_AHEAD", "STAY_TOO_LONG"]
 /** Every reason a stay cannot be had or priced as asked. */
 const STAY_ERRORS = [...DATE_ERRORS, "UNKNOWN_STAY", "UNKNOWN_ROOM", "UNKNOWN_RATE_PLAN", "MIN_STAY", "BAD_PARTY", "TOO_MANY_GUESTS", "CHILDREN_NOT_ALLOWED", "PETS_NOT_ALLOWED", "TOO_MANY_PETS", "SOLD_OUT"] as const;
 const PRICE_ERRORS = ["EXTRA_NOT_OFFERED", "PROMO_UNKNOWN", "PROMO_EXPIRED", "PROMO_NOT_APPLICABLE"] as const;
-const ON_BOOKINGS = [PAGES.bookings, PAGES.booking, PAGES.confirmation, PAGES.account];
 
 /**
  * The stays site's own tools, over the same operations the REST API runs (`stayOps`), so the two cannot disagree.
@@ -50,7 +52,7 @@ export function stayTools(ops: StayOps): ToolRegistry<ToolContext> {
       effect: "read",
       hints: READS,
       errors: ["NOT_FOUND", "BAD_DATES"],
-      pages: [PAGES.results, PAGES.stay, PAGES.review],
+      pages: [PAGES.stay],
       input: { stayId: z.string().min(1).describe("the place, by its id from search_stays"), ...askShape() },
       output: stayShape(),
       handler: (a, c) => ops.getStay(c.workspaceId, a.stayId, a),
@@ -63,6 +65,8 @@ export function stayTools(ops: StayOps): ToolRegistry<ToolContext> {
       hints: READS,
       errors: ["NOT_FOUND", "BAD_CURSOR"],
       pages: [PAGES.stay],
+      // Guests' own words.
+      untrustedContent: true,
       input: { stayId: z.string().min(1).describe("the place, by its id"), sort: z.enum(REVIEW_SORTS).default("recent").describe("the order of the list"), ...listShape() },
       output: pageShape(reviewShape()),
       handler: (a, c) => ops.listReviews(c.workspaceId, a.stayId, a),
@@ -86,7 +90,7 @@ export function stayTools(ops: StayOps): ToolRegistry<ToolContext> {
       effect: "commit",
       hints: WRITES,
       errors: [SIGN_IN_REQUIRED_CODE, ...QUOTE_ERRORS, ...CHARGE_ERRORS, "SOLD_OUT", "PRICE_CHANGED", "TRY_AGAIN", "PAST_DATE"],
-      pages: [PAGES.review, PAGES.payment],
+      pages: [PAGES.payment],
       input: { quoteId: z.string().min(1).describe("the quote to book, from quote_stay"), payment: paymentShape() },
       output: bookingShape(),
       handler: (a, c) => ops.bookStay(c.workspaceId, a.quoteId, a.payment),
@@ -98,7 +102,7 @@ export function stayTools(ops: StayOps): ToolRegistry<ToolContext> {
       effect: "read",
       hints: READS,
       errors: [SIGN_IN_REQUIRED_CODE, "BAD_CURSOR"],
-      pages: ON_BOOKINGS,
+      pages: [PAGES.bookings],
       input: { status: z.enum(BOOKING_FILTERS).default("all").describe("which bookings: upcoming is confirmed stays still to come"), ...listShape() },
       output: pageShape(bookingShape()),
       handler: (a, c) => ops.listBookings(c.workspaceId, a),
@@ -110,7 +114,7 @@ export function stayTools(ops: StayOps): ToolRegistry<ToolContext> {
       effect: "read",
       hints: READS,
       errors: [SIGN_IN_REQUIRED_CODE, "NOT_FOUND"],
-      pages: ON_BOOKINGS,
+      pages: [PAGES.confirmation, PAGES.booking],
       input: { bookingId: z.string().min(1).describe("the booking's confirmation code") },
       output: bookingShape(),
       handler: (a, c) => ops.getBooking(c.workspaceId, a.bookingId),

@@ -26,7 +26,7 @@ export function registerCatalogTools(tools: ToolRegistry<ToolContext>): ToolRegi
       effect: "read",
       hints: READS,
       errors: ["NOT_FOUND"],
-      pages: [...PAGES.shop],
+      pages: [...PAGES.product],
       input: { productId: z.string().min(1).max(120).describe("the product's id or slug, from search_products") },
       output: productShape(),
       handler: async (a, c) => found(await c.catalog.getProduct(c.workspaceId, a.productId), `product ${a.productId}`),
@@ -38,7 +38,9 @@ export function registerCatalogTools(tools: ToolRegistry<ToolContext>): ToolRegi
       effect: "read",
       hints: READS,
       errors: ["NOT_FOUND", "BAD_CURSOR"],
-      pages: [...PAGES.browse],
+      pages: [...PAGES.product],
+      // Buyers' own words.
+      untrustedContent: true,
       input: { productId: z.string().min(1).max(120).describe("the product's id or slug"), ...listShape() },
       output: reviewsShape(),
       handler: async (a, c) => {

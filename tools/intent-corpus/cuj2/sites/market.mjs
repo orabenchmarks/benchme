@@ -31,22 +31,34 @@ const TOOLS = toolsFromRegistry(toolCatalog(), { site: SITE });
 /**
  * The page a call is made from, for the proof's WebMCP pass: the first of these, in order, that registers the call's
  * tool (`pages` of the tool, against the page's kind) and can be opened for it. The home page has every site-wide
- * tool and what a shopper finds and adds to a basket; an order's own page what is done to that order; the basket its
- * lines and codes; the checkout's first step what an order is priced and placed with (and the addresses and gift
- * cards it pays with); the account the rest. Each answers 200 to a signed-in shopper, an empty basket included.
+ * tool; a product's own page what is read of that product; an order's own page what is done to that order; the
+ * basket its lines and codes, and what is added to it (its own suggestions add, as a product's page does, and the
+ * call names a variant, not the product whose page that would be); the checkout's first step what an order is priced
+ * and placed with (and the addresses and gift cards it pays with); the account the rest. Each answers 200 to a
+ * signed-in shopper, an empty basket included.
  */
 const PAGES = [
-  { kinds: ["*", "home"], path: () => "/" },
+  { kinds: ["*"], path: () => "/" },
+  { kinds: ["product"], path: (args) => (args?.productId ? `/products/${encodeURIComponent(args.productId)}` : null) },
   { kinds: ["order"], path: (args) => (args?.orderId ? `/orders/${encodeURIComponent(args.orderId)}` : null) },
   { kinds: ["basket"], path: () => "/basket" },
   { kinds: ["checkout"], path: () => "/checkout/address" },
   { kinds: ["account"], path: () => "/account/payment-methods" },
   { kinds: ["returns"], path: () => "/returns" },
 ];
+/**
+ * The order a change was last priced for. A change is confirmed on its order's pages and nowhere else, and
+ * `change_order` carries the quote alone: the order is the one the call before it (`quote_order_change`) named, which
+ * the proof asked the page of just before.
+ */
+let quotedOrder = null;
 function pageFor(c, { args } = {}) {
+  const given = args ?? c.arguments;
+  if (c.functionName === "quote_order_change") quotedOrder = given?.orderId ?? null;
+  const named = c.functionName === "change_order" && quotedOrder ? { ...given, orderId: quotedOrder } : given;
   const kinds = TOOLS.get(c.functionName)?.pages ?? [];
   for (const page of PAGES) {
-    const path = page.kinds.some((k) => kinds.includes(k)) ? page.path(args ?? c.arguments) : null;
+    const path = page.kinds.some((k) => kinds.includes(k)) ? page.path(named) : null;
     if (path) return path;
   }
   throw new Error(`no page of the store registers ${c.functionName} (it is on ${kinds.join(", ")} pages)`);

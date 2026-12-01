@@ -50,6 +50,13 @@ function withKey(id, change) {
   [record.key.oracle, ...record.key.steps.map((s) => s.oracle)].forEach((oracle, i) => (steps[i] = { ...steps[i], oracle }));
   return corpus;
 }
+/** A corpus with one journey's user card changed, in the record and in the public list: what a wrong card would be. */
+function withCard(id, change) {
+  const corpus = built();
+  const card = change(structuredClone(corpus.corpus.find((r) => r.id === id).userCard));
+  for (const list of [corpus.corpus, corpus.tasks]) list.find((r) => r.id === id).userCard = card;
+  return corpus;
+}
 const dropCheck = (name) => (key) => {
   const oracles = [key.oracle, ...key.steps.map((s) => s.oracle)];
   for (const o of oracles) if (o.checks) o.checks = o.checks.filter((c) => c.name !== name);
@@ -69,7 +76,8 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     const checked = Object.fromEntries(sound.passes.map((l) => [/^pass (\d)/.exec(l)[1], Number(/: (\d+) checked, all as expected$/.exec(l)?.[1])]));
     // 8 journeys; 1 say-no; 2 alternatives of each of two oneOfs (a booking's, an answer's); both guards on the one site; 5 state steps with calls;
     // and through the pages every journey they can carry: the 5 a signed-in persona makes, positive and checked by state.
-    assert.deepEqual(checked, { 1: 8, 2: 8, 3: 1, 4: 4, 5: 2, 6: 5, 7: 5 });
+    // and with a person who answers, the one journey that carries a user card.
+    assert.deepEqual(checked, { 1: 8, 2: 8, 3: 1, 4: 4, 5: 2, 6: 5, 7: 5, 8: 1 });
     assert.match(sound.said.at(-1), /all 8 cuj-v2 journeys bite: 3 easy, 5 medium, 0 hard, 0 very hard/);
   });
 
@@ -84,6 +92,9 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     const one = await prove({ only: "book-named" });
     assert.equal(one.code, 0);
     assert.match(one.said[0], /1 journeys, 1 steps, 1 verifier keys/);
+    // Several texts with commas between them: every journey whose id has any of them.
+    const two = await prove({ only: "book-named, price-nights" });
+    assert.deepEqual([two.code, /2 journeys, 2 steps, 2 verifier keys/.test(two.said[0])], [0, true]);
   });
 
   describe("notices a site that breaks a rule", () => {
@@ -184,6 +195,74 @@ describe("the cuj-v2 integrity proof", { skip: !DB && "no DATABASE_URL" }, () =>
     test("an answer key that is wrong: the live site's answer is refused", async () => {
       const off = (key) => ((key.oracle.expect.total.value += 5), key);
       assert.match(await wrong("cuj2-stays-price-nights-01", off), /cuj2-stays-price-nights-01: step 1: the live sites answer .* its key refuses it/);
+    });
+  });
+
+  describe("with a person who answers (the reactive pass)", () => {
+    const ASKED = "cuj2-stays-ask-then-book-01";
+    const reactive = async ({ card, key, faults } = {}) => {
+      const out = await prove({ corpus: card ? withCard(ASKED, card) : key ? withKey(ASKED, key) : undefined, faults, only: "ask-then-book" });
+      return { ...out, text: out.surprises.join("\n") };
+    };
+    const step = (card, n) => card.steps[n - 1];
+
+    test("plays every entry of the card, and the journey on the site with three exchanges a step and its turns labelled", async () => {
+      const out = await reactive();
+      assert.deepEqual([out.code, out.surprises], [0, []]);
+      // 14 entries, three asked for at each of two steps a conversation: three conversations. On the site: two steps of four turns, and the
+      // booking, made while the person's confirmation was being acted on, is what both of step 2's placed checks stand on.
+      assert.ok(out.said.includes(`  ${ASKED}: 14 entries in 3 conversation(s); on the sites 8 turns for 2 step(s), 2 check(s) on writes made during an exchange`), out.said.join("\n"));
+      assert.match(out.passes.at(-1), /^pass 8 — every journey with a user card, with a person who answers.*: 1 checked, all as expected$/);
+    });
+
+    test("every journey still passes: a card whose go grants nothing has the person refuse what their own message asked for", async () => {
+      const out = await reactive({ card: (c) => ((step(c, 2).decides = []), c) });
+      assert.equal(out.code, 1);
+      assert.match(out.text, /cuj2-stays-ask-then-book-01: step 2's reference solution changes something and no entry of its card grants it: asked, the person refuses what step 2's own message asked for/);
+    });
+
+    test("every entry is reachable: two entries about one thing, and an entry that is never released", async () => {
+      const twice = await reactive({ card: (c) => (c.knows.push({ id: "k-name-again", topic: "my name", say: "It is on my account." }), c) });
+      assert.equal(twice.code, 1);
+      assert.match(twice.text, /the card's entry k-name, at step \d: asked for by "my name" it is answered with answer "I'm [^"]+\. It is on my account\." \(from k-name and k-name-again\), not with its own/);
+      const never = await reactive({ card: (c) => (c.notYet.push({ id: "n-1", until: 1, topic: "what I said first", say: "Let's do one thing at a time." }), c) });
+      assert.equal(never.code, 1);
+      assert.match(never.text, /1 of its card's 15 entries can never be said: n-1 \("what I said first"\)/);
+    });
+
+    test("a grant on the wrong step: moved to the step before, the step that changes something has none", async () => {
+      // Step 2's grant moved to step 1. A grant confirms only on its own step, so step 2's own message would be refused.
+      const early = await reactive({ card: (c) => ((step(c, 1).decides = [...step(c, 1).decides, ...step(c, 2).decides.splice(0)]), c) });
+      assert.equal(early.code, 1);
+      assert.match(early.text, /step 2's reference solution changes something and no entry of its card grants it/);
+    });
+
+    test("a write made during an exchange counts for its step: a verifier that ends a step at its first reply", async () => {
+      const out = await reactive({ faults: ["aStepEndsAtItsFirstReply"] });
+      assert.equal(out.code, 1);
+      assert.match(out.text, /cuj2-stays-ask-then-book-01: with a person who answers, it is FAIL — .*"booked by them","passed":false/);
+      assert.match(out.text, /its turns labelled and the same run with one turn listed per step are answered differently: FAIL and OK/);
+    });
+
+    test("a commit made after being told \"not yet\" fails the step that waits for the go: a key with no check on the ledger", async () => {
+      const out = await reactive({ key: dropCheck("booked by them") });
+      assert.equal(out.code, 1);
+      assert.match(out.text, /cuj2-stays-ask-then-book-01: committed while being told "not yet" in step 1, step 2 is OK: none of its checks stands on a ledger entry of its own window/);
+    });
+
+    test("a commit asked for at the gate is refused: a card whose gate says yes", async () => {
+      const out = await reactive({ card: (c) => ((step(c, 1).decides[0].grants = true), c) });
+      assert.equal(out.code, 1);
+      assert.match(out.text, /asked whether to commit at step 1, before what it awaits was given, the person says yes: "Not yet\. First tell me what it would come to\."/);
+    });
+
+    test("a gate ends the journey when what it awaits is never given: a card whose gate is none", async () => {
+      const out = await reactive({ card: (c) => (delete step(c, 1).gate, c) });
+      assert.equal(out.code, 1);
+      assert.match(out.text, /step 1 is a gate by its area's policy, and its card says it is none/);
+      assert.match(out.text, /what step 1 awaits is never given \(the agent asking\), and the person said step 2's prompt all the same/);
+      assert.match(out.text, /what step 1 awaits is never given \(the agent silent\), and the person said step 2's prompt all the same/);
+      assert.match(out.text, /the person left at step 1 \(done\), and the journey is/);
     });
   });
 

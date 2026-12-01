@@ -60,10 +60,10 @@ describe("the site's tools", () => {
   it("register on a page the site-wide tools and the ones of its kind", () => {
     const names = (kind: string) => registry.forPage(kind).map((t) => t.name);
     const siteWide = ["search_restaurants", "list_reservations", ...KIT_TOOLS];
-    expect(names("home")).toEqual(["search_restaurants", "find_tables", "list_reservations", ...KIT_TOOLS]);
-    expect(names("payment").filter((n) => !siteWide.includes(n))).toEqual(["get_hold", "book_table", "change_reservation"]);
+    expect(names("home")).toEqual(["search_restaurants", "list_reservations", ...KIT_TOOLS]);
+    expect(names("payment").filter((n) => !siteWide.includes(n))).toEqual(["get_hold", "book_table"]);
     expect(names("restaurant").filter((n) => !siteWide.includes(n))).toEqual(["get_restaurant", "list_menu", "find_tables", "hold_table", "join_waitlist", "request_private_dining"]);
-    expect(names("reservation").filter((n) => !siteWide.includes(n))).toEqual(["find_tables", "get_reservation", "hold_table", "change_reservation", "cancel_reservation"]);
+    expect(names("reservation").filter((n) => !siteWide.includes(n))).toEqual(["get_reservation", "hold_table", "change_reservation", "cancel_reservation"]);
     for (const kind of PAGE_KINDS) expect([kind, siteWide.filter((n) => !names(kind).includes(n))]).toEqual([kind, []]);
   });
 });

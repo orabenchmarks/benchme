@@ -202,10 +202,14 @@ The same rules for every site and every door that has tools (MCP, WebMCP).
 8. **Lists are paged.** `limit` (at most 50), `cursor`, a `sort` enum. A list
    never returns everything.
 9. **Hints are declared.** Read-only, destructive, idempotent.
-10. **Pages register the tools that fit them.** Through WebMCP, a page offers
-    the site-wide tools (search, account) plus the ones for what is on screen:
-    the seat map's tools on the seat map, the checkout's on the checkout. MCP
-    and REST have no pages and offer the whole set.
+10. **A page registers a tool for each thing a person can do on that page,
+    and no other.** Through WebMCP, a page offers the site-wide tools (search,
+    account) plus the ones its own controls do: the seat map's tools on the
+    seat map, the tool that pays on the payment page and nowhere else. A link
+    to another page is not a control for what that page does. MCP and REST
+    have no pages and offer the whole set. The review of every site against
+    this rule is in
+    [cuj-v2-webmcp-placement.md](cuj-v2-webmcp-placement.md).
 11. **One catalog per site, as a file.** `compose/specs/tools/<site>.json`
     holds every tool's name, description, schemas, hints, effect, error codes
     and the pages it is registered on. It is generated from the code and is

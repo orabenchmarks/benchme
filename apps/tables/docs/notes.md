@@ -128,8 +128,8 @@ routes in `routes-browse.ts`, `routes-book.ts`, `routes-account.ts`).
 - `tools/screens.mjs` walks the flow in a browser (`--no-js` for scripts off)
   and writes `docs/screens/`. `src/pages.test.ts` holds each page to its
   kind's tools; `src/journey.test.ts` runs the errand through all four doors.
-- For the proof's pass 7, the page that registers each tool: `/` (search,
-  find), `/restaurants/:id` (get_restaurant, list_menu, find_tables,
+- For the proof's pass 7, the page that registers each tool: `/` (search),
+  `/restaurants/:id` (get_restaurant, list_menu, find_tables,
   hold_table, join_waitlist, request_private_dining), `/hold/:holdId`
   (get_hold, book_table), `/reservations/:id` (get_reservation, hold_table
   for a change, change_reservation, cancel_reservation), `/reservations/waitlist`

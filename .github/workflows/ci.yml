@@ -32,6 +32,10 @@ jobs:
       # The intent corpora's answer keys and records (acme-v1's, webmcp-v1's, cuj-v1's, cuj-v2's and its one-machine
       # copy, and cuj-v2's size in its scenario) ARE the generator's output — never hand-edited.
       - run: node tools/intent-corpus.mjs --check
+      # The simulated user's conformance table (compose/specs/simulated-user/rules.v1.json) is its tool's output, and the
+      # reference rules pass every case of it.
+      - run: node tools/simulated-user.mjs --check
+      - run: node --test tools/simulated-user/simulated-user.test.mjs
       # The verifier's specs as a cluster gets them: the split into ConfigMaps the chart mounts.
       - run: node --test tools/build-specs.test.mjs
       # No MCP tool advertises a "$ref" (two fields of one tool sharing a zod schema instance): some agent clients
@@ -40,6 +44,45 @@ jobs:
       # The compose stacks are a supported way to run benchme: keep them parseable (cuj-v2's alone too).
       - run: docker compose -f compose.yaml -f compose.build.yaml config -q
       - run: docker compose -f compose.cuj-v2.yaml config -q
+
+  # The cuj-v2 sites' WebMCP door against a browser's own WebMCP (tools/sites-e2e/webmcp-native.spec.ts): the six
+  # sites run from source on this machine (tools/dev-site.mjs, no image is built), and Chromium, started with
+  # --enable-features=WebMCP, reads each page's registry itself. On a page of every kind of every site the tools it
+  # lists are exactly the catalog's for that kind; one journey per site through those tools alone leaves the rows and
+  # the ledger the REST API leaves, every write stamped webmcp. A page that stops registering a tool, or registers
+  # one its catalog does not give it, fails here. The sites' other browser checks (payments.spec.ts) run with it.
+  webmcp-native:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: benchme, POSTGRES_USER: benchme, POSTGRES_DB: benchme }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U benchme" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://benchme:benchme@localhost:5432/benchme
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm ci
+        working-directory: tools/sites-e2e
+      # The Chromium this Playwright is built for (159 or later: the first whose WebMCP page.webmcp reads), and what it needs of the machine.
+      - run: npx playwright install --with-deps chromium
+        working-directory: tools/sites-e2e
+      - name: the six sites, from source
+        run: |
+          node tools/dev-site.mjs market air stays tables tickets care --port 18100 > dev-site.json 2> dev-site.log &
+          for i in $(seq 1 150); do [ -s dev-site.json ] && break; sleep 2; done
+          [ -s dev-site.json ] || { tail -100 dev-site.log; exit 1; }
+      - run: npx playwright test
+        working-directory: tools/sites-e2e
+        env: { BASE: "http://localhost:18100" }
+      - if: failure()
+        run: tail -200 dev-site.log
 
   # Every intent task proven against THIS commit's apps (built from source,
   # compose/specs mounted into the verifier): each state task fails on a fresh

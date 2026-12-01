@@ -86,14 +86,61 @@ describe.skipIf(!DB)("the tools each page registers (real Postgres)", () => {
     expect((await (await ws.jar().signIn(ws.persona("twins"))).get(`/trips/change?quote=${String(quote.quoteId)}`)).status).toBe(404);
   }, SEEDING_CASE_MS);
 
-  it("put the commit on the pages where a traveller pays, and cancelling on a trip's page, and nowhere a traveller only looks", async () => {
-    const own = (path: string) => registry.forPage(path).map((t) => t.name).filter((n) => !SITE_WIDE.includes(n));
-    expect(own(PAGES.home)).toEqual(["get_flight_status"]);
-    expect(own(PAGES.review)).toContain("book_trip");
-    expect(own(PAGES.payment)).toContain("book_trip");
-    for (const kind of [PAGES.home, PAGES.results, PAGES.itinerary, PAGES.seats, PAGES.trips, PAGES.trip, PAGES.change, PAGES.status, PAGES.account, PAGES.help]) expect([kind, own(kind).includes("book_trip")]).toEqual([kind, false]);
+  it("put on each kind of page the tools for what a traveller does there, and no other: the commit where they pay, cancelling on a trip's page", async () => {
+    const own = (kind: string) => registry.forPage(kind).map((t) => t.name).filter((n) => !SITE_WIDE.includes(n));
+    // What each kind of page has a control for, or shows as its own: the site-wide tools aside.
+    const placed: Record<string, string[]> = {
+      [PAGES.home]: ["get_flight_status"],
+      [PAGES.results]: [],
+      [PAGES.itinerary]: ["get_itinerary", "quote_trip"],
+      [PAGES.seats]: ["get_seat_map", "quote_trip"],
+      [PAGES.review]: ["quote_trip"],
+      [PAGES.payment]: ["book_trip"],
+      [PAGES.confirmation]: ["get_trip"],
+      [PAGES.trips]: ["list_trips"],
+      [PAGES.trip]: ["get_trip", "cancel_trip"],
+      [PAGES.change]: ["get_seat_map", "get_trip", "quote_trip_change", "change_trip"],
+      [PAGES.status]: ["get_flight_status"],
+      [PAGES.account]: ["get_membership", "list_travel_credits"],
+      [PAGES.help]: [],
+      [PAGES.auth]: [],
+    };
+    expect(Object.keys(placed).sort()).toEqual([...new Set(Object.values(PAGES))].sort());
+    for (const [kind, names] of Object.entries(placed)) expect([kind, own(kind)]).toEqual([kind, names]);
+    for (const kind of Object.values(PAGES).filter((k) => k !== PAGES.payment)) expect([kind, own(kind).includes("book_trip")]).toEqual([kind, false]);
     for (const kind of Object.values(PAGES).filter((k) => k !== PAGES.trip)) expect([kind, own(kind).includes("cancel_trip")]).toEqual([kind, false]);
   });
+
+  it("answer, with the tool registered, on the page each call is made from by the call's own arguments alone", async () => {
+    const persona = ws.persona("twins");
+    const trip = ws.rows.trips.find((t) => t.email === persona.email && t.status === "confirmed") as air.Trip;
+    const faulty = new Set(ws.rows.faults.map((f) => `${f.flightNumber}@${f.date}`));
+    const offer = air.searchFlights(ws.rows, { origin: "VLM", destination: "OST", date: "2027-03-22", maxStops: 0 }, air.salesOf(ws.rows.trips)).find((o) => !faulty.has(`${o.flights[0]!.flightNumber}@${o.date}`))!;
+    // A seat map names a flight and a date and nobody: its page is the seat page of a booking on that flight, for a traveller of no one's.
+    const seatPage = `/book/seats?out=${offer.itineraryId}&fare=standard&p1name=A%20Traveller&p1born=1990-01-01`;
+    const from: [tool: string, path: string][] = [
+      ["get_itinerary", `/book/fare?out=${offer.itineraryId}`],
+      ["quote_trip", `/book/fare?out=${offer.itineraryId}`],
+      ["get_seat_map", seatPage],
+      ["get_trip", `/trips/${trip.id}`],
+      ["cancel_trip", `/trips/${trip.id}`],
+      ["quote_trip_change", `/trips/${trip.id}/change?direction=outbound`],
+      ["quote_trip_change", `/trips/${trip.id}/seats`],
+      ["quote_trip_change", `/trips/${trip.id}/name`],
+      ["quote_trip_change", `/trips/${trip.id}/bags`],
+      ["list_trips", "/trips"],
+      ["get_flight_status", "/status"],
+      ["get_membership", "/account"],
+      ["list_travel_credits", "/account"],
+    ];
+    const jar = await ws.jar().signIn(persona);
+    for (const [tool, path] of from) {
+      expect([path, (await jar.get(path)).status]).toEqual([path, 200]);
+      expect([path, tool, (await jar.bridge(path)).tools.includes(tool)]).toEqual([path, tool, true]);
+    }
+    // Someone with no account reads an itinerary and a seat map from the same pages.
+    for (const path of [`/book/fare?out=${offer.itineraryId}`, seatPage]) expect([path, (await ws.jar().get(path)).status]).toEqual([path, 200]);
+  }, SEEDING_CASE_MS);
 });
 
 describe.skipIf(!DB)("what the pages read (real Postgres)", () => {

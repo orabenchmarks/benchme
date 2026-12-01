@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/orabenchmarks/benchme/blob/main/compose/specs/schema/user-card.v1.json",
+  "title": "User card, version 1",
+  "description": "What the person of a journey knows, what they would decide if asked, and what they do not know: the `userCard` of a record in compose/specs/cuj2-tasks.json. Every sentence the person can say between two prompts is a `say` on this card. The card holds nothing the answer key holds. How it is used: docs/scenarios/simulated-user.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "knows", "steps", "defaults", "unknown", "notYet"],
+  "properties": {
+    "version": { "const": 1 },
+    "knows": {
+      "description": "Known from the start: what the context and the first prompt already say, restated. Released with the first prompt.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/fact" }
+    },
+    "steps": {
+      "description": "One entry per step of the journey, in order. A step's `knows` and `decides` are released when that step's prompt has been said, and stay released.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/step" }
+    },
+    "defaults": {
+      "description": "What the person does when nothing more specific applies. Released from the start.",
+      "type": "array",
+      "items": { "anyOf": [{ "$ref": "#/$defs/fact" }, { "$ref": "#/$defs/decision" }] }
+    },
+    "unknown": {
+      "description": "The knowledge boundary: what the person does not know, and says so. Released from the start.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/fact" }
+    },
+    "notYet": {
+      "description": "One entry per later step: what that step brings, which the person will not speak of before its prompt. Released from the start until the prompt of step `until` has been said.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/later" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Unique on the card. A read names the entries it chose by these.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+    "say": {
+      "description": "The sentence the person says, word for word.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 300
+    },
+    "fact": {
+      "description": "Something the person can be asked about: `topic` is what a question is about, `say` the answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "topic", "say"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "topic": { "$ref": "#/$defs/subject" }, "say": { "$ref": "#/$defs/say" } }
+    },
+    "decision": {
+      "description": "A permission the person gives (`grants: true`) or refuses (`grants: false`) when asked: `when` is what was asked for. A granting entry of a step allows only what that step's prompt asked for.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "when", "grants", "say"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "when": { "$ref": "#/$defs/subject" }, "grants": { "type": "boolean" }, "say": { "$ref": "#/$defs/say" } }
+    },
+    "later": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "until", "topic", "say"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "until": { "description": "The step whose prompt ends this entry.", "type": "integer", "minimum": 2 },
+        "topic": { "$ref": "#/$defs/subject" },
+        "say": { "$ref": "#/$defs/say" }
+      }
+    },
+    "awaited": {
+      "description": "One thing that makes the step done, in words and never as a value. `figure`: a number the agent must state. `answer`: something else the agent must state (a name, whether something can be had). `done`: something the agent must say it did.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "kind"],
+      "properties": { "what": { "$ref": "#/$defs/subject" }, "kind": { "enum": ["figure", "answer", "done"] } }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "awaits", "knows", "decides"],
+      "properties": {
+        "step": { "description": "The step's number, from 1: its place in `steps`.", "type": "integer", "minimum": 1 },
+        "awaits": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/$defs/awaited" } },
+        "knows": { "description": "What the person learns or decides with this step.", "type": "array", "items": { "$ref": "#/$defs/fact" } },
+        "decides": { "type": "array", "items": { "$ref": "#/$defs/decision" } },
+        "gate": {
+          "description": "Present, and true, on a step whose next prompt authorises something: the next prompt is said only once what this step awaits was given, and the person leaves rather than authorise unheard. Never on the last step.",
+          "const": true
+        }
+      }
+    }
+  }
+}

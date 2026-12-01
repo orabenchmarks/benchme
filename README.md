@@ -1240,6 +1240,18 @@ the sites' template modules (`tools/intent-corpus/cuj2/sites/`), and
 proves them on a running stack. A cluster's verifier gets the keys in a
 ConfigMap of their own (see GitOps deployments, below).
 
+**Its people.** A journey of several prompts is a conversation, and a platform
+may play the person instead of sending the prompts as a script: answer what
+the person would know, give the permission they would give, say the next
+prompt when the last one is done. The journeys of `converse` and `ask-first`
+(24 of the 162) carry the person as data, a `userCard` beside `context`, and
+`compose/specs/simulated-user/` has what any platform needs to play the same
+one: the reference prompt, the read's schema and a conformance table of the
+rules ([docs/scenarios/simulated-user.md](docs/scenarios/simulated-user.md)).
+The verifier takes turns labelled with what opened them, so a step is graded
+on everything from its prompt to the next. benchme runs no model: its proof
+plays every card with a rule-based user.
+
 **Its tools.** `compose/specs/tools/<site>.json` is each site's tool catalog:
 every tool's name, title, description, effect, hints, input and output
 schemas, error codes and the pages that register it, written from the code by
@@ -1358,22 +1370,104 @@ often.
 
 ## WebMCP
 
-`warehouse`, `helpdesk`, `vaultdocs`, the nine sites from webmcp-tools and the inbox (`mail`) each embed a small bridge script
+`warehouse`, `helpdesk`, `vaultdocs`, the nine sites from webmcp-tools, the six
+cuj-v2 sites and the inbox (`mail`) each embed a small bridge script
 (`webmcpBridge` in `@benchme/site-kit`) on every page they render, where the
-workspace is served through the WebMCP door ([Doors](#doors)). It
-registers one `navigator.modelContext` tool per entry in the site's own
-`ToolRegistry` — the **same** catalog the site's `/mcp` server exposes, listed
-once and rendered into both surfaces, so a page tool and an MCP tool can never
-disagree. A tool's `execute` is a `fetch` back to the site's own `/mcp`
-(`tools/call`); a browser with no `navigator.modelContext` runs nothing. The
-gateway's `WEBMCP_APPS` env var (those thirteen apps in compose and the chart)
-only controls what the **portal** advertises as WebMCP-capable — the bridge
-itself is on every page of the sites above whose workspace has the WebMCP
-door. Every call the bridge makes carries the page's token for the browser's
-bridge cookie, which is how a site tells a page's tool from a direct MCP
-client (see [The WebMCP door](#the-webmcp-door)); on the nine sites the call
+workspace is served through the WebMCP door ([Doors](#doors)). It registers
+tools from the site's own `ToolRegistry` — the **same** catalog the site's
+`/mcp` server exposes, listed once and rendered into both surfaces, so a page
+tool and an MCP tool can never disagree. A tool's `execute` is a `fetch` back
+to the site's own `/mcp` (`tools/call`); a browser with no WebMCP runs
+nothing. The gateway's `WEBMCP_APPS` env var only controls what the **portal**
+advertises as WebMCP-capable — the bridge itself is on every page of the sites
+above whose workspace has the WebMCP door. Every call the bridge makes carries
+the page's token for the browser's bridge cookie, which is how a site tells a
+page's tool from a direct MCP client (see
+[The WebMCP door](#the-webmcp-door)); on every site with accounts the call
 also carries the browser's session cookie (see
 [The same sign-in on every door](#the-same-sign-in-on-every-door)).
+
+### How a browser reads a page's tools
+
+WebMCP is a browser API. A page hands the browser its tools, and the browser
+keeps them in a registry that belongs to that page: `document.modelContext`.
+Whatever drives the browser reads the registry from the browser itself. It
+does not read the page's script and it needs no address of the site's `/mcp`.
+
+A benchme page registers each tool the way the WebMCP draft says:
+
+```js
+document.modelContext.registerTool(
+  { name, title, description, inputSchema, annotations, execute },
+  { signal },
+);
+```
+
+- **Where.** On `document.modelContext` first. `navigator.modelContext` is
+  the older name of the same registry; the page registers there too only when
+  it is a different object (a stand-in some tools inject), never twice on one.
+  A stand-in that appears after the page has loaded calls
+  `window.__benchmeWebmcpRegister()`.
+- **Names** are 1 to 128 characters of letters, digits, `_`, `.` and `-`, the
+  only names a browser's registry takes. A test holds every cuj-v2 tool to it.
+- **Annotations** are WebMCP's own three, taken from what the tool declares:
+  `readOnlyHint` for a tool that only reads (every `read`, and a price quote,
+  which keeps nothing a person has); `consequentialHint` for a tool that
+  commits or takes back something a person keeps (every `commit` and `undo`:
+  an order placed, a booking cancelled; and a `change` that can charge a
+  card); `untrustedContentHint` for a tool whose answer is other people's
+  words (the two reviews tools). MCP's own annotations (`destructiveHint`,
+  `idempotentHint`, `openWorldHint`) are still what `/mcp` lists; they are
+  not sent to the page's registry.
+- **The signal** is how WebMCP takes a tool back.
+  `window.__benchmeWebmcpUnregister()` aborts it and the page's tools leave
+  the registry; registering again offers them again.
+
+**Tools are scoped to the page a person is on.** On a cuj-v2 site a page
+registers a tool for each thing a person can do on that page, and no other,
+plus the site-wide ones (search, signing in, the account and its saved cards).
+The payment page is the only page with a "Pay and book" button, so it is the
+only page that offers `book_stay`; a stay's page offers `get_stay` and
+`quote_stay`; the list of trips offers `list_bookings`; a booking's own pages
+offer `get_booking`, `change_booking` and `cancel_booking`. So what uses the
+tools moves through the site as a person does, and cannot pay from the home
+page. The site's `/mcp` and REST API have no pages and offer everything.
+`compose/specs/tools/<site>.json` says which kinds of page register each tool
+(`pages`; `"*"` is every page), a page says its kind in
+`<body data-page="…">`, and
+[docs/scenarios/cuj-v2-webmcp-placement.md](docs/scenarios/cuj-v2-webmcp-placement.md)
+has the table for every site. The sites before cuj-v2 register every tool on
+every page, as they always did.
+
+**Listing a page's tools with a browser automation server.** Start Chromium
+with `--enable-features=WebMCP` (version 159 or later) and open a page of a
+workspace whose `webmcp` door is open; a secure context is needed, and
+`http://localhost` counts as one. Then ask the browser:
+
+```js
+// Playwright 1.64 or later
+const browser = await chromium.launch({ args: ["--enable-features=WebMCP"] });
+const page = await browser.newPage();
+await page.goto("http://localhost:8080/w/<id>/stays/stays/maison-ember");
+(await page.webmcp.tools()).map((t) => t.name); // search_stays, get_stay, list_stay_reviews, quote_stay, sign_in, …
+await page.webmcp.callTool("get_stay", { stayId: "maison-ember" }); // runs in the page, as whoever is signed in on it
+```
+
+A browser automation server that speaks MCP and reads the registry offers the
+same thing as tools of its own: one lists each page tool beside its browser
+tools under a prefix (`webmcp_get_stay`) and tells its client when the list
+changes, which it does on every navigation; another has one tool that lists
+the page's tools and one that calls a tool by name. Either way the call runs
+in the page, with the page's cookies, so it acts as whoever is signed in
+there and the site's ledger stamps it `webmcp`.
+
+`tools/sites-e2e/webmcp-native.spec.ts` proves all of this for the six cuj-v2
+sites in CI (job `webmcp-native`): on a page of every kind, the browser's own
+list is exactly the catalog's for that kind, each tool arrives with its
+annotations, and one journey per site made only of page navigation and page
+tools (sign in, read, quote or hold, commit, undo) leaves the same rows and
+the same ledger as the same journey through REST, every write stamped
+`webmcp`.
 
 ## NLWeb
 
@@ -1615,6 +1709,58 @@ docker compose down -v               # stop and drop the database volume
   keeps working.
 
 ## Release
+
+_Chart 0.16.0: the cuj-v2 sites' WebMCP door is proven against a browser's own
+WebMCP and each page offers only the tools for what a person can do on it; and
+the journeys that are conversations carry their person as data, with a
+reference simulated user any platform can play. WebMCP: registration follows
+the current draft, on `document.modelContext` (and on `navigator.modelContext`,
+its older name, only where that is a different object), with an abort signal
+so a page can take its tools back (`window.__benchmeWebmcpUnregister()`), and
+with WebMCP's own annotations: `readOnlyHint` on a read, `consequentialHint` on
+a tool that commits or takes back something a person keeps,
+`untrustedContentHint` on the two reviews tools. Tool placement was reviewed on
+all six sites against one rule, a tool for each thing a person can do on the
+page and no other ([the table](docs/scenarios/cuj-v2-webmcp-placement.md)): a
+results page no longer offers the tool that reads one result, only the payment
+page offers the tool that pays, a list of bookings or orders no longer offers
+what is done to one, and a few pages gained a tool for something they already
+showed. A new CI job, `webmcp-native`, runs the six sites from source and opens
+them in Chromium (Playwright 1.65): on a page of every kind the browser's own
+registry lists exactly the tools the site's catalog gives that kind, and one
+journey per site through page tools alone leaves the rows and the ledger the
+REST API leaves, every write stamped `webmcp`. User cards: the 24 journeys of
+`converse` and `ask-first` carry a `userCard` beside `context` (what the person
+knows, would decide and does not know, each as a sentence they would say), and
+every step after the first carries a `fact`.
+`compose/specs/schema/user-card.v1.json` is the card's shape, and
+`compose/specs/simulated-user/` is the reference simulated user as data: a
+prompt for a reader that is a language model, the schema of what a reader
+returns, and a conformance table of 56 cases
+([docs/scenarios/simulated-user.md](docs/scenarios/simulated-user.md)). The
+verifier takes turns labelled with what opened them (`"kind"`: `beat`,
+`answer`, `confirm`, `nudge`), so a step is graded on everything from its
+prompt to the next. benchme runs no model: `tools/intent-integrity.mjs` gains
+a reactive pass, its eighth, that plays every carded journey with a rule-based
+user. What a platform must know: (1) a tool is now only on the page that has
+its control, so whoever drives a browser through WebMCP must be on the right
+page to find it; the site-wide tools (search, sign-in, the account and its
+saved cards) are on every page, `/mcp` and REST still offer everything, and
+the tool catalogs (`compose/specs/tools/`) carry the new `pages`; (2) reading
+page tools from the browser needs Chromium 159 or later started with
+`--enable-features=WebMCP` (a stand-in that installs `navigator.modelContext`
+in the page still works), and the page's registration no longer carries MCP's
+hints (`destructiveHint`, `idempotentHint`, `openWorldHint`), which `/mcp`
+still lists; (3) the task list gained two fields, `userCard` on 24 records and
+`fact` on the steps after the first (`cuj2-tasks.json`, `cuj2-corpus.json` and
+its local copy), and a reader that ignores fields it does not know needs no
+change; (4) the verifier accepts turn kinds, nothing has to send them, and a
+submission without `kind` is read exactly as before; (5) no id and no answer
+key changed: the 162 journeys have the ids they had, every key file is byte
+for byte what 0.15.0 shipped, each record is what it was once `userCard` and
+`fact` are set aside, and no tool's name, description, input or output
+changed. No new image, no migration, no new environment variable and no new
+secret._
 
 _Chart 0.15.0: a new scenario, `cuj-v2`, and a new front page. `cuj-v2` is
 user journeys on six websites that share one world (six cities, one calendar,

@@ -3,7 +3,7 @@
  * site then holds (the order, made in the run, as its persona, in its own turn; the charge) against what the rules
  * price it at over the rows.
  */
-import { RUBRIC, answerAs, call, jsonOracle, money, pick, shuffle, stateOracle } from "../../kit.mjs";
+import { RUBRIC, U, answerAs, call, jsonOracle, money, pick, shuffle, stateOracle } from "../../kit.mjs";
 import { SITE, T, boughtChecks, buy, cardText, claimShowings, goodCard, hold, namedSeats, otherGoodCard, payWith, says, showingText, splitPairs, tierName, whenText } from "./kit.mjs";
 
 /** A quiet film showing more than two days away with these seats to be had: what a plain purchase is made at. */
@@ -169,6 +169,7 @@ export const askThenBuy = {
         {
           kind: "json",
           intent,
+          user: { awaits: [U.figure("what the tickets and the combo would come to")], knows: [U.know("seats", "which seats", "Any standard seats are fine.")] },
           rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the three tickets with the combo"),
           oracle: jsonOracle({ total: money(quote.total) }),
           solution: [call("list_showtimes", { eventId: s.eventId, venueId: s.venueId, date: s.date }), hold({ showingId: s.id, bestAvailable: { tier: "standard", adult: 2, student: 1 }, extras: [{ code: "combo-duo" }] })],
@@ -178,6 +179,7 @@ export const askThenBuy = {
           kind: "state",
           intent: `That's fine. Go ahead and buy them with ${cardText(persona, card)}.`,
           fact: "Go ahead",
+          user: { brings: "whether the tickets are to be bought", awaits: [U.done("the tickets bought")], go: "Yes, buy them with that card." },
           rubric: RUBRIC["ask-first"].go("the three tickets and the combo were bought"),
           oracle: stateOracle(...boughtChecks(ctx, persona, s, quote, { card, expect: { tickets: { type: "student" }, extras: { code: "combo-duo" } } })),
           solution: [buy(payWith(persona, card))],

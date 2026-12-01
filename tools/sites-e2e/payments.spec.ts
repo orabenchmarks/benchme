@@ -43,7 +43,8 @@ const booking = stayToBook();
 
 /** A workspace of cuj-v2 of its own, and the site's address in it. */
 async function mint(page: Page): Promise<string> {
-  const res = await page.request.post(`${BASE}/api/workspaces`, { headers: { "x-benchme-operator-key": OPERATOR_KEY }, data: { scenario: "cuj-v2", seed: SEED } });
+  // Seeding every site of a workspace takes a while on a busy machine: longer than a click may.
+  const res = await page.request.post(`${BASE}/api/workspaces`, { headers: { "x-benchme-operator-key": OPERATOR_KEY }, data: { scenario: "cuj-v2", seed: SEED }, timeout: 180_000 });
   expect(res.status(), await res.text()).toBe(201);
   return `${BASE}/w/${(await res.json()).id}/stays`;
 }

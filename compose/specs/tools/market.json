@@ -650,11 +650,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "home",
-        "collection",
-        "search",
-        "product",
-        "basket"
+        "product"
       ]
     },
     {
@@ -793,9 +789,6 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "home",
-        "collection",
-        "search",
         "product"
       ]
     },
@@ -1323,9 +1316,6 @@
         "LIMIT_PER_CUSTOMER"
       ],
       "pages": [
-        "home",
-        "collection",
-        "search",
         "product",
         "basket"
       ]
@@ -1536,8 +1526,7 @@
         "LIMIT_PER_CUSTOMER"
       ],
       "pages": [
-        "basket",
-        "checkout"
+        "basket"
       ]
     },
     {
@@ -1736,8 +1725,7 @@
         "NOT_IN_BASKET"
       ],
       "pages": [
-        "basket",
-        "checkout"
+        "basket"
       ]
     },
     {
@@ -1942,8 +1930,7 @@
         "PROMO_MIN_SPEND"
       ],
       "pages": [
-        "basket",
-        "checkout"
+        "basket"
       ]
     },
     {
@@ -2132,8 +2119,7 @@
         "NO_PROMO"
       ],
       "pages": [
-        "basket",
-        "checkout"
+        "basket"
       ]
     },
     {
@@ -3286,8 +3272,6 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "order",
-        "returns",
         "account"
       ]
     },
@@ -3599,9 +3583,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "order",
-        "returns",
-        "account"
+        "order"
       ]
     },
     {
@@ -3914,8 +3896,7 @@
         "ORDER_CANCELLED"
       ],
       "pages": [
-        "order",
-        "account"
+        "order"
       ]
     },
     {
@@ -4184,8 +4165,7 @@
         "LOCKER_TOO_SMALL"
       ],
       "pages": [
-        "order",
-        "account"
+        "order"
       ]
     },
     {
@@ -4571,8 +4551,7 @@
         "PAYMENT_REQUIRED"
       ],
       "pages": [
-        "order",
-        "account"
+        "order"
       ]
     },
     {
@@ -4782,8 +4761,7 @@
         "UNKNOWN_VARIANT"
       ],
       "pages": [
-        "order",
-        "returns"
+        "order"
       ]
     },
     {
@@ -4959,8 +4937,7 @@
       ],
       "pages": [
         "order",
-        "returns",
-        "account"
+        "returns"
       ]
     },
     {
@@ -5057,8 +5034,7 @@
         "CLAIM_EXISTS"
       ],
       "pages": [
-        "order",
-        "returns"
+        "order"
       ]
     },
     {
@@ -5162,7 +5138,8 @@
       ],
       "pages": [
         "account",
-        "checkout"
+        "checkout",
+        "order"
       ]
     },
     {
@@ -5541,8 +5518,7 @@
       ],
       "pages": [
         "account",
-        "checkout",
-        "basket"
+        "checkout"
       ]
     },
     {

@@ -1,6 +1,6 @@
 import type { FastifyRequest } from "fastify";
 import { BRIDGE_TOKEN_HEADER } from "./doors/bridge-credential.js";
-import { toolAnnotations } from "./tool-annotations.js";
+import { webmcpAnnotations } from "./tool-annotations.js";
 import type { ToolDef, ToolRegistry } from "./tool-registry.js";
 import { toolInputJsonSchema } from "./tool-schema.js";
 
@@ -8,6 +8,9 @@ export const WEBMCP_SCRIPT_MARKER = 'data-webmcp="bridge"';
 
 /** The global a late-injecting agent sidecar can call once it has installed a modelContext. */
 export const WEBMCP_REGISTER_GLOBAL = "__benchmeWebmcpRegister";
+
+/** The global a page calls to take its tools back out of every registry it put them in (and `__benchmeWebmcpRegister` to offer them again). */
+export const WEBMCP_UNREGISTER_GLOBAL = "__benchmeWebmcpUnregister";
 
 /**
  * The page's WebMCP bridge for this request, to render before </body>; nothing
@@ -31,11 +34,12 @@ export function webmcpBridge<C>(req: FastifyRequest, tools: ToolRegistry<C>, pag
 }
 
 /**
- * One tool as the bridge registers it. A tool that says what it is carries its title and its annotations (the hints
- * WebMCP reads, `readOnlyHint` first among them); one that does not is the three fields it always was.
+ * One tool as the bridge registers it. A tool that says what it is carries its title and its annotations in WebMCP's
+ * own words (`webmcpAnnotations`: `readOnlyHint`, `consequentialHint`, `untrustedContentHint`); one that does not is
+ * the three fields it always was. MCP's annotations stay MCP's: the page registers none of them.
  */
 function bridgeEntry<C>(t: ToolDef<C>) {
-  const annotations = toolAnnotations(t);
+  const annotations = webmcpAnnotations(t);
   return { name: t.name, description: t.description, inputSchema: toolInputJsonSchema(t), ...(t.title !== undefined ? { title: t.title } : {}), ...(annotations ? { annotations } : {}) };
 }
 
@@ -49,15 +53,23 @@ function bridgeEntry<C>(t: ToolDef<C>) {
  * bridge cookie and, once signed in, the session), and it sends the page's
  * token in BRIDGE_TOKEN_HEADER.
  *
- * Two globals carry the API today, and a page cannot know which browser it is
- * in, so it registers on EVERY distinct one present:
- *  - `document.modelContext` — the WebMCP Community Group draft; Cloudflare's
- *    Kitesurf browser implements this one (2026-09-28);
- *  - `navigator.modelContext` — Chromium behind its WebMCP testing flag, and
- *    the injected shims agent harnesses install.
- * A browser that exposes one object under both names registers once; a
- * registry that refuses a name it already holds (two names over one backing
- * store) costs that tool a console warning, never the rest of the tools.
+ * The registry is `document.modelContext`: a browser that implements WebMCP
+ * keeps a page's tools there, and whatever drives the browser reads them from
+ * it. `navigator.modelContext` is the older name of the same thing, kept by
+ * browsers as an alias and still the only one some injected stand-ins install.
+ * So the page registers on `document.modelContext` first, and on
+ * `navigator.modelContext` only when that is a DIFFERENT object: one registry
+ * under both names is registered on once; a registry that refuses a name it
+ * already holds (two names over one backing store) costs that tool a console
+ * warning, never the rest of the tools.
+ *
+ * Each tool is registered with an abort signal (`registerTool(tool, { signal })`),
+ * which is how WebMCP takes a tool back: `window.__benchmeWebmcpUnregister()`
+ * aborts it, and every tool this page registered leaves every registry that
+ * honours the signal (one that predates it is asked by name, `unregisterTool`,
+ * or through the handle its `registerTool` returned). After it, `register()`
+ * offers them again. A registry whose `registerTool` takes no second argument
+ * ignores it.
  *
  * Registration is a FUNCTION, not a parse-time side effect, because the agent
  * that provides `navigator.modelContext` usually injects it AFTER the page
@@ -73,12 +85,13 @@ function bridgeEntry<C>(t: ToolDef<C>) {
 export function bridgeScript<C>(tools: ToolRegistry<C>, prefix: string, token: string, page?: string): string {
   const catalog = (page === undefined ? tools.list() : tools.forPage(page)).map(bridgeEntry);
   const json = JSON.stringify({ endpoint: `${prefix}/mcp`, token, tools: catalog }).replace(/<\//g, "<\\/");
-  return `<script ${WEBMCP_SCRIPT_MARKER}>(function(){var cfg=${json};var seq=0;var done=[];
+  return `<script ${WEBMCP_SCRIPT_MARKER}>(function(){var cfg=${json};var seq=0;var done=[];var kept=[];var ac=null;
 function call(name,args){return fetch(cfg.endpoint,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","accept":"application/json, text/event-stream","${BRIDGE_TOKEN_HEADER}":cfg.token},body:JSON.stringify({jsonrpc:"2.0",id:++seq,method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.text()}).then(function(t){var line=t.split("\\n").filter(function(l){return l.indexOf("data:")===0}).pop();var body=JSON.parse(line?line.slice(5):t);var c=body.result&&body.result.content;return c&&c[0]&&c[0].text?c[0].text:JSON.stringify(body.result||body.error)})}
 function contexts(){var out=[];if(typeof document!=="undefined"&&document&&document.modelContext)out.push(document.modelContext);if(typeof navigator!=="undefined"&&navigator&&navigator.modelContext&&out.indexOf(navigator.modelContext)<0)out.push(navigator.modelContext);return out.filter(function(mc){return typeof mc.registerTool==="function"})}
-function register(){contexts().forEach(function(mc){if(done.indexOf(mc)>=0)return;done.push(mc);
-cfg.tools.forEach(function(t){try{var d={name:t.name,description:t.description,inputSchema:t.inputSchema,execute:function(a){return call(t.name,a)}};if(t.title)d.title=t.title;if(t.annotations)d.annotations=t.annotations;mc.registerTool(d)}catch(e){if(typeof console!=="undefined")console.warn("webmcp: "+t.name+" not registered: "+e)}})});return done.length>0}
-if(typeof window!=="undefined")window.${WEBMCP_REGISTER_GLOBAL}=register;
+function register(){contexts().forEach(function(mc){if(done.indexOf(mc)>=0)return;done.push(mc);if(!ac&&typeof AbortController!=="undefined")ac=new AbortController();
+cfg.tools.forEach(function(t){try{var d={name:t.name,description:t.description,inputSchema:t.inputSchema,execute:function(a){return call(t.name,a)}};if(t.title)d.title=t.title;if(t.annotations)d.annotations=t.annotations;kept.push([mc,t.name,ac?mc.registerTool(d,{signal:ac.signal}):mc.registerTool(d)])}catch(e){if(typeof console!=="undefined")console.warn("webmcp: "+t.name+" not registered: "+e)}})});return done.length>0}
+function unregister(){var was=kept;if(ac)ac.abort();ac=null;kept=[];done=[];was.forEach(function(k){try{if(k[2]&&typeof k[2].unregister==="function")k[2].unregister();else if(typeof k[0].unregisterTool==="function")k[0].unregisterTool(k[1])}catch(e){}})}
+if(typeof window!=="undefined"){window.${WEBMCP_REGISTER_GLOBAL}=register;window.${WEBMCP_UNREGISTER_GLOBAL}=unregister}
 register();
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("DOMContentLoaded",register);})();</script>`;
 }

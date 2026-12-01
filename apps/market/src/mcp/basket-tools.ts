@@ -30,7 +30,7 @@ export function registerBasketTools(tools: ToolRegistry<ToolContext>): ToolRegis
       effect: "change",
       hints: ADDS,
       errors: [SIGN_IN_REQUIRED_CODE, "UNKNOWN_VARIANT", "BAD_QUANTITY", "BASKET_FULL", ...STOCK],
-      pages: [...PAGES.shop],
+      pages: [...PAGES.add],
       input: cartItemShape(),
       output: cartShape(),
       handler: async (a, c) => c.basket.addToCart(c.workspaceId, await writerOf(c.callers), a.variantId, a.qty),
