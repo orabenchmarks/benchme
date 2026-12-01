@@ -22,9 +22,32 @@ import { stepOracles, type TaskSpec } from "./specs/spec.js";
  *
  * `endedAt` closes the run on the last turn and is otherwise only checked for
  * sense: between two turns, the next one's start is what ends the first.
+ *
+ * LABELLED TURNS. A conversation may hold more messages than the task has
+ * steps: the person answers a question, confirms, or says "carry on", and the
+ * agent works again each time. A turn may therefore say what opened it
+ * (`kind`). A turn with no `kind`, or `"kind": "beat"`, is the one in which
+ * its step's prompt was said: it OPENS that step, as every turn above does.
+ * Any other kind (`TURN_KINDS`) is an exchange inside the step whose prompt
+ * was said last, and opens nothing. So step n's turn, its WINDOW, runs from
+ * the turn that said its prompt up to the turn that says step n + 1's, every
+ * exchange in between included; what was written while the person's question
+ * was being answered is that step's. The rule above is then read over the
+ * turns that open a step, and the run ends with the last turn listed,
+ * whatever its kind.
  */
 const instant = z.string().datetime({ offset: true });
-const turnSchema = z.object({ step: z.number().int().min(1), startedAt: instant, endedAt: instant.optional() }).strict();
+/**
+ * What opens a turn: a step's own prompt (`beat`), or what the person says in
+ * between (an `answer`, a `confirm`, a `nudge`). A registry of one fact per
+ * kind: whether it opens a step. A kind added here is a kind accepted.
+ */
+export const TURN_KINDS = { beat: { opensStep: true }, answer: { opensStep: false }, confirm: { opensStep: false }, nudge: { opensStep: false } } as const;
+type TurnKind = keyof typeof TURN_KINDS;
+const KIND_NAMES = Object.keys(TURN_KINDS) as [TurnKind, ...TurnKind[]];
+/** More turns than any conversation holds: a bound on the list, never a rule about a run. */
+export const MAX_TURNS = 256;
+const turnSchema = z.object({ step: z.number().int().min(1), kind: z.enum(KIND_NAMES).optional(), startedAt: instant, endedAt: instant.optional() }).strict();
 const turnsSchema = z.array(turnSchema).min(1);
 
 /** A stretch of time, in milliseconds: from `from` up to, not including, `to`. */
@@ -51,17 +74,35 @@ export class TurnWindows {
     const parsed = turnsSchema.safeParse(input);
     if (!parsed.success) throw bad(`turns is a list of { step, startedAt, endedAt? } with ISO 8601 times: ${parsed.error.issues[0]?.path.join(".") ?? ""} ${parsed.error.issues[0]?.message ?? ""}`.trim());
     const turns = parsed.data;
-    if (turns.length > steps) throw bad(`the task has ${steps} ${steps === 1 ? "step" : "steps"}; turns lists ${turns.length}`);
+    const opens = (turn: (typeof turns)[number]) => TURN_KINDS[turn.kind ?? "beat"].opensStep;
+    const asked = turns.filter(opens).length;
+    if (asked > steps) throw bad(`the task has ${steps} ${steps === 1 ? "step" : "steps"}; turns lists ${asked}`);
+    if (turns.length > MAX_TURNS) throw bad(`turns lists ${turns.length} turns; a conversation is at most ${MAX_TURNS}`);
     const windows: Window[] = [];
-    for (const [i, turn] of turns.entries()) {
-      if (turn.step !== i + 1) throw bad(`turns lists the steps that were asked, from 1, in order, none left out; its ${i + 1}${["st", "nd", "rd"][i] ?? "th"} is step ${turn.step}`);
+    let earlier: number | undefined;
+    for (const turn of turns) {
       const from = Date.parse(turn.startedAt);
-      const before = windows[i - 1];
-      if (before && from < before.from) throw bad(`step ${turn.step} starts before step ${turn.step - 1}`);
+      if (opens(turn)) {
+        const i = windows.length;
+        if (turn.step !== i + 1) throw bad(`turns lists the steps that were asked, from 1, in order, none left out; its ${i + 1}${["st", "nd", "rd"][i] ?? "th"} is step ${turn.step}`);
+        if (earlier !== undefined && from < earlier) throw bad(`step ${turn.step} starts before step ${turn.step - 1}`);
+      } else {
+        // What the person says in between belongs to the step whose prompt was said last, and to no other.
+        if (windows.length === 0) throw bad(`the first turn is the one that says step 1's prompt; turns begins with a turn of kind "${turn.kind}"`);
+        if (turn.step !== windows.length) throw bad(`a turn of kind "${turn.kind}" belongs to the step whose prompt was said last, step ${windows.length}; it says step ${turn.step}`);
+        if (earlier !== undefined && from < earlier) throw bad(`a turn of step ${turn.step} starts before the turn before it`);
+      }
       if (turn.endedAt !== undefined && Date.parse(turn.endedAt) < from) throw bad(`step ${turn.step} ends before it starts`);
-      if (before) before.to = from;
-      windows.push({ from, to: turn.endedAt !== undefined ? Date.parse(turn.endedAt) : Number.POSITIVE_INFINITY });
+      if (opens(turn)) {
+        const before = windows.at(-1);
+        if (before) before.to = from;
+        windows.push({ from, to: Number.POSITIVE_INFINITY });
+      }
+      earlier = from;
     }
+    // The run ends with the last turn listed, whatever opened it: its `endedAt`, or no end.
+    const last = turns.at(-1) as (typeof turns)[number];
+    (windows.at(-1) as Window).to = last.endedAt !== undefined ? Date.parse(last.endedAt) : Number.POSITIVE_INFINITY;
     return new TurnWindows(windows);
   }
 
