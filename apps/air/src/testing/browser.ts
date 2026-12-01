@@ -96,9 +96,10 @@ export async function webmcpClient(jar: Jar, persona: Pick<Persona, "email" | "p
     search: (q) => from("/", "search_flights", q),
     itinerary: (id, party = {}) => {
       itinerary = id;
-      return from("/flights", "get_itinerary", { itineraryId: id, ...party });
+      return from(`/book/fare?out=${id}`, "get_itinerary", { itineraryId: id, ...party });
     },
-    seatMap: (flightNumber, date) => from(`/book/fare?out=${itinerary}`, "get_seat_map", { flightNumber, date }),
+    // The seat page of a booking on that flight: the flow keeps nothing between its steps, so it is asked for with a fare and a traveller to seat.
+    seatMap: (flightNumber, date) => from(`/book/seats?out=${itinerary}&fare=standard&p1name=A%20Traveller&p1born=1990-01-01`, "get_seat_map", { flightNumber, date }),
     status: (flightNumber, date) => from("/status", "get_flight_status", { flightNumber, date }),
     quote: (request) => from(`/book/fare?out=${String(request.outboundItineraryId)}`, "quote_trip", request),
     book: (quoteId, payment) => from(`/book/pay?quote=${quoteId}`, "book_trip", { quoteId, payment }),
@@ -106,7 +107,7 @@ export async function webmcpClient(jar: Jar, persona: Pick<Persona, "email" | "p
     trip: (id) => from(`/trips/${id}`, "get_trip", { tripId: id }),
     quoteChange: (tripId, change) => {
       trip = tripId;
-      return from(`/trips/${tripId}`, "quote_trip_change", { tripId, ...change });
+      return from(`/trips/${tripId}/change`, "quote_trip_change", { tripId, ...change });
     },
     change: (quoteId, payment) => from(`/trips/${trip}/change`, "change_trip", { quoteId, ...(payment ? { payment } : {}) }),
     cancel: (tripId) => from(`/trips/${tripId}`, "cancel_trip", { tripId }),

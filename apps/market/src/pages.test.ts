@@ -14,7 +14,9 @@ let store: Store;
 const registry = toolCatalog();
 const toolsOf = (kind: string) => registry.forPage(kind).map((t) => t.name).sort();
 /** The kinds the store's tools name: each is a kind of page the store has. */
-const NAMED = ["home", "collection", "search", "product", "basket", "checkout", "order", "returns", "account"];
+const NAMED = [...new Set(registry.list().flatMap((t) => t.pages ?? []))].filter((kind) => kind !== "*");
+/** The kinds with nothing of their own to do, only links to where it is done: they register the site-wide tools alone. */
+const SITE_WIDE_ONLY = ["home", "collection", "search", "help", "auth"];
 /** A persona's saved card that pays, by the id the store's rows give it. */
 const goodCard = (p: Persona) => `pm_${p.id.replace("-", "")}c${p.cards.findIndex((c) => c.behaviour === "ok") + 1}`;
 
@@ -102,9 +104,11 @@ describe.skipIf(!DB)("the store's pages (real Postgres)", () => {
     await visit(r, "/returns", "returns");
 
     // Every kind the tools name is a page of the store's.
-    for (const kind of NAMED) expect([kind, visited.has(kind)]).toEqual([kind, true]);
-    // The help pages and the sign-in pages register the site-wide tools alone.
-    expect(toolsOf("help")).toEqual(registry.list().filter((t) => t.pages === undefined || t.pages.includes("*")).map((t) => t.name).sort());
+    expect([...NAMED].sort()).toEqual(["account", "basket", "checkout", "order", "product", "returns"]);
+    for (const kind of [...NAMED, ...SITE_WIDE_ONLY]) expect([kind, visited.has(kind)]).toEqual([kind, true]);
+    // The home page, the lists, the help pages and the sign-in pages register the site-wide tools alone.
+    const siteWide = registry.list().filter((t) => t.pages === undefined || t.pages.includes("*")).map((t) => t.name).sort();
+    for (const kind of SITE_WIDE_ONLY) expect([kind, toolsOf(kind)]).toEqual([kind, siteWide]);
   }, 180_000);
 
   it("sends a write by nobody to sign in, and back to where it was asked", async () => {

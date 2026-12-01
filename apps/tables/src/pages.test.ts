@@ -86,10 +86,13 @@ describe.skipIf(!process.env.DATABASE_URL)("the pages (real Postgres)", () => {
     expect(SITE_WIDE).toEqual(["search_restaurants", "list_reservations", ...KIT_TOOLS]);
     expect(names("help")).toEqual(SITE_WIDE);
     expect(names("auth")).toEqual(SITE_WIDE);
-    expect(own("home")).toEqual(["find_tables"]);
-    expect(own("results")).toEqual(["get_restaurant", "find_tables"]);
-    expect(own("review")).toEqual(["get_hold", "book_table", "change_reservation"]);
-    expect(own("account")).toEqual(["get_reservation", "list_waitlist_entries", "list_private_dining_requests", "cancel_waitlist_entry"]);
+    expect(own("home")).toEqual([]);
+    expect(own("results")).toEqual([]);
+    expect(own("restaurant")).toEqual(["get_restaurant", "list_menu", "find_tables", "hold_table", "join_waitlist", "request_private_dining"]);
+    expect(own("review")).toEqual(["get_reservation", "hold_table", "get_hold", "book_table", "change_reservation"]);
+    expect(own("payment")).toEqual(["get_hold", "book_table"]);
+    expect(own("reservation")).toEqual(["get_reservation", "hold_table", "change_reservation", "cancel_reservation"]);
+    expect(own("account")).toEqual(["list_waitlist_entries", "list_private_dining_requests", "cancel_waitlist_entry"]);
     for (const tool of ["book_table", "cancel_reservation", "change_reservation", "hold_table"]) expect([tool, names("home").includes(tool), names("results").includes(tool), names("help").includes(tool)]).toEqual([tool, false, false, false]);
   });
 

@@ -428,7 +428,6 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "listing",
         "event"
       ]
     },
@@ -722,10 +721,10 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "home",
         "listing",
         "event",
-        "venue"
+        "venue",
+        "order"
       ]
     },
     {
@@ -1628,9 +1627,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "venue",
-        "event",
-        "seats"
+        "venue"
       ]
     },
     {
@@ -1759,12 +1756,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "help",
-        "event",
-        "seats",
-        "review",
-        "payment",
-        "order"
+        "help"
       ]
     },
     {
@@ -3535,8 +3527,7 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "account",
-        "order"
+        "account"
       ]
     },
     {
@@ -3985,7 +3976,6 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "account",
         "order"
       ]
     },
@@ -5059,8 +5049,6 @@
       ],
       "pages": [
         "account",
-        "review",
-        "payment",
         "order"
       ]
     },

@@ -38,12 +38,25 @@ describe("the store's tools", () => {
     expect(readFileSync(join(ROOT, "compose", "specs", "tools", "market.json"), "utf8")).toBe(catalogText(kitCatalog("market", registry)));
   });
 
-  it("are registered on page kinds the site has, the site-wide ones on every page", () => {
+  it("are registered on page kinds the site has: the site-wide ones on every page, each other on the pages a person can do it on, and no other", () => {
     for (const t of tools) for (const page of t.pages ?? []) expect([t.name, page === "*" || PAGE_KINDS.includes(page)]).toEqual([t.name, true]);
-    expect(tools.filter((t) => t.pages?.includes("*")).map((t) => t.name)).toEqual(["search_products", "list_policies", "get_policy", "get_cart", ...KIT_TOOLS]);
-    expect(registry.forPage("checkout").map((t) => t.name)).toEqual(expect.arrayContaining(["quote_order", "place_order", "list_shipping_options", "apply_promo_code", "list_addresses", "check_gift_card"]));
-    expect(registry.forPage("home").map((t) => t.name)).not.toEqual(expect.arrayContaining(["place_order"]));
-    expect(registry.forPage("order").map((t) => t.name)).toEqual(expect.arrayContaining(["cancel_order", "change_order", "start_return"]));
+    const siteWide = ["search_products", "list_policies", "get_policy", "get_cart", ...KIT_TOOLS];
+    expect(tools.filter((t) => t.pages?.includes("*")).map((t) => t.name)).toEqual(siteWide);
+    // What a page of each kind registers beside the site-wide tools: a tool for each form it has and each record or
+    // list it shows as its own. A page that only links to where a thing is done (a list's cards, the checkout's
+    // "Edit basket", the orders list) does not register the doing of it.
+    const own = (kind: string) => registry.forPage(kind).map((t) => t.name).filter((name) => !siteWide.includes(name));
+    expect(Object.fromEntries(PAGE_KINDS.map((kind) => [kind, own(kind)]))).toEqual({
+      home: [],
+      collection: [],
+      search: [],
+      product: ["get_product", "list_product_reviews", "add_to_cart"],
+      basket: ["add_to_cart", "update_cart_item", "remove_from_cart", "apply_promo_code", "remove_promo_code"],
+      checkout: ["list_shipping_options", "quote_order", "place_order", "list_addresses", "add_address", "check_gift_card", "list_gift_cards", "get_store_credit"],
+      order: ["get_order", "cancel_order", "quote_order_change", "change_order", "start_return", "list_returns", "request_warranty_claim", "list_addresses"],
+      returns: ["list_returns"],
+      account: ["list_orders", "list_addresses", "add_address", "update_address", "remove_address", "check_gift_card", "list_gift_cards", "get_store_credit"],
+    });
   });
 
   it("take no email but to open an account, and no price to commit, change or undo with", () => {
@@ -231,8 +244,9 @@ describe.skipIf(!DB)("the store, seeded (real Postgres)", () => {
     expect(res.body).toContain("Halden Audio");
     const registered = [...res.body.matchAll(/\{"name":"([a-z_]+)"/g)].map((x) => x[1]);
     expect(registered).toEqual(toolCatalog().forPage("home").map((t) => t.name));
-    expect(registered).toEqual(expect.arrayContaining(["search_products", "get_product", "add_to_cart", "sign_in"]));
-    expect(registered).not.toContain("place_order");
+    // The home page links to what it shows and has no form but the search: the site-wide tools, and no product's or basket's own.
+    expect(registered).toEqual(expect.arrayContaining(["search_products", "get_cart", "sign_in"]));
+    for (const elsewhere of ["get_product", "add_to_cart", "place_order"]) expect(registered).not.toContain(elsewhere);
     const listed = await shop.listedTools();
     expect(listed.map((t) => t.name)).toEqual([...OWN, ...KIT_TOOLS]);
     for (const t of listed) expect([t.name, typeof t.title, (t.inputSchema as { additionalProperties?: boolean }).additionalProperties]).toEqual([t.name, "string", false]);

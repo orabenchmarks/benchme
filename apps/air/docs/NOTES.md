@@ -92,10 +92,13 @@ page at 1280 and 390 wide in `docs/screens/`.
   `/tailwind`, the 404) and `auth` (sign-in, sign-up, verify). `pages.test.ts` holds each to its kind's tools.
 - **Where a WebMCP call is made from** (`pageFor` in `tools/intent-corpus/cuj2/sites/air.mjs` says the same):
   `search_flights`, `list_policies`, `get_policy` and the kit's sign-in tools on any page (`/`); `get_flight_status`
-  on `/status`; `get_itinerary` on `/flights`; `get_seat_map` on `/book/fare?out=IT-<flight>-<yyyymmdd>` and
-  `quote_trip` on `/book/fare?out=<outbound itinerary id>` (both read that itinerary, door `page`); `book_trip` on
-  `/book/pay?quote=<quote id>` (reads nothing); `list_trips` on `/trips`; `get_trip`, `quote_trip_change` and
-  `cancel_trip` on `/trips/<id>`; `change_trip` on `/trips/change?quote=<quote id>` (the change's confirmation
+  on `/status`; `get_itinerary` and `quote_trip` on `/book/fare?out=<outbound itinerary id>` (the page reads that
+  itinerary, door `page`); `get_seat_map` on the seat page of a booking on that flight
+  (`/book/seats?out=IT-<flight>-<yyyymmdd>&fare=standard&p1name=…&p1born=…`: the booking flow keeps nothing between
+  its steps, so the page is asked for with one adult's standard fare); `book_trip` on `/book/pay?quote=<quote id>`
+  (reads nothing); `list_trips` on `/trips`; `get_trip` and `cancel_trip` on `/trips/<id>`; `quote_trip_change` on
+  the page of the kind of change asked for (`/trips/<id>/change?direction=…`, `/seats`, `/name` or `/bags`);
+  `change_trip` on `/trips/change?quote=<quote id>` (the change's confirmation
   page, found by its quote alone, since `change_trip` names no trip); `get_membership` and `list_travel_credits`
   on `/account`; the payment-method tools on `/account/payment-methods`. The journey test's WebMCP client
   (`src/testing/browser.ts`) and the proof's pass 7 make every call from these, and refuse one the page does not

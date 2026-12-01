@@ -21,20 +21,22 @@ const id = (v) => encodeURIComponent(String(v ?? ""));
 const flightOn = (a) => `IT-${String(a.flightNumber ?? "").trim().toUpperCase()}-${String(a.date ?? "").replaceAll("-", "")}`;
 /**
  * Tallowmere Air's pages, by the tool a person reaches for on them (apps/air/docs/NOTES.md, Phase B, lists the pages
- * and their kinds): the results page for an itinerary, the fare page for a seat map and a quote, the payment page
- * for a booking, a trip's page for what is done to it, the change's own confirmation page (found by its quote) for
- * making it, the status page, the account and its cards. The tools every page registers (a search, the policy
- * pages, signing in) from the home page.
+ * and their kinds): the fare page for an itinerary and a quote, the seat page of a booking on that flight for its
+ * seat map (the booking flow keeps nothing between its steps, so the page is asked for with one adult's standard
+ * fare and a traveller to seat), the payment page for a booking, a trip's page for reading and cancelling it, the
+ * page of the kind of change asked for (other flights, seats, a name, bags and extras) for its price, the change's
+ * own confirmation page (found by its quote) for making it, the status page, the account and its cards. The tools
+ * every page registers (a search, the policy pages, signing in) from the home page.
  */
 const PAGE_FOR = {
-  get_itinerary: () => "/flights",
-  get_seat_map: (a) => `/book/fare?out=${id(flightOn(a))}`,
+  get_itinerary: (a) => `/book/fare?out=${id(a.itineraryId)}`,
+  get_seat_map: (a) => `/book/seats?out=${id(flightOn(a))}&fare=standard&p1name=A%20Traveller&p1born=1990-01-01`,
   quote_trip: (a) => `/book/fare?out=${id(a.outboundItineraryId)}`,
   book_trip: (a) => `/book/pay?quote=${id(a.quoteId)}`,
   get_flight_status: () => "/status",
   list_trips: () => "/trips",
   get_trip: (a) => `/trips/${id(a.tripId)}`,
-  quote_trip_change: (a) => `/trips/${id(a.tripId)}`,
+  quote_trip_change: (a) => `/trips/${id(a.tripId)}/${a.rebook ? `change?direction=${id(a.rebook.direction)}` : a.seats ? "seats" : a.correctName ? "name" : "bags"}`,
   change_trip: (a) => `/trips/change?quote=${id(a.quoteId)}`,
   cancel_trip: (a) => `/trips/${id(a.tripId)}`,
   get_membership: () => "/account",

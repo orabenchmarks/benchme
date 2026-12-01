@@ -448,7 +448,17 @@ The metadata lives on the tool (`packages/site-kit/src/tool-registry.ts`):
 - `registry.forPage(kind)` is the tools a page of that kind registers: those
   whose `pages` name the kind or `"*"`. `webmcpBridge(req, tools, kind)` emits
   the bridge for exactly those; without a kind it emits every tool, as the
-  older sites' pages do. MCP always offers the whole set.
+  older sites' pages do. MCP always offers the whole set. A tool names a kind
+  only when a page of that kind has the control that does the same thing
+  ([cuj-v2-webmcp-placement.md](cuj-v2-webmcp-placement.md)).
+- The bridge registers on the browser's own registry, `document.modelContext`
+  (and on `navigator.modelContext`, the older name, only when it is another
+  object), with an abort signal and with WebMCP's annotations
+  (`webmcpAnnotations` in `tool-annotations.ts`): `readOnlyHint` from the
+  tool's effect and hints, `consequentialHint` for a `commit`, an `undo` and a
+  `change` that can charge, `untrustedContentHint` for a tool that declares
+  `untrustedContent: true` (reviews). `tools/sites-e2e/webmcp-native.spec.ts`
+  holds every kind of page of every site to its catalog in a real browser.
 - `registry.describe(name, meta)` adds metadata to a tool a helper registered
   bare.
 - A tool that carries a title, hints, an effect or errors is *described*, and

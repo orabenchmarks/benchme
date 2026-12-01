@@ -609,9 +609,7 @@
         "TOO_MANY_INFANTS"
       ],
       "pages": [
-        "results",
-        "itinerary",
-        "review"
+        "itinerary"
       ]
     },
     {
@@ -811,9 +809,7 @@
         "SEAT_MAP_UNAVAILABLE"
       ],
       "pages": [
-        "itinerary",
         "seats",
-        "trip",
         "change"
       ]
     },
@@ -920,9 +916,7 @@
       ],
       "pages": [
         "home",
-        "status",
-        "trips",
-        "trip"
+        "status"
       ]
     },
     {
@@ -2170,7 +2164,6 @@
         "TRY_AGAIN"
       ],
       "pages": [
-        "review",
         "payment"
       ]
     },
@@ -2845,7 +2838,6 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "account",
         "trips"
       ]
     },
@@ -3488,8 +3480,6 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "account",
-        "trips",
         "trip",
         "change",
         "confirmation"
@@ -3985,7 +3975,6 @@
         "BASSINET_ROW_RESERVED"
       ],
       "pages": [
-        "trip",
         "change"
       ]
     },
@@ -5555,8 +5544,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "account",
-        "review"
+        "account"
       ]
     },
     {
@@ -5654,9 +5642,7 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "account",
-        "review",
-        "payment"
+        "account"
       ]
     },
     {

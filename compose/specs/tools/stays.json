@@ -956,9 +956,7 @@
         "BAD_DATES"
       ],
       "pages": [
-        "results",
-        "stay",
-        "review"
+        "stay"
       ]
     },
     {
@@ -1901,7 +1899,6 @@
         "PAST_DATE"
       ],
       "pages": [
-        "review",
         "payment"
       ]
     },
@@ -2316,10 +2313,7 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "bookings",
-        "booking",
-        "confirmation",
-        "account"
+        "bookings"
       ]
     },
     {
@@ -2700,10 +2694,8 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "bookings",
-        "booking",
         "confirmation",
-        "account"
+        "booking"
       ]
     },
     {

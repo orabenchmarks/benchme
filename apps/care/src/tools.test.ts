@@ -58,8 +58,8 @@ describe("Calvenor Health's tools", () => {
     const everywhere = ["search_providers", "list_help_topics", "get_help_topic"];
     expect(on("help").filter((n) => everywhere.includes(n))).toEqual(everywhere);
     for (const kind of PAGE_KINDS) for (const name of everywhere) expect(on(kind)).toContain(name);
-    expect(on("appointment")).toEqual(["search_providers", "list_appointment_slots", "list_help_topics", "get_help_topic", "list_appointments", "get_appointment", "reschedule_appointment", "cancel_appointment"]);
-    expect(on("review")).toEqual(["search_providers", "get_provider", "list_insurance_plans", "list_help_topics", "get_help_topic", "estimate_visit_cost", "book_appointment", "list_dependants", "get_coverage"]);
+    expect(on("appointment")).toEqual(["search_providers", "list_appointment_slots", "list_help_topics", "get_help_topic", "get_appointment", "reschedule_appointment", "cancel_appointment"]);
+    expect(on("review")).toEqual(["search_providers", "list_help_topics", "get_help_topic", "estimate_visit_cost", "book_appointment", "list_dependants"]);
     expect(on("prescriptions")).toEqual(["search_providers", "list_pharmacies", "list_help_topics", "get_help_topic", "list_prescriptions", "request_refill", "list_refill_requests", "list_dependants"]);
     // Every tool is on some page, and every page kind has a tool of its own.
     for (const kind of PAGE_KINDS) expect([kind, on(kind).length > everywhere.length]).toEqual([kind, true]);

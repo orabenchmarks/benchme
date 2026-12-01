@@ -65,14 +65,16 @@ describe("Orrowen's tools", () => {
     const siteWide = ["search_events", "list_help_topics", ...KIT_TOOLS];
     const on = (kind: string) => registry.forPage(kind).map((t) => t.name).filter((n) => !siteWide.includes(n));
     for (const kind of PAGE_KINDS) expect(siteWide.every((n) => registry.forPage(kind).some((t) => t.name === n))).toBe(true);
-    expect(on("home")).toEqual(["list_showtimes", "list_venues"]);
-    expect(on("listing")).toEqual(["get_event", "list_showtimes", "list_venues"]);
-    expect(on("event")).toEqual(["get_event", "list_showtimes", "get_seat_map", "get_venue", "get_help_topic"]);
-    expect(on("seats")).toEqual(["get_seat_map", "get_venue", "get_help_topic", "hold_seats"]);
-    expect(on("review")).toEqual(["get_help_topic", "get_hold", "get_membership"]);
-    expect(on("payment")).toEqual(["get_help_topic", "get_hold", "buy_tickets", "exchange_tickets", "get_membership"]);
-    expect(on("order")).toEqual(["get_help_topic", "list_orders", "get_order", "refund_order", "get_membership"]);
-    expect(on("account")).toEqual(["list_orders", "get_order", "get_membership"]);
+    expect(on("home")).toEqual(["list_venues"]);
+    expect(on("listing")).toEqual(["list_showtimes", "list_venues"]);
+    expect(on("event")).toEqual(["get_event", "list_showtimes", "get_seat_map"]);
+    expect(on("venue")).toEqual(["list_showtimes", "list_venues", "get_venue"]);
+    expect(on("seats")).toEqual(["get_seat_map", "hold_seats"]);
+    expect(on("review")).toEqual(["get_hold"]);
+    expect(on("payment")).toEqual(["get_hold", "buy_tickets", "exchange_tickets"]);
+    expect(on("order")).toEqual(["list_showtimes", "get_order", "refund_order", "get_membership"]);
+    expect(on("account")).toEqual(["list_orders", "get_membership"]);
+    expect(on("help")).toEqual(["get_help_topic"]);
     // Every page kind a tool names is one the site has, and every tool is on at least one.
     const named = new Set(tools.flatMap((t) => t.pages ?? []).filter((p) => p !== "*"));
     expect([...named].filter((p) => !(PAGE_KINDS as readonly string[]).includes(p))).toEqual([]);

@@ -735,7 +735,6 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "results",
         "restaurant"
       ]
     },
@@ -1263,10 +1262,7 @@
         "TRY_AGAIN"
       ],
       "pages": [
-        "home",
-        "results",
-        "restaurant",
-        "reservation"
+        "restaurant"
       ]
     },
     {
@@ -1786,7 +1782,7 @@
       ],
       "pages": [
         "reservation",
-        "account"
+        "review"
       ]
     },
     {
@@ -2355,6 +2351,7 @@
       ],
       "pages": [
         "restaurant",
+        "review",
         "reservation"
       ]
     },
@@ -3301,8 +3298,7 @@
       ],
       "pages": [
         "reservation",
-        "review",
-        "payment"
+        "review"
       ]
     },
     {

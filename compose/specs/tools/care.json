@@ -679,9 +679,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "results",
-        "provider",
-        "review"
+        "provider"
       ]
     },
     {
@@ -1180,7 +1178,6 @@
       ],
       "pages": [
         "home",
-        "results",
         "clinic"
       ]
     },
@@ -1476,8 +1473,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "clinic",
-        "provider"
+        "clinic"
       ]
     },
     {
@@ -2018,9 +2014,9 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "help",
-        "account",
-        "review"
+        "home",
+        "results",
+        "help"
       ]
     },
     {
@@ -3205,7 +3201,6 @@
       ],
       "pages": [
         "home",
-        "appointment",
         "account"
       ]
     },
@@ -3502,8 +3497,7 @@
         "NOT_FOUND"
       ],
       "pages": [
-        "appointment",
-        "account"
+        "appointment"
       ]
     },
     {
@@ -4375,8 +4369,8 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "prescriptions",
-        "account"
+        "home",
+        "prescriptions"
       ]
     },
     {
@@ -4712,10 +4706,12 @@
         "BAD_CURSOR"
       ],
       "pages": [
-        "account",
+        "home",
+        "results",
         "provider",
         "review",
-        "prescriptions"
+        "prescriptions",
+        "account"
       ]
     },
     {
@@ -5083,9 +5079,7 @@
         "UNAUTHORIZED"
       ],
       "pages": [
-        "account",
-        "review",
-        "provider"
+        "account"
       ]
     },
     {

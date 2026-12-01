@@ -75,10 +75,10 @@ describe("the airline's tools", () => {
     const on = (kind: string) => registry.forPage(kind).map((t) => t.name).filter((name) => AIR_TOOLS.includes(name));
     expect(on("home")).toEqual(["search_flights", "get_flight_status", "list_policies", "get_policy"]);
     expect(on("seats")).toEqual(["search_flights", "get_seat_map", "quote_trip", "list_policies", "get_policy"]);
-    expect(on("payment")).toEqual(["search_flights", "book_trip", "list_policies", "get_policy", "list_travel_credits"]);
-    expect(on("trip")).toEqual(["search_flights", "get_seat_map", "get_flight_status", "get_trip", "quote_trip_change", "cancel_trip", "list_policies", "get_policy"]);
-    // The commit is on the pages where a traveller pays, and nowhere a traveller is only looking.
-    for (const kind of ["home", "results", "itinerary", "seats", "trip", "account"]) expect([kind, on(kind).includes("book_trip")]).toEqual([kind, false]);
+    expect(on("payment")).toEqual(["search_flights", "book_trip", "list_policies", "get_policy"]);
+    expect(on("trip")).toEqual(["search_flights", "get_trip", "cancel_trip", "list_policies", "get_policy"]);
+    // The commit is on the page where a traveller pays, and on no other.
+    for (const kind of PAGE_KINDS.filter((k) => k !== "payment")) expect([kind, on(kind).includes("book_trip")]).toEqual([kind, false]);
     for (const kind of PAGE_KINDS) expect([kind, registry.forPage(kind).filter((t) => KIT_TOOLS.includes(t.name as (typeof KIT_TOOLS)[number])).length]).toEqual([kind, KIT_TOOLS.length]);
   });
 
@@ -142,6 +142,8 @@ describe.skipIf(!DB)("the tools as they are served (real Postgres)", () => {
     expect(home.names).not.toContain("book_trip");
     const account = await registered("/account/payment-methods", await ws.headers(ws.persona("clean")));
     expect(account.names).toEqual(registry.forPage("account").map((t) => t.name));
-    expect(account.names).toContain("list_trips");
+    // The account's pages show its membership and its travel credit; its trips are a page of their own.
+    expect(account.names).toContain("list_travel_credits");
+    expect(account.names).not.toContain("list_trips");
   });
 });
