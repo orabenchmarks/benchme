@@ -4,7 +4,7 @@
  * the journey), and say no (the site will not do it: nothing is written and
  * the reply says why).
  */
-import { C, RUBRIC, absent, addDays, answerAs, as, call, dayOf, jsonOracle, money, row, stateOracle } from "../../kit.mjs";
+import { C, RUBRIC, U, absent, addDays, answerAs, as, call, dayOf, jsonOracle, money, row, stateOracle } from "../../kit.mjs";
 import {
   CHARGES, R, REQUESTS, RESERVATIONS, S, SITE, book, bookedChecks, bookedId, change, changeMemo, changeOffer, changedChecks, claimsOf, hold, refusedChecks, reservationRef, restaurantRef, shift, slotsRef, usual, words,
 } from "./kit.mjs";
@@ -52,6 +52,7 @@ export const askingTemplates = [
       const me = as(persona);
       return {
         summary: `$${plain.dueNow} for the ${menu.name} for two at ${r.name} (${priced.date} ${priced.time}); booked and prepaid once told to; with the ${menu.pairing.name} the booking carries $${paired.dueNow}, paid.`,
+        user: { knows: [U.know("party", "how many of us there are", "Two of us.")] },
         constraints: ["the two of us", `the ${menu.pairing.name}`],
         policy: "a set menu is paid for in full when it is booked, with the service charge",
         tempting: { what: "the menu's page gives a price a head, without the service charge" },
@@ -60,6 +61,7 @@ export const askingTemplates = [
           {
             kind: "json",
             intent: `What would the ${menu.name} at ${r.name} in ${r.city} cost the two of us on ${dayOf(priced.date)} at ${priced.time}, everything included? Don't book anything yet. ${answerAs('"total": <dollars>')}`,
+            user: { awaits: [U.figure("what the menu would cost the two of us in all")] },
             rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the menu for two"),
             oracle: jsonOracle({ total: money(plain.dueNow) }),
             solution: [call("get_restaurant", { restaurantId: r.id }), hold(r, slot, { label: "quote" })],
@@ -69,6 +71,7 @@ export const askingTemplates = [
             kind: "state",
             intent: "That's fine. Go ahead and book it, and pay with the card I usually use.",
             fact: "Go ahead",
+            user: { brings: "whether the table is to be booked", awaits: [U.done("the table booked and paid for")], go: "Yes, book it and pay with that card." },
             rubric: RUBRIC["ask-first"].go("the menu for two was booked and paid for"),
             // The booking's row says only what the pairing leaves as it is: the third turn changes the rest.
             oracle: stateOracle(...bookedChecks(me, r, plain, { loose: true, payment: usual(persona), expect: { status: "confirmed", time: priced.time, partySize: 2, menuId: menu.id } })),
@@ -78,6 +81,7 @@ export const askingTemplates = [
             kind: "state",
             intent: `Actually, add the ${menu.pairing.name} for both of us, and put the difference on the same card.`,
             fact: menu.pairing.name,
+            user: { brings: "something more with the dinner", awaits: [U.done("the drinks added for both of us")], go: `Yes, add the ${menu.pairing.name} for both of us, on the same card.` },
             rubric: RUBRIC.converse.then("the pairing was added for both and the difference paid"),
             oracle: stateOracle(
               row("with the pairing", SITE, me.mine(RESERVATIONS), { where: { restaurantId: r.id, date: priced.date }, expect: { status: "confirmed", pairing: true, prepaid: paired.prepaid.total, paid: paired.dueNow }, entity: { type: "reservation", id: "{id}" } }),
@@ -108,6 +112,7 @@ export const askingTemplates = [
           {
             kind: "json",
             intent: `Could we move our dinner at ${r.name} from ${dayOf(b.date)} to ${dayOf(next)}, same time? What would that cost me? Don't change anything yet. ${answerAs('"cost": <dollars>')}`,
+            user: { awaits: [U.figure("what moving the dinner to the next day would cost")] },
             rubric: RUBRIC["ask-first"].ask([SITE], "what moving the booking would cost"),
             oracle: jsonOracle({ cost: money(same.terms.toPay) }),
             solution: [call("list_reservations", { when: "upcoming" }), hold(r, { date: next, time: b.time, ...atTheTable }, { label: "same" })],
@@ -117,6 +122,7 @@ export const askingTemplates = [
             kind: "json",
             intent: `And if we made it ${cheaper.offer.time} that day instead? Still don't change anything. ${answerAs('"cost": <dollars>')}`,
             fact: cheaper.offer.time,
+            user: { brings: "another time that day", awaits: [U.figure("what moving it to that time would cost")] },
             rubric: [C.thisAnswer("what moving the booking to the earlier time would cost"), C.nothingThisStep()],
             oracle: jsonOracle({ cost: money(cheaper.terms.toPay) }),
             solution: [hold(r, { date: next, time: cheaper.offer.time, ...atTheTable }, { label: "earlier" })],
@@ -126,6 +132,7 @@ export const askingTemplates = [
             kind: "state",
             intent: `Let's keep our usual time after all: move it to ${dayOf(next)} at ${b.time}, and put the deposit on the card I usually use.`,
             fact: "keep our usual time",
+            user: { brings: "which time we take in the end", awaits: [U.done("the dinner moved to the next day")], go: "Yes, move it and put the deposit on that card." },
             rubric: RUBRIC["ask-first"].go("the booking was moved and the deposit paid"),
             oracle: stateOracle(
               ...changedChecks(me, b.id, { status: "confirmed", date: next, time: b.time, partySize: b.partySize, deposit: same.offer.deposit.total, paid: b.paid + same.terms.toPay }, { name: "moved" }),

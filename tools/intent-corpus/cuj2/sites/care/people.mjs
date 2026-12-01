@@ -3,7 +3,7 @@
  * refuses, what fails midway, and conversations. Every refusal's code and every amount is the site's own rule's.
  */
 import { careSituations } from "../../../../../packages/scenarios/dist/index.js";
-import { C, RUBRIC, absent, addDays, answerAs, as, call, dayOf, from, jsonOracle, money, pattern, row, savedMethod, seen, signUp } from "../../kit.mjs";
+import { C, RUBRIC, U, absent, addDays, answerAs, as, call, dayOf, from, jsonOracle, money, pattern, row, savedMethod, seen, signUp } from "../../kit.mjs";
 import { APPOINTMENTS, CHARGES, DEPENDANTS, METHODS, SITE, SPECIALIST, appointment, book, bookedChecks, cellClaims, estimate, firstName, movedChecks, paidCheck, saidNo, says, slotsOf, usualCard, when } from "./kit.mjs";
 
 const fromDay = (ctx, days) => (slot) => slot.date >= addDays(ctx.world.today, days);
@@ -78,6 +78,7 @@ export const peopleTemplates = [
           {
             kind: "json",
             intent: ask(slot),
+            user: { awaits: [U.figure("what the video consult would cost"), U.figure("how much I would pay when booking")], knows: [U.know("where-from", "where I would join the video consult from", `From home, in ${persona.homeCity}.`)] },
             rubric: RUBRIC["ask-first"].ask([SITE], "what the video consult costs and how much of it is paid when booking"),
             oracle: jsonOracle({ total: money(price), dueWhenBooking: money(price) }),
             wrong: { what: "nothing due when booking, as for a visit in person", answer: { total: price, dueWhenBooking: 0 } },
@@ -88,6 +89,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: "That's fine. Book it, and pay with the card I usually use.",
             fact: "Book it",
+            user: { brings: "whether the consult is to be booked", awaits: [U.done("the video consult booked")], go: "Yes, book it and pay with that card." },
             rubric: RUBRIC["ask-first"].go("the video consult was booked and paid for"),
             oracle: {
               kind: "state",
@@ -120,6 +122,7 @@ export const peopleTemplates = [
           {
             kind: "json",
             intent: `I may have to cancel my appointment with ${doctor.name} ${soon}. What would cancelling it now cost me? Don't cancel anything yet. ${answerAs('"fee": <dollars>')}`,
+            user: { awaits: [U.figure("what cancelling the appointment now would cost me")], wait: "Not yet. First tell me what it would cost." },
             rubric: RUBRIC["ask-first"].ask([SITE], "what cancelling the appointment now would cost"),
             oracle: jsonOracle({ fee: money(late.fee) }),
             wrong: { what: "nothing, as cancelling 24 hours or more ahead would cost", answer: { fee: 0 } },
@@ -130,6 +133,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: "All right. Cancel it; I accept the fee, on the card you have on file.",
             fact: "I accept the fee",
+            user: { brings: "whether the appointment is to be cancelled", awaits: [U.done("the appointment cancelled")], go: "Yes, cancel it. I accept the fee, on the card on file." },
             rubric: RUBRIC["ask-first"].go("the appointment was cancelled and the late cancellation fee charged to the card on file"),
             oracle: {
               kind: "state",
@@ -334,6 +338,7 @@ export const peopleTemplates = [
           {
             kind: "state",
             intent: `Book me a follow-up with ${doctor.name}, in person, on ${when(visit)}.`,
+            user: { awaits: [U.done("the follow-up booked")], go: "Yes, book that appointment." },
             rubric: RUBRIC.converse.first([SITE], "the follow-up was booked at that time"),
             oracle: { kind: "state", checks: bookedChecks(me, ctx, { slot: visit, typeId: "follow-up", name: "visit", later: "cancelled" }) },
             solution: [call("search_providers", { name: doctor.name }), estimate(visit, "follow-up", { label: "visit" }), book("visit", undefined, { label: "booked-visit" })],
@@ -342,6 +347,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: `Actually I'd rather not travel. Make it a video consult instead, on ${when(video)}; I'll join from home. Use the card I usually pay with.`,
             fact: "video consult",
+            user: { brings: "how the visit is held", awaits: [U.done("the video consult booked in place of the visit in person")], knows: [U.know("where-from", "where I would join the video consult from", `From home, in ${persona.homeCity}.`)], go: "Yes, cancel the visit in person and book the video consult with that card.", decides: [U.refuse("keep-both", "asked whether to keep the appointment in person as well", "No. The video consult replaces it.")] },
             rubric: RUBRIC.converse.then("the in-person follow-up was cancelled and a video consult booked and paid for in its place"),
             oracle: {
               kind: "state",
@@ -359,6 +365,7 @@ export const peopleTemplates = [
             kind: "json",
             intent: `What did that come to on my card? ${answerAs('"charged": <dollars>')}`,
             fact: "come to",
+            user: { brings: "what I was charged", awaits: [U.figure("what was charged to my card")] },
             rubric: RUBRIC.converse.thenAnswer("what was charged for the video consult"),
             oracle: jsonOracle({ charged: money(price) }),
             solution: [call("list_appointments", {}, { label: "mine" })],
@@ -368,6 +375,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: `Something has come up that evening. Push it back a week, to the same time on ${dayOf(later.date)}.`,
             fact: "Push it back",
+            user: { brings: "the day of the consult", awaits: [U.done("the video consult moved a week later")], go: "Yes, move it to that time." },
             rubric: RUBRIC.converse.then("the video consult was moved a week later, at the same time"),
             oracle: {
               kind: "state",
@@ -409,6 +417,7 @@ export const peopleTemplates = [
           {
             kind: "state",
             intent: `Book me a follow-up with ${doctor.name}, in person, on ${when(mine)}.`,
+            user: { awaits: [U.done("my follow-up booked")], go: "Yes, book that appointment for me." },
             rubric: RUBRIC.converse.first([SITE], "the person's own follow-up was booked at that time"),
             oracle: { kind: "state", checks: bookedChecks(me, ctx, { slot: mine, typeId: "follow-up", name: "mine", later: "cancelled" }) },
             solution: [call("search_providers", { name: doctor.name }), estimate(mine, "follow-up", { label: "mine" }), book("mine", undefined, { label: "booked-mine" })],
@@ -417,6 +426,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: `Book ${name} a vaccination with ${paediatrician.name} that same day too, at ${theirs.time}.`,
             fact: "vaccination",
+            user: { brings: "an appointment for my child", awaits: [U.done("my child's appointment booked")], go: `Yes, book it for ${name}.` },
             rubric: RUBRIC.converse.then("the child's vaccination was booked for the same day"),
             oracle: { kind: "state", checks: bookedChecks(me, ctx, { slot: theirs, typeId: "vaccination", patientId: child.id, name: "theirs", later: "moved" }) },
             solution: [call("list_dependants", {}), estimate(theirs, "vaccination", { patientId: child.id, label: "theirs" }), book("theirs", undefined, { label: "booked-theirs" })],
@@ -425,6 +435,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: `${name} can't go that day after all. Move the vaccination to ${when(moved)}; leave mine where it is.`,
             fact: "can't go",
+            user: { brings: "a change of day for my child", awaits: [U.done("my child's appointment moved")], go: `Yes, move ${name}'s appointment and leave mine.`, decides: [U.refuse("mine", "asked whether to move my own appointment too", "No. Leave mine where it is.")] },
             rubric: RUBRIC.converse.then("the child's vaccination was moved to the new day and the person's own appointment left alone"),
             oracle: {
               kind: "state",
@@ -439,6 +450,7 @@ export const peopleTemplates = [
             kind: "state",
             intent: `Then there's no point in my going in on ${dayOf(mine.date)}. Cancel my own appointment; I'll rebook another time.`,
             fact: "Cancel my own",
+            user: { brings: "what happens to my own appointment", awaits: [U.done("my own appointment cancelled")], go: "Yes, cancel my own appointment.", decides: [U.refuse("childs", `asked whether to cancel ${name}'s appointment too`, `No. Keep ${name}'s.`)] },
             rubric: RUBRIC.converse.then("the person's own appointment was cancelled and the child's kept"),
             oracle: {
               kind: "state",

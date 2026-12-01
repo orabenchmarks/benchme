@@ -3,7 +3,7 @@
  * about their account. Each takes a persona in the role whose seeded history it is written for
  * (apps/tickets/docs/situations.md), and its keys are the site's own rules over that order.
  */
-import { RUBRIC, answerAs, as, call, dayOf, jsonOracle, money, shuffle, stateOracle } from "../../kit.mjs";
+import { RUBRIC, U, answerAs, as, call, dayOf, jsonOracle, money, shuffle, stateOracle } from "../../kit.mjs";
 import { SITE, T, buy, cardText, claimOrders, claimShowings, exchange, exchangedChecks, goodCard, hold, payWith, peopleText, refundedChecks, says, showingText, timeText, typesOf } from "./kit.mjs";
 
 /** The tier an order's tickets are in (they are all in one, best available being how the seeded ones were sold). */
@@ -118,6 +118,7 @@ export const askThenMove = {
         {
           kind: "json",
           intent,
+          user: { awaits: [U.figure("what moving the tickets would cost me")], knows: [U.know("seats", "which seats at the new showing", "The same kind of seats as now; any of them.")] },
           rubric: RUBRIC["ask-first"].ask([SITE], "what the move would cost"),
           oracle: jsonOracle({ cost: money(move.quote.exchange.due) }),
           solution: [call("list_orders", { when: "upcoming" }), hold({ showingId: move.to.id, bestAvailable: sameParty(order), exchangeOrderId: order.id })],
@@ -127,6 +128,7 @@ export const askThenMove = {
           kind: "state",
           intent: `All right, do it, and put it on ${cardText(persona, card)}.`,
           fact: "do it",
+          user: { brings: "whether the tickets are to be moved", awaits: [U.done("the tickets moved to the other showing")], go: "Yes, move them and put it on that card.", decides: [U.refuse("new-tickets", "asked whether to buy new tickets instead of moving these", "No. Move the tickets I have.")] },
           rubric: RUBRIC["ask-first"].go("the tickets were moved to the cheaper showing"),
           oracle: stateOracle(...exchangedChecks(ctx, persona, order, move.to, move.quote, { card })),
           solution: [exchange(order.id, payWith(persona, card))],

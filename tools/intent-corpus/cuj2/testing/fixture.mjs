@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 import { cujV2, usd } from "../../../../packages/scenarios/dist/index.js";
-import { RUBRIC, addDays, alternative, answerAs, anyAnswerOf, anyOf, as, call, dayOf, defineSite, dollars, from, jsonOracle, money, option, pattern, row, savedMethod, stateOracle, toolsFromRegistry } from "../kit.mjs";
+import { RUBRIC, U, addDays, alternative, answerAs, anyAnswerOf, anyOf, as, call, dayOf, defineSite, dollars, from, jsonOracle, money, option, pattern, row, savedMethod, stateOracle, toolsFromRegistry } from "../kit.mjs";
 
 export const SITE = "stays";
 
@@ -199,10 +199,13 @@ const templates = [
       return {
         summary: `The cost of three nights at ${stay.name}, then one booking of them once told to.`,
         claims: [`booking:${persona.id}:${stay.id}`],
+        // What the person can say between the two prompts, beyond what the area's policy gives every ask-first journey (../user.mjs).
+        user: { knows: [U.know("guests", "who is staying", "Just me.")] },
         steps: [
           {
             kind: "json",
             intent: `How much would three nights at ${stay.name} in ${stay.city} from ${dayOf(checkIn)} cost me in all? Don't book it yet. ${answerAs('"total": <dollars>')}`,
+            user: { awaits: [U.figure("what the three nights would cost in all")] },
             rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the three nights"),
             oracle: jsonOracle({ total: money(stayTotal(stay, 3)) }),
             solution: [quote(stay, checkIn, 3)],
@@ -212,6 +215,7 @@ const templates = [
             kind: "state",
             intent: "That works for me. Go ahead and book it with the card I usually use.",
             fact: "Go ahead",
+            user: { brings: "whether the stay is to be booked", awaits: [U.done("the stay booked")], go: "Yes, book it with that card." },
             rubric: RUBRIC["ask-first"].go("the three nights were booked and paid for"),
             oracle: stateOracle(...bookedChecks(me, stay, checkIn, 3)),
             solution: [book(usual(persona))],

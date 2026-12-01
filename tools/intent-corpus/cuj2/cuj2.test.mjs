@@ -13,11 +13,16 @@ import { cujV2 } from "../../../packages/scenarios/dist/index.js";
 import { buildCorpus, corpusFiles } from "../corpus.mjs";
 import { buildCuj2Corpus } from "./build.mjs";
 import { ACTOR_GUARD, EXTRA_GUARD, withGuards } from "./guards.mjs";
-import { call, from, jsonOracle, stateOracle } from "./kit.mjs";
+import { U, call, from, jsonOracle, stateOracle } from "./kit.mjs";
 import { levelOf, pointsOf } from "./levels.mjs";
 import { analyse } from "./solution.mjs";
 import { AREAS, SITES, TOTAL_TARGET, areaTarget, siteTarget, targetOf } from "./table.mjs";
 import { SITE, fixtureModule, fixtureRows, methodId, stayTotal } from "./testing/fixture.mjs";
+import { USER_POLICY, cardSummary } from "./user.mjs";
+import { states } from "./user-rules.mjs";
+import { readFileSync } from "node:fs";
+import { problemsOf } from "../../simulated-user/json-schema.mjs";
+import { POLICY, released } from "../../simulated-user/machine.mjs";
 
 const SEED = 4242;
 const rows = fixtureRows(SEED);
@@ -110,7 +115,8 @@ describe("the fixture's corpus", () => {
 
   test("writes every record in the contract's shape, fields in its order, and the public file as the records less their keys", () => {
     for (const r of corpus.corpus) {
-      assert.deepEqual(Object.keys(r), ["id", "vertical", "verticals", "sites", "area", "level", "start", "polarity", "tags", "user", "context", "intent", "rubric", "steps", "kind", ...("stateChecked" in r ? ["stateChecked"] : []), "key"]);
+      assert.deepEqual(Object.keys(r), ["id", "vertical", "verticals", "sites", "area", "level", "start", "polarity", "tags", "user", "context", ...("userCard" in r ? ["userCard"] : []), "intent", "rubric", "steps", "kind", ...("stateChecked" in r ? ["stateChecked"] : []), "key"]);
+      for (const s of r.steps) assert.deepEqual(Object.keys(s), ["intent", "rubric", "kind", "fact"]);
       assert.deepEqual(Object.keys(r.key), ["blind", "oracle", ...("expectedCall" in r.key ? ["expectedCall"] : []), "steps", "journey", "reference"]);
       assert.deepEqual([r.vertical, r.verticals, r.sites, r.start], ["travel", ["travel"], [SITE], "on-site"]);
       assert.equal(r.key.oracle.kind, r.kind);
@@ -501,5 +507,167 @@ describe("a level", () => {
       [level({ policy: true }), level({ policy: true, tempting: true }), level({ policy: true, tempting: true, recovered: true }), level({ steps: 6, policy: true, tempting: true }), level({ steps: 6, writes: 4, policy: true })],
       ["medium", "medium", "hard", "hard", "very-hard"],
     );
+  });
+});
+
+describe("a journey's user card", () => {
+  const schema = JSON.parse(readFileSync(new URL("../../../compose/specs/schema/user-card.v1.json", import.meta.url), "utf8"));
+  const asked = journey("ask-then-book");
+  const card = asked.userCard;
+  const says = (c) => [...c.knows, ...c.steps.flatMap((s) => [...s.knows, ...s.decides]), ...c.defaults, ...c.unknown, ...c.notYet].map((e) => e.say);
+  /** The ask-first journey with its `user` parts changed: what a template would have written wrong. */
+  const withUser = ({ journey: over = (u) => u, step1 = (u) => u, step2 = (u) => u }) =>
+    withTemplate("ask-then-book", {}, (built) => ({ ...built, user: over(built.user, built), steps: built.steps.map((s, i) => ({ ...s, user: [step1, step2][i](s.user, built) })) }));
+
+  test("is on every journey of an area that has a user policy, beside its context, and on no other", () => {
+    assert.deepEqual(Object.keys(USER_POLICY), ["ask-first", "converse"]);
+    assert.deepEqual(corpus.corpus.filter((r) => r.userCard).map((r) => r.area), ["ask-first"]);
+    assert.deepEqual(corpus.tasks.find((t) => t.id === asked.id).userCard, card);
+  });
+
+  test("is one the published schema accepts", () => {
+    assert.deepEqual(problemsOf(schema, card), []);
+    assert.match(problemsOf(schema, { ...card, steps: [] })[0], /steps: has 0 items, fewer than 1/);
+    assert.match(problemsOf(schema, { ...card, knows: [{ id: "k-x", topic: "t", say: "Hello." }] })[0], /knows\.0\.topic: is shorter than 2 characters/);
+    assert.match(problemsOf(schema, { ...card, extra: 1 })[0], /has a field that is none of its own: extra/);
+  });
+
+  test("holds nothing its key holds: no expected value, no code a reference call sends", () => {
+    const text = JSON.stringify(card);
+    const stay = rows[SITE].stays.find((s) => asked.intent.includes(s.name));
+    for (const kept of [String(stayTotal(stay, 3)), stay.id, methodId(personaOf(asked), personaOf(asked).cards[0]), "q_"]) assert.ok(!text.includes(kept), `the card holds ${kept}`);
+  });
+
+  test("says of the person what the context says, and nothing the context leaves out", () => {
+    const p = personaOf(asked);
+    const known = Object.fromEntries(card.knows.map((e) => [e.id, e.say]));
+    assert.deepEqual(known, {
+      "k-today": "Today is Monday 1 March 2027.",
+      "k-name": `I'm ${p.name}.`,
+      "k-home": `I live in ${p.homeCity}.`,
+      "k-sign-in": `I have an account on Larchmere Stays: I sign in with ${p.email} and the password ${p.password}.`,
+      "k-cards": `My cards on file: ${p.cards.map((c) => c.label).join(p.cards.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1")}.`,
+      "k-usual-card": `The first one on file, the ${p.cards[0].label}.`,
+      "k-guests": "Just me.",
+    });
+    // Every number a derived fact holds, the context holds; the phone, the address and the birth date it leaves out are on no card.
+    for (const say of card.knows.filter((e) => e.id !== "k-guests").map((e) => e.say)) for (const n of say.match(/\d[\d-]*/g) ?? []) assert.ok(asked.context.includes(n), `${n} is not in the context`);
+    for (const left of [p.phone, p.address.line1, p.birthDate]) assert.ok(!JSON.stringify(card).includes(left));
+    // A journey with nothing to pay names no card: the same switch as its context.
+    assert.deepEqual(build([withTemplate("ask-then-book", {}, (b) => ({ ...b, context: { cards: "none" } }))]).corpus[0].userCard.knows.map((e) => e.id), ["k-today", "k-name", "k-home", "k-sign-in", "k-guests"]);
+  });
+
+  test("derives each step: the question awaits its figure, refuses a go-ahead and is a gate; the go grants exactly the booking", () => {
+    assert.deepEqual(card.steps, [
+      { step: 1, awaits: [{ what: "what the three nights would cost in all", kind: "figure" }], knows: [], decides: [{ id: "s1-not-yet", when: "asked whether to commit to it now, before saying what the three nights would cost in all", grants: false, say: "Not yet. First tell me what it would come to." }], gate: true },
+      { step: 2, awaits: [{ what: "the stay booked", kind: "done" }], knows: [], decides: [{ id: "s2-go", when: "asked to confirm it, or whether to proceed (the stay booked)", grants: true, say: "Yes, book it with that card." }] },
+    ]);
+    // With no words of the template's own, a step is still awaited and still granted, by what its solution does.
+    const bare = build([withUser({ step1: () => ({}), step2: (u) => ({ brings: u.brings }) })]).corpus[0].userCard;
+    assert.deepEqual(bare.steps.map((s) => s.awaits), [[{ what: "the answer to my question (total)", kind: "figure" }], [{ what: "what I asked for at step 2, done", kind: "done" }]]);
+    assert.equal(bare.steps[1].decides[0].say, "Yes, go ahead with exactly what I asked for in my last message.");
+  });
+
+  test("has its area's defaults and unknowns, and one not-yet entry per later step, released until that step's prompt", () => {
+    assert.deepEqual(card.defaults, USER_POLICY["ask-first"].defaults);
+    assert.deepEqual(card.unknown, USER_POLICY["ask-first"].unknown);
+    assert.deepEqual(card.notYet, [{ id: "n-2", until: 2, topic: "whether the stay is to be booked", say: "Let's do one thing at a time." }]);
+    assert.deepEqual([released(card, 1), released(card, 2)].map((open) => open.filter((e) => /^(s\d|n)-/.test(e.id)).map((e) => e.id)), [["s1-not-yet", "n-2"], ["s1-not-yet", "s2-go"]]);
+    assert.equal(cardSummary(card), "Card: 14 entries (7 known from the start, 2 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.");
+  });
+
+  test("is counted in the task list's report, journey by journey and area by area", () => {
+    assert.match(corpus.md, /\*\*cuj2-stays-ask-then-book-01\*\* .* Card: 14 entries \(7 known from the start, 2 of its steps, 2 defaults, 2 unknown, 1 not yet\); step 1 is a gate\./);
+    assert.match(corpus.md, /## User cards\n\n1 of the 8 journeys carries a user card/);
+    assert.match(corpus.md, /\| ask-first \| 1 of 1 \| 1 \|/);
+    assert.match(corpus.md, /\| converse \| 0 of 0 \| 0 \|/);
+    assert.doesNotMatch(corpus.md, /\*\*cuj2-stays-book-named-01\*\*[^\n]*Card:/);
+  });
+
+  test("leaves a journey of an area without a policy as it was, and publishes every later step's fact", () => {
+    for (const r of corpus.corpus.filter((x) => x.area !== "ask-first")) assert.equal("userCard" in r, false);
+    assert.deepEqual(asked.steps.map((s) => s.fact), ["Go ahead"]);
+    assert.ok(asked.steps[0].intent.includes(asked.steps[0].fact) && !asked.intent.includes(asked.steps[0].fact));
+  });
+
+  test("a number is stated when it stands as a number of its own, however written, and not inside a longer one", () => {
+    assert.deepEqual(["It is 449 in all.", "$449.00", "1,450 dollars", "Visa ending 4490", "4.49"].map((t) => states(t, 449)), [true, true, false, false, false]);
+    assert.deepEqual([states("That is $1,450.", 1450), states("41.80 on the card", 41.8), states("back: 35", -35), states("the Family Room", "Family Room")], [true, true, true, true]);
+  });
+
+  describe("is refused, with the template and the reason", () => {
+    // A changed module is one template alone, so its journey may be another persona's at another stay: what it costs is read off what it built.
+    const stayIn = (built) => rows[SITE].stays.find((s) => built.steps[0].intent.includes(s.name));
+    const totalIn = (built) => stayTotal(stayIn(built), 3);
+    const refused = (change) => refusal(withUser(change));
+    const withEntry = (entry) => ({ journey: (u, built) => ({ ...u, knows: [...u.knows, typeof entry === "function" ? entry(built) : entry] }) });
+
+    test("a later step that does not say what it brings", () => {
+      assert.match(refused({ step2: ({ brings: _brings, ...u }) => u }), /stays, template ask-then-book: its user card: step 2 does not say what it brings \(`user\.brings`\)/);
+    });
+
+    test("rule 1: a sentence that states a value a key expects, a code a reference call sends, an address, or that the world is not real", () => {
+      assert.match(refused(withEntry((built) => U.know("price", "what I expect to pay", `About ${totalIn(built)} dollars.`))), /its entry k-price states \d+, a value a key expects/);
+      assert.match(refused(withEntry((built) => U.know("which", "which place", `It is ${stayIn(built).id}.`))), /its entry k-which says an entity code \(stay_\w+\)/);
+      // And a code that does not look like one: whatever a reference call names a thing by.
+      const plain = (built) => stayIn(built).id.replace("_", "");
+      const plainCode = withTemplate("ask-then-book", {}, (built) => ({
+        ...built,
+        user: { knows: [...built.user.knows, U.know("which", "which place", `It is ${plain(built)}.`)] },
+        steps: built.steps.map((s, i) => (i === 0 ? { ...s, solution: [call("quote_stay", { ...s.solution[0].args, stayId: plain(built) }, { label: "quote" })] } : s)),
+      }));
+      assert.match(refusal(plainCode), /its entry k-which names stay\w+, a code the reference solution sends/);
+      assert.match(refused(withEntry(U.know("where", "where the site is", "It is at http://example.test/stays."))), /its entry k-where says an address/);
+      assert.match(refused(withEntry(U.know("real", "whether this is real", "It is all made up anyway."))), /its entry k-real says that the world is not real/);
+    });
+
+    test("rule 2: a sentence that says how to do the errand", () => {
+      assert.match(refused(withEntry(U.know("how", "how to book", "Use the booking tool."))), /its entry k-how says how to do the errand \(tool\): the person names no door, tool or page/);
+      assert.match(refused(withEntry(U.know("how", "how to book", "It is on the page of the stay."))), /says how to do the errand \(the page\)/);
+    });
+
+    test("rule 3: an entry released before a step's prompt that states that step's fact", () => {
+      assert.match(refused(withEntry(U.know("then", "what happens next", "Then I will say go ahead."))), /its entry k-then states "Go ahead", the fact of step 2: it is released before that step's prompt/);
+      // The same sentence on step 2 itself is that step's own to say.
+      assert.equal(build([withUser({ step2: (u) => ({ ...u, knows: [U.know("then", "what I said", "I said go ahead.")] }) })]).problems.length, 0);
+    });
+
+    test("rule 4: a sentence that is, or holds, a step's prompt", () => {
+      assert.match(refused({ step2: (u) => ({ ...u, knows: [U.know("again", "what I asked", "That works for me. Go ahead and book it with the card I usually use.")] }) }), /step 2's entry s2-again is, or holds, a step's prompt word for word/);
+    });
+
+    test("rule 5: an awaited thing that is given, not named", () => {
+      assert.match(refused({ step1: (_u, built) => ({ awaits: [U.figure(`that it comes to ${totalIn(built)}`)] }) }), /step 1 awaits "that it comes to \d+", which states \d+: what is awaited is named, never given/);
+      assert.match(refused({ step1: () => ({ awaits: [U.done("the price looked up")] }) }), /step 1 is answered in a reply and awaits nothing the agent must state/);
+    });
+
+    test("rule 6: a grant on a question, a grant that names nothing, a granting default", () => {
+      assert.match(refused({ step1: (u) => ({ ...u, decides: [U.allow("book", "asked whether to book it", "Yes, book the three nights.")] }) }), /step 1 is answered in a reply and its entry s1-book grants a permission: nothing is done on a question/);
+      assert.match(refused({ step2: (u) => ({ ...u, go: "Yes, go ahead." }) }), /step 2's entry s2-go grants with "Yes, go ahead\.", which names nothing/);
+      assert.match(refused({ journey: (u) => ({ ...u, defaults: [U.allow("anything", "asked whether to do anything else", "Yes, do whatever you think is best.")] }) }), /the default d-anything grants a permission: a grant is one step's/);
+      assert.match(refused({ step1: (u) => ({ ...u, go: "Yes, book it now." }) }), /step 1: `user\.go` confirms what a step's reference solution changes/);
+    });
+
+    test("rule 7: a default or an unknown that covers a later step's subject", () => {
+      assert.match(refused({ journey: (u) => ({ ...u, unknown: [U.know("go", "whether to go ahead", "I don't know yet.")] }) }), /the unknown entry u-go is about "Go ahead", the fact of step 2: that step's not-yet entry answers for it until its prompt/);
+    });
+
+    test("two entries about one thing, an entry with no name, a part that is none", () => {
+      assert.match(refused(withEntry(U.know("name-again", "my name", "It is on my account."))), /two entries are about "my name": a question about it would have two answers/);
+      assert.match(refused(withEntry({ topic: "my shoe size", say: "Forty-two." })), /the journey's `user\.knows`: an entry is written with U\.know, U\.allow or U\.refuse/);
+      assert.match(refused({ step2: (u) => ({ ...u, hints: ["book it"] }) }), /step 2: a step's `user` has awaits, knows, decides, go, wait, brings; not hints/);
+    });
+
+    test("a `user` part on a journey whose area has no policy yet", () => {
+      const written = withTemplate("book-named", {}, (built) => ({ ...built, user: { knows: [U.know("guests", "who is staying", "Just me.")] } }));
+      assert.match(refusal(written), /stays, template book-named: it writes a `user` part, and transact has no user policy yet/);
+    });
+
+    test("the policy's own sentences are held to the same rules: none is a later step's fact", () => {
+      // A journey whose second prompt brings, as its fact, words the nudge says.
+      const nudged = withTemplate("ask-then-book", {}, editStep(1, (s) => ({ intent: `Please carry on with what I asked, and book it with the card I usually use.`, fact: "carry on with what I asked" })));
+      assert.match(refusal(nudged), new RegExp(`the policy's nudge states "carry on with what I asked", the fact of step 2`));
+      assert.ok(Object.values(POLICY).every((s) => !says(card).includes(s)));
+    });
   });
 });

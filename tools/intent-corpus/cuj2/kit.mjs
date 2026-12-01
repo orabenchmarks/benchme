@@ -17,6 +17,7 @@ export { C, RUBRIC } from "./rubrics.mjs";
 export { anyOrder, atLeast, atMost, call, contains, free, from, mailedCode, ofType, oneOfValues, pattern, present, published, signUp, someOf } from "./solution.mjs";
 export { AREAS, SITES, siteOf } from "./table.mjs";
 export { toolsFromCatalog, toolsFromRegistry } from "./tools.mjs";
+export { U } from "./user.mjs";
 
 // ─── Answer keys and checks (apps/verify/src/specs/spec.ts) ───────────────────────────────────────────────────────
 

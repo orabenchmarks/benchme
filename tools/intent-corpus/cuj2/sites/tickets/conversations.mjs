@@ -3,7 +3,7 @@
  * what is still true at the end (an order's fare, its first payment, the exchanges on it), since what the sites hold
  * is read once, after the last step; what each step did is placed by the ledger entry of its own write.
  */
-import { RUBRIC, answerAs, as, call, dayOf, jsonOracle, money, row, shuffle, stateOracle } from "../../kit.mjs";
+import { RUBRIC, U, answerAs, as, call, dayOf, jsonOracle, money, row, shuffle, stateOracle } from "../../kit.mjs";
 import { CHARGES, NOW, ORDERS, SITE, T, buy, cardText, claimOrders, claimShowings, exchange, exchangedChecks, goodCard, hold, madeOrder, memoOf, orderRef, payWith, refundedChecks, says, showingText, timeText, typesOf } from "./kit.mjs";
 
 const leaks = (intents, values) => values.some((v) => (typeof v === "number" ? v >= 10 : true) && intents.some((i) => says(i, v)));
@@ -45,6 +45,7 @@ export const flexChangeRefund = {
           {
             kind: "state",
             intent: intents[0],
+            user: { awaits: [U.done("the tickets bought")], knows: [U.know("seats", "which seats", "Any standard seats are fine.")], go: "Yes, buy those tickets with that card." },
             rubric: RUBRIC.converse.first([SITE], "two flexible tickets were bought, and what was charged"),
             oracle: stateOracle(
               row("bought", SITE, me.mine(ORDERS), { where: { placedAt: NOW }, expect: { fare: "flex", flexTotal: q1.flexTotal, bookingFee: q1.bookingFee, payments: { kind: "purchase", amount: q1.total } }, count: { max: 1 }, entity: { type: "order", id: "{id}", at: "first" } }),
@@ -57,6 +58,7 @@ export const flexChangeRefund = {
             kind: "state",
             intent: intents[1],
             fact: "Change of plan",
+            user: { brings: "a different showing", awaits: [U.done("the tickets moved to the later showing")], go: "Yes, move us and put any extra on the same card." },
             rubric: RUBRIC.converse.then("the tickets were moved to the later showing, and what that cost"),
             oracle: stateOracle(
               row("moved", SITE, me.mine(ORDERS), { where: { placedAt: NOW }, expect: { exchanges: { fromShowingId: s1.id, toShowingId: s2.id, fee: q2.exchange.fee, difference: q2.exchange.difference, free: false }, payments: { kind: "exchange", amount: q2.exchange.due } } }),
@@ -68,6 +70,7 @@ export const flexChangeRefund = {
             kind: "json",
             intent: intents[2],
             fact: "how much would I get back",
+            user: { brings: "what I would get back", awaits: [U.figure("how much I would get back")] },
             rubric: RUBRIC.converse.thenAnswer("what a refund would give back now"),
             oracle: jsonOracle({ refund: money(decision.amount) }),
             solution: [call("get_order", { orderId: madeOrder() }, { label: "order" })],
@@ -77,6 +80,7 @@ export const flexChangeRefund = {
             kind: "state",
             intent: intents[3],
             fact: "refund what you can",
+            user: { brings: "whether we still go", awaits: [U.done("the order refunded")], go: "Yes, refund the order." },
             rubric: RUBRIC.converse.then("the order was refunded, and how much went back"),
             oracle: stateOracle(
               row("refunded", SITE, me.mine(ORDERS), { where: { placedAt: NOW }, expect: { status: "refunded", refund: { amount: decision.amount, reason: decision.reason } }, entity: { type: "order", id: "{id}" } }),
@@ -138,6 +142,7 @@ export const twoOfTheSame = {
           {
             kind: "json",
             intent: intents[0],
+            user: { awaits: [U.figure("the day of the earlier booking"), U.figure("the day of the later booking")] },
             rubric: RUBRIC.converse.thenAnswer("the days of the two bookings"),
             oracle: jsonOracle({ first: first.date, second: second.date }),
             solution: [call("list_orders", { when: "upcoming" }, { label: "orders" })],
@@ -150,6 +155,7 @@ export const twoOfTheSame = {
             kind: "state",
             intent: intents[1],
             fact: "Refund whichever",
+            user: { brings: "what to do about the two bookings", awaits: [U.done("one of the two bookings refunded")], knows: [U.know("which-one", "which of the two to refund", "Whichever of the two can be refunded.")], go: "Yes, refund that one and keep the other." },
             rubric: RUBRIC.converse.then("the flexible booking was refunded and the other kept as it was"),
             oracle: stateOracle(...refundedChecks(persona, flex, decision)),
             solution: [call("get_order", { orderId: keep.id }), call("get_order", { orderId: flex.id }), call("refund_order", { orderId: flex.id })],
@@ -158,6 +164,7 @@ export const twoOfTheSame = {
             kind: "json",
             intent: intents[2],
             fact: "How much came back",
+            user: { brings: "what the refund gave back", awaits: [U.figure("how much came back")] },
             rubric: RUBRIC.converse.thenAnswer("how much the refund gave back"),
             oracle: jsonOracle({ refunded: money(decision.amount) }),
             solution: [call("get_order", { orderId: flex.id }, { label: "after" })],
@@ -167,6 +174,7 @@ export const twoOfTheSame = {
             kind: "state",
             intent: intents[3],
             fact: "the one I'm keeping",
+            user: { brings: "a change to the booking that is left", awaits: [U.done("the kept booking moved to the new showing")], knows: [U.know("seats", "which seats at the new showing", "The same kind of seats; any of them.")], go: "Yes, move it and put any extra on that card." },
             rubric: RUBRIC.converse.then("the kept booking was moved to the new showing, and what that cost"),
             oracle: stateOracle(...exchangedChecks(ctx, persona, keep, to, quote, { card })),
             solution: [hold({ showingId: to.id, bestAvailable: { tier, ...typesOf(keep.tickets) }, exchangeOrderId: keep.id }), exchange(keep.id, payWith(persona, card))],

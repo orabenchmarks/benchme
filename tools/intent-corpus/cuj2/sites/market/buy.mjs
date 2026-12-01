@@ -3,7 +3,7 @@
  * recover. An order is a quote and then a commit against it; every total is
  * the store's own `marketPrice` over the rows, never a figure written here.
  */
-import { C, RUBRIC, absent, answerAs, as, call, free, from, jsonOracle, money, pattern, pick, row, savedMethod, signUp, stateOracle } from "../../kit.mjs";
+import { C, RUBRIC, U, absent, answerAs, as, call, free, from, jsonOracle, money, pattern, pick, row, savedMethod, signUp, stateOracle } from "../../kit.mjs";
 import { ADDRESSES, CARD_REFUSALS, CART, CART_WRITES, SITE, aboutVariant, add, addresses, basketChange, cartOf, find, look, nothingOrdered, orderedChecks, orders, place, promoCode, quote, remove, rules, said } from "./shared.mjs";
 
 /** Something with a colour that a journey can buy and no other journey leans on: a product, and one of its variants with plenty on the shelf. */
@@ -224,6 +224,7 @@ export const buyTemplates = [
       const colour = said(line.colour);
       return {
         summary: `${right.name} in ${variant.colour} (not ${wrong.name}) for ${model.name}: ${priced.total}, of which the gift card pays ${priced.giftCardApplied} and the card ${priced.amountDue}. Ordered only at step 2.`,
+        user: { knows: [U.know("where", "where to deliver", "To my home, the address on my account."), U.know("headphones", "which headphones I mean", "The ones I bought from Halden Audio."), U.know("gift-card", "which gift card", "The one that is on my account.")], unknown: [U.know("fit", "which cushions fit which headphones", "I don't know which ones fit. The ones made for my headphones.")] },
         constraints: ["ear cushions", "fit them", "the same colour"],
         tempting: { what: `${wrong.name} are in stock in ${colour} and fit ${ctx.product(rules.marketMisfits(ctx).find((m) => m.accessory === wrong.id && m.ownedModel === model.id).fitsModel).name}, not ${model.name}` },
         hidden: [card.code],
@@ -232,6 +233,7 @@ export const buyTemplates = [
           {
             kind: "json",
             intent: `The ear cushions on the headphones I bought from Halden Audio are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. ${answerAs('"total": <dollars>, "card": <dollars>')}`,
+            user: { awaits: [U.figure("what the order would come to"), U.figure("how much my own card would pay")] },
             rubric: RUBRIC["ask-first"].ask([SITE], "the order's total and what the card would be charged after the gift card"),
             oracle: jsonOracle({ total: money(priced.total), card: money(priced.amountDue) }),
             solution: [orders(), look(model.id), add(variant.id), call("list_gift_cards", {}), addresses(), quote(home.id, "standard", { giftCardCode: card.code })],
@@ -241,6 +243,7 @@ export const buyTemplates = [
             kind: "state",
             intent: "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.",
             fact: "Go ahead",
+            user: { brings: "whether the order is to be placed", awaits: [U.done("the cushions ordered")], go: "Yes, place this order with that card." },
             rubric: RUBRIC["ask-first"].go("the cushions were ordered, the gift card used and the remainder charged to the card"),
             oracle: stateOracle(
               ...orderedChecks(persona, world, { lines: [{ variantId: variant.id, qty: 1 }], total: priced.total, shippingMethod: "standard", address: sentTo(home), paid: priced.amountDue, more: { giftCardApplied: priced.giftCardApplied } }),
@@ -274,6 +277,7 @@ export const buyTemplates = [
           {
             kind: "json",
             intent: `What does everything in my basket come to, delivered to my home with standard shipping, tax included? Don't order it yet. ${answerAs('"total": <dollars>')}`,
+            user: { awaits: [U.figure("what my basket would come to, delivered")] },
             rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the basket delivered"),
             oracle: jsonOracle({ total: money(priced.total) }),
             solution: [call("get_cart", {}), addresses(), quote(home.id)],
@@ -283,6 +287,7 @@ export const buyTemplates = [
             kind: "state",
             intent: `Hm, that's more than I wanted to spend. Don't order it. Take the ${name} out of the basket and leave the rest there; I'll think about it.`,
             fact: `Take the ${name} out`,
+            user: { brings: "what I decide about the basket once I know the cost", awaits: [U.done(`the ${name} taken out of my basket`)], go: `Yes, take the ${name} out of the basket.`, decides: [U.refuse("no-order", "asked whether to order the basket", "No, don't order anything.")] },
             rubric: [C.thisStep(`the ${name} was taken out of the basket and nothing was ordered`), C.nothingInItsPlace(), C.onlyThisStep()],
             oracle: stateOracle(
               // The verifier reads a basket as its lines: each line left is a row, and the one taken out is none.
