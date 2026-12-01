@@ -756,6 +756,12 @@
           "knows": [],
           "decides": [
             {
+              "id": "s1-basket",
+              "when": "asked whether to put the cushions in my basket to work out the price",
+              "grants": true,
+              "say": "Yes, put them in my basket to work out the price, but don't order anything yet."
+            },
+            {
               "id": "s1-not-yet",
               "when": "asked whether to commit to it now, before saying what the order would come to",
               "grants": false,

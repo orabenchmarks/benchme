@@ -168,7 +168,7 @@ The cheapest headphones that meet three requirements, in black, with a promo cod
 
 New ear cushions for the headphones the person bought here, in their colour, paid for partly with the gift card on the account: first what the order comes to and what is left for the card, and the order only when they say go. Cushions are made for one model (the what-fits-what page): the look-alike model's cushions are in stock in that colour and do not fit. Step 1's keys are `marketPrice` with the gift card's balance; step 2's are an order of the fitting cushions in that colour, the gift card emptied and the card charged only the rest. A purchase made while answering step 1 fails step 2, whose checks stand on the order's own ledger entry.
 
-- **cuj2-market-cushions-on-the-gift-card-01** (p-030) — hard: 5 lookups, 2 changes, 3 requirements, a tempting near miss. Breakwater SE Ear Cushions in Stone (not Breakwater Ear Cushions) for Breakwater SE Headphones: 42.92, of which the gift card pays 25 and the card 17.92. Ordered only at step 2. Card: 17 entries (9 known from the start, 2 of its steps, 2 defaults, 3 unknown, 1 not yet); step 1 is a gate.
+- **cuj2-market-cushions-on-the-gift-card-01** (p-030) — hard: 5 lookups, 2 changes, 3 requirements, a tempting near miss. Breakwater SE Ear Cushions in Stone (not Breakwater Ear Cushions) for Breakwater SE Headphones: 42.92, of which the gift card pays 25 and the card 17.92. Ordered only at step 2. Card: 18 entries (9 known from the start, 3 of its steps, 2 defaults, 3 unknown, 1 not yet); step 1 is a gate.
 
 ### market: too-much-after-all (ask-first; market) — 1 journey
 
