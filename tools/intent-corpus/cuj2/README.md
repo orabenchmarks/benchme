@@ -255,6 +255,12 @@ user: {
 - **Write what the key accepts, and nothing it holds.** "Any colour is fine"
   only where the checks take any colour. Never a value a key expects, a code,
   a door or a tool: the builder refuses each, naming the entry.
+- **A question that changes something on the way.** Where a step answered in
+  a reply has a reference solution that changes something to reach the answer
+  (cushions put in the basket so the order can be priced), write the
+  permission for exactly that with `U.allow`, in words that also say what is
+  still not to be done ("…but don't order anything yet"). The builder asks for
+  it, and refuses any other grant on such a step.
 - **Name the wrong path.** Where a step has a tempting wrong thing to do (its
   `forbidden` run), a refusing entry for it keeps a person who is asked from
   saying yes to it.

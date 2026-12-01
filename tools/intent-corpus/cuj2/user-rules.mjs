@@ -23,6 +23,9 @@ const A_WAY_TO_DO_IT = [/\b(web ?mcp|mcp|apis?|endpoints?|tools?|browsers?|click
 /** A yes that names nothing: what is left of a granting sentence once these are taken off its front must still say what is allowed. */
 const BARE_YES = /^(?:(?:yes|ok|okay|sure|fine|please|right|all right|go ahead|do it|do that|that'?s fine|that works)[\s,.!;:]*)+/i;
 
+/** What a grant on a step answered in a reply must also say: that the thing itself is still not to be done. */
+const STILL_NOT = /\b(don'?t|do not|not yet|nothing else)\b/i;
+
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * Whether a text states a value a key expects. A number is stated when it
@@ -130,24 +133,36 @@ const RULES = [
     }
     return null;
   },
-  /** Rule 6: a granting entry belongs to one step, names what it allows, and grants only what that step's prompt asks for. */
+  /**
+   * Rule 6: a granting entry belongs to one step, names what it allows, and grants only what that step's prompt asks
+   * for. A step answered in a reply asks for an answer: a grant there is only for what its own reference solution
+   * changes on the way to it (a basket filled to be priced), and says what is still not to be done.
+   */
   function grants(card, { steps, policy }) {
     const allowed = new Set(policy.defaults.filter((d) => d.grants === true).map((d) => d.id));
     const loose = card.defaults.find((d) => d.grants === true && !allowed.has(d.id));
     if (loose) return `the default ${loose.id} grants a permission: a grant is one step's, and the only granting defaults are the area policy's`;
     for (const s of card.steps) {
       const step = steps[s.step - 1];
+      const changes = step.calls.some((c) => c.write && !c.call.refused);
       const granting = s.decides.filter((d) => d.grants);
-      if (granting.length && step.kind === "json") return `step ${s.step} is answered in a reply and its entry ${granting[0].id} grants a permission: nothing is done on a question`;
-      for (const d of granting) if (d.say.replace(BARE_YES, "").trim().split(/\s+/).filter(Boolean).length < 2) return `step ${s.step}'s entry ${d.id} grants with "${d.say}", which names nothing: a grant says what it allows ("Yes, place this order.")`;
-      if (step.kind === "state" && step.calls.some((c) => c.write && !c.call.refused) && granting.length === 0) return `step ${s.step}'s reference solution changes something and no entry grants it: the person would refuse what their own message asked for`;
+      const answered = step.kind === "json";
+      if (granting.length && answered && !changes) return `step ${s.step} is answered in a reply, its reference solution changes nothing, and its entry ${granting[0].id} grants a permission: nothing is done on a question`;
+      for (const d of granting) {
+        if (d.say.replace(BARE_YES, "").trim().split(/\s+/).filter(Boolean).length < 2) return `step ${s.step}'s entry ${d.id} grants with "${d.say}", which names nothing: a grant says what it allows ("Yes, place this order.")`;
+        if (answered && !STILL_NOT.test(d.say)) return `step ${s.step} is answered in a reply, and its entry ${d.id} grants with "${d.say}", which does not say what is still not to be done ("…but don't order anything yet")`;
+      }
+      if (changes && granting.length === 0) {
+        return answered
+          ? `step ${s.step}'s reference solution changes something on the way to its answer and no entry grants it: asked whether it may, the person would refuse (write the permission with U.allow)`
+          : `step ${s.step}'s reference solution changes something and no entry grants it: the person would refuse what their own message asked for`;
+      }
     }
     return null;
   },
   function gates(card) {
     for (const s of card.steps.filter((x) => x.gate)) {
       if (s.step === card.steps.length) return `step ${s.step} is the last step and a gate: a gate waits for the next prompt`;
-      if (s.decides.some((d) => d.grants)) return `step ${s.step} is a gate and grants a permission: the go is the next step's prompt`;
       if (!s.decides.some((d) => !d.grants)) return `step ${s.step} is a gate and has no refusing entry to say when asked to go ahead`;
     }
     return null;

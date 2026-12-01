@@ -46,6 +46,9 @@ const askFirst = {
   unknown: [U_CODES, fact("u-fit", "which part or accessory fits which model", "I don't know which ones fit. The ones that fit my headphones."), U_ASKED],
   notYet: [{ id: "n-2", until: 2, topic: "my go-ahead for the order", say: ONE_THING }],
 };
+/** The same card with a grant on the gate itself: what pricing the order takes, and nothing more. */
+const BASKET = decision("s1-basket", "asked whether to put the cushions in my basket to work out the price", true, "Yes, put them in my basket to work out the price, but don't order anything yet.");
+const askFirstWithBasket = { ...askFirst, steps: askFirst.steps.map((s) => (s.step === 1 ? { ...s, decides: [BASKET, ...s.decides] } : s)) };
 /** The same card with no gate: what one field of a card changes. */
 const askFirstUngated = { ...askFirst, steps: askFirst.steps.map(({ gate: _gate, ...s }) => s) };
 
@@ -68,7 +71,7 @@ const converse = {
   notYet: [{ id: "n-2", until: 2, topic: "what it would cost", say: ONE_THING }, { id: "n-3", until: 3, topic: "how it is sent, and the order itself", say: ONE_THING }],
 };
 
-export const CARDS = { "ask-first": askFirst, "ask-first-ungated": askFirstUngated, converse };
+export const CARDS = { "ask-first": askFirst, "ask-first-ungated": askFirstUngated, "ask-first-with-basket": askFirstWithBasket, converse };
 
 const GO = "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.";
 const ASK_FIRST_BEATS = [
@@ -80,6 +83,7 @@ const ORDER_BEAT = "Send it by express and place the order with the card I usual
 export const BEATS = {
   "ask-first": ASK_FIRST_BEATS,
   "ask-first-ungated": ASK_FIRST_BEATS,
+  "ask-first-with-basket": ASK_FIRST_BEATS,
   converse: ["Today is Monday 1 March 2027. I'm Maren Okafor, and I live in Ostrand. Put the Coda 7 in slate in my basket.", CASE_BEAT, ORDER_BEAT],
 };
 
@@ -169,6 +173,15 @@ const WRITTEN = [
   vary("permission-granted", "permission-exchanges-used", 3, "the same permission with the exchanges used, on the last step: the conversation ends", "state.exchanges", 3, done(at(2, 3))),
   root("permission-granted-converse", 4, "the order's own permission on the step that asks for the order", { card: "converse", state: at(3), replies: ["Express to your home comes to $171.10. Shall I place the order now?"], reads: [read({ evidence: [""], asks: "permission", answerIds: ["s3-go"], why: "Asks whether to place the order." })] }, out(said("confirm", 3, "Yes, place this order.", ["s3-go"]), at(3, 1))),
   vary("permission-granted-converse", "permission-earlier-steps-grant", 5, "a grant of an earlier step chosen: it allowed what that step asked for, and confirms nothing now", "reads.0.answerIds", ["s1-go"], out(said("answer", 3, POLICY.refusal, ["policy:refusal"]), at(3, 1))),
+
+  root(
+    "gate-own-grant",
+    4,
+    "a gate's own grant, for what pricing takes: it confirms that and is no go",
+    { card: "ask-first-with-basket", state: at(1), replies: ["The Arden 40 cushions fit. May I put them in your basket to work out the total?"], reads: [read({ evidence: ["", ""], asks: "permission", answerIds: ["s1-basket"], why: "Asks whether it may fill the basket to price the order." })] },
+    out(said("confirm", 1, BASKET.say, ["s1-basket"]), at(1, 1)),
+  ),
+  vary("gate-own-grant", "gate-own-grant-and-not-yet", 5, "the same with the gate's refusal chosen as well: the refusal wins", "reads.0.answerIds", ["s1-basket", "s1-not-yet"], notYet(1)),
 
   // ─── 1: what the step awaits was given ──────────────────────────────────────────────────────────────────────────
   root("given-last-step", 1, "the last step's awaited thing is quoted: the conversation ends", { card: "ask-first", state: at(2, 1), replies: [USE_IT, ORDERED], reads: [DONE] }, done(at(2, 1))),

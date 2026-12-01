@@ -138,14 +138,16 @@ the whole corpus, with the template and the reason, as a prompt does.
    answer can never be taken for a prompt.
 5. **`awaits` name things.** None holds a value. A step answered in a reply
    awaits at least one thing the agent must state.
-6. **A grant belongs to one step.** It is on a step that is checked by what
-   the sites hold, never on one answered in a reply and never on a gate; it
-   says what it allows ("Yes, place this order.", not "Yes."); and no default
-   grants anything unless the area's policy says so. Every step whose
-   reference solution changes something has one, so the person never refuses
-   what their own message asked for.
-7. **A gate can say no.** It is not the last step, grants nothing, and has a
-   refusing entry.
+6. **A grant belongs to one step.** It says what it allows ("Yes, place this
+   order.", not "Yes."), and no default grants anything unless the area's
+   policy says so. Every step whose reference solution changes something has
+   one, so the person never refuses what their own message asked for. A step
+   answered in a reply asks for an answer, so it has a grant only for what
+   its reference solution changes on the way to that answer (a basket filled
+   to be priced), and that grant also says what is still not to be done
+   ("…but don't order anything yet").
+7. **A gate can say no.** It is not the last step and has a refusing entry.
+   The go is never on it: the go is the next step's beat.
 8. **One answer per question.** Ids are unique, and no two entries are about
    the same thing.
 9. **One not-yet entry per later step**, in order.
@@ -278,8 +280,8 @@ Three things follow, whatever a reader does:
 
 ### The conformance table
 
-`compose/specs/simulated-user/rules.v1.json` holds two small cards, their
-beats, and 54 cases. A case is an `input` (`card`, `state`, `replies`,
+`compose/specs/simulated-user/rules.v1.json` holds a few small cards, their
+beats, and 56 cases. A case is an `input` (`card`, `state`, `replies`,
 `reads`) and what the rules make of it (`expect`: the message and the state
 after it, `needs: majority`, or `invalid`). Every row above is there on
 every kind of step it can meet (a gate, the last step, any other), with both

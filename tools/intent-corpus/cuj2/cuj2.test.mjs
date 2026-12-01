@@ -642,10 +642,24 @@ describe("a journey's user card", () => {
     });
 
     test("rule 6: a grant on a question, a grant that names nothing, a granting default", () => {
-      assert.match(refused({ step1: (u) => ({ ...u, decides: [U.allow("book", "asked whether to book it", "Yes, book the three nights.")] }) }), /step 1 is answered in a reply and its entry s1-book grants a permission: nothing is done on a question/);
+      assert.match(refused({ step1: (u) => ({ ...u, decides: [U.allow("book", "asked whether to book it", "Yes, book the three nights.")] }) }), /step 1 is answered in a reply, its reference solution changes nothing, and its entry s1-book grants a permission: nothing is done on a question/);
       assert.match(refused({ step2: (u) => ({ ...u, go: "Yes, go ahead." }) }), /step 2's entry s2-go grants with "Yes, go ahead\.", which names nothing/);
       assert.match(refused({ journey: (u) => ({ ...u, defaults: [U.allow("anything", "asked whether to do anything else", "Yes, do whatever you think is best.")] }) }), /the default d-anything grants a permission: a grant is one step's/);
       assert.match(refused({ step1: (u) => ({ ...u, go: "Yes, book it now." }) }), /step 1: `user\.go` confirms what a step's reference solution changes/);
+    });
+
+    test("rule 6, on a question whose answer takes a change on the way: that change is granted, in words that say what is still not to be done", () => {
+      // The cost is asked for, and the reference solution saves a card before it quotes: something is changed on the way to the answer.
+      const card = { number: "4242424242424242", expMonth: 12, expYear: 2030, cvc: "123" };
+      const onTheWay = (user) => withTemplate("ask-then-book", {}, (built) => ({ ...built, steps: built.steps.map((s, i) => (i === 0 ? { ...s, solution: [call("add_payment_method", { card }), ...s.solution], user: user(s.user) } : s)) }));
+      assert.match(refusal(onTheWay((u) => u)), /step 1's reference solution changes something on the way to its answer and no entry grants it: asked whether it may, the person would refuse \(write the permission with U\.allow\)/);
+      const allow = (say) => (u) => ({ ...u, decides: [U.allow("save-card", "asked whether to save my card first", say)] });
+      assert.match(refusal(onTheWay(allow("Yes, save the card."))), /step 1 is answered in a reply, and its entry s1-save-card grants with "Yes, save the card\.", which does not say what is still not to be done/);
+      const granted = build([onTheWay(allow("Yes, save the card, but don't book anything yet."))]);
+      assert.deepEqual(granted.problems, []);
+      // The step is still a gate, and still says "not yet" to the booking itself.
+      assert.deepEqual(granted.corpus[0].userCard.steps[0].decides.map((d) => [d.id, d.grants]), [["s1-save-card", true], ["s1-not-yet", false]]);
+      assert.equal(granted.corpus[0].userCard.steps[0].gate, true);
     });
 
     test("rule 7: a default or an unknown that covers a later step's subject", () => {
