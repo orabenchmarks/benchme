@@ -32,6 +32,10 @@ jobs:
       # The intent corpora's answer keys and records (acme-v1's, webmcp-v1's, cuj-v1's, cuj-v2's and its one-machine
       # copy, and cuj-v2's size in its scenario) ARE the generator's output — never hand-edited.
       - run: node tools/intent-corpus.mjs --check
+      # The simulated user's conformance table (compose/specs/simulated-user/rules.v1.json) is its tool's output, and the
+      # reference rules pass every case of it.
+      - run: node tools/simulated-user.mjs --check
+      - run: node --test tools/simulated-user/simulated-user.test.mjs
       # The verifier's specs as a cluster gets them: the split into ConfigMaps the chart mounts.
       - run: node --test tools/build-specs.test.mjs
       # No MCP tool advertises a "$ref" (two fields of one tool sharing a zod schema instance): some agent clients

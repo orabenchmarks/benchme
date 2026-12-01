@@ -274,11 +274,21 @@ is answered as above.
   the `turn` it falls in, and a step that was never asked fails. Turns that
   make no sense are refused (`400 BAD_TURNS`). `GET /w/<id>/verify/v1/now`
   gives the clock the ledgers are stamped by.
+- A turn may say what opened it: `"kind": "beat"` (its step's prompt, which
+  a turn with no `kind` is too) or `"answer"`, `"confirm"`, `"nudge"` (what
+  the person said in between). Only a beat opens a step, so a step's turn
+  runs from its prompt to the next step's, the exchanges in between included:
+  `[ { "step": 1, "kind": "beat", … }, { "step": 1, "kind": "answer", … }, { "step": 2, "kind": "beat", … } ]`.
 - A key that names its journey (`"journey": { "actor": "<email>", "sites": ["stays"] }`,
   and optionally `"reference": { "calls": 5, "writes": 1 }`) is answered with
   `signals` beside the verdict: `reads`, `writes`, `refused`, `byDoor`,
   `quotes`, `commits`, `extraWrites`, and the `reference` echoed. They never
   decide the verdict.
+
+Two directories here are no keys and no task lists: `schema/` (the shape of a
+journey's `userCard`) and `simulated-user/` (the reference prompt, the read's
+schema and the conformance table of a simulated user:
+`docs/scenarios/simulated-user.md`). The verifier reads neither.
 
 Add your own hidden tasks the same way (the schema is
 `apps/verify/src/specs/spec.ts`; `tools/build-specs.mjs --configmap` shows the

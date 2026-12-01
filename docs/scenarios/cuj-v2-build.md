@@ -27,6 +27,7 @@ change, no file moves. Everything here is added beside them.
 | `apps/verify/` | `oneOf`, turn-aware placement, signals | grading |
 | `tools/intent-corpus/cuj2/` | the corpus tool for v2: kit, assembly, per-site template modules | grading; each site adds `sites/<site>.mjs` |
 | `tools/intent-integrity/cuj2.mjs` | the live proof for v2 | grading |
+| `tools/simulated-user/`, `compose/specs/simulated-user/`, `compose/specs/schema/` | the person of a journey, for a platform that plays them: the rules as code and as a conformance table, the reference prompt, the read's and the user card's schemas ([simulated-user.md](simulated-user.md)) | grading |
 | `compose/specs/cuj2-*.json` | generated corpus, public tasks, per-task keys, evals suite | generated |
 
 Shared wiring (`compose.yaml`, `charts/benchme`, the image workflow, the
@@ -550,8 +551,9 @@ A journey record is the design's (section 6):
   "sites": ["stays"], "area": "change", "level": "hard",     // easy | medium | hard | very-hard
   "start": "on-site", "polarity": "positive", "tags": ["fees", "twin"],
   "user": "p-014", "context": "Today is Monday 1 March 2027. I'm …",
+  "userCard": { "version": 1, "knows": [ … ], "steps": [ … ], "defaults": [ … ], "unknown": [ … ], "notYet": [ … ] },   // converse and ask-first journeys
   "intent": "…", "rubric": ["…", "…"],
-  "steps": [ { "intent": "…", "rubric": ["…"], "kind": "state" } ],
+  "steps": [ { "intent": "…", "rubric": ["…"], "kind": "state", "fact": "Go ahead" } ],
   "kind": "state",
   "stateChecked": true,                        // present, and true, when a step is checked by state; absent otherwise
   "key": { "blind": false, "oracle": { … }, "expectedCall": [ … ],
@@ -570,6 +572,16 @@ A journey record is the design's (section 6):
 - The builder derives the rest: the persona; the `context`; the level; each
   step's `expectedCall` and `key.reference` from the reference solution, so
   the calls that are graded are the calls that are proven; the two guards.
+- **`userCard`** is the person, for a platform that plays them between two
+  prompts instead of sending the prompts as a script: what they know, would
+  decide and do not know ([simulated-user.md](simulated-user.md); the shape
+  is `compose/specs/schema/user-card.v1.json`). `user` stays the persona's
+  id. A journey has a card when its focus area has a user policy
+  (`USER_POLICY` in `tools/intent-corpus/cuj2/user.mjs`: `converse` and
+  `ask-first` so far); the builder derives it from the persona, the steps and
+  the template's `user` parts, and refuses a card that states anything its
+  key holds. Every later step carries its **`fact`**, on every journey: the
+  words of its prompt that no earlier prompt holds.
 - **The table** is `tools/intent-corpus/cuj2/table.mjs`: the thirteen focus
   areas, the sites and verticals (read from the scenario), and the design's
   target of every cell. `compose/specs/cuj2-tasks.md` prints every cell as
@@ -718,6 +730,32 @@ The rule, exactly (`apps/verify/src/turns.ts`):
 8. Times are compared as given. Whoever sends turns reads each `startedAt`
    from `GET …/verify/v1/now` when its own clock may differ from the stack's.
 
+**Labelled turns.** A conversation may hold more turns than the task has
+steps: the person answers a question, confirms, or says "carry on", and the
+agent works again each time ([simulated-user.md](simulated-user.md)). A turn
+may say what opened it:
+
+```
+{ "turns": [ { "step": 1, "kind": "beat",    "startedAt": "…" },      // step 1's prompt
+             { "step": 1, "kind": "answer",  "startedAt": "…" },      // the person answers a question
+             { "step": 2, "kind": "beat",    "startedAt": "…" },      // step 2's prompt
+             { "step": 2, "kind": "confirm", "startedAt": "…", "endedAt": "…" } ] }
+```
+
+9. `kind` is `beat`, `answer`, `confirm` or `nudge` (`TURN_KINDS`). A turn
+   with no `kind`, or `beat`, is the one in which its step's prompt was said:
+   it opens that step, as every turn of rules 1 to 8 does. Any other kind is
+   an exchange inside the step whose prompt was said last: it must name that
+   step, and it opens nothing.
+10. Rules 1 to 8 are then read over the turns that open a step. So step n's
+    turn, its **window**, runs from the turn that said its prompt up to the
+    turn that says step n+1's, every exchange in between included: what was
+    written while the person's question was being answered is that step's.
+    The run ends with the last turn listed, whatever its kind: its `endedAt`,
+    or no end.
+11. A list is at most 256 turns. The same run with one turn listed per step,
+    each at its prompt's start, is answered the same.
+
 Without `turns` in the body the task is answered exactly as in v1. Turns are
 read only for a task with a state step or a `journey`; the body of any other
 task is its artifact, whatever it holds. When turns were applied, every check
@@ -803,5 +841,10 @@ to stand on it, or the template's `allow`.
   after, step by step, with the turns sent; all journeys run in one workspace
   and still pass; every `say-no` journey fails for a run that did nothing and
   for the run it forbids; every `oneOf` alternative is reached by a solution;
-  both guards bite; the expected calls alone do the task.
+  both guards bite; the expected calls alone do the task; and every journey
+  that carries a user card passes with a person who answers, each entry of
+  its card reachable and its gates kept (pass 8, with no model).
+- **The simulated user:** `node tools/simulated-user.mjs --check`;
+  `node --test tools/simulated-user/simulated-user.test.mjs` (the reference
+  rules against every case of the conformance table).
 - **Everything:** `npm run build`, `npm test` against Postgres, both green.

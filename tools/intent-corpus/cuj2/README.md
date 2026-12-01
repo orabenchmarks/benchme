@@ -390,6 +390,13 @@ journeys whose id has that text. Its passes (`tools/intent-integrity/cuj2.mjs`):
    configuration is read out of the page and its call made with the page's
    cookie and token, which is what the bridge script does.
 
+8. every journey that carries a user card, with a person who answers: the
+   rule-based user of `tools/simulated-user`, no model. Every entry of the
+   card is reachable; the journey passes with up to three exchanges in every
+   step, its reference solution split around them and its turns labelled; a
+   commit made in a gate's window after "not yet" fails the step that waits
+   for the go; a gate whose figures are never given ends the journey there.
+
 What a template has to give for it, beyond the above:
 
 - every say-no step its `forbidden` run;
