@@ -64,14 +64,18 @@ describe("the repository's tool catalogs", () => {
     expect(() => toolCatalogOf(JSON.stringify({ site: "x", vertical: "v", toolset: "native", tools: [{ name: "a" }] }))).toThrow();
   });
 
-  it("carry no tool in page code: the pages' sources name none of them", () => {
-    const sources = readdirSync(join(ROOT, "apps/gateway/src/landing/apps")).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
-    expect(sources.length).toBeGreaterThan(5);
-    const names = new Set([...RAW.values()].flatMap((c) => c.tools.map((t) => t.name)));
-    for (const f of sources) {
-      const text = readFileSync(join(ROOT, "apps/gateway/src/landing/apps", f), "utf8");
-      expect([f, [...names].filter((n) => new RegExp(`\\b${n}\\b`).test(text))]).toEqual([f, []]);
-    }
+  it("carry no tool in page code: the app views and the landing's sections name none; the story's figure and the registry's words name a few, by name alone, and each is a catalog's", () => {
+    const src = join(ROOT, "apps/gateway/src");
+    const walk = (dir: string): string[] => readdirSync(join(src, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+    const sources = [...walk("landing"), "routes/portal.ts"].filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
+    expect([sources.length > 30, sources.filter((f) => f.startsWith("landing/apps/")).length > 5, sources.includes("landing/sections/doors.ts")]).toEqual([true, true, true]);
+    const names = [...new Set([...RAW.values()].flatMap((c) => c.tools.map((t) => t.name)))];
+    const naming = sources.map((f): [string, string[]] => [f, names.filter((n) => new RegExp(`\\b${n}\\b`).test(readFileSync(join(src, f), "utf8"))).sort()]).filter(([, hit]) => hit.length > 0);
+    // Were a catalog to rename one of these, the name here would no longer be found, and this fails: a name is held to the catalogs too.
+    expect(Object.fromEntries(naming)).toEqual({
+      "landing/stage.ts": ["book_stay", "get_booking", "get_stay", "quote_stay"],
+      "routes/portal.ts": ["sign_in", "sign_up", "verify_email"],
+    });
   });
 });
 

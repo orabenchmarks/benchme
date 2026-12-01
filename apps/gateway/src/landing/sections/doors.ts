@@ -5,6 +5,10 @@
  * named.
  */
 import type { Door } from "@benchme/core";
+import { effectLook } from "../apps/effects.js";
+import type { AppTools } from "../apps/model.js";
+import { inputFields } from "../apps/schema.js";
+import type { AppView } from "../apps/views.js";
 import { DOOR_LABELS } from "../cards.js";
 import { browserFrame } from "../frame.js";
 import { esc } from "../html.js";
@@ -13,34 +17,42 @@ import type { LandingView } from "../page.js";
 import { pictureKey } from "../page-files.js";
 import { EXAMPLE_ID } from "../visual.js";
 
-/** The site the examples are written on, and what they say of it (from its own rows at the example's seed). */
-export const EXAMPLE_SITE = { key: "stays", city: "Ostrand", stay: { id: "foxglove-lofts", name: "Foxglove Lofts" } } as const;
-
 /**
- * The tools a stay's page of that site registers for the browser, as its tool catalog says (compose/specs/tools/
- * stays.json, the tools whose pages name a stay's page; a test holds them to it), and how many account tools every
- * page registers besides.
+ * The site the examples are written on and what they say of it (from its own rows at the example's seed): the kind
+ * of page the browser example shows, and the city the examples look in, with the name a search takes it by.
  */
-export const STAY_PAGE_TOOLS: readonly { name: string; effect: string }[] = [
-  { name: "search_stays", effect: "read" },
-  { name: "get_stay", effect: "read" },
-  { name: "list_stay_reviews", effect: "read" },
-  { name: "quote_stay", effect: "quote" },
-];
-export const ACCOUNT_TOOLS = 9;
+export const EXAMPLE_SITE = { key: "stays", page: "stay", city: "Ostrand", cityField: "city", stay: { id: "foxglove-lofts", name: "Foxglove Lofts" } } as const;
 
 const ws = `/w/${EXAMPLE_ID.slice(0, 9)}…`;
 
-function webmcpCell(site: string, picture: SitePicture | null): string {
-  const tools = STAY_PAGE_TOOLS.map((t) => `<li><code>${t.name}</code><span class="fx fx-${t.effect}">${t.effect}</span></li>`).join("");
+/** The example site's tools, where this deployment shows them (apps/views.ts): what the cells' examples are read from. No tool is written down here. */
+const exampleApp = (v: LandingView): (AppView & { tools: AppTools }) | null => {
+  const app = v.cards.find((c) => c.current)?.apps.find((a) => a.key === EXAMPLE_SITE.key);
+  return app?.tools ? { ...app, tools: app.tools } : null;
+};
+
+/**
+ * The browser door's cell. Its example is the example page's own tools, read from the site's catalog: the ones that
+ * page adds, how many every page has besides, and the way to all of them. Where the catalog is not shown here, the
+ * cell keeps its words and its picture and names no tool.
+ */
+function webmcpCell(site: string, picture: SitePicture | null, app: (AppView & { tools: AppTools }) | null): string {
+  const page = app?.tools.pages.find((p) => p.key === EXAMPLE_SITE.page);
+  const every = app?.tools.pages.find((p) => p.every);
+  const rows = (page?.tools ?? []).map((t) => `<li><code>${esc(t.name)}</code><span class="fx fx-${esc(t.effect)}">${esc(effectLook(t.effect).label)}</span></li>`).join("");
+  const panel =
+    app && page
+      ? `\n<div class="tools-panel"><p class="label">Registered on this page</p><ul>${rows}</ul>${every ? `<p class="more">+ ${every.tools.length} on every page</p>` : ""}<p class="more"><a href="${esc(app.page)}">See them all<span class="sr">: the tools of ${esc(app.name)}, page by page</span> <span aria-hidden="true">→</span></a></p></div>`
+      : "";
+  // The registration it shows is one of that page's own: the last the page adds.
+  const sample = page?.tools.at(-1)?.name;
   return `<div class="door-copy"><p class="door-tag"><i></i>${DOOR_LABELS.webmcp}</p><h3>The pages register their own tools.</h3><p>A page hands the agent the tools that fit it, in the browser, and each call is checked like a click.</p>
 <pre class="code"><span class="k">navigator</span>.modelContext.<span class="f">registerTool</span>({
-  name: <span class="s">"quote_stay"</span>,
+  name: ${sample ? `<span class="s">"${esc(sample)}"</span>` : `<span class="d">…</span>`},
   inputSchema: { <span class="d">…</span> },
   execute: (args) =&gt; <span class="d">…</span>
 })</pre></div>
-<div class="door-art"><div class="webmcp-stage">${browserFrame({ url: `${ws}/${site}/stays/${EXAMPLE_SITE.stay.id}`, picture, alt: `A stay's page on the hotel site, as the agent's browser shows it`, colour: 2, name: EXAMPLE_SITE.stay.name })}
-<div class="tools-panel"><p class="label">Registered on this page</p><ul>${tools}</ul><p class="more">+ ${ACCOUNT_TOOLS} for the account</p></div></div></div>`;
+<div class="door-art"><div class="webmcp-stage">${browserFrame({ url: `${ws}/${site}/stays/${EXAMPLE_SITE.stay.id}`, picture, alt: `A stay's page on the hotel site, as the agent's browser shows it`, colour: 2, name: EXAMPLE_SITE.stay.name })}${panel}</div></div>`;
 }
 
 function pageCell(site: string, picture: SitePicture | null): string {
@@ -55,10 +67,20 @@ function restCell(site: string): string {
     <span class="k">"name"</span>: <span class="s">"${EXAMPLE_SITE.stay.name}"</span>, <span class="d">…</span> }, <span class="d">… 6 more</span> ] <span class="d">}</span></pre>`;
 }
 
-function mcpCell(site: string): string {
+/**
+ * The server door's cell. Its example call is the catalog's own search by city: the first tool that only reads and
+ * takes the city. Where the catalog is not shown here, or has no such tool, it is the call every such server answers.
+ */
+function mcpCell(app: (AppView & { tools: AppTools }) | null): string {
+  const field = EXAMPLE_SITE.cityField;
+  const tool = app?.tools.tools.find((t) => t.effect === "read" && inputFields(t.inputSchema).some((f) => f.name === field));
+  const example = tool
+    ? `<span class="d">→</span> <span class="f">tools/call</span> <span class="k">${esc(tool.name)}</span> { <span class="k">"${field}"</span>: <span class="s">"${EXAMPLE_SITE.city}"</span> }
+<span class="d">←</span> 7 stays in ${EXAMPLE_SITE.city}: <span class="s">"${EXAMPLE_SITE.stay.name}"</span>, <span class="d">…</span>`
+    : `<span class="d">→</span> <span class="f">tools/list</span>
+<span class="d">←</span> every tool of the site, each with its schema`;
   return `<div class="door-copy"><p class="door-tag"><i></i>${DOOR_LABELS.mcp}</p><h3>An MCP server per site.</h3><p>Over Streamable HTTP: an app's MCP server is at <code>/w/&lt;id&gt;/&lt;app&gt;/mcp</code>.</p></div>
-<pre class="code"><span class="d">→</span> <span class="f">tools/call</span> <span class="k">search_stays</span> { <span class="k">"city"</span>: <span class="s">"${EXAMPLE_SITE.city}"</span> }
-<span class="d">←</span> 7 stays in ${EXAMPLE_SITE.city}: <span class="s">"${EXAMPLE_SITE.stay.name}"</span>, <span class="d">…</span></pre>`;
+<pre class="code">${example}</pre>`;
 }
 
 /** The order the cells come in: the browser's own door first, the largest. */
@@ -67,11 +89,12 @@ const ORDER: readonly Door[] = ["webmcp", "page", "rest", "mcp"];
 export function doorsSection(v: LandingView): string {
   const open = ORDER.filter((d) => v.doors.includes(d));
   const site = EXAMPLE_SITE.key;
+  const app = exampleApp(v);
   const cells: Record<Door, () => string> = {
-    webmcp: () => webmcpCell(site, v.pictures.get(pictureKey(site, "stay")) ?? v.pictures.get(pictureKey(site, "home")) ?? null),
+    webmcp: () => webmcpCell(site, v.pictures.get(pictureKey(site, "stay")) ?? v.pictures.get(pictureKey(site, "home")) ?? null, app),
     page: () => pageCell(site, v.pagePicture),
     rest: () => restCell(site),
-    mcp: () => mcpCell(site),
+    mcp: () => mcpCell(app),
   };
   const count = ["One way in.", "Two ways in.", "Three ways in.", "Four ways in."][open.length - 1] ?? `${open.length} ways in.`;
   const body = open.map((d) => `<article class="door door-${d}" data-door="${d}">${cells[d]()}</article>`).join("\n");
@@ -118,6 +141,7 @@ export const DOORS_CSS = `
 .fx{font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;padding:3px 6px;flex:none}
 .fx-quote{color:var(--door-webmcp);border-color:color-mix(in srgb,var(--door-webmcp) 45%,transparent)}
 .tools-panel .more{margin:8px 2px 0;font-size:11.5px;color:var(--ink-3)}
+.tools-panel .more a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-2)}.tools-panel .more a:hover{border-color:var(--ink)}
 @media (max-width:1100px){.bento[data-n="4"] .door-webmcp{grid-column:span 6;}.bento[data-n="4"] .door-page{grid-column:span 6}.bento[data-n="4"] .door-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}}
 @media (max-width:860px){.bento{grid-template-columns:minmax(0,1fr)}.bento .door,.bento[data-n] .door{grid-column:auto}.bento[data-n="4"] .door-webmcp,.bento[data-n="4"] .door-page{display:flex;align-items:stretch}.door{padding:22px}}
 @media (max-width:480px){.tools-panel{position:relative;right:auto;width:auto;margin:-28px 10px 0}.webmcp-stage{padding-bottom:0}.door .code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}
