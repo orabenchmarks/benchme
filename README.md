@@ -1710,6 +1710,15 @@ docker compose down -v               # stop and drop the database volume
 
 ## Release
 
+_Chart 0.17.0: the front pages show what each app offers. Every scenario page
+lists its apps, and each app has a page of its own with the tools each of its
+pages registers, as a graph and as two lists (by page, by tool), with every
+tool's description, effect, hints and input. All of it is read from the tool
+catalogs (`compose/specs/tools/<site>.json`), which the gateway image now
+carries; a scenario whose apps have no catalog says so and shows none. No new
+image, variable, migration or key; no journey id, prompt or answer key
+changed._
+
 _Chart 0.16.0: the cuj-v2 sites' WebMCP door is proven against a browser's own
 WebMCP and each page offers only the tools for what a person can do on it; and
 the journeys that are conversations carry their person as data, with a
