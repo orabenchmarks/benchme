@@ -23,7 +23,8 @@ type Oracle = { kind: string; checks?: Check[]; oneOf?: { name?: string; checks?
 type Call = { functionName: string; arguments: Record<string, unknown> };
 type Journey = {
   id: string; vertical: string; verticals: string[]; sites: string[]; area: string; level: string; start: string; polarity: string; tags: string[]; user: string; context: string;
-  intent: string; rubric: string[]; steps: { intent: string; rubric: string[]; kind: string }[]; kind: string; stateChecked?: true;
+  userCard?: { version: number; steps: { step: number; gate?: true }[]; notYet: { until: number }[] };
+  intent: string; rubric: string[]; steps: { intent: string; rubric: string[]; kind: string; fact: string }[]; kind: string; stateChecked?: true;
   key: { blind: boolean; oracle: Oracle; expectedCall?: Call[]; steps: { oracle: Oracle; expectedCall?: Call[] }[]; journey: { actor: string; sites: string[] }; reference: { calls: number; writes: number } };
 };
 
@@ -40,7 +41,7 @@ describe("compose/specs/cuj2-corpus.json", () => {
   it("is a list of journeys, each in the contract's shape, fields in its order", () => {
     expect(Array.isArray(corpus)).toBe(true);
     for (const r of corpus) {
-      expect(Object.keys(r)).toEqual(["id", "vertical", "verticals", "sites", "area", "level", "start", "polarity", "tags", "user", "context", "intent", "rubric", "steps", "kind", ...("stateChecked" in r ? ["stateChecked"] : []), "key"]);
+      expect(Object.keys(r)).toEqual(["id", "vertical", "verticals", "sites", "area", "level", "start", "polarity", "tags", "user", "context", ...("userCard" in r ? ["userCard"] : []), "intent", "rubric", "steps", "kind", ...("stateChecked" in r ? ["stateChecked"] : []), "key"]);
       expect(r.id).toMatch(/^cuj2-[a-z0-9]+(-[a-z0-9]+)*-\d{2}$/);
       expect(AREAS).toContain(r.area);
       expect(LEVELS).toContain(r.level);
@@ -55,6 +56,30 @@ describe("compose/specs/cuj2-corpus.json", () => {
       expect(r.key.oracle.kind).toBe(r.kind);
       expect(r.key.steps.map((s) => s.oracle.kind)).toEqual(r.steps.map((s) => s.kind));
       expect(r.key.journey.sites).toEqual(r.sites);
+    }
+  });
+
+  it("publishes every later step's fact, in its own prompt and in none before it", () => {
+    for (const r of corpus) {
+      for (const [i, s] of r.steps.entries()) {
+        expect(Object.keys(s)).toEqual(["intent", "rubric", "kind", "fact"]);
+        expect(s.intent.toLowerCase()).toContain(s.fact.toLowerCase());
+        for (const earlier of [r.intent, ...r.steps.slice(0, i).map((x) => x.intent)]) expect(earlier.toLowerCase()).not.toContain(s.fact.toLowerCase());
+      }
+    }
+  });
+
+  it("carries a user card on every journey of the areas that have a policy for one, a step of it per step of the journey", () => {
+    // The card's own shape and rules are the corpus tool's to hold (tools/intent-corpus/cuj2/user-rules.mjs); here, that the committed files have them.
+    const CARDED = ["ask-first", "converse"];
+    for (const r of corpus) {
+      expect("userCard" in r, r.id).toBe(CARDED.includes(r.area));
+      if (!r.userCard) continue;
+      expect(r.userCard.version).toBe(1);
+      expect(r.userCard.steps.map((s) => s.step)).toEqual([1, ...r.steps.map((_, i) => i + 2)]);
+      expect(r.userCard.notYet.map((e) => e.until)).toEqual(r.steps.map((_, i) => i + 2));
+      // A gate waits for the next prompt: it is never the last step.
+      expect(r.userCard.steps.at(-1)?.gate).toBeUndefined();
     }
   });
 

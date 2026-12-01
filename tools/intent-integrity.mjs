@@ -11,7 +11,8 @@
  * or cuj-v2, whose proof is tools/intent-integrity/cuj2.mjs (every journey by
  * its reference solution, as its persona, with its turns; it mints a
  * workspace per journey, so give it --operator-key; --only <text> keeps to
- * the journeys whose id has the text).
+ * the journeys whose id has the text, or any of several texts with commas
+ * between them).
  *
  * One fresh workspace at the corpus seed, signed in to every app that has
  * accounts (sign-up → the code from the workspace inbox → verify → log in, as

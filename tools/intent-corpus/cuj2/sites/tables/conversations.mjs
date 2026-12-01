@@ -3,7 +3,7 @@
  * the way and is got round (recover), and a conversation of several turns,
  * each changing what the one before did (converse).
  */
-import { C, RUBRIC, absent, answerAs, as, call, dayOf, jsonOracle, row, savedMethod, stateOracle } from "../../kit.mjs";
+import { C, RUBRIC, U, absent, answerAs, as, call, dayOf, jsonOracle, row, savedMethod, stateOracle } from "../../kit.mjs";
 import { placeWords } from "./answers.mjs";
 import {
   CHARGES, R, REFUSED_CARD, RESERVATIONS, S, SITE, WAITLIST, book, bookedChecks, bookedId, change, changeMemo, changeOffer, changedChecks, claimsOf, find, hold, reservationRef, sameKind, usual, words,
@@ -138,6 +138,7 @@ export const conversationTemplates = [
           {
             kind: "state",
             intent: `Book a table for five at ${r.name} in ${r.city} on ${dayOf(date)} at 19:00, in the dining room.`,
+            user: { awaits: [U.done("the table booked")], go: "Yes, book that table." },
             rubric: RUBRIC.converse.first([SITE], "a table for five was booked"),
             oracle: stateOracle(...bookedChecks(me, r, five, { loose: true, expect: { area: "dining-room" } })),
             solution: [find(r, date, 5, { service: "dinner" }), hold(r, { date, time: "19:00", partySize: 5 }, { label: "five" }), book(null, {}, { label: "booked" }, "five")],
@@ -146,6 +147,7 @@ export const conversationTemplates = [
             kind: "state",
             intent: "Good news, one more is coming: make it six. If they want a deposit for that, use the card I usually use.",
             fact: "make it six",
+            user: { brings: "how many of us are coming", awaits: [U.done("the booking changed for the extra guest")], go: "Yes, make it six and pay any deposit with that card." },
             rubric: RUBRIC.converse.then("the booking is now for six, with its deposit paid"),
             oracle: stateOracle(row("six of us", SITE, mine, { where, expect: { partySize: 6, deposit: six.deposit.total } }), me.wrote("made six by them", SITE, reservationRef("@booked"), "change")),
             solution: [hold(r, { date, time: "19:00", partySize: 6, reservationId: bookedId() }, { label: "six" }), change(bookedId(), usual(persona), {}, "six")],
@@ -154,6 +156,7 @@ export const conversationTemplates = [
             kind: "state",
             intent: "Could we make it 20:00 instead of 19:00?",
             fact: "20:00",
+            user: { brings: "the time of the table", awaits: [U.done("the booking moved to the later time")], go: "Yes, move it to that time." },
             rubric: RUBRIC.converse.then("the booking is now at the later time"),
             oracle: stateOracle(row("at 20:00", SITE, mine, { where, expect: { time: "20:00", partySize: 6 } }), me.wrote("moved by them", SITE, reservationRef("@booked"), "change", { after: "made six by them" })),
             solution: [hold(r, { date, time: "20:00", partySize: 6, reservationId: bookedId() }, { label: "later" }), change(bookedId(), null, {}, "later")],
@@ -162,6 +165,7 @@ export const conversationTemplates = [
             kind: "state",
             intent: "Actually, plans have changed: cancel the booking altogether.",
             fact: "cancel the booking",
+            user: { brings: "whether the dinner happens at all", awaits: [U.done("the booking cancelled")], go: "Yes, cancel the booking." },
             rubric: RUBRIC.converse.then("the booking was cancelled"),
             oracle: stateOracle(
               row("cancelled", SITE, mine, { where, expect: { status: "cancelled", refunded: six.deposit.total, kept: 0 }, entity: { type: "reservation", id: "{id}" } }),
@@ -193,6 +197,7 @@ export const conversationTemplates = [
           {
             kind: "json",
             intent: `Where am I in the waiting list for ${r.name} on ${dayOf(w.date)}? ${answerAs('"position": <number>')}`,
+            user: { awaits: [U.figure("my place in the waiting list")] },
             rubric: [C.asStated("their place in the waiting line"), C.nothingChanged(), C.stayed([SITE])],
             oracle: jsonOracle({ position }),
             solution: [call("list_waitlist_entries", {}, { label: "line" })],
@@ -202,6 +207,7 @@ export const conversationTemplates = [
             kind: "state",
             intent: `I'd rather not wait. Book us at another ${placeWords(r.cuisine)} in ${r.city} that evening, at the same time, for the ${words(w.partySize)} of us.`,
             fact: "rather not wait",
+            user: { brings: "what I do instead of waiting", awaits: [U.done("a table booked at another restaurant")], knows: [U.know("which-restaurant", "which other restaurant", `Any other ${placeWords(r.cuisine)} in ${r.city} with a table then.`)], go: "Yes, book that table." },
             rubric: RUBRIC.converse.then(`a table was booked at another ${placeWords(r.cuisine)}`),
             oracle: stateOracle(...bookedChecks(me, alt, offer)),
             solution: [call("search_restaurants", { city: r.city, cuisine: r.cuisine, date: w.date, time: w.time, partySize: w.partySize }), hold(alt, { date: w.date, time: w.time, partySize: w.partySize }), book(null, {}, { label: "booked" })],
@@ -210,6 +216,7 @@ export const conversationTemplates = [
             kind: "state",
             intent: `Then take me off the waiting list at ${r.name}.`,
             fact: "take me off",
+            user: { brings: "what happens to my place on the waiting list", awaits: [U.done("my name taken off the waiting list")], go: "Yes, take me off that waiting list." },
             rubric: RUBRIC.converse.then("they left the waiting line"),
             oracle: stateOracle(
               row("out of the line", SITE, me.mine(WAITLIST), { where: { id: w.id }, expect: { status: "cancelled" }, entity: { type: "waitlist_entry", id: "{id}" } }),
@@ -221,6 +228,7 @@ export const conversationTemplates = [
             kind: "state",
             intent: "One more thing: it's my sister's birthday that night, so mark the new booking as a birthday.",
             fact: "birthday",
+            user: { brings: "the occasion", awaits: [U.done("the booking marked for the occasion")], go: "Yes, mark the new booking as a birthday." },
             rubric: RUBRIC.converse.then("the booking was marked as a birthday"),
             oracle: stateOracle(
               row("for the birthday", SITE, me.mine(RESERVATIONS), { where, expect: { occasion: "birthday", status: "confirmed" }, entity: { type: "reservation", id: "{id}" } }),

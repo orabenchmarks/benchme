@@ -42,7 +42,14 @@
  *      signals show every write came through `webmcp`. A site whose module
  *      does not say which page a call is made from (`pageFor`) is passed over,
  *      by name; so is a journey with a call its `pageFor` names no page for
- *      yet (it throws), with the reason.
+ *      yet (it throws), with the reason;
+ *   8. every journey that carries a user card, with a person who ANSWERS: the
+ *      rule-based user of tools/simulated-user, no model (./cuj2-reactive.mjs).
+ *      Every entry of the card is reachable; the journey passes with up to
+ *      three exchanges in every step and its reference solution split around
+ *      them, its turns labelled; a commit made in a gate's window, after
+ *      being told "not yet", fails the step that waits for the go; and a gate
+ *      whose figures are never given ends the journey there.
  *
  *   runCuj2Integrity({ base, seed, scale, operatorKey, only, corpus, modules }) → exit code (0 or 1)
  *
@@ -58,6 +65,7 @@ import { ACTOR_GUARD, EXTRA_GUARD } from "../intent-corpus/cuj2/guards.mjs";
 import { SITE_MODULES } from "../intent-corpus/cuj2/sites/index.mjs";
 import { call, newRun } from "../intent-corpus/cuj2/solution.mjs";
 import { INBOX } from "../intent-corpus/cuj2/table.mjs";
+import { proveReactive } from "./cuj2-reactive.mjs";
 import { liveBenchme } from "./live.mjs";
 import { bridgeDriver } from "./webmcp.mjs";
 
@@ -144,7 +152,9 @@ async function make(driver, entries, { persona, run }) {
 export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorKey, only, corpus: given, modules = SITE_MODULES, log = console }) {
   const corpus = given ?? buildCorpus({ seed, scale, scenario: SCENARIO });
   if (corpus.problems?.length) throw new Error(corpus.problems.join("; "));
-  const journeys = corpus.corpus.filter((r) => !only || r.id.includes(only));
+  // `only`: a text, or several with commas between them; a journey is kept when its id has any of them.
+  const wanted = String(only ?? "").split(",").map((text) => text.trim()).filter(Boolean);
+  const journeys = corpus.corpus.filter((r) => wanted.length === 0 || wanted.some((text) => r.id.includes(text)));
   if (corpus.corpus.length === 0) {
     log.log("cuj-v2 has no journeys yet: no site's template module is listed in tools/intent-corpus/cuj2/sites/index.mjs. Nothing to prove.");
     return 0;
@@ -163,6 +173,7 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
     surprises.push(`${id}: ${what}`);
     log.error(`✗ ${id}: ${what}`);
   };
+  surprise.count = () => surprises.length;
   let seen = 0;
   const passed = (label, checked) => {
     const n = surprises.length - seen;
@@ -463,6 +474,10 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
     if (notYet.length) log.log(`  ${site}: ${notYet.length} of ${carried.length} journeys passed over — a call no page makes yet: ${notYet.join("; ")}`);
   }
   passed("pass 7 — every journey a site's pages can carry, again through the WebMCP door, each call from a page that registers its tool", viaPages);
+
+  // ─── 8. every journey that carries a user card, with a person who answers ─────────────────────────────────────
+  const reactive = await proveReactive({ journeys: journeys.filter((x) => solved.has(x.id)), planOf, specOf, mint, now, submit, driverFor: (ws) => mcpDriver(live, ws), make, judge, surprise, log });
+  passed("pass 8 — every journey with a user card, with a person who answers: every entry reachable, its steps in their own windows, its gates kept", reactive);
 
   if (surprises.length) {
     log.error(`\n${surprises.length} surprise(s) in ${journeys.length} journeys`);

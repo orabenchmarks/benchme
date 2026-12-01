@@ -31,6 +31,7 @@ import { forLeakChecks } from "./rubrics.mjs";
 import { SITE_MODULES } from "./sites/index.mjs";
 import { analyse, mergeAlternatives } from "./solution.mjs";
 import { SHAPES, areaOf, siteOf, verticalsOf } from "./table.mjs";
+import { USER_POLICY, cardSummary, userCardOf } from "./user.mjs";
 
 const asList = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 const STARTS = ["on-site", "open"];
@@ -147,7 +148,7 @@ function expectedCalls(built, variants) {
   });
 }
 
-function recordOf({ id, template, built, persona, level, context, expected, reference }) {
+function recordOf({ id, template, built, persona, level, context, userCard, expected, reference }) {
   const [first, ...rest] = built.steps;
   const stateChecked = built.steps.some((s) => s.kind === "state");
   const calls = (i) => (expected[i].calls.length ? { expectedCall: expected[i].calls } : {});
@@ -163,9 +164,12 @@ function recordOf({ id, template, built, persona, level, context, expected, refe
     tags: built.tags,
     user: persona.id,
     context,
+    // The person, for whoever plays them (./user.mjs): beside the context, on a journey of an area that has a user policy.
+    ...(userCard ? { userCard } : {}),
     intent: first.intent,
     rubric: first.rubric,
-    steps: rest.map((s) => ({ intent: s.intent, rubric: s.rubric, kind: s.kind })),
+    // A later step's `fact`: words of its prompt that nothing before it holds. It is in the prompt, so it tells nothing; published, a platform can see that nothing said before a step's prompt carried it.
+    steps: rest.map((s) => ({ intent: s.intent, rubric: s.rubric, kind: s.kind, fact: s.fact })),
     kind: first.kind,
     // Present, and true, when a step is checked by state; absent otherwise (never false), as in cuj-v1: the one field to test before calling the verifier.
     ...(stateChecked ? { stateChecked: true } : {}),
@@ -205,7 +209,12 @@ function assemble({ id, template, area, built, persona, world, allow, about }) {
     return { problem: err.message };
   }
   const context = renderContext({ persona, world, sites: built.sites, start: built.start, ...(built.context ?? {}) });
-  const record = recordOf({ id, template, built: guarded, persona, level, context, expected, reference: read.variants[0].reference });
+  // The user card, where the area has a policy for one: derived from the template's `user` parts and held to its rules (./user-rules.mjs).
+  const carded = USER_POLICY[template.area] !== undefined;
+  if (!carded && (built.user !== undefined || built.steps.some((s) => s.user !== undefined))) return { problem: `it writes a \`user\` part, and ${template.area} has no user policy yet (\`USER_POLICY\` in ./user.mjs)` };
+  const made = carded ? userCardOf({ area: template.area, built, calls: read.variants[0].calls, persona, world, sites: built.sites, context, about: { notInAPrompt: NOT_IN_A_PROMPT, codes: codesOf(built.steps.flatMap(solutionsOf)) } }) : {};
+  if (made.problem) return { problem: `its user card: ${made.problem}` };
+  const record = recordOf({ id, template, built: guarded, persona, level, context, userCard: made.card, expected, reference: read.variants[0].reference });
   const spec = { id, blind: false, oracle: record.key.oracle, steps: record.key.steps.map((s) => ({ oracle: s.oracle })), journey: record.key.journey, reference: record.key.reference };
   const parsed = taskSpecSchema.safeParse(spec);
   if (!parsed.success) return { problem: `the verifier would not read its key: ${parsed.error.issues[0]?.path.join(".")}: ${parsed.error.issues[0]?.message}` };
@@ -290,7 +299,7 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
           const apps = [...new Set(read.variants[0].calls[i].filter((c) => c.publish).map((c) => c.site))];
           out.suite.push({ id, step: built.steps.length > 1 ? i + 1 : undefined, apps, intents: [context, ...built.steps.slice(0, i + 1).map((s) => s.intent)], calls: e.calls });
         }
-        notes.push(`- **${id}** (${persona.id}) — ${level.level}${pointsOf(props).length ? `: ${pointsOf(props).map((x) => x.text).join(", ")}` : ""}. ${built.note ?? built.summary}`);
+        notes.push(`- **${id}** (${persona.id}) — ${level.level}${pointsOf(props).length ? `: ${pointsOf(props).map((x) => x.text).join(", ")}` : ""}. ${built.note ?? built.summary}${record.userCard ? ` ${cardSummary(record.userCard)}` : ""}`);
       }
       if (!broken && made.length < want) say(`made ${made.length} of the ${want} it is to make: ${pool.shortage(needs, sites, { ctx, rows })}, and its build took none of the others`);
       out.sections.push({ module: module.id, key: template.key, area: template.area, sites, about: template.about, notes: notes.splice(0) });

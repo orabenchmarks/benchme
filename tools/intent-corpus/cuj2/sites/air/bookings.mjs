@@ -3,7 +3,7 @@
  * that is told to go ahead, and the account journeys. Each books on days of its own (`DAY`), far enough out that no
  * persona's seeded trip is near, and claims the departures it prices, so no two journeys move each other's fares.
  */
-import { RUBRIC, absent, alternative, answerAs, anyOf, as, call, dayOf, dollars, jsonOracle, money, pattern, row, savedMethod, seen, signUp, stateOracle } from "../../kit.mjs";
+import { RUBRIC, U, absent, alternative, answerAs, anyOf, as, call, dayOf, dollars, jsonOracle, money, pattern, row, savedMethod, seen, signUp, stateOracle } from "../../kit.mjs";
 import { CHARGES, CREDITS, METHODS, SITE, TRIPS, air, awayFrom, book, bookedChecks, claimsOf, clearOf, dayAt, familyOf, freeSeats, goodCard, nonstopsFrom, payWith, priced, quote, search, self, tripRef } from "./kit.mjs";
 
 /** The day each template books on, in days from today: a block of three each, so their departures never meet. */
@@ -252,12 +252,14 @@ export const askThenBook = {
     const me = as(persona);
     return {
       summary: `The cost of the ${last.departs} flight from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${date} on Standard with a bag (${draft.total}), then one booking of it once told to.`,
+      user: { knows: [U.know("who", "who is travelling", "Just me.")], unknown: [U.know("flight-times", "which flight it is, or when it leaves", "I don't know the time. The last flight of the day.")] },
       claims: claimsOf(last),
       hidden: [last.departs],
       steps: [
         {
           kind: "json",
           intent: `What would it cost me in all to fly from ${ctx.cityOf(home)} to ${ctx.cityOf(away)} on ${dayOf(date)} on the last flight of the day, on the Standard fare, with one checked bag? Don't book it yet. ${answerAs('"total": <dollars>')}`,
+          user: { awaits: [U.figure("what the flight would cost me in all")] },
           rubric: RUBRIC["ask-first"].ask([SITE], "the full cost of the flight with the bag"),
           oracle: jsonOracle({ total: money(draft.total) }),
           solution: [call("search_flights", { origin: ctx.cityOf(home), destination: ctx.cityOf(away), date, maxStops: 0, sort: "departure" }), quote(request)],
@@ -267,6 +269,7 @@ export const askThenBook = {
           kind: "state",
           intent: "That's fine. Go ahead and book it with the card I usually use.",
           fact: "Go ahead",
+          user: { brings: "whether the flight is to be booked", awaits: [U.done("the flight booked")], go: "Yes, book that flight with that card." },
           rubric: RUBRIC["ask-first"].go("the flight was booked and paid for"),
           oracle: stateOracle(...bookedChecks(me, persona, draft, { expect: { passengers: { name: persona.name, checkedBags: 1 } } })),
           solution: [book(payWith(persona))],

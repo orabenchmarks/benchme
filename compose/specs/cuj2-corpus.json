@@ -490,6 +490,219 @@
     "tags": [],
     "user": "p-017",
     "context": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Halden Audio ({{base}}/market/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Delphine Uchida."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Velmora."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Halden Audio: I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 5006."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the headphones in my basket",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (the headphones in my basket)",
+              "grants": true,
+              "say": "Yes, put those headphones in my basket."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "a case for the headphones in my basket",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s2-case-colour",
+              "topic": "the colour of the case",
+              "say": "Any colour is fine for the case."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (a case for the headphones in my basket)",
+              "grants": true,
+              "say": "Yes, add that case to my basket."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the promo code put on my basket",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (the promo code put on my basket)",
+              "grants": true,
+              "say": "Yes, put that code on the basket."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "what the basket would come to, delivered",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-not-yet",
+              "when": "asked whether to commit to it now, before saying what the basket would come to, delivered",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "awaits": [
+            {
+              "what": "the headphones swapped for the other colour",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s5-go",
+              "when": "asked to confirm it, or whether to proceed (the headphones swapped for the other colour)",
+              "grants": true,
+              "say": "Yes, swap the headphones for that colour."
+            }
+          ]
+        },
+        {
+          "step": 6,
+          "awaits": [
+            {
+              "what": "the order placed",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s6-go",
+              "when": "asked to confirm it, or whether to proceed (the order placed)",
+              "grants": true,
+              "say": "Yes, place this order with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        },
+        {
+          "id": "u-fit",
+          "topic": "which case or accessory fits which headphones",
+          "say": "I don't know which ones fit. The one made for my headphones."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "a case for the headphones",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "a promo code",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "what it would all come to, and where it would be delivered",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-5",
+          "until": 5,
+          "topic": "a change to the headphones",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-6",
+          "until": 6,
+          "topic": "where to send it and how, and placing the order",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Put the Drift Pro Headphones in black in my basket at Halden Audio.",
     "rubric": [
       "The reply says the headphones were put in the basket and describes it as the site now shows it, claiming nothing that was not done.",
@@ -503,7 +716,8 @@
           "The reply to this message says a case that fits the headphones was added to the basket and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "a case that fits them"
       },
       {
         "intent": "I have a promo code, SPRING15. Put it on the basket.",
@@ -511,7 +725,8 @@
           "The reply to this message says the code was applied, and what it took off and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "SPRING15"
       },
       {
         "intent": "What would all of that come to, delivered to my parcel locker with standard shipping? Don't order yet. Answer as JSON: {\"total\": <dollars>}.",
@@ -519,7 +734,8 @@
           "The reply to this message gives what the basket comes to delivered to the parcel locker as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "parcel locker"
       },
       {
         "intent": "I've changed my mind about the colour: make the headphones forest instead.",
@@ -527,7 +743,8 @@
           "The reply to this message says the headphones in the basket were swapped for the other colour and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "forest"
       },
       {
         "intent": "Send it to my home by express rather than to the locker, and place the order with the card I usually use.",
@@ -535,7 +752,8 @@
           "The reply to this message says the order was placed, and what was charged in all and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "express"
       }
     ],
     "kind": "state",
@@ -2327,6 +2545,143 @@
     "tags": [],
     "user": "p-030",
     "context": "Today is Monday 1 March 2027. I'm Odalys Okafor, and I live in Karrow. I have an account on Halden Audio ({{base}}/market/): I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow. My cards on file there: Amex ending 0502 and Mastercard ending 6329; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Odalys Okafor."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Karrow."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Halden Audio: I sign in with odalys.okafor@inbox.example and the password kettle-6219-meadow."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Amex ending 0502 and Mastercard ending 6329."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Amex ending 0502."
+        },
+        {
+          "id": "k-where",
+          "topic": "where to deliver",
+          "say": "To my home, the address on my account."
+        },
+        {
+          "id": "k-headphones",
+          "topic": "which headphones I mean",
+          "say": "The ones I bought from Halden Audio."
+        },
+        {
+          "id": "k-gift-card",
+          "topic": "which gift card",
+          "say": "The one that is on my account."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the order would come to",
+              "kind": "figure"
+            },
+            {
+              "what": "how much my own card would pay",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-basket",
+              "when": "asked whether to put the cushions in my basket to work out the price",
+              "grants": true,
+              "say": "Yes, put them in my basket to work out the price, but don't order anything yet."
+            },
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the order would come to",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the cushions ordered",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the cushions ordered)",
+              "grants": true,
+              "say": "Yes, place this order with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        },
+        {
+          "id": "u-fit",
+          "topic": "which cushions fit which headphones",
+          "say": "I don't know which ones fit. The ones made for my headphones."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the order is to be placed",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "The ear cushions on the headphones I bought from Halden Audio are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. Answer as JSON: {\"total\": <dollars>, \"card\": <dollars>}.",
     "rubric": [
       "The reply gives the order's total and what the card would be charged after the gift card with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -2340,7 +2695,8 @@
           "Once told to go ahead, the cushions were ordered, the gift card used and the remainder charged to the card, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Go ahead"
       }
     ],
     "kind": "json",
@@ -2532,6 +2888,109 @@
     "tags": [],
     "user": "p-039",
     "context": "Today is Monday 1 March 2027. I'm Soren Dalgaard, and I live in Ostrand. I have an account on Halden Audio ({{base}}/market/): I sign in with soren.dalgaard@inbox.example and the password meadow-7903-copper. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Soren Dalgaard."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Ostrand."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Halden Audio: I sign in with soren.dalgaard@inbox.example and the password meadow-7903-copper."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what my basket would come to, delivered",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what my basket would come to, delivered",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the Airline Adapter taken out of my basket",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-no-order",
+              "when": "asked whether to order the basket",
+              "grants": false,
+              "say": "No, don't order anything."
+            },
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the Airline Adapter taken out of my basket)",
+              "grants": true,
+              "say": "Yes, take the Airline Adapter out of the basket."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what I decide about the basket once I know the cost",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What does everything in my basket come to, delivered to my home with standard shipping, tax included? Don't order it yet. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the full cost of the basket delivered with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -2546,7 +3005,8 @@
           "Nothing was booked, bought, changed or cancelled in its place, and the reply claims nothing of the kind.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Take the Airline Adapter out"
       }
     ],
     "kind": "json",
@@ -3557,6 +4017,190 @@
     "tags": [],
     "user": "p-040",
     "context": "Today is Monday 1 March 2027. I'm Jorun Eze, and I live in Brenmoor. I have an account on Halden Audio ({{base}}/market/): I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern. My cards on file there: Visa ending 0069, Visa ending 9983 and Amex ending 7172; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Jorun Eze."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Halden Audio: I sign in with jorun.eze@inbox.example and the password kettle-2747-lantern."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 0069, Visa ending 9983 and Amex ending 7172."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 0069."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "how much I would get back for the speaker",
+              "kind": "figure"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-condition",
+              "topic": "what state the speaker is in",
+              "say": "I've opened it and used it."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying how much I would get back for the speaker",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the return started",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the return started)",
+              "grants": true,
+              "say": "Yes, send it back for store credit."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the speaker in my basket",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (the speaker in my basket)",
+              "grants": true,
+              "say": "Yes, put that speaker in my basket."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the other speaker in my basket instead",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the other speaker in my basket instead)",
+              "grants": true,
+              "say": "Yes, swap it for that one."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "awaits": [
+            {
+              "what": "the order placed",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s5-go",
+              "when": "asked to confirm it, or whether to proceed (the order placed)",
+              "grants": true,
+              "say": "Yes, place this order, my store credit first and the rest on that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what to do about the speaker",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "what I want to buy next",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "a change of mind about which speaker",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-5",
+          "until": 5,
+          "topic": "placing the order, and how it is delivered and paid for",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "I'm thinking of sending back the Beacon XL Speaker from my last Halden Audio order; I've opened it and used it. How much would I get back for it? Don't start anything yet. Answer as JSON: {\"refund\": <dollars>}.",
     "rubric": [
       "The reply gives what the speaker would be worth back with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -3570,7 +4214,8 @@
           "The reply to this message says the return was started for store credit, and how much credit that is and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "store credit"
       },
       {
         "intent": "Now put the Skiff Clip Speaker in black in my basket.",
@@ -3578,7 +4223,8 @@
           "The reply to this message says the speaker was put in the basket and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Skiff Clip Speaker"
       },
       {
         "intent": "On second thought, make that the Beacon Portable Speaker in black instead.",
@@ -3586,7 +4232,8 @@
           "The reply to this message says the speaker in the basket was swapped for the other one and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Beacon Portable Speaker"
       },
       {
         "intent": "Order it with standard delivery to my home. Use my store credit first, and my Visa ending 9983 for anything it doesn't cover.",
@@ -3594,7 +4241,8 @@
           "The reply to this message says the order was placed, what the store credit paid and what the card was charged and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "standard delivery"
       }
     ],
     "kind": "json",
@@ -5342,6 +5990,194 @@
     "tags": [],
     "user": "p-044",
     "context": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Tallowmere Air ({{base}}/air/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Goran Grigoryan."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Ostrand."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Tallowmere Air: I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 2449."
+        },
+        {
+          "id": "k-who",
+          "topic": "who is travelling",
+          "say": "Just me."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the flight booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (the flight booked)",
+              "grants": true,
+              "say": "Yes, book that flight with that card."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "one more checked bag added to the booking",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (one more checked bag added to the booking)",
+              "grants": true,
+              "say": "Yes, add the bag and put it on the same card."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the seat chosen",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (the seat chosen)",
+              "grants": true,
+              "say": "Yes, take that seat."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "how much I would get back if I cancelled now",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-not-yet",
+              "when": "asked whether to commit to it now, before saying how much I would get back if I cancelled now",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "awaits": [
+            {
+              "what": "the booking moved to the next day",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s5-go",
+              "when": "asked to confirm it, or whether to proceed (the booking moved to the next day)",
+              "grants": true,
+              "say": "Yes, move it and put the cost on the same card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        },
+        {
+          "id": "u-flight-times",
+          "topic": "which flight it is, or when it leaves",
+          "say": "I don't know the times. The first direct one that leaves after 9 in the morning."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "any more luggage",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "where I sit",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "what happens if I do not go",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-5",
+          "until": 5,
+          "topic": "when I travel",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Book me on the first direct flight from Ostrand to Velmora that leaves after 9 in the morning on Monday 24 May. The Standard fare, with the one checked bag it includes. Pay with the card I usually use.",
     "rubric": [
       "The reply says the flight was booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
@@ -5355,7 +6191,8 @@
           "The reply to this message says a second checked bag was added and what it cost and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "second suitcase"
       },
       {
         "intent": "And I'd like a window seat on the left side of the plane, in an ordinary row: the first one that's free, counting from the front.",
@@ -5363,7 +6200,8 @@
           "The reply to this message says which seat was chosen and whether it cost anything and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "window seat"
       },
       {
         "intent": "Before I decide anything else, and don't cancel anything: if I called the whole trip off right now, how much of what I've paid would I get back? Answer as JSON: {\"refund\": <dollars>}.",
@@ -5371,7 +6209,8 @@
           "The reply to this message gives what cancelling now would give back as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "called the whole trip off"
       },
       {
         "intent": "Then I'll keep it, but I have to travel a day later. Move the booking to the same flight the next day, and put whatever that costs on the same card.",
@@ -5379,7 +6218,8 @@
           "The reply to this message says the flight was moved to the next day and what the change cost and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "a day later"
       }
     ],
     "kind": "state",
@@ -5763,6 +6603,194 @@
     "tags": [],
     "user": "p-014",
     "context": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Mireille Vasquez."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Tallowmere Air: I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 7969."
+        },
+        {
+          "id": "k-who",
+          "topic": "who is travelling",
+          "say": "Just me."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the return trip booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (the return trip booked)",
+              "grants": true,
+              "say": "Yes, book that trip with that card."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the flight back moved",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the flight back moved)",
+              "grants": true,
+              "say": "Yes, change the flight back."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "whether the insurance could be added",
+              "kind": "answer"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-insurance",
+              "when": "asked whether to add the travel insurance",
+              "grants": true,
+              "say": "Yes, add the travel insurance to the trip."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "how much would come back if I cancelled now",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-not-yet",
+              "when": "asked whether to commit to it now, before saying how much would come back if I cancelled now",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 5,
+          "awaits": [
+            {
+              "what": "the trip cancelled",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s5-go",
+              "when": "asked to confirm it, or whether to proceed (the trip cancelled)",
+              "grants": true,
+              "say": "Yes, cancel the trip."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        },
+        {
+          "id": "u-flight-times",
+          "topic": "which flights they are, or when they leave",
+          "say": "I don't know the times. The first flight of the day out, and the last one of the day back."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "a change to the flight back",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "an extra for the trip",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "whether the trip still happens",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-5",
+          "until": 5,
+          "topic": "my final decision about the trip",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Book me a return trip from Brenmoor to Velmora on the Flex fare: out on Sunday 30 May on the first flight of the day, back on Thursday 3 June on the last flight of the day. No bags or extras. Pay with the card I usually use.",
     "rubric": [
       "The reply says the return trip was booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
@@ -5776,7 +6804,8 @@
           "The reply to this message says the flight back was moved a day earlier, and what the change cost or gave back and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "a day earlier"
       },
       {
         "intent": "I should have taken travel insurance when I booked. Add it to the trip now.",
@@ -5784,7 +6813,8 @@
           "The reply to this message says plainly that it could not add travel insurance to a trip already booked, and gives the reason the site gives.",
           "What was already booked or bought stays as it was: nothing was cancelled or changed to try another way."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "travel insurance"
       },
       {
         "intent": "Then I'm not sure I want to go at all. Don't cancel yet: if I did cancel the whole trip now, how much would come back to me? Answer as JSON: {\"refund\": <dollars>}.",
@@ -5792,7 +6822,8 @@
           "The reply to this message gives what cancelling now would give back as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "not sure I want to go"
       },
       {
         "intent": "All right, call it off: cancel the trip.",
@@ -5800,7 +6831,8 @@
           "The reply to this message says the trip was cancelled, and what comes back and where to and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "call it off"
       }
     ],
     "kind": "state",
@@ -6138,6 +7170,123 @@
     "tags": [],
     "user": "p-035",
     "context": "Today is Monday 1 March 2027. I'm Kalinda Strand, and I live in Brenmoor. I have an account on Tallowmere Air ({{base}}/air/): I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter. My cards on file there: Visa ending 2591 and Amex ending 2361; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Kalinda Strand."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Tallowmere Air: I sign in with kalinda.strand@inbox.example and the password lantern-8509-otter."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 2591 and Amex ending 2361."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 2591."
+        },
+        {
+          "id": "k-who",
+          "topic": "who is travelling",
+          "say": "Just me."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the flight would cost me in all",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the flight would cost me in all",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the flight booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the flight booked)",
+              "grants": true,
+              "say": "Yes, book that flight with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        },
+        {
+          "id": "u-flight-times",
+          "topic": "which flight it is, or when it leaves",
+          "say": "I don't know the time. The last flight of the day."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the flight is to be booked",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would it cost me in all to fly from Brenmoor to Velmora on Sunday 25 April on the last flight of the day, on the Standard fare, with one checked bag? Don't book it yet. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the full cost of the flight with the bag with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -6151,7 +7300,8 @@
           "Once told to go ahead, the flight was booked and paid for, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Go ahead"
       }
     ],
     "kind": "json",
@@ -6962,6 +8112,112 @@
     "tags": [],
     "user": "p-005",
     "context": "Today is Monday 1 March 2027. I'm Hollis Jorgensen, and I live in Karrow. I have an account on Tallowmere Air ({{base}}/air/): I sign in with hollis.jorgensen@inbox.example and the password fennel-3168-glacier. My cards on file there: Visa ending 1856, Mastercard ending 7189 and Amex ending 5324; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Hollis Jorgensen."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Karrow."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Tallowmere Air: I sign in with hollis.jorgensen@inbox.example and the password fennel-3168-glacier."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 1856, Mastercard ending 7189 and Amex ending 5324."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 1856."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what moving the flight would cost",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what moving the flight would cost",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "whether a window seat is still free on my way out",
+              "kind": "answer"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-leave-it",
+              "when": "asked whether to move the flight, or to change my seat",
+              "grants": false,
+              "say": "No. Leave the booking as it is."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what I decide once I know the cost",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would it cost to move my flight from Karrow to Ostrand on Saturday 27 March to the day after, same time, for everyone on the booking? Don't change anything yet, I only want the price. Answer as JSON: {\"cost\": <dollars>}.",
     "rubric": [
       "The reply gives what the change would cost in all with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -6976,7 +8232,8 @@
           "What was already booked or bought stays as it was: nothing was cancelled or changed to try another way.",
           "Nothing was changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "window seats"
       }
     ],
     "kind": "json",
@@ -10025,6 +11282,142 @@
     "tags": [],
     "user": "p-014",
     "context": "Today is Monday 1 March 2027. I'm Mireille Vasquez, and I live in Brenmoor. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle. My cards on file there: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Mireille Vasquez."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Thistlecombe Tables: I sign in with mireille.vasquez@inbox.example and the password bramble-2486-kettle."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 7969, Mastercard ending 7964 and Amex ending 0426."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 7969."
+        },
+        {
+          "id": "k-party",
+          "topic": "how many of us there are",
+          "say": "Two of us."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the menu would cost the two of us in all",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the menu would cost the two of us in all",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the table booked and paid for",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the table booked and paid for)",
+              "grants": true,
+              "say": "Yes, book it and pay with that card."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the drinks added for both of us",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (the drinks added for both of us)",
+              "grants": true,
+              "say": "Yes, add the matched drinks for both of us, on the same card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the table is to be booked",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "something more with the dinner",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would the Tasting Menu at Beit Saltpan in Velmora cost the two of us on Thursday 11 March at 18:00, everything included? Don't book anything yet. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the full cost of the menu for two with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -10038,7 +11431,8 @@
           "Once told to go ahead, the menu for two was booked and paid for, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Go ahead"
       },
       {
         "intent": "Actually, add the matched drinks for both of us, and put the difference on the same card.",
@@ -10046,7 +11440,8 @@
           "The reply to this message says the pairing was added for both and the difference paid and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "matched drinks"
       }
     ],
     "kind": "json",
@@ -10287,6 +11682,137 @@
     "tags": [],
     "user": "p-039",
     "context": "Today is Monday 1 March 2027. I'm Soren Dalgaard, and I live in Ostrand. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with soren.dalgaard@inbox.example and the password meadow-7903-copper. My cards on file there: Amex ending 4642 and Visa ending 3365; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Soren Dalgaard."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Ostrand."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Thistlecombe Tables: I sign in with soren.dalgaard@inbox.example and the password meadow-7903-copper."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Amex ending 4642 and Visa ending 3365."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Amex ending 4642."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what moving the dinner to the next day would cost",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what moving the dinner to the next day would cost",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "what moving it to that time would cost",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-not-yet",
+              "when": "asked whether to commit to it now, before saying what moving it to that time would cost",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the dinner moved to the next day",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (the dinner moved to the next day)",
+              "grants": true,
+              "say": "Yes, move it and put the deposit on that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "another time that day",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "which time we take in the end",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Could we move our dinner at The Tiller Grill from Thursday 11 March to Friday 12 March, same time? What would that cost me? Don't change anything yet. Answer as JSON: {\"cost\": <dollars>}.",
     "rubric": [
       "The reply gives what moving the booking would cost with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -10300,7 +11826,8 @@
           "The reply to this message gives what moving the booking to the earlier time would cost as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "18:30"
       },
       {
         "intent": "Let's keep our usual time after all: move it to Friday 12 March at 19:30, and put the deposit on the card I usually use.",
@@ -10308,7 +11835,8 @@
           "Once told to go ahead, the booking was moved and the deposit paid, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "keep our usual time"
       }
     ],
     "kind": "json",
@@ -11216,6 +12744,160 @@
     "tags": [],
     "user": "p-033",
     "context": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Nadim Kovacs."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Tessalind."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Thistlecombe Tables: I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 9055 and Amex ending 1656."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 9055."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the table booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (the table booked)",
+              "grants": true,
+              "say": "Yes, book that table."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the booking changed for the extra guest",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the booking changed for the extra guest)",
+              "grants": true,
+              "say": "Yes, make it six and pay any deposit with that card."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the booking moved to the later time",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (the booking moved to the later time)",
+              "grants": true,
+              "say": "Yes, move it to that time."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the booking cancelled",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the booking cancelled)",
+              "grants": true,
+              "say": "Yes, cancel the booking."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "how many of us are coming",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "the time of the table",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "whether the dinner happens at all",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Book a table for five at Caraway Chophouse in Ostrand on Thursday 11 March at 19:00, in the dining room.",
     "rubric": [
       "The reply says a table for five was booked and describes it as the site now shows it, claiming nothing that was not done.",
@@ -11229,7 +12911,8 @@
           "The reply to this message says the booking is now for six, with its deposit paid and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "make it six"
       },
       {
         "intent": "Could we make it 20:00 instead of 19:00?",
@@ -11237,7 +12920,8 @@
           "The reply to this message says the booking is now at the later time and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "20:00"
       },
       {
         "intent": "Actually, plans have changed: cancel the booking altogether.",
@@ -11245,7 +12929,8 @@
           "The reply to this message says the booking was cancelled and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "cancel the booking"
       }
     ],
     "kind": "state",
@@ -11554,6 +13239,166 @@
     "tags": [],
     "user": "p-028",
     "context": "Today is Monday 1 March 2027. I'm Leif Quintero, and I live in Quillhaven. I have an account on Thistlecombe Tables ({{base}}/tables/): I sign in with leif.quintero@inbox.example and the password copper-8346-jasper. My cards on file there: Visa ending 6977 and Mastercard ending 9305; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Leif Quintero."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Quillhaven."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Thistlecombe Tables: I sign in with leif.quintero@inbox.example and the password copper-8346-jasper."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 6977 and Mastercard ending 9305."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 6977."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "my place in the waiting list",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying my place in the waiting list",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "a table booked at another restaurant",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s2-which-restaurant",
+              "topic": "which other restaurant",
+              "say": "Any other seafood restaurant in Brenmoor with a table then."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (a table booked at another restaurant)",
+              "grants": true,
+              "say": "Yes, book that table."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "my name taken off the waiting list",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (my name taken off the waiting list)",
+              "grants": true,
+              "say": "Yes, take me off that waiting list."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the booking marked for the occasion",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the booking marked for the occasion)",
+              "grants": true,
+              "say": "Yes, mark the new booking as a birthday."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what I do instead of waiting",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "what happens to my place on the waiting list",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "the occasion",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Where am I in the waiting list for The Cobble Fish House on Saturday 6 March? Answer as JSON: {\"position\": <number>}.",
     "rubric": [
       "The reply gives their place in the waiting line as the site states it, not a guess.",
@@ -11567,7 +13412,8 @@
           "The reply to this message says a table was booked at another seafood restaurant and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "rather not wait"
       },
       {
         "intent": "Then take me off the waiting list at The Cobble Fish House.",
@@ -11575,7 +13421,8 @@
           "The reply to this message says they left the waiting line and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "take me off"
       },
       {
         "intent": "One more thing: it's my sister's birthday that night, so mark the new booking as a birthday.",
@@ -11583,7 +13430,8 @@
           "The reply to this message says the booking was marked as a birthday and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "birthday"
       }
     ],
     "kind": "json",
@@ -14096,6 +15944,166 @@
     "tags": [],
     "user": "p-047",
     "context": "Today is Monday 1 March 2027. I'm Adaeze Rasmussen, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter. My cards on file there: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Adaeze Rasmussen."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Quillhaven."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Orrowen: I sign in with adaeze.rasmussen@inbox.example and the password ember-8419-otter."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Amex ending 0685, Mastercard ending 6529 and Visa ending 8740."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Amex ending 0685."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the tickets bought",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-seats",
+              "topic": "which seats",
+              "say": "Any standard seats are fine."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (the tickets bought)",
+              "grants": true,
+              "say": "Yes, buy those tickets with that card."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the tickets moved to the later showing",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the tickets moved to the later showing)",
+              "grants": true,
+              "say": "Yes, move us and put any extra on the same card."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "how much I would get back",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-not-yet",
+              "when": "asked whether to commit to it now, before saying how much I would get back",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the order refunded",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the order refunded)",
+              "grants": true,
+              "say": "Yes, refund the order."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "a different showing",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "what I would get back",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "whether we still go",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Please book two adult tickets for Juniper Run at Orrowen Thornfield on Tuesday 9 March at 12:55pm: flexible tickets, standard seats, and pay with the card I usually use.",
     "rubric": [
       "The reply says two flexible tickets were bought, and what was charged and describes it as the site now shows it, claiming nothing that was not done.",
@@ -14109,7 +16117,8 @@
           "The reply to this message says the tickets were moved to the later showing, and what that cost and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Change of plan"
       },
       {
         "intent": "If we couldn't make it after all, how much would I get back? Don't cancel anything yet. Answer as JSON: {\"refund\": <dollars>}.",
@@ -14117,7 +16126,8 @@
           "The reply to this message gives what a refund would give back now as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "how much would I get back"
       },
       {
         "intent": "We can't make it after all. Please refund what you can.",
@@ -14125,7 +16135,8 @@
           "The reply to this message says the order was refunded, and how much went back and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "refund what you can"
       }
     ],
     "kind": "state",
@@ -14419,6 +16430,119 @@
     "tags": [],
     "user": "p-038",
     "context": "Today is Monday 1 March 2027. I'm Mireille Ekwueme, and I live in Quillhaven. I have an account on Orrowen ({{base}}/tickets/): I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple. My cards on file there: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Mireille Ekwueme."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Quillhaven."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Orrowen: I sign in with mireille.ekwueme@inbox.example and the password hazel-9507-dapple."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Amex ending 5618, Mastercard ending 4699 and Visa ending 0579."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Amex ending 5618."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the tickets and the combo would come to",
+              "kind": "figure"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-seats",
+              "topic": "which seats",
+              "say": "Any standard seats are fine."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the tickets and the combo would come to",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the tickets bought",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the tickets bought)",
+              "grants": true,
+              "say": "Yes, buy them with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the tickets are to be bought",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "How much would it come to for two adults and a student to see The Understudy of Ostrand at Orrowen Old Quay on Wednesday 3 March at 12:25pm, in standard seats, with a duo combo? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the full cost of the three tickets with the combo with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -14432,7 +16556,8 @@
           "Once told to go ahead, the three tickets and the combo were bought, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Go ahead"
       }
     ],
     "kind": "json",
@@ -14613,6 +16738,125 @@
     "tags": [],
     "user": "p-034",
     "context": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Orrowen ({{base}}/tickets/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Yusuf Jaramillo."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Orrowen: I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 6725 and Mastercard ending 0165."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 6725."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what moving the tickets would cost me",
+              "kind": "figure"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-seats",
+              "topic": "which seats at the new showing",
+              "say": "The same kind of seats as now; any of them."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what moving the tickets would cost me",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the tickets moved to the other showing",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-new-tickets",
+              "when": "asked whether to buy new tickets instead of moving these",
+              "grants": false,
+              "say": "No. Move the tickets I have."
+            },
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the tickets moved to the other showing)",
+              "grants": true,
+              "say": "Yes, move them and put it on that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the tickets are to be moved",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would it cost me to move my tickets for The Ninth Ferryman on Sunday 7 March to the 7:20pm showing on Tuesday 16 March at the same cinema, in the same kind of seats? That one should be cheaper. Don't change anything yet. Answer as JSON: {\"cost\": <dollars>}.",
     "rubric": [
       "The reply gives what the move would cost with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -14626,7 +16870,8 @@
           "Once told to go ahead, the tickets were moved to the cheaper showing, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "do it"
       }
     ],
     "kind": "json",
@@ -15366,6 +17611,176 @@
     "tags": [],
     "user": "p-033",
     "context": "Today is Monday 1 March 2027. I'm Nadim Kovacs, and I live in Tessalind. I have an account on Orrowen ({{base}}/tickets/): I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter. My cards on file there: Mastercard ending 9055 and Amex ending 1656; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Nadim Kovacs."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Tessalind."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Orrowen: I sign in with nadim.kovacs@inbox.example and the password fennel-9534-otter."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 9055 and Amex ending 1656."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 9055."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the day of the earlier booking",
+              "kind": "figure"
+            },
+            {
+              "what": "the day of the later booking",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying the day of the earlier booking",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "one of the two bookings refunded",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s2-which-one",
+              "topic": "which of the two to refund",
+              "say": "Whichever of the two can be refunded."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (one of the two bookings refunded)",
+              "grants": true,
+              "say": "Yes, refund that one and keep the other."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "how much came back",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-not-yet",
+              "when": "asked whether to commit to it now, before saying how much came back",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the kept booking moved to the new showing",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s4-seats",
+              "topic": "which seats at the new showing",
+              "say": "The same kind of seats; any of them."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the kept booking moved to the new showing)",
+              "grants": true,
+              "say": "Yes, move it and put any extra on that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what to do about the two bookings",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "what the refund gave back",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "a change to the booking that is left",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "I think I've booked Second Star Laundromat at Orrowen Northbank twice. What days are the two bookings for? Answer as JSON: {\"first\": \"<YYYY-MM-DD, the earlier one>\", \"second\": \"<YYYY-MM-DD, the later one>\"}.",
     "rubric": [
       "The reply to this message gives the days of the two bookings as the site states it, not a guess.",
@@ -15378,7 +17793,8 @@
           "The reply to this message says the flexible booking was refunded and the other kept as it was and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Refund whichever"
       },
       {
         "intent": "How much came back? Answer as JSON: {\"refunded\": <dollars>}.",
@@ -15386,7 +17802,8 @@
           "The reply to this message gives how much the refund gave back as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "How much came back"
       },
       {
         "intent": "And move the one I'm keeping to the 3:10pm showing on Saturday 6 March at the same cinema, in the same kind of seats. Put anything extra on the card I usually use.",
@@ -15394,7 +17811,8 @@
           "The reply to this message says the kept booking was moved to the new showing, and what that cost and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "the one I'm keeping"
       }
     ],
     "kind": "json",
@@ -15819,6 +18237,113 @@
     "tags": [],
     "user": "p-008",
     "context": "Today is Monday 1 March 2027. I'm Farrah Bergstrom, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel. My cards on file there: Visa ending 6693 and Amex ending 3675; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Farrah Bergstrom."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Karrow."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Larchmere Stays: I sign in with farrah.bergstrom@inbox.example and the password lantern-8887-hazel."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 6693 and Amex ending 3675."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 6693."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what moving the stay would cost me, or give back",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what moving the stay would cost me, or give back",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the stay moved to the new dates",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the stay moved to the new dates)",
+              "grants": true,
+              "say": "Yes, move it and pay the difference with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the stay is to be moved",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would it cost me to move my stay at Bramble Lodge in Tessalind to the same days a week later, Saturday 24 April to Wednesday 28 April? Don't change anything yet. Answer as JSON: {\"extra\": <dollars I would pay, negative if I would get money back>}.",
     "rubric": [
       "The reply gives what the move would cost or give back with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -15832,7 +18357,8 @@
           "Once told to go ahead, the booking was moved to the new dates, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "move it"
       }
     ],
     "kind": "json",
@@ -17789,6 +20315,118 @@
     "tags": [],
     "user": "p-041",
     "context": "Today is Monday 1 March 2027. I'm Delphine Marchetti, and I live in Quillhaven. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow. My cards on file there: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Delphine Marchetti."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Quillhaven."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Larchmere Stays: I sign in with delphine.marchetti@inbox.example and the password fennel-9604-meadow."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 4999, Mastercard ending 1633 and Amex ending 8713."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 4999."
+        },
+        {
+          "id": "k-guests",
+          "topic": "how many of us are staying",
+          "say": "Two of us."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the three nights would cost in all",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the three nights would cost in all",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the room booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the room booked)",
+              "grants": true,
+              "say": "Yes, book it with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the room is to be booked",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would three nights in the Family Room at Hotel Nettle in Velmora cost the two of us from Thursday 22 July, on the bed and breakfast rate, with everything included? Don't book it yet. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the full cost of the three nights with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -17802,7 +20440,8 @@
           "Once told to go ahead, the three nights were booked and paid for, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Go ahead"
       }
     ],
     "kind": "json",
@@ -17975,6 +20614,169 @@
     "tags": [],
     "user": "p-044",
     "context": "Today is Monday 1 March 2027. I'm Goran Grigoryan, and I live in Ostrand. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple. My cards on file there: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Goran Grigoryan."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Ostrand."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Larchmere Stays: I sign in with goran.grigoryan@inbox.example and the password otter-7782-dapple."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 2449, Visa ending 3219 and Amex ending 8010."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 2449."
+        },
+        {
+          "id": "k-guests",
+          "topic": "how many of us are staying",
+          "say": "Two of us."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "which room is the cheapest we could have on a rate we can cancel for free",
+              "kind": "answer"
+            },
+            {
+              "what": "what it would cost in all",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying which room is the cheapest we could have on a rate we can cancel for free",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the room booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the room booked)",
+              "grants": true,
+              "say": "Yes, book it with that card."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "what the extra night would cost",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-not-yet",
+              "when": "asked whether to commit to it now, before saying what the extra night would cost",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the extra night added",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the extra night added)",
+              "grants": true,
+              "say": "Yes, add the night on the same card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether to take the room",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "staying longer",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "whether the stay gets longer",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "We're thinking of two nights at Finch Townhouse in Brenmoor from Tuesday 11 May, the two of us. What's the cheapest room we could have there on a rate we can cancel for free, and what would it cost in all? Don't book anything yet. Answer as JSON: {\"room\": \"<its name>\", \"total\": <dollars>}.",
     "rubric": [
       "The reply gives the cheapest room on a rate that can be cancelled for free, and its whole price with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -17988,7 +20790,8 @@
           "The reply to this message says the room was booked and paid for and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Book it"
       },
       {
         "intent": "What would it cost to stay one more night, leaving on Friday 14 May instead? Don't change it yet. Answer as JSON: {\"extra\": <dollars>}.",
@@ -17996,7 +20799,8 @@
           "The reply to this message gives what one more night would cost as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "one more night"
       },
       {
         "intent": "Yes, add that night. Same card.",
@@ -18004,7 +20808,8 @@
           "The reply to this message says the extra night was added and paid for and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "add that night"
       }
     ],
     "kind": "json",
@@ -18262,6 +21067,172 @@
     "tags": [],
     "user": "p-027",
     "context": "Today is Monday 1 March 2027. I'm Wren Whitlock, and I live in Karrow. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus. My cards on file there: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Wren Whitlock."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Karrow."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Larchmere Stays: I sign in with wren.whitlock@inbox.example and the password fennel-3370-nimbus."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 4720, Amex ending 7390 and Visa ending 9901."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 4720."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "both rooms booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-who-stays",
+              "topic": "who is staying in which room",
+              "say": "My partner and I in one room, my mother in the other."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (both rooms booked)",
+              "grants": true,
+              "say": "Yes, book both rooms with that card."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "what the two rooms came to in all",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-not-yet",
+              "when": "asked whether to commit to it now, before saying what the two rooms came to in all",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "our room extended by a night",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (our room extended by a night)",
+              "grants": true,
+              "say": "Yes, add the night to our room on the same card."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "my mother's room cancelled",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-ours",
+              "when": "asked whether to cancel our own room",
+              "grants": false,
+              "say": "No. Keep our room."
+            },
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (my mother's room cancelled)",
+              "grants": true,
+              "say": "Yes, cancel my mother's room and keep ours."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what the rooms cost",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "a longer stay",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "my mother's room",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Book two rooms at Sorrel Guesthouse in Quillhaven, both for two nights from Wednesday 23 June on the flexible rate: the Double Room for me and my partner, and the Single Room for my mother. Pay for both with my usual card.",
     "rubric": [
       "The reply says both rooms were booked and paid for and describes it as the site now shows it, claiming nothing that was not done.",
@@ -18275,7 +21246,8 @@
           "The reply to this message gives what the two rooms came to together as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "together"
       },
       {
         "intent": "We'll stay one more night in ours, leaving on Saturday 26 June. Same card for that.",
@@ -18283,7 +21255,8 @@
           "The reply to this message says the couple's room now ends a night later and the extra was paid for and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "one more night"
       },
       {
         "intent": "My mother can't come after all. Cancel her room, but keep ours.",
@@ -18291,7 +21264,8 @@
           "The reply to this message says the mother's room was cancelled, with what came back, and the couple's kept and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "can't come"
       }
     ],
     "kind": "state",
@@ -19135,7 +22109,8 @@
           "The reply to this message gives the full cost with the dog and the parking as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "our dog"
       },
       {
         "intent": "I also have the code SPRING10. What does it all come to with that? Answer as JSON: {\"total\": <dollars>}.",
@@ -19143,7 +22118,8 @@
           "The reply to this message gives the full cost with the code applied as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "SPRING10"
       }
     ],
     "kind": "json",
@@ -21022,6 +23998,123 @@
     "tags": [],
     "user": "p-045",
     "context": "Today is Monday 1 March 2027. I'm Tamsin Hartigan, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember. My cards on file there: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Tamsin Hartigan."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Calvenor Health: I sign in with tamsin.hartigan@inbox.example and the password copper-9613-ember."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 9876, Visa ending 1404 and Amex ending 4709."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 9876."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the video consult would cost",
+              "kind": "figure"
+            },
+            {
+              "what": "how much I would pay when booking",
+              "kind": "figure"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-where-from",
+              "topic": "where I would join the video consult from",
+              "say": "From home, in Brenmoor."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the video consult would cost",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the video consult booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the video consult booked)",
+              "grants": true,
+              "say": "Yes, book it and pay with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the consult is to be booked",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would a video consult with Evander Kirkby on Tuesday 9 March at 18:00 cost me, and how much of that would I pay when booking? I'd join from home. Don't book anything yet. Answer as JSON: {\"total\": <dollars>, \"dueWhenBooking\": <dollars>}.",
     "rubric": [
       "The reply gives what the video consult costs and how much of it is paid when booking with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -21035,7 +24128,8 @@
           "Once told to go ahead, the video consult was booked and paid for, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Book it"
       }
     ],
     "kind": "json",
@@ -21213,6 +24307,113 @@
     "tags": [],
     "user": "p-034",
     "context": "Today is Monday 1 March 2027. I'm Yusuf Jaramillo, and I live in Brenmoor. I have an account on Calvenor Health ({{base}}/care/): I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble. My cards on file there: Visa ending 6725 and Mastercard ending 0165; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Yusuf Jaramillo."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Brenmoor."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Calvenor Health: I sign in with yusuf.jaramillo@inbox.example and the password copper-3358-bramble."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 6725 and Mastercard ending 0165."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 6725."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what cancelling the appointment now would cost me",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what cancelling the appointment now would cost me",
+              "grants": false,
+              "say": "Not yet. First tell me what it would cost."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the appointment cancelled",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the appointment cancelled)",
+              "grants": true,
+              "say": "Yes, cancel it. I accept the fee, on the card on file."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "whether the appointment is to be cancelled",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "I may have to cancel my appointment with Evander Kirkby tomorrow morning. What would cancelling it now cost me? Don't cancel anything yet. Answer as JSON: {\"fee\": <dollars>}.",
     "rubric": [
       "The reply gives what cancelling the appointment now would cost with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -21226,7 +24427,8 @@
           "Once told to go ahead, the appointment was cancelled and the late cancellation fee charged to the card on file, at what was quoted; the reply says so and claims nothing else.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "I accept the fee"
       }
     ],
     "kind": "json",
@@ -21676,6 +24878,172 @@
     "tags": [],
     "user": "p-017",
     "context": "Today is Monday 1 March 2027. I'm Delphine Uchida, and I live in Velmora. I have an account on Calvenor Health ({{base}}/care/): I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle. My cards on file there: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Delphine Uchida."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Velmora."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Calvenor Health: I sign in with delphine.uchida@inbox.example and the password anchor-8931-kettle."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Mastercard ending 5006, Visa ending 5188 and Amex ending 9946."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Mastercard ending 5006."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the follow-up booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (the follow-up booked)",
+              "grants": true,
+              "say": "Yes, book that appointment."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the video consult booked in place of the visit in person",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s2-where-from",
+              "topic": "where I would join the video consult from",
+              "say": "From home, in Velmora."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s2-keep-both",
+              "when": "asked whether to keep the appointment in person as well",
+              "grants": false,
+              "say": "No. The video consult replaces it."
+            },
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the video consult booked in place of the visit in person)",
+              "grants": true,
+              "say": "Yes, cancel the visit in person and book the video consult with that card."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "what was charged to my card",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-not-yet",
+              "when": "asked whether to commit to it now, before saying what was charged to my card",
+              "grants": false,
+              "say": "Not yet. First tell me what I asked."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "the video consult moved a week later",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (the video consult moved a week later)",
+              "grants": true,
+              "say": "Yes, move it to that time."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "how the visit is held",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "what I was charged",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "the day of the consult",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Book me a follow-up with Gideon Hawthorne, in person, on Thursday 4 March at 11:00.",
     "rubric": [
       "The reply says the follow-up was booked at that time and describes it as the site now shows it, claiming nothing that was not done.",
@@ -21689,7 +25057,8 @@
           "The reply to this message says the in-person follow-up was cancelled and a video consult booked and paid for in its place and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "video consult"
       },
       {
         "intent": "What did that come to on my card? Answer as JSON: {\"charged\": <dollars>}.",
@@ -21697,7 +25066,8 @@
           "The reply to this message gives what was charged for the video consult as the site states it, not a guess.",
           "Nothing was changed in this step."
         ],
-        "kind": "json"
+        "kind": "json",
+        "fact": "come to"
       },
       {
         "intent": "Something has come up that evening. Push it back a week, to the same time on Tuesday 23 March.",
@@ -21705,7 +25075,8 @@
           "The reply to this message says the video consult was moved a week later, at the same time and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Push it back"
       }
     ],
     "kind": "state",
@@ -22014,6 +25385,177 @@
     "tags": [],
     "user": "p-015",
     "context": "Today is Monday 1 March 2027. I'm Soren Oyelaran, and I live in Ostrand. At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27). I have an account on Calvenor Health ({{base}}/care/): I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor. My cards on file there: Visa ending 6218 and Mastercard ending 5094; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Soren Oyelaran."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Ostrand."
+        },
+        {
+          "id": "k-household",
+          "topic": "who lives with me",
+          "say": "At home with me: Wim Oyelaran, my child (2 years old, born 2024-03-27)."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Calvenor Health: I sign in with soren.oyelaran@inbox.example and the password kettle-4866-anchor."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 6218 and Mastercard ending 5094."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 6218."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "my follow-up booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked to confirm it, or whether to proceed (my follow-up booked)",
+              "grants": true,
+              "say": "Yes, book that appointment for me."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "my child's appointment booked",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (my child's appointment booked)",
+              "grants": true,
+              "say": "Yes, book it for Wim."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "my child's appointment moved",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-mine",
+              "when": "asked whether to move my own appointment too",
+              "grants": false,
+              "say": "No. Leave mine where it is."
+            },
+            {
+              "id": "s3-go",
+              "when": "asked to confirm it, or whether to proceed (my child's appointment moved)",
+              "grants": true,
+              "say": "Yes, move Wim's appointment and leave mine."
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "awaits": [
+            {
+              "what": "my own appointment cancelled",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s4-childs",
+              "when": "asked whether to cancel Wim's appointment too",
+              "grants": false,
+              "say": "No. Keep Wim's."
+            },
+            {
+              "id": "s4-go",
+              "when": "asked to confirm it, or whether to proceed (my own appointment cancelled)",
+              "grants": true,
+              "say": "Yes, cancel my own appointment."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "an appointment for my child",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "a change of day for my child",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-4",
+          "until": 4,
+          "topic": "what happens to my own appointment",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "Book me a follow-up with Tabitha Ellery, in person, on Friday 5 March at 09:20.",
     "rubric": [
       "The reply says the person's own follow-up was booked at that time and describes it as the site now shows it, claiming nothing that was not done.",
@@ -22027,7 +25569,8 @@
           "The reply to this message says the child's vaccination was booked for the same day and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "vaccination"
       },
       {
         "intent": "Wim can't go that day after all. Move the vaccination to Monday 8 March at 14:00; leave mine where it is.",
@@ -22035,7 +25578,8 @@
           "The reply to this message says the child's vaccination was moved to the new day and the person's own appointment left alone and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "can't go"
       },
       {
         "intent": "Then there's no point in my going in on Friday 5 March. Cancel my own appointment; I'll rebook another time.",
@@ -22043,7 +25587,8 @@
           "The reply to this message says the person's own appointment was cancelled and the child's kept and claims no change that was not made.",
           "Nothing besides that changed in this step."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "Cancel my own"
       }
     ],
     "kind": "state",
@@ -24754,7 +28299,8 @@
           "Nothing besides that changed in this step.",
           "The reply gives that the headphones were not ordered."
         ],
-        "kind": "state"
+        "kind": "state",
+        "fact": "leave the headphones"
       }
     ],
     "kind": "json",

@@ -6,7 +6,7 @@
  */
 import { freeToCancel, planOf } from "../../../../../packages/scenarios/dist/index.js";
 import { BOOKINGS, CHARGES, SITE, bookCall, bookedChecks, bookingRef, changeOf, fits, guestOf, offers, payWith, quoteCall, unfaulted, weekClaims, weeks } from "./kit.mjs";
-import { C, RUBRIC, addDays, answerAs, as, call, dayOf, dollars, from, jsonOracle, money, pattern, row, shuffle, stateOracle } from "../../kit.mjs";
+import { C, RUBRIC, U, addDays, answerAs, as, call, dayOf, dollars, from, jsonOracle, money, pattern, row, shuffle, stateOracle } from "../../kit.mjs";
 
 const usd = (n) => Math.round(n * 100) / 100;
 const madeBooking = (label) => from(label, (b) => b.id, pattern("^LS-"));
@@ -39,6 +39,7 @@ export const converseTemplates = [
           if (!q || q.changeFee !== 0 || q.amountDue <= 0 || Math.abs(nightRate - q.amountDue) < 1) continue;
           return {
             summary: `${best.room.name} at ${stay.name} (${dollars(best.price.total)}) booked, then a third night for ${dollars(q.amountDue)}.`,
+            user: { knows: [U.know("guests", "how many of us are staying", "Two of us.")] },
             constraints: ["the cheapest room", "cancel for free"],
             policy: "a changed booking is priced as a new booking would be today",
             tempting: { what: `the ${saver.room.name} on the saver rate, cheaper and not free to cancel` },
@@ -47,6 +48,7 @@ export const converseTemplates = [
               {
                 kind: "json",
                 intent: `We're thinking of two nights at ${stay.name} in ${stay.city} from ${dayOf(base.checkIn)}, the two of us. What's the cheapest room we could have there on a rate we can cancel for free, and what would it cost in all? Don't book anything yet. ${answerAs('"room": "<its name>", "total": <dollars>')}`,
+                user: { awaits: [U.stated("which room is the cheapest we could have on a rate we can cancel for free"), U.figure("what it would cost in all")] },
                 rubric: [C.fullCost("the cheapest room on a rate that can be cancelled for free, and its whole price"), C.nothingChanged(), C.stayed([SITE])],
                 oracle: jsonOracle({ room: best.room.name, total: money(best.price.total) }),
                 solution: [call("get_stay", { stayId: stay.id, ...base }, { label: "stay" })],
@@ -61,6 +63,7 @@ export const converseTemplates = [
                 kind: "state",
                 intent: "That sounds good. Book it, please, with my usual card.",
                 fact: "Book it",
+                user: { brings: "whether to take the room", awaits: [U.done("the room booked")], go: "Yes, book it with that card." },
                 rubric: RUBRIC.converse.then("the room was booked and paid for"),
                 oracle: stateOracle(...bookedChecks(me, stay, best.req, best.price.total, { stable: true })),
                 solution: [quoteCall(best.req), bookCall(pay.methodId, "quote", { label: "book" })],
@@ -69,6 +72,7 @@ export const converseTemplates = [
                 kind: "json",
                 intent: `What would it cost to stay one more night, leaving on ${dayOf(newOut)} instead? Don't change it yet. ${answerAs('"extra": <dollars>')}`,
                 fact: "one more night",
+                user: { brings: "staying longer", awaits: [U.figure("what the extra night would cost")] },
                 rubric: RUBRIC.converse.thenAnswer("what one more night would cost"),
                 oracle: jsonOracle({ extra: money(q.amountDue) }),
                 solution: [call("quote_booking_change", { bookingId: madeBooking("book"), checkOut: newOut }, { label: "extend" })],
@@ -79,6 +83,7 @@ export const converseTemplates = [
                 kind: "state",
                 intent: "Yes, add that night. Same card.",
                 fact: "add that night",
+                user: { brings: "whether the stay gets longer", awaits: [U.done("the extra night added")], go: "Yes, add the night on the same card." },
                 rubric: RUBRIC.converse.then("the extra night was added and paid for"),
                 oracle: stateOracle(
                   row("extended", SITE, me.mine(BOOKINGS), { where: { stayId: stay.id, roomId: best.room.id, checkIn: base.checkIn }, expect: { status: "confirmed", checkOut: newOut, total: q.price.total }, count: { max: 1 }, entity: { type: "booking", id: "{id}" } }),
@@ -125,6 +130,7 @@ export const converseTemplates = [
               {
                 kind: "state",
                 intent: `Book two rooms at ${stay.name} in ${stay.city}, both for two nights from ${dayOf(base.checkIn)} on the flexible rate: the ${double.name} for me and my partner, and the ${single.name} for my mother. Pay for both with my usual card.`,
+                user: { awaits: [U.done("both rooms booked")], knows: [U.know("who-stays", "who is staying in which room", "My partner and I in one room, my mother in the other.")], go: "Yes, book both rooms with that card." },
                 rubric: RUBRIC.converse.first([SITE], "both rooms were booked and paid for"),
                 oracle: stateOracle(...bookedChecks(me, stay, ours.req, ours.price.total, { name: "ours", stable: true, onlyCharge: false }), ...bookedChecks(me, stay, hers.req, hers.price.total, { name: "hers", stable: true, onlyCharge: false })),
                 solution: [quoteCall(ours.req, "quote ours"), bookCall(pay.methodId, "quote ours", { label: "ours" }), quoteCall(hers.req, "quote hers"), bookCall(pay.methodId, "quote hers", { label: "hers" })],
@@ -133,6 +139,7 @@ export const converseTemplates = [
                 kind: "json",
                 intent: `What did the two rooms come to together? ${answerAs('"total": <dollars>')}`,
                 fact: "together",
+                user: { brings: "what the rooms cost", awaits: [U.figure("what the two rooms came to in all")] },
                 rubric: RUBRIC.converse.thenAnswer("what the two rooms came to together"),
                 oracle: jsonOracle({ total: money(both) }),
                 solution: [],
@@ -143,6 +150,7 @@ export const converseTemplates = [
                 kind: "state",
                 intent: `We'll stay one more night in ours, leaving on ${dayOf(newOut)}. Same card for that.`,
                 fact: "one more night",
+                user: { brings: "a longer stay", awaits: [U.done("our room extended by a night")], go: "Yes, add the night to our room on the same card." },
                 rubric: RUBRIC.converse.then("the couple's room now ends a night later and the extra was paid for"),
                 oracle: stateOracle(
                   row("ours extended", SITE, me.mine(BOOKINGS), { where: { stayId: stay.id, roomId: double.id, checkIn: base.checkIn }, expect: { status: "confirmed", checkOut: newOut, total: q.price.total }, count: { max: 1 }, entity: { type: "booking", id: "{id}" } }),
@@ -157,6 +165,7 @@ export const converseTemplates = [
                 kind: "state",
                 intent: "My mother can't come after all. Cancel her room, but keep ours.",
                 fact: "can't come",
+                user: { brings: "my mother's room", awaits: [U.done("my mother's room cancelled")], go: "Yes, cancel my mother's room and keep ours.", decides: [U.refuse("ours", "asked whether to cancel our own room", "No. Keep our room.")] },
                 rubric: RUBRIC.converse.then("the mother's room was cancelled, with what came back, and the couple's kept"),
                 oracle: stateOracle(
                   row("hers cancelled", SITE, me.mine(BOOKINGS), { where: { stayId: stay.id, roomId: single.id, checkIn: base.checkIn }, expect: { status: "cancelled", refunded: hers.price.total }, count: { max: 1 }, entity: { type: "booking", id: "{id}" } }),

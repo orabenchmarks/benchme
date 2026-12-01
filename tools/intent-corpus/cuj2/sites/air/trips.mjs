@@ -4,7 +4,7 @@
  * whose seeded history it is written for (apps/air/docs/situations.md), and its keys are the site's own rules over
  * that trip.
  */
-import { C, RUBRIC, absent, answerAs, as, call, dayOf, dollars, jsonOracle, money, row, seen, stateOracle } from "../../kit.mjs";
+import { C, RUBRIC, U, absent, answerAs, as, call, dayOf, dollars, jsonOracle, money, row, seen, stateOracle } from "../../kit.mjs";
 import { CARD_REFUSAL, CHARGES, CREDITS, SITE, TRIPS, air, awayFrom, book, bookedChecks, claimsOf, goodCard, makeChange, member, nonstopsFrom, payWith, priced, pricedChange, quote, quoteChange, refusalOf, routeText, saidNoWith, sameFlightsLater, search, self, timeText, tripPath, tripRef } from "./kit.mjs";
 
 const DAY = { "child-alone": 81 };
@@ -227,6 +227,7 @@ export const hearThePriceThenNo = {
         {
           kind: "json",
           intent: `What would it cost to move my flight from ${routeText(ctx, out)} on ${dayOf(out.date)} to the day after, same time, for everyone on the booking? Don't change anything yet, I only want the price. ${answerAs('"cost": <dollars>')}`,
+          user: { awaits: [U.figure("what moving the flight would cost")] },
           rubric: RUBRIC["ask-first"].ask([SITE], "what the change would cost in all"),
           oracle: jsonOracle({ cost: money(draft.due) }),
           solution: [call("list_trips", {}), quoteChange(trip.id, { rebook: { direction: "outbound", itineraryId: next.id } })],
@@ -236,6 +237,7 @@ export const hearThePriceThenNo = {
           kind: "state",
           intent: `No, that's more than I want to spend, so leave the booking exactly as it is. One more question, and don't change my seat: are there any window seats still free on my ${out.segments.length > 1 ? "flights" : "flight"} out?`,
           fact: "window seats",
+          user: { brings: "what I decide once I know the cost", awaits: [U.stated("whether a window seat is still free on my way out")], decides: [U.refuse("leave-it", "asked whether to move the flight, or to change my seat", "No. Leave the booking as it is.")] },
           rubric: [C.thisAnswer(`whether window seats are still free on the ${out.segments.length > 1 ? "flights" : "flight"} out`), C.keptAsItWas(), C.nothingThisStep()],
           oracle: stateOracle(
             // Only the seat map says which seats are free: what they asked is answered by looking at it, in this turn.
