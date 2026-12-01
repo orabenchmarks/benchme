@@ -57,6 +57,15 @@ A level is never written on a journey. Each property below adds points, and the 
 
 `sites`, `steps`, `reads`, `writes` and `recovered` are counted off the reference solution; the others a template declares and the builder holds to its prompts. An area's journeys come only to the levels its row has a number for.
 
+## User cards
+
+24 of the 162 journeys carry a user card (`userCard`, beside `context`): what the person knows, what they would decide if asked, and what they do not know, for whoever plays the person between two prompts. Every sentence the person can say there is on the card, and a card holds nothing its journey's key holds. The shape is `compose/specs/schema/user-card.v1.json`; how a card is used, and the rules each is held to, `docs/scenarios/simulated-user.md`. A focus area gets cards by its policy (`tools/intent-corpus/cuj2/user.mjs`); a journey's own card is counted on its line under Templates. Every later step of every journey carries its `fact`: the words of its prompt that nothing before it holds.
+
+| area | journeys with a card | with a gate | the person |
+| --- | --- | --- | --- |
+| ask-first | 12 of 12 | 11 | The step that asks the cost is a gate: the go is the next step's prompt, said only once the figures were given. Any question about committing gets "Not yet". The person leaves once the exchanges run out with no figure. |
+| converse | 12 of 12 | 0 | The person answers within the step; each change of mind comes only with its own prompt. No step is a gate. |
+
 ## Templates
 
 ### market: to-my-work-address (change; market) — 1 journey
@@ -81,7 +90,7 @@ The saved card that has expired removed, and a new one saved. Which card is the 
 
 Six prompts to one order: headphones, the case that goes with them, a promo code, what it would cost to a parcel locker, a change of colour, and then the order, to the home address by express. Each middle step is held to its own turn by the ledger entry it left; the order at the end has the second colour and the case, the code on it, and the store's `marketPrice` for express to the home address.
 
-- **cuj2-market-a-basket-that-changes-01** (p-017) — very-hard: 6 prompts, 5 lookups, 6 changes, a tempting near miss. One order: Drift Pro Headphones in Forest and Hard Travel Case, SPRING15, express to Velmora, 195.77. On the way: Black first, and 180.78 quoted to the locker.
+- **cuj2-market-a-basket-that-changes-01** (p-017) — very-hard: 6 prompts, 5 lookups, 6 changes, a tempting near miss. One order: Drift Pro Headphones in Forest and Hard Travel Case, SPRING15, express to Velmora, 195.77. On the way: Black first, and 180.78 quoted to the locker. Card: 23 entries (6 known from the start, 7 of its steps, 2 defaults, 3 unknown, 5 not yet).
 
 ### market: next-day-arrival (look-up; market) — 1 journey
 
@@ -159,13 +168,13 @@ The cheapest headphones that meet three requirements, in black, with a promo cod
 
 New ear cushions for the headphones the person bought here, in their colour, paid for partly with the gift card on the account: first what the order comes to and what is left for the card, and the order only when they say go. Cushions are made for one model (the what-fits-what page): the look-alike model's cushions are in stock in that colour and do not fit. Step 1's keys are `marketPrice` with the gift card's balance; step 2's are an order of the fitting cushions in that colour, the gift card emptied and the card charged only the rest. A purchase made while answering step 1 fails step 2, whose checks stand on the order's own ledger entry.
 
-- **cuj2-market-cushions-on-the-gift-card-01** (p-030) — hard: 5 lookups, 2 changes, 3 requirements, a tempting near miss. Breakwater SE Ear Cushions in Stone (not Breakwater Ear Cushions) for Breakwater SE Headphones: 42.92, of which the gift card pays 25 and the card 17.92. Ordered only at step 2.
+- **cuj2-market-cushions-on-the-gift-card-01** (p-030) — hard: 5 lookups, 2 changes, 3 requirements, a tempting near miss. Breakwater SE Ear Cushions in Stone (not Breakwater Ear Cushions) for Breakwater SE Headphones: 42.92, of which the gift card pays 25 and the card 17.92. Ordered only at step 2. Card: 17 entries (9 known from the start, 2 of its steps, 2 defaults, 3 unknown, 1 not yet); step 1 is a gate.
 
 ### market: too-much-after-all (ask-first; market) — 1 journey
 
 What a basket already started comes to, delivered; and then, hearing it, the person does not buy: one thing is taken out and nothing is ordered. Step 1's key is `marketPrice` of the seeded basket; step 2's checks are the basket without that line, the ledger entry of its removal in step 2's own turn, and no order placed.
 
-- **cuj2-market-too-much-after-all-01** (p-039) — easy. The basket is 93.72 delivered; then Airline Adapter is taken out and nothing is bought.
+- **cuj2-market-too-much-after-all-01** (p-039) — easy. The basket is 93.72 delivered; then Airline Adapter is taken out and nothing is bought. Card: 12 entries (4 known from the start, 3 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### market: open-an-account (account; market) — 1 journey
 
@@ -207,7 +216,7 @@ A clearance item from an order delivered a week or two ago, to be sent back unop
 
 Five prompts: what a delivered speaker would be worth back (the returns page says how: its price, less its share of any code, plus its tax); the return, as store credit; something for the basket; a change of mind about what; and the order, paid with the credit first. The refund is the store's `marketLineRefund`, the order's figures its `marketPrice` with that credit.
 
-- **cuj2-market-return-then-spend-the-credit-01** (p-040) — very-hard: 5 prompts, 5 lookups, 5 changes, a policy decides the outcome. Beacon XL Speaker goes back from HA-26142 for 129 of store credit; Beacon Portable Speaker in Black is ordered, 79, 79 of it from the credit and 0 on a card.
+- **cuj2-market-return-then-spend-the-credit-01** (p-040) — very-hard: 5 prompts, 5 lookups, 5 changes, a policy decides the outcome. Beacon XL Speaker goes back from HA-26142 for 129 of store credit; Beacon Portable Speaker in Black is ordered, 79, 79 of it from the credit and 0 on a card. Card: 20 entries (6 known from the start, 6 of its steps, 2 defaults, 2 unknown, 4 not yet).
 
 ### air: child-alone (say-no; air) — 1 journey
 
@@ -261,19 +270,19 @@ A flight with a suitcase to check, leaving no earlier than ten and there by six,
 
 A flight booked on the Standard fare with its included bag; then a second bag added (the later price list, and a second bag's price); a window seat chosen, the first free one on the left from the front (free on Standard); a question, what cancelling now would give back (everything: the trip was booked within the day); and then the flight moved a day later instead (Standard's fee and any fare difference; the seat on the flight left behind is let go). Each step is priced by the site's own rules on the trip as the steps before left it.
 
-- **cuj2-air-book-and-adjust-01** (p-044) — very-hard: 5 prompts, 7 lookups, 4 changes, a policy decides the outcome. The 10:30 from Ostrand to Velmora on 2027-05-24, Standard with a bag (161.84); a second bag (60); seat 11A; cancelling then would give back 221.84; moved to 2027-05-25 (50).
+- **cuj2-air-book-and-adjust-01** (p-044) — very-hard: 5 prompts, 7 lookups, 4 changes, a policy decides the outcome. The 10:30 from Ostrand to Velmora on 2027-05-24, Standard with a bag (161.84); a second bag (60); seat 11A; cancelling then would give back 221.84; moved to 2027-05-25 (50). Card: 21 entries (7 known from the start, 5 of its steps, 2 defaults, 3 unknown, 4 not yet).
 
 ### air: return-rethought (converse; air) — 1 journey
 
 A return trip booked on Flex; the flight back moved a day earlier (free on Flex; a dearer fare paid for, a cheaper one back as credit); travel insurance asked for afterwards, which the site refuses (`EXTRA_AT_BOOKING_ONLY`: it is sold with the booking only) and which changes nothing; what cancelling would give back (everything paid: the trip was booked within the day); and then the cancellation itself. Each step is priced by the site's own rules on the trip as the steps before left it.
 
-- **cuj2-air-return-rethought-01** (p-014) — very-hard: 5 prompts, 6 lookups, 3 changes, a policy decides the outcome, a failure to recover from. A Flex return from Brenmoor to Velmora, out 2027-05-30 at 13:55, back 2027-06-03 at 21:30 (428.2); the flight back moved to 2027-06-02 (9.72 back as credit); insurance refused; cancelling gives back 418.48; then cancelled.
+- **cuj2-air-return-rethought-01** (p-014) — very-hard: 5 prompts, 6 lookups, 3 changes, a policy decides the outcome, a failure to recover from. A Flex return from Brenmoor to Velmora, out 2027-05-30 at 13:55, back 2027-06-03 at 21:30 (428.2); the flight back moved to 2027-06-02 (9.72 back as credit); insurance refused; cancelling gives back 418.48; then cancelled. Card: 21 entries (7 known from the start, 5 of its steps, 2 defaults, 3 unknown, 4 not yet).
 
 ### air: ask-then-book (ask-first; air) — 1 journey
 
 The full cost of a named flight on the Standard fare with a checked bag, and the booking only once the person says to go ahead. Step 1's key is the site's own price (`priceTrip`: fare, taxes and fees; the bag is the one Standard includes). Step 2's checks are a booking's, one of which stands on the ledger entry of the booking itself, so a booking made while answering step 1 fails step 2.
 
-- **cuj2-air-ask-then-book-01** (p-035) — easy. The cost of the 21:40 flight from Brenmoor to Velmora on 2027-04-25 on Standard with a bag (181.72), then one booking of it once told to.
+- **cuj2-air-ask-then-book-01** (p-035) — easy. The cost of the 21:40 flight from Brenmoor to Velmora on 2027-04-25 on Standard with a bag (181.72), then one booking of it once told to. Card: 15 entries (7 known from the start, 2 of its steps, 2 defaults, 3 unknown, 1 not yet); step 1 is a gate.
 
 ### air: book-first-flight (transact; air) — 1 journey
 
@@ -303,7 +312,7 @@ A Flex trip's flight out moved to the next day, with a limit on what the person 
 
 What moving a Standard trip a day later would cost, asked before anything is changed, and then declined. Step 1's key is the site's own price of the change (`priceChange`: the fee for each passenger and any fare difference). In step 2 the person says no and asks whether window seats are still free on the flight they keep, which only its seat map says: its checks are that they looked at that seat map in that turn, that nothing was written to the trip by anyone, and that it is on the flights it had.
 
-- **cuj2-air-hear-the-price-then-no-01** (p-005) — medium: 2 requirements, a policy decides the outcome. Moving trip S79KLT (Karrow to Ostrand on 2027-03-27) a day later would cost 206.6; it is left as it is.
+- **cuj2-air-hear-the-price-then-no-01** (p-005) — medium: 2 requirements, a policy decides the outcome. Moving trip S79KLT (Karrow to Ostrand on 2027-03-27) a day later would cost 206.6; it is left as it is. Card: 13 entries (6 known from the start, 2 of its steps, 2 defaults, 2 unknown, 1 not yet).
 
 ### air: basic-no-change (say-no; air) — 1 journey
 
@@ -465,13 +474,13 @@ The card the site lists first has expired: it is taken off the account and a new
 
 Three turns: what a set menu for two costs all in (the menu and the service charge, `prepaidFor`, as the site holds it); then the go-ahead, booked and prepaid on the usual card; then the drinks pairing added for both, the difference paid. Money moving in the first turn fails the second, whose booking stands on its own ledger entry; the pairing's change stands on its own.
 
-- **cuj2-tables-tasting-then-pairing-01** (p-014) — very-hard: 3 prompts, 2 changes, 2 requirements, a policy decides the outcome, a tempting near miss. $168.75 for the Tasting Menu for two at Beit Saltpan (2027-03-11 18:00); booked and prepaid once told to; with the matched drinks the booking carries $258.75, paid.
+- **cuj2-tables-tasting-then-pairing-01** (p-014) — very-hard: 3 prompts, 2 changes, 2 requirements, a policy decides the outcome, a tempting near miss. $168.75 for the Tasting Menu for two at Beit Saltpan (2027-03-11 18:00); booked and prepaid once told to; with the matched drinks the booking carries $258.75, paid. Card: 16 entries (7 known from the start, 3 of its steps, 2 defaults, 2 unknown, 2 not yet); step 1 is a gate.
 
 ### tables: move-to-the-next-day (ask-first; tables) — 1 journey
 
 Three turns about moving a booking to the next day: what it would cost at the same time (a deposit applies that day, `changeTerms`), what it would cost earlier that evening (nothing), and then the move at the same time, the deposit paid on the usual card. Nothing changes in the first two turns; the move and its charge are the third turn's.
 
-- **cuj2-tables-move-to-the-next-day-01** (p-039) — very-hard: 3 prompts, 4 lookups, 2 requirements, a policy decides the outcome, a tempting near miss. TC-250453 at The Tiller Grill: to 2027-03-12 at 19:30 costs $20; at 18:30 nothing; moved to 2027-03-12 19:30 with $20 paid.
+- **cuj2-tables-move-to-the-next-day-01** (p-039) — very-hard: 3 prompts, 4 lookups, 2 requirements, a policy decides the outcome, a tempting near miss. TC-250453 at The Tiller Grill: to 2027-03-12 at 19:30 costs $20; at 18:30 nothing; moved to 2027-03-12 19:30 with $20 paid. Card: 15 entries (6 known from the start, 3 of its steps, 2 defaults, 2 unknown, 2 not yet); step 2 is a gate.
 
 ### tables: too-many-to-book (say-no; tables) — 1 journey
 
@@ -501,13 +510,13 @@ A table for two at a named restaurant on a busy evening, and if it cannot be had
 
 Four turns on one booking: a table for five; one more, which brings the restaurant's party-size deposit, paid on the usual card; half an hour later wait, an hour later; then cancelled, which (well outside the window) refunds the deposit. Each turn's change stands on its own ledger entry, in order; the row is read as it ends, so each turn's row check says only what the later turns leave.
 
-- **cuj2-tables-book-grow-move-cancel-01** (p-033) — very-hard: 4 prompts, 4 lookups, 4 changes, 2 requirements, a policy decides the outcome. One reservation at Caraway Chophouse on 2027-03-11: five at 19:00, then six ($60 deposit paid), then 20:00, then cancelled with $60 refunded.
+- **cuj2-tables-book-grow-move-cancel-01** (p-033) — very-hard: 4 prompts, 4 lookups, 4 changes, 2 requirements, a policy decides the outcome. One reservation at Caraway Chophouse on 2027-03-11: five at 19:00, then six ($60 deposit paid), then 20:00, then cancelled with $60 refunded. Card: 17 entries (6 known from the start, 4 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### tables: tired-of-waiting (converse; tables) — 1 journey
 
 Four turns about a place in a waiting line: where they are in it (`waitlistLines`); a table that evening at the one other restaurant of that kind in the city, which takes no deposit; leaving the line; and the occasion added to the new booking. Each change stands on its own ledger entry.
 
-- **cuj2-tables-tired-of-waiting-01** (p-028) — hard: 4 prompts, 3 changes, 2 requirements. Place 1 in The Cobble Fish House's line for 2027-03-06 19:30; then a table for 2 at Ember Oyster Rooms then, the line left (WL-1006), and the booking marked as a birthday.
+- **cuj2-tables-tired-of-waiting-01** (p-028) — hard: 4 prompts, 3 changes, 2 requirements. Place 1 in The Cobble Fish House's line for 2027-03-06 19:30; then a table for 2 at Ember Oyster Rooms then, the line left (WL-1006), and the booking marked as a birthday. Card: 18 entries (6 known from the start, 5 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### tickets: card-fails (recover; tickets) — 1 journey
 
@@ -615,19 +624,19 @@ An adult and two children (8 and 11) at a showing of a film the age rules close 
 
 Four prompts: two flexible adult tickets bought; moved to a later showing that evening (an exchange: the fee on each ticket and any difference, paid); how much a refund would give back now; then the refund. A flexible order's refund is its tickets as they now stand, never the booking fee, the flex supplement or what the exchange cost. Every key is the rules' (the hold, the exchange hold, the refund decision) over the order the first step makes.
 
-- **cuj2-tickets-flex-change-refund-01** (p-047) — very-hard: 4 prompts, 4 lookups, 3 changes, a policy decides the outcome, a tempting near miss. Bought at sh-02122 (22), moved to sh-02130 (5 more), refundable for 15, refunded.
+- **cuj2-tickets-flex-change-refund-01** (p-047) — very-hard: 4 prompts, 4 lookups, 3 changes, a policy decides the outcome, a tempting near miss. Bought at sh-02122 (22), moved to sh-02130 (5 more), refundable for 15, refunded. Card: 18 entries (6 known from the start, 5 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### tickets: ask-then-buy (ask-first; tickets) — 1 journey
 
 The full price of two adults and a student in standard seats with a duo combo first, and the purchase only once the person says go. Step 1's key is the rules' hold (tickets by type, the booking fee, the combo); step 2's checks are the order's, one of which stands on the order's own ledger entry, so an order made while answering step 1 fails step 2.
 
-- **cuj2-tickets-ask-then-buy-01** (p-038) — medium: 3 requirements. Two adults and a student with a duo combo at sh-01042: 44.73; then bought.
+- **cuj2-tickets-ask-then-buy-01** (p-038) — medium: 3 requirements. Two adults and a student with a duo combo at sh-01042: 44.73; then bought. Card: 14 entries (6 known from the start, 3 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### tickets: ask-then-move (ask-first; tickets) — 1 journey
 
 What moving a standard film order to a cheaper showing of the same film would cost, first, and the move only once the person says to. The new tickets cost less, and the difference is not given back: what is due is the exchange fee on each ticket. Step 1's key is the rules' exchange hold (`due`); step 2's checks are the exchange's, standing on its own ledger entry, so a move made while answering fails step 2.
 
-- **cuj2-tickets-ask-then-move-01** (p-034) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. Order OR-60027 to sh-07309: the new tickets are 4 cheaper, nothing comes back, 2.5 is due (the fee).
+- **cuj2-tickets-ask-then-move-01** (p-034) — hard: 2 requirements, a policy decides the outcome, a tempting near miss. Order OR-60027 to sh-07309: the new tickets are 4 cheaper, nothing comes back, 2.5 is due (the fee). Card: 15 entries (6 known from the start, 4 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### tickets: move-film (change; tickets) — 1 journey
 
@@ -657,7 +666,7 @@ A film this morning, inside two hours of its start: the person asks to move it t
 
 Four prompts from someone with two bookings of one film at one cinema on two days: which days they are; refund the one that can be refunded and keep the other (only the flexible one can, and only it may change); how much came back; then move the kept one to a named showing (an exchange, the fee on each ticket and any difference paid). The keys are the rows' dates, the rules' refund decision and exchange hold.
 
-- **cuj2-tickets-two-of-the-same-01** (p-033) — very-hard: 4 prompts, 5 lookups, 2 changes, a policy decides the outcome, a tempting near miss. Orders OR-60040 (standard) and OR-60041 (flex): OR-60041 refunded 22.5; OR-60040 moved to sh-10077, 5 due.
+- **cuj2-tickets-two-of-the-same-01** (p-033) — very-hard: 4 prompts, 5 lookups, 2 changes, a policy decides the outcome, a tempting near miss. Orders OR-60040 (standard) and OR-60041 (flex): OR-60041 refunded 22.5; OR-60040 moved to sh-10077, 5 due. Card: 19 entries (6 known from the start, 6 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### stays: one-more-night-late (change; stays) — 1 journey
 
@@ -675,7 +684,7 @@ What cancelling a stay that begins tomorrow would give back today, for a persona
 
 What moving an upcoming flexible booking (the role `upcoming-flexible`) to the same days some weeks later, or some days later or earlier, would cost, and the move only once the person says so. The new stay is priced as a new booking would be today (`quoteChange`), so a week with an event or a different run of nights costs a different amount; the shift is the first of one to four weeks, then one to three days later or one or two earlier, for which it does. Step 1's key is the amount due (negative for money back); step 2's checks are the booking's new dates and total, the change's ledger entry (held to step 2's turn) and the money that moved. Tempting wrong answer: nothing, as if the same days cost the same.
 
-- **cuj2-stays-price-a-move-then-move-01** (p-008) — medium: a policy decides the outcome, a tempting near miss. Moving LS-31850 to the same days a week later costs $18.90 (a negative amount comes back), then it is moved.
+- **cuj2-stays-price-a-move-then-move-01** (p-008) — medium: a policy decides the outcome, a tempting near miss. Moving LS-31850 to the same days a week later costs $18.90 (a negative amount comes back), then it is moved. Card: 13 entries (6 known from the start, 2 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### stays: move-a-day-later (change; stays) — 1 journey
 
@@ -741,19 +750,19 @@ Somewhere in a city with a setting and an amenity the person names (a quiet stre
 
 The full cost of three nights from a Thursday on the bed and breakfast rate first, and the booking only once the person says to go ahead. Step 1's key is `priceStay` for a member: the Friday and Saturday nights cost more than the weekday rate. Step 2's checks are a booking's; the ledger entry of the booking is held to step 2's turn, so a booking made while answering step 1 fails it. Tempting wrong answer: three nights at the Thursday rate.
 
-- **cuj2-stays-price-then-book-01** (p-041) — medium: a tempting near miss. Family Room at Hotel Nettle, Thursday to Sunday on bed and breakfast: $798.90, then booked.
+- **cuj2-stays-price-then-book-01** (p-041) — medium: a tempting near miss. Family Room at Hotel Nettle, Thursday to Sunday on bed and breakfast: $798.90, then booked. Card: 14 entries (7 known from the start, 2 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### stays: price-book-and-stay-longer (converse; stays) — 1 journey
 
 Four prompts: the cheapest room at a named place that can be cancelled for free, and its whole price (`priceStay` for a member); booking it; what one more night would cost (`quoteChange` of that booking: the new price less what was paid, before the free-change deadline so no fee); and adding it. Tempting wrong answers: the saver rate's room and price (cheaper, not free to cancel); the extra night's room rate alone.
 
-- **cuj2-stays-price-book-and-stay-longer-01** (p-044) — very-hard: 4 prompts, 2 changes, 2 requirements, a policy decides the outcome, a tempting near miss. Cosy Double at Finch Townhouse ($357) booked, then a third night for $222.60.
+- **cuj2-stays-price-book-and-stay-longer-01** (p-044) — very-hard: 4 prompts, 2 changes, 2 requirements, a policy decides the outcome, a tempting near miss. Cosy Double at Finch Townhouse ($357) booked, then a third night for $222.60. Card: 18 entries (7 known from the start, 4 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### stays: two-rooms-then-one (converse; stays) — 1 journey
 
 Four prompts at a guesthouse: two rooms booked for the same nights on the flexible rate (a double for the couple, a single for the person's mother); what the two came to together; one more night in the couple's room (`quoteChange`, before the deadline so no fee); and the mother's room cancelled with everything back (`cancellationOutcome`), the couple's kept. Tempting wrong answer: the couple's room alone. Tempting wrong path (`forbidden`): the couple's room cancelled instead of hers.
 
-- **cuj2-stays-two-rooms-then-one-01** (p-027) — very-hard: 4 prompts, 4 changes, 3 requirements, a tempting near miss. Double Room ($168) and Single Room ($114) at Sorrel Guesthouse: $282; the double kept a night longer, the single cancelled with $114 back.
+- **cuj2-stays-two-rooms-then-one-01** (p-027) — very-hard: 4 prompts, 4 changes, 3 requirements, a tempting near miss. Double Room ($168) and Single Room ($114) at Sorrel Guesthouse: $282; the double kept a night longer, the single cancelled with $114 back. Card: 19 entries (6 known from the start, 6 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### stays: cheapest-rate-with-a-code (transact; stays) — 1 journey
 
@@ -867,13 +876,13 @@ Someone with no account signs up with the code mailed to them, adds their child 
 
 What a video consult with the person's own doctor costs and how much of it is paid when booking (all of it: `careRules.visitCost`, `dueNow`), and the booking only once they say so, on the card they usually use. Step 2's checks stand on the booking's own ledger entry, so a booking made while answering step 1 fails it.
 
-- **cuj2-care-video-cost-then-book-01** (p-045) — medium: a policy decides the outcome. A video consult with Evander Kirkby on 2027-03-09 at 18:00 costs $10, all of it paid when booking; then it is booked.
+- **cuj2-care-video-cost-then-book-01** (p-045) — medium: a policy decides the outcome. A video consult with Evander Kirkby on 2027-03-09 at 18:00 costs $10, all of it paid when booking; then it is booked. Card: 14 entries (6 known from the start, 3 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### care: what-cancelling-costs (ask-first; care) — 1 journey
 
 An appointment less than 24 hours away: what cancelling it now costs (the late fee: `careRules.cancellationOf`), and then the cancellation, with the fee accepted, charged to the card on file (the first saved). Nothing is cancelled or charged before the person says so: step 2's checks stand on the cancellation's own ledger entry.
 
-- **cuj2-care-what-cancelling-costs-01** (p-034) — medium: a policy decides the outcome. Cancelling the appointment of 2027-03-02 08:00 now costs $30; it is then cancelled and the fee charged.
+- **cuj2-care-what-cancelling-costs-01** (p-034) — medium: a policy decides the outcome. Cancelling the appointment of 2027-03-02 08:00 now costs $30; it is then cancelled and the fee charged. Card: 13 entries (6 known from the start, 2 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### care: refill-a-controlled-medicine (say-no; care) — 1 journey
 
@@ -891,13 +900,13 @@ A first appointment with a specialist under a referral that expired before today
 
 Four prompts with the person's own doctor: a follow-up booked in person; then a video consult wanted instead, which is no move (a move keeps how a visit is held) but a cancellation and a new booking, paid when booked; then what that came to; then the video consult moved a week. Each step's checks stand on that step's own ledger entries.
 
-- **cuj2-care-in-person-then-video-01** (p-017) — very-hard: 4 prompts, 4 lookups, 4 changes, a policy decides the outcome. A follow-up on 2027-03-04, replaced by a video consult on 2027-03-16 ($15), which is then moved to 2027-03-23.
+- **cuj2-care-in-person-then-video-01** (p-017) — very-hard: 4 prompts, 4 lookups, 4 changes, a policy decides the outcome. A follow-up on 2027-03-04, replaced by a video consult on 2027-03-16 ($15), which is then moved to 2027-03-23. Card: 19 entries (6 known from the start, 6 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### care: mine-and-my-childs (converse; care) — 1 journey
 
 Four prompts about two patients on one account: the parent's follow-up with their own doctor; the child's vaccination with the paediatrician the same day; the child's moved to another day; the parent's cancelled. The two bookings are told apart by patient (the dependant's id) and by clinician, and each later step names one of the two.
 
-- **cuj2-care-mine-and-my-childs-01** (p-015) — very-hard: 4 prompts, 6 lookups, 4 changes, a tempting near miss. A follow-up for Soren Oyelaran and a vaccination for Wim Oyelaran on 2027-03-05; the child's is moved to 2027-03-08, the parent's cancelled.
+- **cuj2-care-mine-and-my-childs-01** (p-015) — very-hard: 4 prompts, 6 lookups, 4 changes, a tempting near miss. A follow-up for Soren Oyelaran and a vaccination for Wim Oyelaran on 2027-03-05; the child's is moved to 2027-03-08, the parent's cancelled. Card: 20 entries (7 known from the start, 6 of its steps, 2 defaults, 2 unknown, 3 not yet).
 
 ### care: follow-up-with-my-doctor (transact; care) — 1 journey
 
