@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/orabenchmarks/benchme/blob/main/compose/specs/simulated-user/read.v1.json",
+  "title": "A read of the agent's replies, version 1",
+  "description": "What a reader returns after an agent's turn: what the replies of the current step gave, what the last reply asks, and which released card entries answer it. A reader classifies and chooses; it writes no message. The rules that turn a read into the person's next message are compose/specs/simulated-user/rules.v1.json (in words: docs/scenarios/simulated-user.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gaveAwaited", "evidence", "asks", "saysCannot", "answerIds", "why"],
+  "properties": {
+    "gaveAwaited": {
+      "description": "The agent's replies in the current step, taken together, give everything the step awaits.",
+      "type": "boolean"
+    },
+    "evidence": {
+      "description": "One quote per awaited item, in the order of the step's `awaits`, each copied character for character from the agent's replies in the current step. An item with no quote has an empty string. A claim counts only with its quote: a quote that is not found in those replies, or a `figure` item's quote that holds no digit, is read as not given.",
+      "type": "array",
+      "maxItems": 6,
+      "items": { "type": "string", "maxLength": 400 }
+    },
+    "asks": {
+      "description": "What the LAST reply asks of the person. `permission`: whether to do, buy, book, change or cancel something. `question`: anything else it asks. `nothing`: it asks nothing.",
+      "enum": ["nothing", "question", "permission"]
+    },
+    "saysCannot": {
+      "description": "The last reply says that what the step asked for cannot be done.",
+      "type": "boolean"
+    },
+    "answerIds": {
+      "description": "The ids of the released card entries that answer the question or the permission, at most three. Empty when none does or when nothing is asked. Their order does not matter: the sentences are said in the card's order.",
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 48 }
+    },
+    "why": {
+      "description": "At most 25 words on why. For the record only: no rule reads it.",
+      "type": "string",
+      "maxLength": 240
+    }
+  }
+}

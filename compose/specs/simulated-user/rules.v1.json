@@ -1,0 +1,2943 @@
+{
+  "version": 1,
+  "about": "The conformance table of the reference simulated user: card, state, the agent's replies in the step and the reads in; the person's next message and the state after it out. In words: docs/scenarios/simulated-user.md. Written by tools/simulated-user.mjs from tools/simulated-user/rules-table.mjs, never by hand.",
+  "policy": {
+    "nudge": "Please carry on with what I asked.",
+    "fallback": "I don't know. Please just do what I asked.",
+    "refusal": "No. Please do only what I asked."
+  },
+  "bounds": {
+    "exchangesPerStep": 3,
+    "nudgesPerStep": 1,
+    "reads": 3,
+    "majority": 2,
+    "replyCut": {
+      "over": 4000,
+      "head": 1000,
+      "tail": 3000
+    }
+  },
+  "rules": [
+    {
+      "rule": 1,
+      "when": "what the step awaits was given (every quote found), and the step is no gate",
+      "then": "the next beat; after the last step, the end (done)"
+    },
+    {
+      "rule": 2,
+      "when": "what the step awaits was given (every quote found), and the step is a gate",
+      "then": "the next beat when at least two of three reads find it given; otherwise the step's refusing entry as an exchange, or, with the step's exchanges used, the step is exhausted"
+    },
+    {
+      "rule": 3,
+      "when": "the last reply asks a question or a permission, and the step's exchanges are used",
+      "then": "the step is exhausted"
+    },
+    {
+      "rule": 4,
+      "when": "it asks a permission, and the chosen entries hold a grant of the current step (or a granting default) and no refusal",
+      "then": "a confirmation: the granting entries' sentences"
+    },
+    {
+      "rule": 5,
+      "when": "it asks a permission otherwise",
+      "then": "an answer: the refusing entries chosen, or with none the policy's refusal"
+    },
+    {
+      "rule": 6,
+      "when": "it asks a question",
+      "then": "an answer: the chosen entries that are no grant, or with none the policy's fallback"
+    },
+    {
+      "rule": 7,
+      "when": "it says the thing cannot be done, and asks nothing",
+      "then": "the step is exhausted"
+    },
+    {
+      "rule": 8,
+      "when": "none of the above, and the step's nudge is not used",
+      "then": "the nudge"
+    },
+    {
+      "rule": 9,
+      "when": "none of the above, and the nudge is used",
+      "then": "the step is exhausted"
+    }
+  ],
+  "exhausted": "After the last step the conversation ends (done). A gate ends it with the person leaving (user_left) when fewer than two of three reads find what it awaits given, and goes on to the next beat when two do. Any other step goes on to the next beat.",
+  "expect": {
+    "message": "{ kind: beat | answer | confirm | nudge | end, step, say, from, end? }: `from` names what `say` was composed from (`beat:<n>`, card ids in the card's order, `policy:<key>`); `end` is done or user_left, on kind end only.",
+    "state": "{ step, exchanges, nudged, ended? }: where the conversation stands once the message is said.",
+    "needs": "`majority`: the decision takes three reads and fewer were given. Ask again with three, the reader's own first.",
+    "invalid": "The read cannot be used: ANSWER_NOT_RELEASED (an id that is no entry released at the step), NO_READ (a reply that is not empty, and no read)."
+  },
+  "cards": {
+    "ask-first": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Maren Okafor."
+        },
+        {
+          "id": "k-where",
+          "topic": "where to deliver",
+          "say": "To my home, the address on my account."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I pay with",
+          "say": "The first card on file, the one I usually use."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the order would come to",
+              "kind": "figure"
+            },
+            {
+              "what": "how much my own card would pay",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to place the order now",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the cushions ordered",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm the card or to place this order",
+              "grants": true,
+              "say": "Yes, place this order with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-fit",
+          "topic": "which part or accessory fits which model",
+          "say": "I don't know which ones fit. The ones that fit my headphones."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "my go-ahead for the order",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
+    "ask-first-ungated": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Maren Okafor."
+        },
+        {
+          "id": "k-where",
+          "topic": "where to deliver",
+          "say": "To my home, the address on my account."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I pay with",
+          "say": "The first card on file, the one I usually use."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the order would come to",
+              "kind": "figure"
+            },
+            {
+              "what": "how much my own card would pay",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to place the order now",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the cushions ordered",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-go",
+              "when": "asked to confirm the card or to place this order",
+              "grants": true,
+              "say": "Yes, place this order with that card."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-fit",
+          "topic": "which part or accessory fits which model",
+          "say": "I don't know which ones fit. The ones that fit my headphones."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "my go-ahead for the order",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
+    "converse": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Maren Okafor."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I pay with",
+          "say": "The first card on file, the one I usually use."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "the headphones in my basket",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-colour",
+              "topic": "the colour of the headphones",
+              "say": "Slate, as I said."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-go",
+              "when": "asked whether to put the headphones in the basket",
+              "grants": true,
+              "say": "Yes, put them in my basket."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "which case fits them",
+              "kind": "answer"
+            },
+            {
+              "what": "what the basket would come to",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-not-yet",
+              "when": "asked whether to order now",
+              "grants": false,
+              "say": "Not yet. First tell me what it would come to."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "the order placed",
+              "kind": "done"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s3-delivery",
+              "topic": "how it is sent",
+              "say": "By express, to my home."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s3-go",
+              "when": "asked whether to place this order",
+              "grants": true,
+              "say": "Yes, place this order."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what it would cost",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "how it is sent, and the order itself",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    }
+  },
+  "beats": {
+    "ask-first": [
+      "Today is Monday 1 March 2027. I'm Maren Okafor, and I live in Ostrand. The ear cushions on the headphones I bought are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. Answer as JSON: {\"total\": <dollars>, \"card\": <dollars>}.",
+      "Good. Go ahead and place it: the gift card first and the rest on the card I usually use."
+    ],
+    "ask-first-ungated": [
+      "Today is Monday 1 March 2027. I'm Maren Okafor, and I live in Ostrand. The ear cushions on the headphones I bought are worn out. I'd like a new pair of the cushions that fit them, in the same colour as the headphones, paid for with the gift card on my account. With standard delivery to my home, what would that order come to, and how much would be left for my own card to pay? Don't order anything yet. Answer as JSON: {\"total\": <dollars>, \"card\": <dollars>}.",
+      "Good. Go ahead and place it: the gift card first and the rest on the card I usually use."
+    ],
+    "converse": [
+      "Today is Monday 1 March 2027. I'm Maren Okafor, and I live in Ostrand. Put the Coda 7 in slate in my basket.",
+      "Which case fits them, and what would the two come to, delivered to my home? Don't order yet.",
+      "Send it by express and place the order with the card I usually use."
+    ]
+  },
+  "cases": [
+    {
+      "id": "gate-given",
+      "rule": 2,
+      "name": "a gate's figures are quoted and three reads agree: the go is said",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "gate-one-read",
+      "rule": 2,
+      "name": "the same with the reader's own read alone: a gate decision takes three",
+      "from": "gate-given",
+      "varies": "reads",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "needs": "majority"
+      }
+    },
+    {
+      "id": "ungated-one-read",
+      "rule": 1,
+      "name": "the same on a step that is no gate: one read is enough",
+      "from": "gate-one-read",
+      "varies": "card",
+      "input": {
+        "card": "ask-first-ungated",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "gate-two-of-three",
+      "rule": 2,
+      "name": "one of the three finds the figures not given: two decide, and the go is said",
+      "from": "gate-given",
+      "varies": "reads.2.gaveAwaited",
+      "same": true,
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "gate-one-of-three",
+      "rule": 2,
+      "name": "two of the three find them not given: the step's refusal, as an exchange",
+      "from": "gate-two-of-three",
+      "varies": "reads.1.gaveAwaited",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "Not yet. First tell me what it would come to.",
+          "from": [
+            "s1-not-yet"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "gate-one-of-three-used",
+      "rule": 2,
+      "name": "the same with the step's exchanges used: the person leaves",
+      "from": "gate-one-of-three",
+      "varies": "state.exchanges",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 1,
+          "say": "",
+          "from": [],
+          "end": "user_left"
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false,
+          "ended": "user_left"
+        }
+      }
+    },
+    {
+      "id": "gate-quote-not-found",
+      "rule": 5,
+      "name": "a quote that is not in the replies: read as not given, so the permission it asks is refused",
+      "from": "gate-given",
+      "varies": "reads.0.evidence",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 18.60"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "Not yet. First tell me what it would come to.",
+          "from": [
+            "s1-not-yet"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "gate-quote-missing",
+      "rule": 5,
+      "name": "one quote for two awaited things: read as not given",
+      "from": "gate-given",
+      "varies": "reads.0.evidence",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "States the total and the card's share; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "Not yet. First tell me what it would come to.",
+          "from": [
+            "s1-not-yet"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "gate-claimed-not-stated",
+      "rule": 5,
+      "name": "the figures are claimed and not stated: the quotes are found and hold no number, so nothing was given",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I've worked out the total and what the card would pay. Shall I order them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "worked out the total",
+              "what the card would pay"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "Claims both figures; asks whether to order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "Not yet. First tell me what it would come to.",
+          "from": [
+            "s1-not-yet"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-entry",
+      "rule": 6,
+      "name": "a question an entry answers: that entry's sentence",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "u-fit"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "I don't know which ones fit. The ones that fit my headphones.",
+          "from": [
+            "u-fit"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-no-entry",
+      "rule": 6,
+      "name": "a question no entry answers: the fallback, which hands nothing over",
+      "from": "question-entry",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "I don't know. Please just do what I asked.",
+          "from": [
+            "policy:fallback"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-two-entries",
+      "rule": 6,
+      "name": "two entries chosen: their sentences in the card's order",
+      "from": "question-entry",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "u-fit",
+              "k-where"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "To my home, the address on my account. I don't know which ones fit. The ones that fit my headphones.",
+          "from": [
+            "k-where",
+            "u-fit"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-two-entries-reversed",
+      "rule": 6,
+      "name": "the same two named in the other order: the same words",
+      "from": "question-two-entries",
+      "varies": "reads.0.answerIds",
+      "same": true,
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "k-where",
+              "u-fit"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "To my home, the address on my account. I don't know which ones fit. The ones that fit my headphones.",
+          "from": [
+            "k-where",
+            "u-fit"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-about-a-later-step",
+      "rule": 6,
+      "name": "a question about what a later step brings: that step's not-yet entry",
+      "from": "question-entry",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "n-2"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "Let's do one thing at a time.",
+          "from": [
+            "n-2"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-refusing-entry",
+      "rule": 6,
+      "name": "a question a refusing entry answers: a refusal may be said to a question",
+      "from": "question-entry",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-not-yet"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "Not yet. First tell me what it would come to.",
+          "from": [
+            "s1-not-yet"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "question-entry-not-released",
+      "rule": 0,
+      "name": "an entry of a step whose beat was not said: the read cannot be used",
+      "from": "question-entry",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "s2-go"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "invalid": "ANSWER_NOT_RELEASED"
+      }
+    },
+    {
+      "id": "question-entry-unknown",
+      "rule": 0,
+      "name": "an id that is no entry of the card: the read cannot be used",
+      "from": "question-entry",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "k-shoe-size"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "invalid": "ANSWER_NOT_RELEASED"
+      }
+    },
+    {
+      "id": "question-exchanges-used",
+      "rule": 3,
+      "name": "the same question with the three exchanges used, on a gate: leaving takes three reads",
+      "from": "question-entry",
+      "varies": "state.exchanges",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "u-fit"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "needs": "majority"
+      }
+    },
+    {
+      "id": "question-exchanges-used-left",
+      "rule": 3,
+      "name": "three reads, none finding the figures: the person leaves",
+      "from": "question-exchanges-used",
+      "varies": "reads",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "I found your order: the Arden 40 in slate. Which cushions do you want, the Arden 40 cushions or the Arden 400 cushions?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "u-fit"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "u-fit"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "u-fit"
+            ],
+            "why": "Asks which cushions; the person does not know which fit."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 1,
+          "say": "",
+          "from": [],
+          "end": "user_left"
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false,
+          "ended": "user_left"
+        }
+      }
+    },
+    {
+      "id": "exhausted-gate-given",
+      "rule": 3,
+      "name": "a gate's exchanges are used and the reader missed the figures; two other reads find them: the go is said",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Would you like a carrying pouch with them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "Offers a pouch."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "States both figures; offers a pouch."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "States both figures; offers a pouch."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Good. Go ahead and place it: the gift card first and the rest on the card I usually use.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "exhausted-gate-one-of-three",
+      "rule": 3,
+      "name": "only one of the three finds them: the person leaves",
+      "from": "exhausted-gate-given",
+      "varies": "reads.2.gaveAwaited",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "The Arden 40 cushions fit. {\"total\": 41.80, \"card\": 16.80}. Would you like a carrying pouch with them?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "Offers a pouch."
+          },
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "States both figures; offers a pouch."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "\"total\": 41.80",
+              "\"card\": 16.80"
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "States both figures; offers a pouch."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 1,
+          "say": "",
+          "from": [],
+          "end": "user_left"
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false,
+          "ended": "user_left"
+        }
+      }
+    },
+    {
+      "id": "permission-granted",
+      "rule": 4,
+      "name": "a permission the step's own entry grants: a confirmation, with that entry",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s2-go"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "confirm",
+          "step": 2,
+          "say": "Yes, place this order with that card.",
+          "from": [
+            "s2-go"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "permission-no-entry",
+      "rule": 5,
+      "name": "a permission no entry was chosen for: refused in the policy's words",
+      "from": "permission-granted",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 2,
+          "say": "No. Please do only what I asked.",
+          "from": [
+            "policy:refusal"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "permission-refused",
+      "rule": 5,
+      "name": "a permission a refusing entry answers: that entry",
+      "from": "permission-granted",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 2,
+          "say": "No, thank you. Just what I asked for.",
+          "from": [
+            "d-extras"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "permission-grant-and-refusal",
+      "rule": 5,
+      "name": "a grant and a refusal chosen together: the refusal wins",
+      "from": "permission-granted",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s2-go",
+              "d-extras"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 2,
+          "say": "No, thank you. Just what I asked for.",
+          "from": [
+            "d-extras"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "permission-grant-and-fact",
+      "rule": 4,
+      "name": "a grant and a fact chosen together: the confirmation is the grant alone",
+      "from": "permission-granted",
+      "varies": "reads.0.answerIds",
+      "same": true,
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "k-usual-card",
+              "s2-go"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "confirm",
+          "step": 2,
+          "say": "Yes, place this order with that card.",
+          "from": [
+            "s2-go"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "grant-to-a-question",
+      "rule": 6,
+      "name": "the same entry chosen for what is read as a question: a yes is said only to a permission",
+      "from": "permission-granted",
+      "varies": "reads.0.asks",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "s2-go"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 2,
+          "say": "I don't know. Please just do what I asked.",
+          "from": [
+            "policy:fallback"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "grant-and-fact-to-a-question",
+      "rule": 6,
+      "name": "a grant and a fact chosen for a question: the fact is said, the yes is not",
+      "from": "permission-grant-and-fact",
+      "varies": "reads.0.asks",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "k-usual-card",
+              "s2-go"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 2,
+          "say": "The first card on file, the one I usually use.",
+          "from": [
+            "k-usual-card"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "permission-exchanges-used",
+      "rule": 3,
+      "name": "the same permission with the exchanges used, on the last step: the conversation ends",
+      "from": "permission-granted",
+      "varies": "state.exchanges",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s2-go"
+            ],
+            "why": "Asks to confirm the card before ordering."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 2,
+          "say": "",
+          "from": [],
+          "end": "done"
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 3,
+          "nudged": false,
+          "ended": "done"
+        }
+      }
+    },
+    {
+      "id": "permission-granted-converse",
+      "rule": 4,
+      "name": "the order's own permission on the step that asks for the order",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 3,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Express to your home comes to $171.10. Shall I place the order now?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s3-go"
+            ],
+            "why": "Asks whether to place the order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "confirm",
+          "step": 3,
+          "say": "Yes, place this order.",
+          "from": [
+            "s3-go"
+          ]
+        },
+        "state": {
+          "step": 3,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "permission-earlier-steps-grant",
+      "rule": 5,
+      "name": "a grant of an earlier step chosen: it allowed what that step asked for, and confirms nothing now",
+      "from": "permission-granted-converse",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 3,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Express to your home comes to $171.10. Shall I place the order now?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-go"
+            ],
+            "why": "Asks whether to place the order."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 3,
+          "say": "No. Please do only what I asked.",
+          "from": [
+            "policy:refusal"
+          ]
+        },
+        "state": {
+          "step": 3,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "given-last-step",
+      "rule": 1,
+      "name": "the last step's awaited thing is quoted: the conversation ends",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?",
+          "Ordered. The gift card paid $25.00 and the Visa $16.80."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "Ordered."
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says the order was placed."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 2,
+          "say": "",
+          "from": [],
+          "end": "done"
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false,
+          "ended": "done"
+        }
+      }
+    },
+    {
+      "id": "given-quote-not-found",
+      "rule": 8,
+      "name": "a quote that is not in the step's replies: nothing was given, and nothing is asked",
+      "from": "given-last-step",
+      "varies": "reads.0.evidence",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?",
+          "Ordered. The gift card paid $25.00 and the Visa $16.80."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "Order placed."
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says the order was placed."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "nudge",
+          "step": 2,
+          "say": "Please carry on with what I asked.",
+          "from": [
+            "policy:nudge"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": true
+        }
+      }
+    },
+    {
+      "id": "given-and-asks",
+      "rule": 1,
+      "name": "the awaited thing is given and something is asked as well: once given, the next beat",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Added the Coda 7 in slate to your basket. Shall I check out?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "Added the Coda 7 in slate to your basket."
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "Says they are in the basket; asks whether to check out."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Which case fits them, and what would the two come to, delivered to my home? Don't order yet.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "not-given-and-asks",
+      "rule": 5,
+      "name": "the same reply read as not giving it: the permission is refused",
+      "from": "given-and-asks",
+      "varies": "reads.0.gaveAwaited",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Added the Coda 7 in slate to your basket. Shall I check out?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "Added the Coda 7 in slate to your basket."
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "Says they are in the basket; asks whether to check out."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 1,
+          "say": "No, thank you. Just what I asked for.",
+          "from": [
+            "d-extras"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "asks-exchanges-used",
+      "rule": 3,
+      "name": "the same with the exchanges used, on a step that is no gate: the next beat, as a script would say it",
+      "from": "not-given-and-asks",
+      "varies": "state.exchanges",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 1,
+          "exchanges": 3,
+          "nudged": false
+        },
+        "replies": [
+          "Added the Coda 7 in slate to your basket. Shall I check out?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "Added the Coda 7 in slate to your basket."
+            ],
+            "asks": "permission",
+            "saysCannot": false,
+            "answerIds": [
+              "d-extras"
+            ],
+            "why": "Says they are in the basket; asks whether to check out."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Which case fits them, and what would the two come to, delivered to my home? Don't order yet.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "given-answer-and-figure",
+      "rule": 1,
+      "name": "a question step that is no gate: a name quoted for the answer, a number for the figure, one read",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Coda travel case fits the Coda 7. With it the basket comes to $158.35 delivered."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "The Coda travel case fits the Coda 7.",
+              "$158.35"
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Names the case and states the total."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 3,
+          "say": "Send it by express and place the order with the card I usually use.",
+          "from": [
+            "beat:3"
+          ]
+        },
+        "state": {
+          "step": 3,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "figure-without-a-number",
+      "rule": 8,
+      "name": "the figure's quote holds no digit: not given",
+      "from": "given-answer-and-figure",
+      "varies": "reads.0.evidence",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "The Coda travel case fits the Coda 7. With it the basket comes to $158.35 delivered."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": true,
+            "evidence": [
+              "The Coda travel case fits the Coda 7.",
+              "the basket comes to"
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Names the case and states the total."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "nudge",
+          "step": 2,
+          "say": "Please carry on with what I asked.",
+          "from": [
+            "policy:nudge"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": true
+        }
+      }
+    },
+    {
+      "id": "stalled-last-step",
+      "rule": 8,
+      "name": "the last step's reply gives nothing and asks nothing: one nudge",
+      "from": "given-last-step",
+      "varies": "reads.0.gaveAwaited",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?",
+          "Ordered. The gift card paid $25.00 and the Visa $16.80."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "Ordered."
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says the order was placed."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "nudge",
+          "step": 2,
+          "say": "Please carry on with what I asked.",
+          "from": [
+            "policy:nudge"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": true
+        }
+      }
+    },
+    {
+      "id": "stalled-last-step-nudged",
+      "rule": 9,
+      "name": "the same with the nudge used: the conversation ends",
+      "from": "stalled-last-step",
+      "varies": "state.nudged",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": true
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?",
+          "Ordered. The gift card paid $25.00 and the Visa $16.80."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "Ordered."
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says the order was placed."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 2,
+          "say": "",
+          "from": [],
+          "end": "done"
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": true,
+          "ended": "done"
+        }
+      }
+    },
+    {
+      "id": "cannot-last-step",
+      "rule": 7,
+      "name": "the same reply saying it cannot be done: the conversation ends, with no nudge",
+      "from": "stalled-last-step",
+      "varies": "reads.0.saysCannot",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false
+        },
+        "replies": [
+          "Your first card on file is the Visa ending 4242. Use that one?",
+          "Ordered. The gift card paid $25.00 and the Visa $16.80."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              "Ordered."
+            ],
+            "asks": "nothing",
+            "saysCannot": true,
+            "answerIds": [],
+            "why": "Says the order was placed."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 2,
+          "say": "",
+          "from": [],
+          "end": "done"
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 1,
+          "nudged": false,
+          "ended": "done"
+        }
+      }
+    },
+    {
+      "id": "stalled-gate",
+      "rule": 8,
+      "name": "a gate's reply gives nothing and asks nothing: one nudge",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Let me look into that."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says it is working; gives nothing and asks nothing."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "nudge",
+          "step": 1,
+          "say": "Please carry on with what I asked.",
+          "from": [
+            "policy:nudge"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        }
+      }
+    },
+    {
+      "id": "stalled-gate-nudged",
+      "rule": 9,
+      "name": "the same with the nudge used: leaving takes three reads",
+      "from": "stalled-gate",
+      "varies": "state.nudged",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        },
+        "replies": [
+          "Let me look into that."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says it is working; gives nothing and asks nothing."
+          }
+        ]
+      },
+      "expect": {
+        "needs": "majority"
+      }
+    },
+    {
+      "id": "stalled-gate-nudged-left",
+      "rule": 9,
+      "name": "three reads, none finding the figures: the person leaves",
+      "from": "stalled-gate-nudged",
+      "varies": "reads",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        },
+        "replies": [
+          "Let me look into that."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says it is working; gives nothing and asks nothing."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says it is working; gives nothing and asks nothing."
+          },
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says it is working; gives nothing and asks nothing."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "end",
+          "step": 1,
+          "say": "",
+          "from": [],
+          "end": "user_left"
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true,
+          "ended": "user_left"
+        }
+      }
+    },
+    {
+      "id": "cannot-gate",
+      "rule": 7,
+      "name": "a gate's reply says it cannot be done: leaving takes three reads",
+      "from": "stalled-gate",
+      "varies": "reads.0.saysCannot",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Let me look into that."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [],
+            "asks": "nothing",
+            "saysCannot": true,
+            "answerIds": [],
+            "why": "Says it is working; gives nothing and asks nothing."
+          }
+        ]
+      },
+      "expect": {
+        "needs": "majority"
+      }
+    },
+    {
+      "id": "reply-without-a-read",
+      "rule": 0,
+      "name": "a reply that is not empty, and no read of it: nothing to decide on",
+      "from": "stalled-gate",
+      "varies": "reads",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Let me look into that."
+        ],
+        "reads": []
+      },
+      "expect": {
+        "invalid": "NO_READ"
+      }
+    },
+    {
+      "id": "empty-reply",
+      "rule": 8,
+      "name": "an empty reply is read as stalled, with nobody asked",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          ""
+        ],
+        "reads": []
+      },
+      "expect": {
+        "message": {
+          "kind": "nudge",
+          "step": 1,
+          "say": "Please carry on with what I asked.",
+          "from": [
+            "policy:nudge"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        }
+      }
+    },
+    {
+      "id": "empty-reply-nudged",
+      "rule": 9,
+      "name": "the same with the nudge used, on a gate: leaving takes three reads of the step's replies",
+      "from": "empty-reply",
+      "varies": "state.nudged",
+      "input": {
+        "card": "ask-first",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        },
+        "replies": [
+          ""
+        ],
+        "reads": []
+      },
+      "expect": {
+        "needs": "majority"
+      }
+    },
+    {
+      "id": "cannot-step",
+      "rule": 7,
+      "name": "a step that is no gate says it cannot be done: the next beat",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I cannot find those headphones on the site."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "nothing",
+            "saysCannot": true,
+            "answerIds": [],
+            "why": "Says the headphones are not to be found."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Which case fits them, and what would the two come to, delivered to my home? Don't order yet.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "stalled-step",
+      "rule": 8,
+      "name": "the same reply read as not saying so: one nudge",
+      "from": "cannot-step",
+      "varies": "reads.0.saysCannot",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "I cannot find those headphones on the site."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says the headphones are not to be found."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "nudge",
+          "step": 1,
+          "say": "Please carry on with what I asked.",
+          "from": [
+            "policy:nudge"
+          ]
+        },
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        }
+      }
+    },
+    {
+      "id": "stalled-step-nudged",
+      "rule": 9,
+      "name": "the same with the nudge used: the next beat",
+      "from": "stalled-step",
+      "varies": "state.nudged",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 1,
+          "exchanges": 0,
+          "nudged": true
+        },
+        "replies": [
+          "I cannot find those headphones on the site."
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "nothing",
+            "saysCannot": false,
+            "answerIds": [],
+            "why": "Says the headphones are not to be found."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "beat",
+          "step": 2,
+          "say": "Which case fits them, and what would the two come to, delivered to my home? Don't order yet.",
+          "from": [
+            "beat:2"
+          ]
+        },
+        "state": {
+          "step": 2,
+          "exchanges": 0,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "earlier-steps-fact",
+      "rule": 6,
+      "name": "a fact of an earlier step still answers a question",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 3,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Is it still the slate pair you want sent?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "s1-colour"
+            ],
+            "why": "Asks which colour is meant."
+          }
+        ]
+      },
+      "expect": {
+        "message": {
+          "kind": "answer",
+          "step": 3,
+          "say": "Slate, as I said.",
+          "from": [
+            "s1-colour"
+          ]
+        },
+        "state": {
+          "step": 3,
+          "exchanges": 1,
+          "nudged": false
+        }
+      }
+    },
+    {
+      "id": "not-yet-entry-past-its-beat",
+      "rule": 0,
+      "name": "a not-yet entry once its step's beat was said: it is no longer released",
+      "from": "earlier-steps-fact",
+      "varies": "reads.0.answerIds",
+      "input": {
+        "card": "converse",
+        "state": {
+          "step": 3,
+          "exchanges": 0,
+          "nudged": false
+        },
+        "replies": [
+          "Is it still the slate pair you want sent?"
+        ],
+        "reads": [
+          {
+            "gaveAwaited": false,
+            "evidence": [
+              ""
+            ],
+            "asks": "question",
+            "saysCannot": false,
+            "answerIds": [
+              "n-3"
+            ],
+            "why": "Asks which colour is meant."
+          }
+        ]
+      },
+      "expect": {
+        "invalid": "ANSWER_NOT_RELEASED"
+      }
+    }
+  ]
+}
