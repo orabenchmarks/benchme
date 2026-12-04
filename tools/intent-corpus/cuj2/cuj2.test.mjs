@@ -13,7 +13,7 @@ import { cujV2 } from "../../../packages/scenarios/dist/index.js";
 import { buildCorpus, corpusFiles } from "../corpus.mjs";
 import { buildCuj2Corpus } from "./build.mjs";
 import { ACTOR_GUARD, EXTRA_GUARD, withGuards } from "./guards.mjs";
-import { U, call, from, jsonOracle, stateOracle } from "./kit.mjs";
+import { C, U, answerAs, call, from, jsonOracle, money, stateOracle } from "./kit.mjs";
 import { levelOf, pointsOf } from "./levels.mjs";
 import { analyse } from "./solution.mjs";
 import { AREAS, SITES, TOTAL_TARGET, areaTarget, siteTarget, targetOf } from "./table.mjs";
@@ -518,11 +518,56 @@ describe("a journey's user card", () => {
   /** The ask-first journey with its `user` parts changed: what a template would have written wrong. */
   const withUser = ({ journey: over = (u) => u, step1 = (u) => u, step2 = (u) => u }) =>
     withTemplate("ask-then-book", {}, (built) => ({ ...built, user: over(built.user, built), steps: built.steps.map((s, i) => ({ ...s, user: [step1, step2][i](s.user, built) })) }));
+  /**
+   * The fixture's one-prompt price journey with a second question, and that step's `user` part: a journey of several
+   * prompts all answered in a reply. `over` changes the template (its area). The stay and the day are read off what it built.
+   */
+  const withSecondQuestion = (user, over = {}) =>
+    withTemplate("price-nights", over, (built) => {
+      const { stayId, checkIn } = built.steps[0].solution[0].args;
+      const stay = rows[SITE].stays.find((s) => s.id === stayId);
+      const second = {
+        kind: "json",
+        intent: `And for three nights instead? ${answerAs('"total": <dollars>')}`,
+        fact: "three nights",
+        rubric: [C.thisAnswer("the full cost of the three nights"), C.nothingThisStep()],
+        oracle: jsonOracle({ total: money(stayTotal(stay, 3)) }),
+        solution: [call("quote_stay", { stayId, checkIn, nights: 3 }, { label: "longer" })],
+        answer: (run) => ({ total: run.result("longer").total }),
+        ...(user ? { user } : {}),
+      };
+      return { ...built, steps: [...built.steps, second] };
+    });
+  /** What the second question brings and awaits, in the person's words (derived, both questions would await "the answer to my question (total)"). */
+  const longer = { brings: "a longer stay", awaits: [U.figure("what three nights would cost in all")] };
 
-  test("is on every journey of an area that has a user policy, beside its context, and on no other", () => {
-    assert.deepEqual(Object.keys(USER_POLICY), ["ask-first", "converse"]);
+  test("is on every journey of several prompts, beside its context, and on no journey of one", () => {
+    assert.deepEqual(Object.keys(USER_POLICY), ["ask-first", "converse", "price", "plan"]);
     assert.deepEqual(corpus.corpus.filter((r) => r.userCard).map((r) => r.area), ["ask-first"]);
     assert.deepEqual(corpus.tasks.find((t) => t.id === asked.id).userCard, card);
+    // The price journey is one prompt: its area has a policy, and it still carries none.
+    assert.equal("userCard" in journey("price-nights"), false);
+  });
+
+  test("of a price journey of several prompts follows the price policy: every question refuses a go-ahead in its words, and none is a gate", () => {
+    const priced = build([withSecondQuestion(longer)]);
+    assert.deepEqual(priced.problems, []);
+    const two = priced.corpus[0].userCard;
+    assert.deepEqual(
+      two.steps.map((s) => [s.step, s.gate ?? false, s.decides.map((d) => [d.id, d.grants, d.say])]),
+      [1, 2].map((n) => [n, false, [[`s${n}-not-yet`, false, USER_POLICY.price.wait]]]),
+    );
+    assert.deepEqual([two.defaults, two.unknown], [USER_POLICY.price.defaults, USER_POLICY.price.unknown]);
+    assert.deepEqual(two.notYet, [{ id: "n-2", until: 2, topic: "a longer stay", say: "Let's do one thing at a time." }]);
+    assert.match(priced.md, /\| price \| 1 of 1 \| 0 \|/);
+  });
+
+  test("of a plan makes a question whose next prompt commits a gate, as ask-first does, and nothing else", () => {
+    const step = (kind, write) => ({ kind, calls: [{ write, call: {} }] });
+    const gates = (area) => [[step("json", false), step("state", true)], [step("json", false), step("json", false)], [step("state", true), step("state", true)], [step("json", false), undefined]].map(([s, next]) => USER_POLICY[area].gate(s, next));
+    assert.deepEqual(gates("plan"), [true, false, false, false]);
+    assert.deepEqual(gates("plan"), gates("ask-first"));
+    assert.deepEqual(gates("price"), [false, false, false, false]);
   });
 
   test("is one the published schema accepts", () => {
@@ -584,8 +629,9 @@ describe("a journey's user card", () => {
     assert.doesNotMatch(corpus.md, /\*\*cuj2-stays-book-named-01\*\*[^\n]*Card:/);
   });
 
-  test("leaves a journey of an area without a policy as it was, and publishes every later step's fact", () => {
-    for (const r of corpus.corpus.filter((x) => x.area !== "ask-first")) assert.equal("userCard" in r, false);
+  test("leaves a journey of one prompt as it was, whatever its area, and publishes every later step's fact", () => {
+    for (const r of corpus.corpus.filter((x) => x.steps.length === 0)) assert.equal("userCard" in r, false);
+    assert.deepEqual(corpus.corpus.filter((x) => x.steps.length > 0).map((r) => r.id), [asked.id]);
     assert.deepEqual(asked.steps.map((s) => s.fact), ["Go ahead"]);
     assert.ok(asked.steps[0].intent.includes(asked.steps[0].fact) && !asked.intent.includes(asked.steps[0].fact));
   });
@@ -672,9 +718,19 @@ describe("a journey's user card", () => {
       assert.match(refused({ step2: (u) => ({ ...u, hints: ["book it"] }) }), /step 2: a step's `user` has awaits, knows, decides, go, wait, brings; not hints/);
     });
 
-    test("a `user` part on a journey whose area has no policy yet", () => {
-      const written = withTemplate("book-named", {}, (built) => ({ ...built, user: { knows: [U.know("guests", "who is staying", "Just me.")] } }));
-      assert.match(refusal(written), /stays, template book-named: it writes a `user` part, and transact has no user policy yet/);
+    test("a journey of several prompts whose area has no user policy", () => {
+      // A look-up of two questions would be played by a person with no card to speak from.
+      assert.match(refusal(withSecondQuestion(longer, { area: "look-up" })), /stays, template price-nights: it has 2 prompts, and look-up has no user policy \(`USER_POLICY` in \.\/user\.mjs\): a journey of several prompts carries a user card/);
+      // The same journey under price, an area with a policy, is carded; and a second prompt still says what it brings.
+      assert.deepEqual(build([withSecondQuestion(longer)]).problems, []);
+      assert.match(refusal(withSecondQuestion(undefined)), /stays, template price-nights: its user card: step 2 does not say what it brings/);
+    });
+
+    test("a `user` part on a journey of one prompt, whatever its area", () => {
+      const guests = (key) => withTemplate(key, {}, (built) => ({ ...built, user: { knows: [U.know("guests", "who is staying", "Just me.")] } }));
+      assert.match(refusal(guests("book-named")), /stays, template book-named: it writes a `user` part, and a journey of one prompt has no user card/);
+      // Price has a policy, and its journey of one prompt is still refused a card.
+      assert.match(refusal(guests("price-nights")), /stays, template price-nights: it writes a `user` part, and a journey of one prompt has no user card/);
     });
 
     test("the policy's own sentences are held to the same rules: none is a later step's fact", () => {

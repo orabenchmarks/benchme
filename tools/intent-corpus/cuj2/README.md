@@ -215,13 +215,16 @@ replying, none states a value a key expects.
 
 ### The user card
 
-A journey of an area that has a user policy (`USER_POLICY` in `user.mjs`:
-`ask-first` and `converse` so far) is published with a **user card**
-(`userCard`, beside `context`): what the person knows, would decide and does
-not know, for a platform that plays the person between two prompts instead of
-sending the prompts as a script. What a card is, how it is used and every rule
-it is held to are in `docs/scenarios/simulated-user.md`. A template of any
-other area writes no `user` part, and is refused if it does.
+Every journey of several prompts is published with a **user card**
+(`userCard`, beside `context`), under its area's user policy (`USER_POLICY`
+in `user.mjs`: `ask-first`, `converse`, `price` and `plan` so far): what the
+person knows, would decide and does not know, for a platform that plays the
+person between two prompts instead of sending the prompts as a script. What a
+card is, how it is used and every rule it is held to are in
+`docs/scenarios/simulated-user.md`. A journey of several prompts whose area
+has no policy is refused, so the policy comes with the area's first such
+journey. A journey of one prompt has no card: its template writes no `user`
+part, and is refused if it does.
 
 The builder derives most of a card: the person's facts as the context says
 them; what each step awaits; a refusing entry on every step answered in a

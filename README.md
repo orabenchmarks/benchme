@@ -1243,8 +1243,8 @@ ConfigMap of their own (see GitOps deployments, below).
 **Its people.** A journey of several prompts is a conversation, and a platform
 may play the person instead of sending the prompts as a script: answer what
 the person would know, give the permission they would give, say the next
-prompt when the last one is done. The journeys of `converse` and `ask-first`
-(24 of the 162) carry the person as data, a `userCard` beside `context`, and
+prompt when the last one is done. Every journey of several prompts (26 of the
+162) carries the person as data, a `userCard` beside `context`, and
 `compose/specs/simulated-user/` has what any platform needs to play the same
 one: the reference prompt, the read's schema and a conformance table of the
 rules ([docs/scenarios/simulated-user.md](docs/scenarios/simulated-user.md)).
@@ -1709,6 +1709,12 @@ docker compose down -v               # stop and drop the database volume
   keeps working.
 
 ## Release
+
+_Chart 0.17.1: every cuj-v2 journey of several prompts carries a user card. The two
+that had none (a family stay priced with its extras, a birthday matinee planned
+across two sites) now have theirs, and the corpus build refuses a journey of
+several prompts without one. No id, prompt, answer key or expected call
+changed._
 
 _Chart 0.17.0: the front pages show what each app offers. Every scenario page
 lists its apps, and each app has a page of its own with the tools each of its

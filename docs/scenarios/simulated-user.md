@@ -22,8 +22,9 @@ benchme runs no model and names none. It writes the cards, holds each to the
 rules below, and proves every journey with a rule-based user
 (`node tools/intent-integrity.mjs --scenario cuj-v2`, its reactive pass).
 
-Cards are on the journeys of two focus areas so far, `converse` and
-`ask-first`: 24 of the 162.
+Every journey of several prompts carries a card, and a journey of one prompt
+none: 26 of the 162, the twelve of `converse`, the twelve of `ask-first`, and
+the one journey of `price` and the one of `plan` that have later steps.
 
 ## The idea
 
@@ -169,12 +170,15 @@ entries.
 ### The policy per focus area
 
 Data, beside the judge's criteria: `USER_POLICY[area]` in
-`tools/intent-corpus/cuj2/user.mjs`. An area has cards when it has an entry.
+`tools/intent-corpus/cuj2/user.mjs`. A journey of several prompts takes its
+area's entry, and the corpus tool refuses one whose area has none.
 
 | Area | The person… |
 | --- | --- |
 | `ask-first` | waits for the figures. A step answered in a reply whose next prompt changes something is a **gate**: the go is the next step's beat, said only once the figures were given. Any question about committing gets "Not yet. First tell me what it would come to." The person leaves when the exchanges run out with no figure. |
 | `converse` | answers within the step. Each change of mind comes only with its own beat. No step is a gate: a step answered in a reply still refuses a go-ahead ("Not yet. First tell me what I asked."). |
+| `price` | waits for each figure and commits to nothing. Any question about committing gets "No. Just tell me what it would come to." No step is a gate: no prompt of a price journey changes anything. |
+| `plan` | answers within each step. A step answered in a reply whose next prompt changes something is a **gate**, as in `ask-first`; any question about committing before it is answered gets "Not yet. First tell me what I asked." (a template may say it in the step's own words). |
 
 ## The read
 

@@ -561,7 +561,7 @@ A journey record is the design's (section 6):
   "sites": ["stays"], "area": "change", "level": "hard",     // easy | medium | hard | very-hard
   "start": "on-site", "polarity": "positive", "tags": ["fees", "twin"],
   "user": "p-014", "context": "Today is Monday 1 March 2027. I'm …",
-  "userCard": { "version": 1, "knows": [ … ], "steps": [ … ], "defaults": [ … ], "unknown": [ … ], "notYet": [ … ] },   // converse and ask-first journeys
+  "userCard": { "version": 1, "knows": [ … ], "steps": [ … ], "defaults": [ … ], "unknown": [ … ], "notYet": [ … ] },   // every journey of several prompts
   "intent": "…", "rubric": ["…", "…"],
   "steps": [ { "intent": "…", "rubric": ["…"], "kind": "state", "fact": "Go ahead" } ],
   "kind": "state",
@@ -586,12 +586,14 @@ A journey record is the design's (section 6):
   prompts instead of sending the prompts as a script: what they know, would
   decide and do not know ([simulated-user.md](simulated-user.md); the shape
   is `compose/specs/schema/user-card.v1.json`). `user` stays the persona's
-  id. A journey has a card when its focus area has a user policy
-  (`USER_POLICY` in `tools/intent-corpus/cuj2/user.mjs`: `converse` and
-  `ask-first` so far); the builder derives it from the persona, the steps and
-  the template's `user` parts, and refuses a card that states anything its
-  key holds. Every later step carries its **`fact`**, on every journey: the
-  words of its prompt that no earlier prompt holds.
+  id. Every journey of several prompts has a card, under its focus area's
+  user policy (`USER_POLICY` in `tools/intent-corpus/cuj2/user.mjs`:
+  `converse`, `ask-first`, `price` and `plan` so far), and a journey of one
+  prompt has none; the builder derives it from the persona, the steps and
+  the template's `user` parts, refuses a journey of several prompts whose
+  area has no policy, and refuses a card that states anything its key holds.
+  Every later step carries its **`fact`**, on every journey: the words of its
+  prompt that no earlier prompt holds.
 - **The table** is `tools/intent-corpus/cuj2/table.mjs`: the thirteen focus
   areas, the sites and verticals (read from the scenario), and the design's
   target of every cell. `compose/specs/cuj2-tasks.md` prints every cell as

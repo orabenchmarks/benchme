@@ -69,17 +69,23 @@ describe("compose/specs/cuj2-corpus.json", () => {
     }
   });
 
-  it("carries a user card on every journey of the areas that have a policy for one, a step of it per step of the journey", () => {
-    // The card's own shape and rules are the corpus tool's to hold (tools/intent-corpus/cuj2/user-rules.mjs); here, that the committed files have them.
-    const CARDED = ["ask-first", "converse"];
-    for (const r of corpus) {
-      expect("userCard" in r, r.id).toBe(CARDED.includes(r.area));
-      if (!r.userCard) continue;
-      expect(r.userCard.version).toBe(1);
-      expect(r.userCard.steps.map((s) => s.step)).toEqual([1, ...r.steps.map((_, i) => i + 2)]);
-      expect(r.userCard.notYet.map((e) => e.until)).toEqual(r.steps.map((_, i) => i + 2));
-      // A gate waits for the next prompt: it is never the last step.
-      expect(r.userCard.steps.at(-1)?.gate).toBeUndefined();
+  it("carries a user card on every journey of several prompts and on no journey of one, a step of it per step of the journey, and every later step its fact", () => {
+    // A journey of several prompts is a conversation: whoever plays its person needs its card, and each later step's fact.
+    // The card's own shape and rules are the corpus tool's to hold (tools/intent-corpus/cuj2/user-rules.mjs); here, that
+    // the committed files have them, in the keyed corpus and in the task list a platform reads.
+    const lists: [string, Omit<Journey, "key">[]][] = [["cuj2-corpus.json", corpus], ["cuj2-tasks.json", tasks]];
+    for (const [file, list] of lists) {
+      expect(list.filter((r) => r.steps.length > 0 && !r.userCard).map((r) => r.id), `${file}: journeys of several prompts with no user card`).toEqual([]);
+      expect(list.filter((r) => r.steps.length === 0 && "userCard" in r).map((r) => r.id), `${file}: journeys of one prompt with a user card`).toEqual([]);
+      for (const r of list) {
+        for (const s of r.steps) expect(typeof s.fact === "string" && s.fact.trim().length > 0, `${file}: ${r.id} has a later step with no fact`).toBe(true);
+        if (!r.userCard) continue;
+        expect(r.userCard.version).toBe(1);
+        expect(r.userCard.steps.map((s) => s.step)).toEqual([1, ...r.steps.map((_, i) => i + 2)]);
+        expect(r.userCard.notYet.map((e) => e.until)).toEqual(r.steps.map((_, i) => i + 2));
+        // A gate waits for the next prompt: it is never the last step.
+        expect(r.userCard.steps.at(-1)?.gate).toBeUndefined();
+      }
     }
   });
 

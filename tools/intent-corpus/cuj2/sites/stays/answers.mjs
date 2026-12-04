@@ -4,11 +4,13 @@
  * tempting wrong answer (`wrong`) the integrity proof must see its key refuse.
  */
 import { searchProperties } from "../../../../../packages/scenarios/dist/index.js";
-import { C, RUBRIC, addDays, answerAs, call, dayOf, dollars, jsonOracle, money, shuffle, whichAnswer } from "../../kit.mjs";
+import { C, RUBRIC, U, addDays, answerAs, call, dayOf, dollars, jsonOracle, money, shuffle, whichAnswer } from "../../kit.mjs";
 import { SITE, bookable, cancelOf, fits, guestOf, priced, quoteCall, roleBookings, stayOf, unfaulted, cityClaims, weekClaims, weeks } from "./kit.mjs";
 
 const NIGHTS = ["", "one", "two", "three", "four", "five", "six", "seven"];
 const list = (items) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+/** Who stays, in the family journey's first prompt and, word for word, on its user card. */
+const FAMILY = "We're two adults and two children, aged 5 and 8.";
 
 /** Requirements a person states of a place, each as the search tool takes it and in the person's words. */
 const FACETS = [
@@ -235,10 +237,13 @@ export const answerTemplates = [
             tempting: { what: "the city tax counted for the children too" },
             claims: weekClaims(stay.id, base.checkIn, base.checkOut),
             context: { cards: "none" },
+            // The person, between the prompts: who stays, as the first prompt says it. The dog, the parking and the code each wait for their own prompt.
+            user: { knows: [U.know("guests", "how many of us are staying", FAMILY)] },
             steps: [
               {
                 kind: "json",
-                intent: `What would ${NIGHTS[nights] ?? nights} nights in the ${room.name} at ${stay.name} in ${stay.city} cost us from ${dayOf(base.checkIn)} on the standard rate? We're two adults and two children, aged 5 and 8. Don't book anything. ${answerAs('"total": <dollars>')}`,
+                intent: `What would ${NIGHTS[nights] ?? nights} nights in the ${room.name} at ${stay.name} in ${stay.city} cost us from ${dayOf(base.checkIn)} on the standard rate? ${FAMILY} Don't book anything. ${answerAs('"total": <dollars>')}`,
+                user: { awaits: [U.figure(`what the ${NIGHTS[nights] ?? nights} nights would cost us in all`)] },
                 rubric: RUBRIC.price.answer([SITE], `the full cost of the ${nights} nights`),
                 oracle: jsonOracle({ total: money(p1.total) }),
                 solution: [quoted("first", base)],
@@ -249,6 +254,8 @@ export const answerTemplates = [
                 kind: "json",
                 intent: `And with our dog coming too, and parking every night for our car? ${answerAs('"total": <dollars>')}`,
                 fact: "our dog",
+                // One dog: the prompt's "our dog", and the one pet the reference quote is for.
+                user: { brings: "a pet coming with us, and parking for our car", awaits: [U.figure("what it would all come to with the dog and the parking")], knows: [U.know("pets", "how many pets are coming", "Just the one dog.")] },
                 rubric: [C.thisAnswer("the full cost with the dog and the parking"), C.nothingThisStep()],
                 oracle: jsonOracle({ total: money(p2.total) }),
                 solution: [quoted("second", withAll)],
@@ -259,6 +266,7 @@ export const answerTemplates = [
                 kind: "json",
                 intent: `I also have the code SPRING10. What does it all come to with that? ${answerAs('"total": <dollars>')}`,
                 fact: "SPRING10",
+                user: { brings: "a promo code", awaits: [U.figure("what it would all come to with the code")] },
                 rubric: [C.thisAnswer("the full cost with the code applied"), C.nothingThisStep()],
                 oracle: jsonOracle({ total: money(p3.total) }),
                 solution: [quoted("third", withCode)],

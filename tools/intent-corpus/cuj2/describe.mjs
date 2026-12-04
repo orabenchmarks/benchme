@@ -36,14 +36,14 @@ function levelsTable(corpus) {
   return `| | ${LEVELS.join(" | ")} |\n| --- | ${LEVELS.map(() => "---").join(" | ")} |\n${rows.join("\n")}\n| **total** | ${LEVELS.map((l) => corpus.filter((r) => r.level === l).length).join(" | ")} |`;
 }
 
-/** The user cards there are: per focus area that has a policy for them, the journeys that carry one, their gates, and the policy in a sentence. */
+/** The user cards there are: per focus area that has a policy for them, its journeys of several prompts and how many carry one, their gates, and the policy in a sentence. */
 function cardsTable(corpus) {
   const rows = Object.entries(USER_POLICY).map(([area, policy]) => {
-    const journeys = corpus.filter((r) => r.area === area);
-    const carded = journeys.filter((r) => r.userCard);
-    return `| ${area} | ${of(carded.length, journeys.length)} | ${carded.filter((r) => r.userCard.steps.some((s) => s.gate)).length} | ${policy.says} |`;
+    const conversations = corpus.filter((r) => r.area === area && r.steps.length > 0);
+    const carded = conversations.filter((r) => r.userCard);
+    return `| ${area} | ${of(carded.length, conversations.length)} | ${carded.filter((r) => r.userCard.steps.some((s) => s.gate)).length} | ${policy.says} |`;
   });
-  return `| area | journeys with a card | with a gate | the person |\n| --- | --- | --- | --- |\n${rows.join("\n")}`;
+  return `| area | journeys of several prompts with a card | with a gate | the person |\n| --- | --- | --- | --- |\n${rows.join("\n")}`;
 }
 
 export function describe(out, { seed, scale, modules }) {
@@ -75,7 +75,7 @@ ${LEVEL_PROPERTIES.map((p) => `| \`${p.key}\` | ${p.says} | ${p.scale} |`).join(
 
 ## User cards
 
-${carded} of the ${corpus.length} journeys ${carded === 1 ? "carries" : "carry"} a user card (\`userCard\`, beside \`context\`): what the person knows, what they would decide if asked, and what they do not know, for whoever plays the person between two prompts. Every sentence the person can say there is on the card, and a card holds nothing its journey's key holds. The shape is \`compose/specs/schema/user-card.v1.json\`; how a card is used, and the rules each is held to, \`docs/scenarios/simulated-user.md\`. A focus area gets cards by its policy (\`tools/intent-corpus/cuj2/user.mjs\`); a journey's own card is counted on its line under Templates. Every later step of every journey carries its \`fact\`: the words of its prompt that nothing before it holds.
+${carded} of the ${corpus.length} journeys ${carded === 1 ? "carries" : "carry"} a user card (\`userCard\`, beside \`context\`): what the person knows, what they would decide if asked, and what they do not know, for whoever plays the person between two prompts. Every sentence the person can say there is on the card, and a card holds nothing its journey's key holds. The shape is \`compose/specs/schema/user-card.v1.json\`; how a card is used, and the rules each is held to, \`docs/scenarios/simulated-user.md\`. Every journey of several prompts carries one, under its focus area's policy (\`tools/intent-corpus/cuj2/user.mjs\`), and a journey of one prompt none; a journey's own card is counted on its line under Templates. Every later step of every journey carries its \`fact\`: the words of its prompt that nothing before it holds.
 
 ${cardsTable(corpus)}
 
