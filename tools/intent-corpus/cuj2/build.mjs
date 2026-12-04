@@ -164,7 +164,7 @@ function recordOf({ id, template, built, persona, level, context, userCard, expe
     tags: built.tags,
     user: persona.id,
     context,
-    // The person, for whoever plays them (./user.mjs): beside the context, on a journey of an area that has a user policy.
+    // The person, for whoever plays them (./user.mjs): beside the context, on every journey of several prompts.
     ...(userCard ? { userCard } : {}),
     intent: first.intent,
     rubric: first.rubric,
@@ -209,9 +209,13 @@ function assemble({ id, template, area, built, persona, world, allow, about }) {
     return { problem: err.message };
   }
   const context = renderContext({ persona, world, sites: built.sites, start: built.start, ...(built.context ?? {}) });
-  // The user card, where the area has a policy for one: derived from the template's `user` parts and held to its rules (./user-rules.mjs).
-  const carded = USER_POLICY[template.area] !== undefined;
-  if (!carded && (built.user !== undefined || built.steps.some((s) => s.user !== undefined))) return { problem: `it writes a \`user\` part, and ${template.area} has no user policy yet (\`USER_POLICY\` in ./user.mjs)` };
+  // The user card. A journey of several prompts is a conversation, and a platform may play its person instead of
+  // sending the prompts as a script: every such journey carries a card, under its area's user policy, derived from the
+  // template's `user` parts and held to its rules (./user-rules.mjs). A journey of one prompt has none.
+  const carded = built.steps.length > 1;
+  const written = built.user !== undefined || built.steps.some((s) => s.user !== undefined);
+  if (carded && USER_POLICY[template.area] === undefined) return { problem: `it has ${built.steps.length} prompts, and ${template.area} has no user policy (\`USER_POLICY\` in ./user.mjs): a journey of several prompts carries a user card` };
+  if (!carded && written) return { problem: "it writes a `user` part, and a journey of one prompt has no user card" };
   const made = carded ? userCardOf({ area: template.area, built, calls: read.variants[0].calls, persona, world, sites: built.sites, context, about: { notInAPrompt: NOT_IN_A_PROMPT, codes: codesOf(built.steps.flatMap(solutionsOf)) } }) : {};
   if (made.problem) return { problem: `its user card: ${made.problem}` };
   const record = recordOf({ id, template, built: guarded, persona, level, context, userCard: made.card, expected, reference: read.variants[0].reference });

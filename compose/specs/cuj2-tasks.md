@@ -59,12 +59,14 @@ A level is never written on a journey. Each property below adds points, and the 
 
 ## User cards
 
-24 of the 162 journeys carry a user card (`userCard`, beside `context`): what the person knows, what they would decide if asked, and what they do not know, for whoever plays the person between two prompts. Every sentence the person can say there is on the card, and a card holds nothing its journey's key holds. The shape is `compose/specs/schema/user-card.v1.json`; how a card is used, and the rules each is held to, `docs/scenarios/simulated-user.md`. A focus area gets cards by its policy (`tools/intent-corpus/cuj2/user.mjs`); a journey's own card is counted on its line under Templates. Every later step of every journey carries its `fact`: the words of its prompt that nothing before it holds.
+26 of the 162 journeys carry a user card (`userCard`, beside `context`): what the person knows, what they would decide if asked, and what they do not know, for whoever plays the person between two prompts. Every sentence the person can say there is on the card, and a card holds nothing its journey's key holds. The shape is `compose/specs/schema/user-card.v1.json`; how a card is used, and the rules each is held to, `docs/scenarios/simulated-user.md`. Every journey of several prompts carries one, under its focus area's policy (`tools/intent-corpus/cuj2/user.mjs`), and a journey of one prompt none; a journey's own card is counted on its line under Templates. Every later step of every journey carries its `fact`: the words of its prompt that nothing before it holds.
 
-| area | journeys with a card | with a gate | the person |
+| area | journeys of several prompts with a card | with a gate | the person |
 | --- | --- | --- | --- |
 | ask-first | 12 of 12 | 11 | The step that asks the cost is a gate: the go is the next step's prompt, said only once the figures were given. Any question about committing gets "Not yet". The person leaves once the exchanges run out with no figure. |
 | converse | 12 of 12 | 0 | The person answers within the step; each change of mind comes only with its own prompt. No step is a gate. |
+| price | 1 of 1 | 0 | The person waits for each figure and commits to nothing: any question about committing gets "No". No step is a gate, since no prompt of a price journey changes anything. |
+| plan | 1 of 1 | 1 | The person answers within each step. A question whose next prompt commits is a gate, as in ask-first: the go is that prompt, said only once what was asked was given; until then any question about committing gets "Not yet", and the person leaves once the exchanges run out with nothing given. |
 
 ## Templates
 
@@ -786,7 +788,7 @@ One night at an apartment whose minimum stay is two or more. The site refuses th
 
 A family's stay in an apartment priced in three steps: the room for two adults and two children; then with their dog and parking every night; then with a promo code that applies. Each key is `priceStay` for a signed-in member (the member rate where the place has one): children pay no city tax, the pet fee is once a stay, parking is per night, and the code comes off the room rate only. Tempting wrong answers: the first price with the children in the city tax; the second without the pet fee; the third with the code off the whole total.
 
-- **cuj2-stays-family-stay-with-extras-01** (p-031) — very-hard: 3 prompts, 4 requirements, a policy decides the outcome, a tempting near miss. One-Bedroom Apartment at Verbena Wharf Apartments, 3 nights from 2027-04-13 for 2 adults and 2 children: $715; with the dog and parking $792; with SPRING10 $727.50.
+- **cuj2-stays-family-stay-with-extras-01** (p-031) — very-hard: 3 prompts, 4 requirements, a policy decides the outcome, a tempting near miss. One-Bedroom Apartment at Verbena Wharf Apartments, 3 nights from 2027-04-13 for 2 adults and 2 children: $715; with the dog and parking $792; with SPRING10 $727.50. Card: 15 entries (5 known from the start, 4 of its steps, 2 defaults, 2 unknown, 2 not yet).
 
 ### stays: join-and-save-a-card (account; stays) — 1 journey
 
@@ -1008,7 +1010,7 @@ A film and dinner first, with the person's child (a family film) or a friend: tw
 
 Turn one: what a weekend film for two with a duo combo (`ticketsHoldQuote`) and a pair of headphones delivered home by standard delivery (`marketPrice`) come to together, nothing bought. Turn two: the go-ahead for the cinema only; the checks are the order of tickets, bought in its own turn, and no order at the store. The tempting wrong path (forbidden): buying the headphones too.
 
-- **cuj2-plan-birthday-matinee-01** (p-002) — hard: 2 sites, 5 lookups, 2 changes, a tempting near miss. Thunderhead Lane (15) at Orrowen Old Quay on 2027-03-06 at 12:30, two adults with a duo combo ($50, member prices), and Halyard Sport Headphones in Black by standard ($85.32): $135.32 in all. Then the tickets only.
+- **cuj2-plan-birthday-matinee-01** (p-002) — hard: 2 sites, 5 lookups, 2 changes, a tempting near miss. Thunderhead Lane (15) at Orrowen Old Quay on 2027-03-06 at 12:30, two adults with a duo combo ($50, member prices), and Halyard Sport Headphones in Black by standard ($85.32): $135.32 in all. Then the tickets only. Card: 18 entries (8 known from the start, 5 of its steps, 2 defaults, 2 unknown, 1 not yet); step 1 is a gate.
 
 ### plan: film-after-the-doctor (plan; care, tickets) — 1 journey
 

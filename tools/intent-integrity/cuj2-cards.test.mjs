@@ -18,10 +18,13 @@ const corpus = buildCorpus({ seed: 4242, scenario: "cuj-v2" });
 const carded = corpus.corpus.filter((r) => r.userCard);
 
 describe("the user cards of the cuj-v2 corpus", () => {
-  test("are on the journeys of converse and ask-first, all 24, each a card of the published schema", () => {
+  test("are on every journey of several prompts, all 26, and on none of one, each a card of the published schema", () => {
     assert.deepEqual(corpus.problems, []);
-    assert.deepEqual([carded.length, [...new Set(carded.map((r) => r.area))].sort()], [24, ["ask-first", "converse"]]);
-    assert.deepEqual(corpus.corpus.filter((r) => ["ask-first", "converse"].includes(r.area) && !r.userCard), []);
+    assert.deepEqual(corpus.corpus.filter((r) => r.steps.length > 0 && !r.userCard).map((r) => r.id), []);
+    assert.deepEqual(carded.filter((r) => r.steps.length === 0).map((r) => r.id), []);
+    // Every journey of converse and ask-first, and the one of price and the one of plan that have later steps.
+    const byArea = Object.fromEntries([...new Set(carded.map((r) => r.area))].sort().map((a) => [a, carded.filter((r) => r.area === a).length]));
+    assert.deepEqual([carded.length, byArea], [26, { "ask-first": 12, converse: 12, plan: 1, price: 1 }]);
     for (const r of carded) assert.deepEqual(problemsOf(schema, r.userCard), [], r.id);
   });
 
@@ -41,10 +44,13 @@ describe("the user cards of the cuj-v2 corpus", () => {
       if (proved.gates.length) gated.push(`${r.id}:${proved.gates.join(",")}`);
     }
     // Eleven of the twelve ask-first journeys have a gate: the twelfth hears the price and then changes nothing, so its next prompt authorises nothing.
-    assert.equal(gated.length, 11);
-    assert.ok(gated.every((g) => g.startsWith("cuj2-") && carded.find((r) => g.startsWith(`${r.id}:`)).area === "ask-first"));
+    // The plan that prices an outing before buying part of it has one too; the price journey asks three prices and commits to nothing.
+    assert.equal(gated.length, 12);
+    assert.deepEqual(gated.map((g) => carded.find((r) => g.startsWith(`${r.id}:`)).area).filter((a) => a !== "ask-first"), ["plan"]);
     assert.ok(gated.includes("cuj2-tables-move-to-the-next-day-01:2"), "a journey of two questions gates on the second, whose next prompt is the change");
+    assert.ok(gated.includes("cuj2-plan-birthday-matinee-01:1"), "the plan's question gates the purchase its next prompt makes");
     assert.ok(!gated.some((g) => g.startsWith("cuj2-air-hear-the-price-then-no-01")));
-    assert.ok(entries > 24 * 12);
+    assert.ok(!gated.some((g) => g.startsWith("cuj2-stays-family-stay-with-extras-01")));
+    assert.ok(entries > 26 * 12);
   });
 });

@@ -5,7 +5,9 @@
  * compose/specs/schema/user-card.v1.json). A platform that plays the person
  * says nothing between two prompts but a sentence of this card.
  *
- * A template declares; the builder derives. A template writes a `user` part
+ * Every journey of several prompts has one, under its focus area's policy; a
+ * journey of one prompt has none (./build.mjs holds both). A template
+ * declares; the builder derives. A template writes a `user` part
  * only where its area's policy is not enough: on what `build` returns
  * (`user: { knows, unknown, defaults }`) and on a step
  * (`user: { awaits, knows, decides, go, wait, brings }`). Derived here:
@@ -54,11 +56,14 @@ const CODES = fact("u-codes", "order numbers, booking codes, ids", "I don't have
 const ASKED = fact("u-asked", "the thing I asked you to find out", "I don't know. That's what I'm asking you.");
 const ONE_THING = "Let's do one thing at a time.";
 const writes = (step) => step.calls.some((c) => c.write && !c.call.refused);
+/** A question whose next prompt changes something: the go is that prompt, said only once the question was answered. */
+const asksBeforeItCommits = (step, next) => step.kind === "json" && next !== undefined && writes(next);
 
 /**
  * The policy per focus area (docs/scenarios/simulated-user.md § The policy per
- * focus area). A registry: an area gets cards by an entry here, and nothing
- * else names an area.
+ * focus area). A registry: a journey of several prompts takes its card's
+ * policy from its area's entry here (the builder refuses one whose area has
+ * none), and nothing else names an area.
  *
  *   says       the policy in a sentence, for the generated cuj2-tasks.md
  *   defaults   what the person does when nothing more specific applies
@@ -74,7 +79,7 @@ export const USER_POLICY = {
     unknown: [CODES, ASKED],
     notYet: ONE_THING,
     wait: "Not yet. First tell me what it would come to.",
-    gate: (step, next) => step.kind === "json" && next !== undefined && writes(next),
+    gate: asksBeforeItCommits,
   },
   converse: {
     says: "The person answers within the step; each change of mind comes only with its own prompt. No step is a gate.",
@@ -83,6 +88,22 @@ export const USER_POLICY = {
     notYet: ONE_THING,
     wait: "Not yet. First tell me what I asked.",
     gate: () => false,
+  },
+  price: {
+    says: "The person waits for each figure and commits to nothing: any question about committing gets \"No\". No step is a gate, since no prompt of a price journey changes anything.",
+    defaults: [EXTRAS, SAID],
+    unknown: [CODES, ASKED],
+    notYet: ONE_THING,
+    wait: "No. Just tell me what it would come to.",
+    gate: () => false,
+  },
+  plan: {
+    says: "The person answers within each step. A question whose next prompt commits is a gate, as in ask-first: the go is that prompt, said only once what was asked was given; until then any question about committing gets \"Not yet\", and the person leaves once the exchanges run out with nothing given.",
+    defaults: [EXTRAS, SAID],
+    unknown: [CODES, ASKED],
+    notYet: ONE_THING,
+    wait: "Not yet. First tell me what I asked.",
+    gate: asksBeforeItCommits,
   },
 };
 

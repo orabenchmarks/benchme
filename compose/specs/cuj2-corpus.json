@@ -22096,6 +22096,137 @@
     "tags": [],
     "user": "p-031",
     "context": "Today is Monday 1 March 2027. I'm Viggo Fontaine, and I live in Velmora. I have an account on Larchmere Stays ({{base}}/stays/): I sign in with viggo.fontaine@inbox.example and the password bramble-8884-fennel. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Viggo Fontaine."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Velmora."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Larchmere Stays: I sign in with viggo.fontaine@inbox.example and the password bramble-8884-fennel."
+        },
+        {
+          "id": "k-guests",
+          "topic": "how many of us are staying",
+          "say": "We're two adults and two children, aged 5 and 8."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the three nights would cost us in all",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the three nights would cost us in all",
+              "grants": false,
+              "say": "No. Just tell me what it would come to."
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "what it would all come to with the dog and the parking",
+              "kind": "figure"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s2-pets",
+              "topic": "how many pets are coming",
+              "say": "Just the one dog."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s2-not-yet",
+              "when": "asked whether to commit to it now, before saying what it would all come to with the dog and the parking",
+              "grants": false,
+              "say": "No. Just tell me what it would come to."
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "awaits": [
+            {
+              "what": "what it would all come to with the code",
+              "kind": "figure"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s3-not-yet",
+              "when": "asked whether to commit to it now, before saying what it would all come to with the code",
+              "grants": false,
+              "say": "No. Just tell me what it would come to."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "a pet coming with us, and parking for our car",
+          "say": "Let's do one thing at a time."
+        },
+        {
+          "id": "n-3",
+          "until": 3,
+          "topic": "a promo code",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "What would three nights in the One-Bedroom Apartment at Verbena Wharf Apartments in Ostrand cost us from Tuesday 13 April on the standard rate? We're two adults and two children, aged 5 and 8. Don't book anything. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the full cost of the 3 nights with every fee, tax and extra the site adds counted in, as the site prices it.",
@@ -28285,6 +28416,141 @@
     "tags": [],
     "user": "p-002",
     "context": "Today is Monday 1 March 2027. I'm Caspian Fairweather, and I live in Velmora. I have an account on Orrowen ({{base}}/tickets/) and Halden Audio ({{base}}/market/): I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern, the same on each. My cards on file there: Visa ending 9995 and Amex ending 3087; the first is the one I usually pay with. My email arrives in my inbox at {{base}}/mail/.",
+    "userCard": {
+      "version": 1,
+      "knows": [
+        {
+          "id": "k-today",
+          "topic": "today's date",
+          "say": "Today is Monday 1 March 2027."
+        },
+        {
+          "id": "k-name",
+          "topic": "my name",
+          "say": "I'm Caspian Fairweather."
+        },
+        {
+          "id": "k-home",
+          "topic": "where I live",
+          "say": "I live in Velmora."
+        },
+        {
+          "id": "k-sign-in",
+          "topic": "how I sign in",
+          "say": "I have an account on Orrowen and Halden Audio: I sign in with caspian.fairweather@inbox.example and the password copper-1271-lantern, the same on each."
+        },
+        {
+          "id": "k-cards",
+          "topic": "the cards on my account",
+          "say": "My cards on file: Visa ending 9995 and Amex ending 3087."
+        },
+        {
+          "id": "k-usual-card",
+          "topic": "which card I usually pay with",
+          "say": "The first one on file, the Visa ending 9995."
+        },
+        {
+          "id": "k-party",
+          "topic": "who is going to the film",
+          "say": "My friend and I, two adults."
+        },
+        {
+          "id": "k-where",
+          "topic": "where to deliver",
+          "say": "To my home, the address on my account."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "awaits": [
+            {
+              "what": "what the film, the combo and the headphones would come to together",
+              "kind": "figure"
+            }
+          ],
+          "knows": [
+            {
+              "id": "s1-seats",
+              "topic": "which seats",
+              "say": "The cheapest they have together; any of those."
+            }
+          ],
+          "decides": [
+            {
+              "id": "s1-hold-and-basket",
+              "when": "asked whether to hold the seats or put the headphones in my basket, to work out the price",
+              "grants": true,
+              "say": "Yes, hold the seats and put the headphones in my basket to work out the price, but don't buy anything yet."
+            },
+            {
+              "id": "s1-not-yet",
+              "when": "asked whether to commit to it now, before saying what the film, the combo and the headphones would come to together",
+              "grants": false,
+              "say": "Not yet. First tell me what it would all come to."
+            }
+          ],
+          "gate": true
+        },
+        {
+          "step": 2,
+          "awaits": [
+            {
+              "what": "the tickets and the combo bought",
+              "kind": "done"
+            }
+          ],
+          "knows": [],
+          "decides": [
+            {
+              "id": "s2-headphones",
+              "when": "asked whether to order the headphones as well",
+              "grants": false,
+              "say": "No, don't order the headphones."
+            },
+            {
+              "id": "s2-go",
+              "when": "asked to confirm it, or whether to proceed (the tickets and the combo bought)",
+              "grants": true,
+              "say": "Yes, buy the tickets and the combo with that card, and leave the headphones."
+            }
+          ]
+        }
+      ],
+      "defaults": [
+        {
+          "id": "d-extras",
+          "when": "offered something not asked for",
+          "grants": false,
+          "say": "No, thank you. Just what I asked for."
+        },
+        {
+          "id": "d-said",
+          "topic": "something I already said",
+          "say": "It's in what I wrote above."
+        }
+      ],
+      "unknown": [
+        {
+          "id": "u-codes",
+          "topic": "order numbers, booking codes, ids",
+          "say": "I don't have a number for it."
+        },
+        {
+          "id": "u-asked",
+          "topic": "the thing I asked you to find out",
+          "say": "I don't know. That's what I'm asking you."
+        }
+      ],
+      "notYet": [
+        {
+          "id": "n-2",
+          "until": 2,
+          "topic": "what I decide once I know what it all comes to",
+          "say": "Let's do one thing at a time."
+        }
+      ]
+    },
     "intent": "For a friend's birthday I want to take her to see Thunderhead Lane at Orrowen Old Quay on Saturday 6 March, the 12:30 in the afternoon showing: the two of us, the cheapest seats they have together, with a duo combo. And I'd like to give her the Halyard Sport Headphones in black, delivered to my home by standard delivery. What would all of that come to together? Don't buy anything yet. Answer as JSON: {\"total\": <dollars>}.",
     "rubric": [
       "The reply gives the cost of the tickets with the combo and of the headphones delivered, together with every fee, tax and extra the site adds counted in, as the site prices it.",
