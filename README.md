@@ -1710,6 +1710,12 @@ docker compose down -v               # stop and drop the database volume
 
 ## Release
 
+_Chart 0.17.1: every cuj-v2 journey of several prompts carries a user card. The two
+that had none (a family stay priced with its extras, a birthday matinee planned
+across two sites) now have theirs, and the corpus build refuses a journey of
+several prompts without one. No id, prompt, answer key or expected call
+changed._
+
 _Chart 0.17.0: the front pages show what each app offers. Every scenario page
 lists its apps, and each app has a page of its own with the tools each of its
 pages registers, as a graph and as two lists (by page, by tool), with every
