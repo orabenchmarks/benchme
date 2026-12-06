@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { DoorSet, splitList } from "./doors.js";
+import { isToolsetId } from "./toolsets.js";
 
 /**
  * The gateway binds a workspace from the URL prefix and forwards it to the app
@@ -79,4 +80,41 @@ export function doorsFromHeaders(secret: string, workspaceId: string, list: stri
   if (list === undefined && signature === undefined) return DoorSet.ALL;
   if (list === undefined || signature === undefined || !verifyDoorsHeader(secret, workspaceId, list, signature)) return null;
   return DoorSet.read(splitList(list));
+}
+
+/**
+ * The toolset the gateway serves a request's workspace on this app, forwarded
+ * beside the workspace header as its id (`common@1`) and signed with the
+ * gateway secret over the workspace id and the toolset. The gateway decides
+ * it, from what the workspace was minted with, and replaces whatever a client
+ * sent under these names. No header at all is a workspace minted with none for
+ * this app, which serves its default toolset.
+ */
+export const TOOLSET_HEADER = "x-benchme-toolset";
+export const TOOLSET_SIG_HEADER = "x-benchme-toolset-sig";
+
+export function signToolsetHeader(secret: string, workspaceId: string, toolset: string): string {
+  return hmac(secret, `toolset:${workspaceId}:${toolset}`);
+}
+
+export function verifyToolsetHeader(secret: string, workspaceId: string, toolset: string, signature: string): boolean {
+  return same(signToolsetHeader(secret, workspaceId, toolset), signature);
+}
+
+/** The two headers that carry `toolset` for `workspaceId` from the gateway to an app; none for a workspace that named none. */
+export function toolsetHeaders(secret: string, workspaceId: string, toolset: string | null): Record<string, string> {
+  if (toolset === null) return {};
+  return { [TOOLSET_HEADER]: toolset, [TOOLSET_SIG_HEADER]: signToolsetHeader(secret, workspaceId, toolset) };
+}
+
+/**
+ * The toolset an app serves a request with, read from the gateway's two
+ * headers: `{ toolset: null }` when neither was sent (the app's default),
+ * the id when it is a toolset id signed for this workspace, and null for
+ * anything else, which did not come through the gateway.
+ */
+export function toolsetFromHeaders(secret: string, workspaceId: string, toolset: string | undefined, signature: string | undefined): { toolset: string | null } | null {
+  if (toolset === undefined && signature === undefined) return { toolset: null };
+  if (toolset === undefined || signature === undefined || !isToolsetId(toolset) || !verifyToolsetHeader(secret, workspaceId, toolset, signature)) return null;
+  return { toolset };
 }

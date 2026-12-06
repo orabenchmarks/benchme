@@ -17,9 +17,14 @@ export type Workspace = {
   alias: string | null;
   /** The doors the workspace was created with, when it named its own; null serves it through the deployment's (BENCHME_DOORS). */
   doors: Door[] | null;
+  /**
+   * The toolsets the workspace was minted with, as one line of whole ids (`common@1`, or `stays=common@1`: see
+   * ToolsetSelection); null serves every site its default toolset. Decided once, when the workspace is created.
+   */
+  toolset: string | null;
 };
 
-export type NewWorkspace = Pick<Workspace, "id" | "scenario" | "seed" | "expiresAt"> & { alias?: string | null; doors?: readonly Door[] | null };
+export type NewWorkspace = Pick<Workspace, "id" | "scenario" | "seed" | "expiresAt"> & { alias?: string | null; doors?: readonly Door[] | null; toolset?: string | null };
 
 export interface WorkspaceRepo {
   create(input: NewWorkspace): Promise<Workspace>;
@@ -30,7 +35,7 @@ export interface WorkspaceRepo {
   delete(id: string): Promise<boolean>;
 }
 
-type Row = { id: string; scenario: string; seed: number; created_at: Date; expires_at: Date; finalized_at: Date | null; alias: string | null; doors?: string[] | null };
+type Row = { id: string; scenario: string; seed: number; created_at: Date; expires_at: Date; finalized_at: Date | null; alias: string | null; doors?: string[] | null; toolset?: string | null };
 
 function toWorkspace(r: Row): Workspace {
   return {
@@ -43,6 +48,7 @@ function toWorkspace(r: Row): Workspace {
     alias: r.alias ?? null,
     // A name this version does not know (a newer gateway wrote it) is a door it does not serve.
     doors: r.doors ? r.doors.filter(isDoor) : null,
+    toolset: r.toolset ?? null,
   };
 }
 
@@ -52,8 +58,8 @@ export class PgWorkspaceRepo implements WorkspaceRepo {
 
   async create(input: NewWorkspace): Promise<Workspace> {
     const r = await this.pool.query<Row>(
-      `INSERT INTO core.workspaces (id, scenario, seed, expires_at, alias, doors) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-      [input.id, input.scenario, input.seed, input.expiresAt, input.alias ?? null, input.doors ? [...input.doors] : null],
+      `INSERT INTO core.workspaces (id, scenario, seed, expires_at, alias, doors, toolset) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [input.id, input.scenario, input.seed, input.expiresAt, input.alias ?? null, input.doors ? [...input.doors] : null, input.toolset ?? null],
     );
     return toWorkspace(r.rows[0] as Row);
   }

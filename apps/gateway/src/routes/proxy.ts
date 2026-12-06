@@ -1,8 +1,8 @@
 import replyFrom from "@fastify/reply-from";
-import { FORWARDED_PREFIX_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, admits, doorsHeaders, isWorkspaceId, signWorkspaceHeader } from "@benchme/core";
+import { FORWARDED_PREFIX_HEADER, TOOLSET_HEADER, TOOLSET_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, admits, doorsHeaders, isWorkspaceId, signWorkspaceHeader, toolsetHeaders } from "@benchme/core";
 import type { FastifyInstance } from "fastify";
 import type { AppRegistry } from "../app-registry.js";
-import type { WorkspaceService } from "../workspace-service.js";
+import { WorkspaceError, type WorkspaceService } from "../workspace-service.js";
 
 export type ProxyDeps = {
   apps: AppRegistry;
@@ -63,11 +63,12 @@ function routedPath(url: string): string | null {
  * call), made on the app's address when a workspace is created. It is never proxied: forwarded with the signed
  * workspace header like any page, it let anyone holding a workspace's URL wipe and re-seed a site, with any scenario
  * and seed. Read off the path as the app will route it, and wherever a path-based target mounts it
- * (`/s/<site>/internal/workspaces/…`). An address that cannot be read is refused too.
+ * (`/s/<site>/internal/workspaces/…`). An address that cannot be read is refused too. So is a site's
+ * `/internal/toolsets`, the gateway's own question to a site: it is asked on the site's address, never through here.
  */
 function isInternalWorkspaceDoor(source: string): boolean {
   const path = routedPath(source);
-  return path === null || /(^|\/)internal\/workspaces(\/|$)/i.test(path);
+  return path === null || /(^|\/)internal\/(workspaces|toolsets)(\/|$)/i.test(path);
 }
 
 /** What every per-run page answers with, whatever app serves it: no search index, no link followed (robots.ts). */
@@ -87,7 +88,8 @@ export const PER_RUN_ROBOTS = "noindex, nofollow";
  * MCP and the WebMCP doors are, since a page's bridge and a direct client call
  * the same path and only the app can tell them apart. Every request that is
  * forwarded carries the doors, signed for its workspace, for the app to check
- * again.
+ * again; and the toolset the workspace was minted with for that app, signed
+ * the same way, when it was minted with one.
  */
 export async function registerProxy(app: FastifyInstance, d: ProxyDeps): Promise<void> {
   await app.register(replyFrom);
@@ -103,7 +105,14 @@ export async function registerProxy(app: FastifyInstance, d: ProxyDeps): Promise
     const { app: appName } = req.params;
     let id = req.params.id;
     if (id.startsWith("shared-")) {
-      const resolved = await d.service.resolveShared(id);
+      let resolved: string | null;
+      try {
+        resolved = await d.service.resolveShared(id);
+      } catch (err) {
+        // A shared workspace that cannot be created as the deployment asks (its toolsets, a site that would not seed): said, never a bare 500.
+        if (err instanceof WorkspaceError) return reply.code(err.status).send({ error: err.code, message: err.message });
+        throw err;
+      }
       if (!resolved) return reply.code(404).send({ error: "NOT_FOUND", message: "no such shared workspace (shared-<scenario>-<seed>)" });
       id = resolved;
     }
@@ -125,15 +134,21 @@ export async function registerProxy(app: FastifyInstance, d: ProxyDeps): Promise
     const perRun = !req.params.id.startsWith("shared-");
     return reply.from(source, {
       ...(perRun ? { rewriteHeaders: (headers: Record<string, unknown>) => ({ ...headers, "x-robots-tag": PER_RUN_ROBOTS }) } : {}),
-      rewriteRequestHeaders: (_r, headers) => ({
-        ...headers,
-        [WORKSPACE_HEADER]: id,
-        [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(d.gatewaySecret, id),
-        ...doorsHeaders(d.gatewaySecret, id, doors),
-        [FORWARDED_PREFIX_HEADER]: `/w/${req.params.id}/${appName}`,
-        "x-forwarded-host": forwardedHost,
-        "x-forwarded-proto": forwardedProto,
-      }),
+      rewriteRequestHeaders: (_r, headers) => {
+        // The toolset is the gateway's to say: whatever a client sent under these names is dropped, also when the
+        // workspace was minted with none and nothing is put in their place.
+        const { [TOOLSET_HEADER]: _toolset, [TOOLSET_SIG_HEADER]: _toolsetSig, ...rest } = headers;
+        return {
+          ...rest,
+          [WORKSPACE_HEADER]: id,
+          [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(d.gatewaySecret, id),
+          ...doorsHeaders(d.gatewaySecret, id, doors),
+          ...toolsetHeaders(d.gatewaySecret, id, d.service.toolsetOf(workspace, appName)),
+          [FORWARDED_PREFIX_HEADER]: `/w/${req.params.id}/${appName}`,
+          "x-forwarded-host": forwardedHost,
+          "x-forwarded-proto": forwardedProto,
+        };
+      },
     });
   });
 

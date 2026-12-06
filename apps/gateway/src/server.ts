@@ -7,6 +7,7 @@ import { DirectoryTaskLists, defaultTaskListsDir } from "./landing/task-lists.js
 import { DirectoryToolCatalogs, toolCatalogsDirOf } from "./landing/tool-catalogs.js";
 import { RedisRateLimiter } from "./rate-limit.js";
 import { HttpWorkspaceSeeder, seedTargetsFor } from "./seeder.js";
+import { HttpToolsetDirectory } from "./toolset-directory.js";
 
 const cfg = readConfig();
 const pool = createPool(cfg.DATABASE_URL);
@@ -31,6 +32,8 @@ const { app } = await buildGateway({
   sharedSeed: cfg.SHARED_SEED,
   services: cfg.SERVICE_TARGETS,
   doors: cfg.BENCHME_DOORS,
+  toolset: cfg.BENCHME_TOOLSET,
+  toolsets: new HttpToolsetDirectory(),
   lists: new DirectoryTaskLists(listsDir),
   catalogs: new DirectoryToolCatalogs(toolCatalogsDirOf(listsDir)),
   leaderboardsUrl: cfg.BENCHME_LEADERBOARDS_URL ?? null,
