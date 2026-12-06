@@ -31,6 +31,10 @@ test("every toolset of every site keeps the rules of its own profile", () => {
   assert.deepEqual(report.filter((row) => row.toolset === "native@1").map((row) => row.site), ["market", "air", "stays", "tables", "tickets", "care"]);
   const common = report.find((row) => row.site === "stays" && row.toolset === "common@1");
   assert.deepEqual([common.profile, common.tools, common.pagesOverBudget, common.warnings.length], ["webmcp-common", 12, 0, 0]);
+  // The same definitions placed page by page: as many tools and tokens in all, and no page that carries them all.
+  const perPage = report.find((row) => row.site === "stays" && row.toolset === "common-per-page@1");
+  assert.deepEqual([perPage.profile, perPage.tools, perPage.tokens, perPage.pagesOverBudget, perPage.warnings.length], ["webmcp-common", 12, common.tokens, 0, 0]);
+  assert.ok(perPage.heaviestPage.tools < common.heaviestPage.tools && perPage.heaviestPage.tokens < common.heaviestPage.tokens, JSON.stringify([perPage.heaviestPage, common.heaviestPage]));
 });
 
 test("--as reports what another profile would say, and is never a failure: the sites' own tools under the catalog's practices", () => {

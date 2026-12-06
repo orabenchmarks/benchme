@@ -151,9 +151,11 @@ door.
 A site's tools have a name and a version: a **toolset**. A cuj-v2 site
 publishes its own (`native@1`, the default) and may publish others, and a
 workspace is minted with the one its sites serve: `POST /api/workspaces
-{"scenario":"cuj-v2","seed":4242,"toolset":"common@1"}`, or one site at a time
+{"scenario":"cuj-v2","seed":4242,"toolset":"native@1"}` (optional: left out,
+it is the same workspace), or one site at a time
 (`"toolset":{"stays":"common@1"}`), or for a whole deployment
-(`BENCHME_TOOLSET`; the chart's `toolset` value). The site's pages then
+(`BENCHME_TOOLSET`; the chart's `toolset` value). A deployment's pages show
+each site's toolsets, with the command that mints a workspace served each. The site's pages then
 register that set through WebMCP, and its MCP server lists it. Its pages, its
 REST API, the verifier and what a call leaves in its rows and ledger are the
 same whatever the toolset, so the same journeys can be run on two sets of
@@ -164,6 +166,9 @@ definitions and compared.
   (`search_lodging`, `reserve_lodging`), a search that answers with bookable
   offers, one consequential call to reserve, payment by a saved method, and no
   tool that takes a password or a card.
+- `common-per-page@1` is the same twelve definitions, each registered only by
+  the pages a person does that thing on, as the site's own tools are placed:
+  the two differ in placement and nothing else.
 - A toolset that only rewords another is a JSON file in `compose/toolsets/`,
   and needs no build.
 - A workspace keeps the toolset it was minted with, and a toolset some site

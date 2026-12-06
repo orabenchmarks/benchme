@@ -104,7 +104,8 @@ for (const proof of TOOLSET_PROOFS) {
 
       // 3. Nobody signed in: a tool that acts for a person says a sign-in is needed, as the toolset answers a refusal.
       await test.step("a call by nobody is refused in the toolset's own words", async () => {
-        const refused = await call("/", "list_reservations", {});
+        const nobody = proof.signedOut ?? { path: "/", tool: "list_reservations", args: {} };
+        const refused = await call(nobody.path, nobody.tool, nobody.args);
         expect(refused.error).toMatchObject({ code: "AUTH_REQUIRED", retryable: false });
       });
 

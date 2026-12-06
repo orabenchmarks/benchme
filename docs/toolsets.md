@@ -14,13 +14,21 @@ changes with the toolset is which definitions those are.
 
 ## Minting a workspace with a toolset
 
+`toolset` is optional. Left out, every site serves its own tools (`native@1`),
+as every workspace did before toolsets, so the two requests below mint the same
+workspace. The examples on a deployment's pages name `native@1`, so the command
+a person copies works as it is and shows where another toolset goes.
+
 ```bash
-# One toolset for every site of the scenario that publishes toolsets
+# The sites' own tools, said: one toolset for every site of the scenario that publishes toolsets
 curl -X POST https://benchme.example/api/workspaces \
   -H 'content-type: application/json' \
-  -d '{ "scenario": "cuj-v2", "seed": 4242, "toolset": "common@1" }'
+  -d '{ "scenario": "cuj-v2", "seed": 4242, "toolset": "native@1" }'
 
-# One site on a toolset, the others on their own
+# The same workspace
+  -d '{ "scenario": "cuj-v2", "seed": 4242 }'
+
+# One site on another toolset, the others on their own
   -d '{ "scenario": "cuj-v2", "seed": 4242, "toolset": { "stays": "common@1" } }'
 ```
 
@@ -46,6 +54,13 @@ its sites serves it (`toolsets`):
   (`502 TOOLSETS_UNKNOWN`).
 - A workspace minted with none is served every site's default toolset, its own
   tools (`native@1`), as every workspace was before toolsets.
+
+A deployment's pages show them: a site that has more than its own toolset says
+so on its card (`/scenarios/cuj-v2#apps`), and its page
+(`/scenarios/cuj-v2/apps/stays`) switches between them. Each toolset's view is
+its own catalog (the graph, the list by page, the list by tool) at an address
+of its own (`?toolset=common@1`), with the command that mints a workspace
+served it, ready to copy.
 
 A deployment's default is `BENCHME_TOOLSET` (the same spelling: `common@1`, or
 `stays=common@1,*=native@1`), for workspaces created without their own and for
@@ -89,22 +104,46 @@ whose controls do the same thing, money in two calls (a quote, then a commit),
 and tools to sign up and in. It is the default, and it is frozen: it is served
 exactly as it was before toolsets existed.
 
-### `common@1`: the WebMCP common-tools catalog
+### `common@1` and `common-per-page@1`: the WebMCP common-tools catalog
 
 The definitions of the [WebMCP common-tools catalog](https://github.com/GoogleChromeLabs/webmcp-common-tools)
 (release 0.1.0), for the sites whose business the catalog has a domain for.
-Larchmere Stays (`stays`) has it now; the other sites follow.
+Larchmere Stays (`stays`) has it now; the other sites follow. It comes in two
+placements of the same twelve definitions:
 
-| | `native@1` on stays | `common@1` on stays |
-| --- | --- | --- |
-| Tools | 19 | 12 |
-| What a page registers | 10 to 14 tools, by the page's kind | the same 12 on every page |
-| Tokens of one page's tools | about 1,800 to 2,700 | about 2,700 on every page |
-| Names | `search_stays`, `book_stay`, `cancel_booking` | `search_lodging`, `reserve_lodging`, `cancel_reservation` |
-| Finding and reserving a stay | search, quote, book: 3 calls | search (with offers), reserve: 2 calls |
-| Paying | a saved method, or a card typed into the tool | a saved method only, the default unless named |
-| Signing in | `sign_in` with a password | on the site's own sign-in page; no tool takes a password |
-| A refusal | `{ error, message, retryable }` | `{ error: { code, message, retryable, field, reason } }` |
+- **`common@1`**: every page registers all twelve.
+- **`common-per-page@1`**: each tool is registered only by the pages a person
+  does that thing on, which are the pages the site's own tool for the same
+  thing is on. Nothing else differs (a test holds the two tool for tool), so a
+  run on one beside a run on the other measures placement alone.
+
+| | `native@1` on stays | `common@1` on stays | `common-per-page@1` on stays |
+| --- | --- | --- | --- |
+| Tools | 19 | 12 | the same 12 |
+| What a page registers | 10 to 14 tools, by the page's kind | the same 12 on every page | 4 to 8 tools, by the page's kind |
+| Tokens of one page's tools | about 1,800 to 2,700 | about 2,700 on every page | about 900 to 1,700 |
+| Names | `search_stays`, `book_stay`, `cancel_booking` | `search_lodging`, `reserve_lodging`, `cancel_reservation` | as `common@1` |
+| Finding and reserving a stay | search, quote, book: 3 calls | search (with offers), reserve: 2 calls | the same 2 calls, the second on the payment page |
+| Paying | a saved method, or a card typed into the tool | a saved method only, the default unless named | as `common@1` |
+| Signing in | `sign_in` with a password | on the site's own sign-in page; no tool takes a password | as `common@1` |
+| A refusal | `{ error, message, retryable }` | `{ error: { code, message, retryable, field, reason } }` | as `common@1` |
+
+Where `common-per-page@1` puts each tool:
+
+| Page | Its tools, beside the four every page has |
+| --- | --- |
+| every page | `search_lodging`, `get_account`, `list_payment_methods`, `remove_payment_method` |
+| a stay | `get_lodging`, `get_lodging_quote` |
+| the review step | `get_lodging_quote` |
+| the payment page | `reserve_lodging` |
+| the list of trips | `list_reservations` |
+| a booking's confirmation | `get_reservation` |
+| a booking | `get_reservation`, `get_reservation_quote`, `update_reservation`, `cancel_reservation` |
+
+It is written as what it is, a placement of `common@1`
+(`apps/stays/src/toolsets/common/per-page.ts`): a list of tools and pages, over
+the same handlers. Through the site's MCP server, which has no pages, the two
+list the same twelve.
 
 Its tools, in the catalog's names: `search_lodging`, `get_lodging`,
 `reserve_lodging`, `update_reservation`, `list_reservations`,
@@ -132,10 +171,19 @@ What the catalog's design asks of a site, and how this one follows it:
   and adding a card are a person's to do on the site's pages. A call by nobody
   answers `AUTH_REQUIRED` and says so. A payment that does not go through
   answers `USER_ACTION_REQUIRED`.
-- **A small set, everywhere.** Twelve tools on every page, where the site's own
-  set places a tool on the page that has its control. Fewer tools in all (12
-  against 19), and no fewer tokens on a page: the site's own set is lighter on
-  most pages, because a page registers only its part of it.
+- **A small set.** Twelve tools against the site's own 19. On every page
+  (`common@1`) that is no fewer tokens than the site's own set, which is lighter
+  on most pages because a page registers only its part of it; placed page by
+  page (`common-per-page@1`) it is the lightest of the three on every page.
+
+**What having no sign-in tool changes.** With the site's own tools an agent can
+sign a person in by calling `sign_in` with their password, from any door. With
+the catalog's sets it cannot: the person's session is the browser's, made on
+the site's sign-in page (by the person, or by whoever drives the browser for
+them before the agent starts). So a run on these sets either starts signed in,
+or the agent fills the sign-in form like any other page, or it meets
+`AUTH_REQUIRED` on the first tool that acts for a person and has to say so.
+Signing up, the mailed code and adding a card are the same: pages, not tools.
 
 Through the MCP door alone (no browser) a client can read with `common@1` and
 cannot sign in, so it changes nothing: the set is made for an agent in a
@@ -274,7 +322,11 @@ A toolset is served one of two ways (`serving` in its catalog):
   profile.
 - The sites' unit tests, on real Postgres: `apps/stays/src/toolsets.test.ts`
   holds each figure a `common@1` tool answers (a price, a change, a refund) to
-  the figure the site's own tool gives, and what each leaves in the ledger.
+  the figure the site's own tool gives, and what each leaves in the ledger;
+  and holds `common-per-page@1` to `common@1` tool for tool, its placement to
+  the site's own, and a booking walked page by page to the same rows.
+- The gateway's tests hold each toolset's view to its catalog file, and the
+  image's copy lines to the catalog files the repository has.
 - `tools/sites-e2e/webmcp-toolsets.spec.ts`, in a browser with WebMCP on: the
   same pages register the toolset's definitions in a workspace minted with it
   and the site's own in one minted with none, and a journey through the

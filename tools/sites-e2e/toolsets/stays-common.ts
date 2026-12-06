@@ -1,8 +1,11 @@
 /**
- * Larchmere Stays' `common@1` toolset for the toolset proof. The journey: a guest searches a city with the dates of a
- * stay and takes the offer of a place the rows keep free, has it priced exactly (the quote), reserves that price with
- * their default saved card, finds the reservation in their list, and cancels it: a flexible rate weeks ahead, so
- * everything paid comes back.
+ * Larchmere Stays' two toolsets of the WebMCP common-tools catalog for the toolset proof: `common@1`, which every
+ * page registers whole, and `common-per-page@1`, the same definitions placed page by page. The journey is one: a
+ * guest searches a city with the dates of a stay and takes the offer of a place the rows keep free, has it priced
+ * exactly (the quote), reserves that price with their default saved card, finds the reservation in their list, and
+ * cancels it: a flexible rate weeks ahead, so everything paid comes back. What differs is the page each call is made
+ * on: anywhere for the first set, and for the second the page a person does that thing on (only the payment page
+ * reserves, only a booking's own page cancels it).
  */
 import { PAGES } from "../../../apps/stays/dist/mcp/tools.js";
 import { staysFaultedIds, staysInventory, staysRoomsLeft } from "../../../packages/scenarios/dist/index.js";
@@ -33,9 +36,13 @@ function stayToBook(rows: Rows): Request {
   throw new Error("stays: the rows hold no room to book");
 }
 
-const proof: ToolsetProof = {
+/** Where the journey makes the calls that one set registers everywhere and the other on one kind of page. */
+type Where = { reserve: (stayId: string, quoteId: string) => string; cancel: (bookingId: string) => string };
+
+const proofOf = (toolset: string, where: Where, more: Pick<ToolsetProof, "signedOut">): ToolsetProof => ({
   site: SITE,
-  toolset: "common@1",
+  toolset,
+  ...more,
   // What the site's own set calls these, and what it does through a tool that this set leaves to the pages.
   absent: ["search_stays", "get_stay", "quote_stay", "book_stay", "cancel_booking", "sign_in", "sign_up", "verify_email", "add_payment_method", "whoami"],
   persona: (rows, hasJourney) => {
@@ -63,9 +70,10 @@ const proof: ToolsetProof = {
     const offer = (detail.lodging.offers as Memo[]).find((o) => o.accommodationId === want.roomId && o.refundable === true && o.breakfastIncluded === false);
     if (!offer) throw new Error(`get_lodging has no flexible offer of ${want.roomId}: ${JSON.stringify(detail.lodging.offers).slice(0, 400)}`);
     const quote = await call(`/stays/${at(want.stayId)}`, "get_lodging_quote", { offerId: offer.offerId });
-    const reserved = await call(`/stays/${at(want.stayId)}`, "reserve_lodging", { offerId: quote.offerId });
+    // A quoted offer's id is the quote's, which is what the payment page is addressed by.
+    const reserved = await call(where.reserve(want.stayId, String(quote.offerId).replace(/^ofq_/, "")), "reserve_lodging", { offerId: quote.offerId });
     const listed = await call("/bookings", "list_reservations", { timeframe: "upcoming" });
-    const cancelled = await call("/bookings", "cancel_reservation", { reservationId: reserved.confirmationNumber });
+    const cancelled = await call(where.cancel(String(reserved.confirmationNumber)), "cancel_reservation", { reservationId: reserved.confirmationNumber });
     return { want, offer, quote, reserved, listed, cancelled, bookingId: reserved.confirmationNumber as string };
   },
   rest: async (call, rows) => {
@@ -80,6 +88,17 @@ const proof: ToolsetProof = {
   },
   rows: (memo) => [`/api/v1/bookings/${at(memo.bookingId)}`, "/api/v1/bookings", `/api/v1/stays/${at(memo.want.stayId)}?checkIn=${memo.want.checkIn}&checkOut=${memo.want.checkOut}&adults=2`],
   volatile: ["quoteId", "expiresAt", "chargeIds", "createdAt", "cancelledAt"],
-};
+});
 
-export default proof;
+/** Every page has every tool: the stay is reserved from the stay's own page and cancelled from the list of trips. */
+export const staysCommon = proofOf("common@1", { reserve: (stayId) => `/stays/${at(stayId)}`, cancel: () => "/bookings" }, {});
+
+/**
+ * Each page has its own: the stay is reserved on the payment page of its quote and cancelled on the booking's own
+ * page. The front page has no tool that lists reservations, so the call by nobody is of one it has: the account's.
+ */
+export const staysCommonPerPage = proofOf(
+  "common-per-page@1",
+  { reserve: (_stayId, quoteId) => `/book/pay?quote=${at(quoteId)}`, cancel: (bookingId) => `/bookings/${at(bookingId)}` },
+  { signedOut: { path: "/", tool: "get_account", args: {} } },
+);

@@ -23,6 +23,11 @@ export type ToolsetProof = {
   toolset: string;
   /** Tools of the site's own set that this one must not offer (it has other names for what they do, or leaves them to the pages). */
   absent: readonly string[];
+  /**
+   * A call of a tool that acts for a signed-in person, made by nobody: on a page that registers the tool. Left out,
+   * the front page's `list_reservations`.
+   */
+  signedOut?: { path: string; tool: string; args: Record<string, unknown> };
   /** Someone with an account on the site, a saved card that pays, and a journey of the corpus that is theirs (the verifier shows nobody else's ledger). */
   persona: (rows: Rows, hasJourney: (email: string) => boolean) => Persona;
   /** Pages of several kinds, to read the registry on. */
