@@ -37,7 +37,24 @@ export type ToolMeta = {
    * reader's to act on. A page's WebMCP registration says so (`untrustedContentHint`); MCP has no word for it.
    */
   untrustedContent?: boolean;
+  /**
+   * Whether calling the tool is something a person should mean to do (it spends, commits, sends, cancels), said by
+   * the tool itself: WebMCP's `consequentialHint`. Left out, it is read off the effect (`isConsequential`) and a
+   * page registers the hint only when it is true; said, a page registers it as said, true or false.
+   */
+  consequential?: boolean;
+  /** The tool acts for a signed-in person: called by nobody, it answers that a sign-in is needed. */
+  requiresAuth?: boolean;
+  /** The Schema.org action the tool performs (null when none fits) and the type it acts on. */
+  schemaOrg?: { readonly action: string | null; readonly object: string };
+  /** Why the name's noun is not the Schema.org type's own word, when it is not. */
+  nounRationale?: string;
+  /** Calls and their answers, for a reader and for a stand-in that answers without the site. Each is held to the tool's own schemas. */
+  examples?: readonly ToolExample[];
 };
+
+/** One call of a tool and what it answered. */
+export type ToolExample = { readonly input: Readonly<Record<string, unknown>>; readonly output: unknown };
 
 /** One MCP tool: a name, a description the model reads, an input schema, and a handler over the site's context. */
 export type ToolDef<C, S extends z.ZodRawShape = z.ZodRawShape> = {

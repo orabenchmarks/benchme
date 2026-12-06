@@ -4,6 +4,7 @@ import { KIT_TOOLS, listingOnly, registerKitTools } from "./kit-tools.js";
 import { listShape, pageShape } from "./paging.js";
 import { catalogProblems, catalogText, toolCatalog } from "./tool-catalog.js";
 import { ToolRegistry, type ToolMeta } from "./tool-registry.js";
+import { nativeToolset } from "./toolsets/toolset.js";
 
 type Ctx = { workspaceId: string };
 const FULL = { title: "Search stays", effect: "read", hints: { readOnly: true, destructive: false, idempotent: true }, errors: ["BAD_CURSOR"], pages: ["*"] } as const satisfies ToolMeta;
@@ -11,12 +12,16 @@ const search = () => ({ ...FULL, name: "search_stays", description: "Stays in a 
 const site = () => new ToolRegistry<Ctx>({ vertical: "travel" }).register(search());
 
 describe("a site's tool catalog", () => {
-  it("is every tool as a client is told of it, in registration order, under the site, its vertical and the native toolset", () => {
+  it("is every tool as a client is told of it, in registration order, under the site, its vertical and its own toolset, native@1, with what the set says of itself", () => {
     const catalog = toolCatalog("stays", site().register({ ...FULL, name: "book_stay", title: "Book a stay", description: "Book it.", effect: "commit", hints: { readOnly: false, destructive: false, idempotent: false }, errors: ["QUOTE_USED"], pages: ["checkout"], input: { quoteId: z.string().describe("the quote") }, handler: async () => ({}) }));
     expect(catalog).toEqual({
       site: "stays",
       vertical: "travel",
-      toolset: "native",
+      toolset: "native@1",
+      title: "Native tools",
+      summary: nativeToolset(site()).summary,
+      profile: "cuj-v2",
+      serving: "described",
       tools: [
         {
           name: "search_stays",

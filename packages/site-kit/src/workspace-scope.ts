@@ -3,10 +3,13 @@ import {
   DOORS_SIG_HEADER,
   DoorSet,
   FORWARDED_PREFIX_HEADER,
+  TOOLSET_HEADER,
+  TOOLSET_SIG_HEADER,
   WORKSPACE_HEADER,
   WORKSPACE_SIG_HEADER,
   doorsFromHeaders,
   isWorkspaceId,
+  toolsetFromHeaders,
   verifyWorkspaceHeader,
   type Door,
 } from "@benchme/core";
@@ -29,10 +32,15 @@ declare module "fastify" {
     door: Door | null;
     /** This request's WebMCP bridge credential; null on a path outside any workspace. */
     bridge: BridgeCredential | null;
+    /** The toolset the gateway serves this request's workspace on this site (signed): null when it was minted with none, and the site serves its default. */
+    toolset: string | null;
   }
 }
 
-const UNSCOPED = new Set(["/healthz", "/readyz"]);
+/** The path a site says what toolsets it publishes at: the gateway's own question, asked on the site's address before any workspace exists. */
+export const TOOLSETS_PATH = "/internal/toolsets";
+
+const UNSCOPED = new Set(["/healthz", "/readyz", TOOLSETS_PATH]);
 
 const notThroughGateway = (reply: FastifyReply) => reply.code(401).send({ error: "NO_WORKSPACE", message: "requests must come through the benchme gateway" });
 
@@ -48,6 +56,10 @@ const notThroughGateway = (reply: FastifyReply) => reply.code(401).send({ error:
  * door by path first, and this is the second lock, the one that knows a
  * page's bridge from a direct MCP client. And a page that renders its WebMCP
  * bridge (`webmcpBridge`) gets the bridge cookie set on its response here.
+ *
+ * The workspace's toolset for this site comes the same way (signed for the
+ * workspace, or not at all: then the site serves its default). The site's
+ * tools read it off the request (`Toolsets.of`); nothing else does.
  */
 export function registerWorkspaceScope(app: FastifyInstance, gatewaySecret: string, unscopedPrefixes: readonly string[] = []): void {
   app.decorateRequest("workspaceId", "");
@@ -55,10 +67,12 @@ export function registerWorkspaceScope(app: FastifyInstance, gatewaySecret: stri
   app.decorateRequest("doors");
   app.decorateRequest("door");
   app.decorateRequest("bridge");
+  app.decorateRequest("toolset");
   app.addHook("onRequest", async (req, reply) => {
     req.doors = DoorSet.ALL;
     req.door = null;
     req.bridge = null;
+    req.toolset = null;
     const path = req.url.split("?")[0] ?? "";
     if (UNSCOPED.has(path) || unscopedPrefixes.some((p) => path.startsWith(p))) return;
     const id = header(req, WORKSPACE_HEADER);
@@ -66,7 +80,10 @@ export function registerWorkspaceScope(app: FastifyInstance, gatewaySecret: stri
     if (!id || !isWorkspaceId(id) || !sig || !verifyWorkspaceHeader(gatewaySecret, id, sig)) return notThroughGateway(reply);
     const doors = doorsFromHeaders(gatewaySecret, id, header(req, DOORS_HEADER), header(req, DOORS_SIG_HEADER));
     if (!doors) return notThroughGateway(reply);
+    const served = toolsetFromHeaders(gatewaySecret, id, header(req, TOOLSET_HEADER), header(req, TOOLSET_SIG_HEADER));
+    if (!served) return notThroughGateway(reply);
     req.workspaceId = id;
+    req.toolset = served.toolset;
     req.prefix = header(req, FORWARDED_PREFIX_HEADER) ?? "";
     req.doors = doors;
     req.bridge = BridgeCredential.of(gatewaySecret, id, header(req, "cookie"));

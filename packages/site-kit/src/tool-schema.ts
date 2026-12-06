@@ -21,3 +21,10 @@ export function toolInputJsonSchema(def: Pick<ToolDef<unknown>, "input">): JsonS
   if (!out.properties) out.properties = {};
   return out;
 }
+
+/** A tool's result as JSON Schema, when it declares the shape (`ToolMeta.output`); null when it does not. */
+export function toolOutputJsonSchema(def: Pick<ToolDef<unknown>, "output">): JsonSchemaObject | null {
+  if (!def.output) return null;
+  const { $schema: _drop, ...rest } = zodToJsonSchema(z.object(def.output), { target: "jsonSchema7" }) as Record<string, unknown>;
+  return rest as JsonSchemaObject;
+}

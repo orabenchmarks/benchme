@@ -1,4 +1,4 @@
-export { registerWorkspaceScope, header } from "./workspace-scope.js";
+export { TOOLSETS_PATH, registerWorkspaceScope, header } from "./workspace-scope.js";
 export { MemoryUsersRepo, PgUsersRepo, seedAccounts, type CodeTry, type SeedAccount, type UserRow, type UsersRepo } from "./users-repo.js";
 export { ACCOUNT_MIGRATIONS, CODE_ATTEMPTS, verificationAttemptsSql } from "./accounts-schema.js";
 export { AuthError, AuthService, type AuthDeps, type Mailer, type VerificationCopy } from "./auth-service.js";
@@ -14,16 +14,18 @@ export {
   onPage,
   type ToolDef,
   type ToolEffect,
+  type ToolExample,
   type ToolHints,
   type ToolMeta,
   type ToolRegistryOptions,
   type ToolVertical,
 } from "./tool-registry.js";
 export { WEBMCP_TOOL_NAME, isConsequential, toolAnnotations, webmcpAnnotations, type ToolAnnotations, type WebmcpAnnotations } from "./tool-annotations.js";
-export { NATIVE_TOOLSET, catalogProblems, catalogText, toolCatalog, type ToolCatalog, type ToolCatalogEntry } from "./tool-catalog.js";
+export { catalogProblems, catalogText, toolCatalog, type ToolCatalog, type ToolCatalogEntry } from "./tool-catalog.js";
+export * from "./toolsets/index.js";
 export { KIT_TOOLS, listingOnly, registerKitTools, type KitToolsDeps } from "./kit-tools.js";
-export { toolInputJsonSchema, type JsonSchemaObject } from "./tool-schema.js";
-export { DomainError, buildMcpServer, newMcpSessionId, registerMcp, type McpDeps } from "./mcp-server.js";
+export { toolInputJsonSchema, toolOutputJsonSchema, type JsonSchemaObject } from "./tool-schema.js";
+export { DomainError, buildMcpServer, buildToolsetServer, newMcpSessionId, registerMcp, type McpDeps } from "./mcp-server.js";
 export { refusalBody, refusalOf, type Refusal } from "./refusal.js";
 export { DOORS, DoorSet, doorOf, type Door } from "./doors/door.js";
 export { BRIDGE_COOKIE, BRIDGE_TOKEN_HEADER, BridgeCredential, bridgeToken } from "./doors/bridge-credential.js";

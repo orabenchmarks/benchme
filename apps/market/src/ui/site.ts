@@ -1,4 +1,4 @@
-import { DomainError, type AccountReader, type AuthService, type PaymentAccount, type ToolRegistry } from "@benchme/site-kit";
+import { DomainError, type AccountReader, type AuthService, type PaymentAccount, type ToolSource } from "@benchme/site-kit";
 import { assetHref, esc, href, money, page, pageContext, pathOf, type PageCtx, type PageOpts, type Skin } from "@benchme/site-ui";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AccountRepo } from "../db/account-repo.js";
@@ -41,7 +41,7 @@ export type UiDeps = {
   auth: AuthService;
   account: AccountReader;
   payments: PaymentAccount;
-  tools: ToolRegistry<ToolContext>;
+  tools: ToolSource<ToolContext>;
   today: string;
 };
 

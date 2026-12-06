@@ -1,4 +1,4 @@
-import type { AccountReader, AuthService, PaymentAccount, ToolRegistry } from "@benchme/site-kit";
+import type { AccountReader, AuthService, PaymentAccount, ToolSource } from "@benchme/site-kit";
 import { DomainError } from "@benchme/site-kit";
 import { assetHref, href, page, pageContext, pathOf, type Html, type PageCtx, type PageOpts } from "@benchme/site-ui";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -16,7 +16,7 @@ export type UiDeps = {
   auth: AuthService;
   account: AccountReader;
   payments: PaymentAccount;
-  tools: ToolRegistry<ToolContext>;
+  tools: ToolSource<ToolContext>;
   /** The scenario's today ("YYYY-MM-DD") and its clock ("YYYY-MM-DDTHH:MM:SSZ"): what "today", "tonight" and "this weekend" are. */
   today: string;
   clock: string;

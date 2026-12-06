@@ -15,6 +15,7 @@ import {
   Quotes,
   registerAccountRoutes,
   registerDoors,
+  publishToolsets,
   registerKitTools,
   registerMcp,
   registerPaymentRoutes,
@@ -46,6 +47,8 @@ export type BuildDeps = {
   mailer: Mailer;
   gatewaySecret: string;
   sessionTtlSeconds: number;
+  /** The deployment's directory of toolsets kept as files (`<dir>/<name>@<version>/air.json`), when it has one. */
+  toolsetsDir?: string | undefined;
   logLevel?: string;
 };
 
@@ -102,7 +105,8 @@ export async function buildAir(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  const tools = registerKitTools(airTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
+  const tools = publishToolsets(app, { site: "air", native: registerKitTools(airTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
   registerApi(app, { catalog, trips, callers: doors.callers });
   registerAccountRoutes(app, { account, callers: doors.callers });
   // The pages are given the same two objects the API and the tools have, and nothing behind them.

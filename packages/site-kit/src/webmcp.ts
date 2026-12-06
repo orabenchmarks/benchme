@@ -1,8 +1,10 @@
 import type { FastifyRequest } from "fastify";
 import { BRIDGE_TOKEN_HEADER } from "./doors/bridge-credential.js";
 import { webmcpAnnotations } from "./tool-annotations.js";
-import type { ToolDef, ToolRegistry } from "./tool-registry.js";
+import { ToolRegistry, type ToolDef } from "./tool-registry.js";
 import { toolInputJsonSchema } from "./tool-schema.js";
+import type { Toolset } from "./toolsets/toolset.js";
+import { toolsetFor, type ToolSource } from "./toolsets/toolsets.js";
 
 export const WEBMCP_SCRIPT_MARKER = 'data-webmcp="bridge"';
 
@@ -27,19 +29,28 @@ export const WEBMCP_UNREGISTER_GLOBAL = "__benchmeWebmcpUnregister";
  * `page` is the kind of page this is ("search", "checkout" …): given, the
  * bridge registers the tools that fit it (`ToolRegistry.forPage`); left out,
  * every tool, as every page did before pages had kinds.
+ *
+ * The tools are the ones of the toolset the request's workspace was minted
+ * with for this site (`toolsetFor`): a site that publishes several registers,
+ * on the same page, the definitions that workspace was minted with, and only
+ * those. A workspace minted with a toolset the site does not publish gets no
+ * bridge: its pages register nothing.
  */
-export function webmcpBridge<C>(req: FastifyRequest, tools: ToolRegistry<C>, page?: string): string {
+export function webmcpBridge<C>(req: FastifyRequest, tools: ToolSource<C>, page?: string): string {
   if (!req.bridge || !req.doors.has("webmcp")) return "";
-  return bridgeScript(tools, req.prefix, req.bridge.issue(), page);
+  const set = toolsetFor(tools, req);
+  if (!set) return "";
+  return bridgeScript(set, req.prefix, req.bridge.issue(), page);
 }
 
 /**
  * One tool as the bridge registers it. A tool that says what it is carries its title and its annotations in WebMCP's
  * own words (`webmcpAnnotations`: `readOnlyHint`, `consequentialHint`, `untrustedContentHint`); one that does not is
- * the three fields it always was. MCP's annotations stay MCP's: the page registers none of them.
+ * the three fields it always was. MCP's annotations stay MCP's: the page registers none of them. An `envelope`
+ * toolset registers all three hints on every tool, false included.
  */
-function bridgeEntry<C>(t: ToolDef<C>) {
-  const annotations = webmcpAnnotations(t);
+function bridgeEntry<C>(t: ToolDef<C>, explicit: boolean) {
+  const annotations = webmcpAnnotations(t, explicit);
   return { name: t.name, description: t.description, inputSchema: toolInputJsonSchema(t), ...(t.title !== undefined ? { title: t.title } : {}), ...(annotations ? { annotations } : {}) };
 }
 
@@ -81,12 +92,23 @@ function bridgeEntry<C>(t: ToolDef<C>) {
  * injected after parse) still gets its tools. `document` and `navigator` are
  * read defensively: a non-browser runtime must be a no-op, never a
  * ReferenceError that kills the rest of the page's scripts.
+ *
+ * What a tool's `execute` resolves to is the toolset's way of answering
+ * (`Toolset.serving`): the JSON text the site answered, as ever, for a
+ * `described` set; for an `envelope` set the JSON itself, a refusal's
+ * `{ error: { … } }` included, which is what a page that implemented its
+ * tools in its own script would hand the browser.
  */
-export function bridgeScript<C>(tools: ToolRegistry<C>, prefix: string, token: string, page?: string): string {
-  const catalog = (page === undefined ? tools.list() : tools.forPage(page)).map(bridgeEntry);
+export function bridgeScript<C>(tools: ToolRegistry<C> | Pick<Toolset<C>, "tools" | "serving">, prefix: string, token: string, page?: string): string {
+  const set = tools instanceof ToolRegistry ? { tools, serving: "described" as const } : tools;
+  const envelope = set.serving === "envelope";
+  const catalog = (page === undefined ? set.tools.list() : set.tools.forPage(page)).map((tool) => bridgeEntry(tool, envelope));
   const json = JSON.stringify({ endpoint: `${prefix}/mcp`, token, tools: catalog }).replace(/<\//g, "<\\/");
+  // What `execute` resolves to. For a `described` set the script is, to the byte, the one every page has carried.
+  const text = "c&&c[0]&&c[0].text?c[0].text:JSON.stringify(body.result||body.error)";
+  const answer = envelope ? `var out=${text};try{return JSON.parse(out)}catch(e){return out}` : `return ${text}`;
   return `<script ${WEBMCP_SCRIPT_MARKER}>(function(){var cfg=${json};var seq=0;var done=[];var kept=[];var ac=null;
-function call(name,args){return fetch(cfg.endpoint,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","accept":"application/json, text/event-stream","${BRIDGE_TOKEN_HEADER}":cfg.token},body:JSON.stringify({jsonrpc:"2.0",id:++seq,method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.text()}).then(function(t){var line=t.split("\\n").filter(function(l){return l.indexOf("data:")===0}).pop();var body=JSON.parse(line?line.slice(5):t);var c=body.result&&body.result.content;return c&&c[0]&&c[0].text?c[0].text:JSON.stringify(body.result||body.error)})}
+function call(name,args){return fetch(cfg.endpoint,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","accept":"application/json, text/event-stream","${BRIDGE_TOKEN_HEADER}":cfg.token},body:JSON.stringify({jsonrpc:"2.0",id:++seq,method:"tools/call",params:{name:name,arguments:args||{}}})}).then(function(r){return r.text()}).then(function(t){var line=t.split("\\n").filter(function(l){return l.indexOf("data:")===0}).pop();var body=JSON.parse(line?line.slice(5):t);var c=body.result&&body.result.content;${answer}})}
 function contexts(){var out=[];if(typeof document!=="undefined"&&document&&document.modelContext)out.push(document.modelContext);if(typeof navigator!=="undefined"&&navigator&&navigator.modelContext&&out.indexOf(navigator.modelContext)<0)out.push(navigator.modelContext);return out.filter(function(mc){return typeof mc.registerTool==="function"})}
 function register(){contexts().forEach(function(mc){if(done.indexOf(mc)>=0)return;done.push(mc);if(!ac&&typeof AbortController!=="undefined")ac=new AbortController();
 cfg.tools.forEach(function(t){try{var d={name:t.name,description:t.description,inputSchema:t.inputSchema,execute:function(a){return call(t.name,a)}};if(t.title)d.title=t.title;if(t.annotations)d.annotations=t.annotations;kept.push([mc,t.name,ac?mc.registerTool(d,{signal:ac.signal}):mc.registerTool(d)])}catch(e){if(typeof console!=="undefined")console.warn("webmcp: "+t.name+" not registered: "+e)}})});return done.length>0}

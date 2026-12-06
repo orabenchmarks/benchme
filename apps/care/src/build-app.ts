@@ -15,6 +15,7 @@ import {
   Quotes,
   registerAccountRoutes,
   registerDoors,
+  publishToolsets,
   registerKitTools,
   registerMcp,
   registerPaymentRoutes,
@@ -46,6 +47,8 @@ export type BuildDeps = {
   mailer: Mailer;
   gatewaySecret: string;
   sessionTtlSeconds: number;
+  /** The deployment's directory of toolsets kept as files (`<dir>/<name>@<version>/care.json`), when it has one. */
+  toolsetsDir?: string | undefined;
   logLevel?: string;
 };
 
@@ -105,7 +108,8 @@ export async function buildCare(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  const tools = registerKitTools(careTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
+  const tools = publishToolsets(app, { site: "care", native: registerKitTools(careTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerApi(app, { catalog, patients, appointments, prescriptions, callers: doors.callers });
   const ui = registerUi(app, { catalog, patients, appointments, prescriptions, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY });

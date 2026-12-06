@@ -1,5 +1,5 @@
 import "@fastify/cookie";
-import { webmcpBridge, type ToolRegistry } from "@benchme/site-kit";
+import { webmcpBridge, type ToolSource } from "@benchme/site-kit";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { href } from "./html.js";
 import type { PageCtx, PageUser } from "./skin.js";
@@ -15,8 +15,8 @@ export const pathOf = (req: FastifyRequest): string => req.url || "/";
 
 export type PageContextInput<C> = {
   user: PageUser | null;
-  /** The site's tools: each page registers the ones that fit its kind through WebMCP. */
-  tools: ToolRegistry<C>;
+  /** The site's tools, or the toolsets it publishes: each page registers, through WebMCP, the ones of its workspace's toolset that fit its kind. */
+  tools: ToolSource<C>;
   /** The world's today ("YYYY-MM-DD"). */
   today: string;
 };

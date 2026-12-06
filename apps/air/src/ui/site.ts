@@ -1,4 +1,4 @@
-import { DomainError, type AccountReader, type AuthService, type CallerScope, type PaymentAccount, type ToolRegistry } from "@benchme/site-kit";
+import { DomainError, type AccountReader, type AuthService, type CallerScope, type PaymentAccount, type ToolSource } from "@benchme/site-kit";
 import { href, page, pageContext, pathOf, type PageCtx, type PageOpts } from "@benchme/site-ui";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AirCatalog, AirTrips } from "../domain/ports.js";
@@ -39,7 +39,7 @@ export type UiDeps = {
   callers: CallerScope;
   account: AccountReader;
   payments: PaymentAccount;
-  tools: ToolRegistry<ToolContext>;
+  tools: ToolSource<ToolContext>;
   today: string;
 };
 

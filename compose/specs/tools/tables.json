@@ -1,7 +1,11 @@
 {
   "site": "tables",
   "vertical": "dining",
-  "toolset": "native",
+  "toolset": "native@1",
+  "title": "Native tools",
+  "summary": "The site's own tool definitions: the names and shapes it was built with, one tool for each thing a person can do, money in two calls (a quote, then a commit).",
+  "profile": "cuj-v2",
+  "serving": "described",
   "tools": [
     {
       "name": "search_restaurants",
