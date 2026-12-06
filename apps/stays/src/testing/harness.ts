@@ -1,4 +1,4 @@
-import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
+import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, toolsetHeaders, type Pool } from "@benchme/core";
 import { cujV2, scenarios, type CujV2Rows, type Persona, type StaysRole } from "@benchme/scenarios";
 import { BRIDGE_TOKEN_HEADER, MCP_SESSION_HEADER, ledgerPath, type LedgerEntry } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
@@ -21,14 +21,18 @@ type Send = { headers?: Record<string, string>; form?: Record<string, string | s
 /** A client that keeps cookies, as a browser does: the pages' session cookie and the bridge's own. */
 export class Jar {
   private readonly cookies = new Map<string, string>();
-  constructor(private readonly h: Harness) {}
+  constructor(
+    private readonly h: Harness,
+    /** What the gateway forwards with every request of this browser beside the workspace: the toolset it was minted with, when it was minted with one. */
+    private readonly forwarded: Record<string, string> = {},
+  ) {}
 
   header(): Record<string, string> {
     return this.cookies.size ? { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {};
   }
 
   async send(method: string, path: string, o: Send = {}): Promise<Answer> {
-    const res = await this.h.fetch(method, path, { ...o, headers: { ...this.header(), ...o.headers } });
+    const res = await this.h.fetch(method, path, { ...o, headers: { ...this.forwarded, ...this.header(), ...o.headers } });
     for (const line of res.setCookies) {
       const [pair] = line.split(";");
       const at = (pair ?? "").indexOf("=");
@@ -125,8 +129,14 @@ export class Harness {
     return { status: res.status, text, json: <T>() => JSON.parse(text) as T, location: res.headers.get("location")?.replace(this.prefix, "") ?? null, setCookies: res.headers.getSetCookie() };
   }
 
-  jar(): Jar {
-    return new Jar(this);
+  /** A browser on the workspace; with `toolset`, as the gateway serves a workspace minted with that toolset for this site. */
+  jar(toolset?: string): Jar {
+    return new Jar(this, toolset ? this.minted(toolset) : {});
+  }
+
+  /** The gateway's headers for a workspace minted with `toolset` for this site: the toolset, signed for the workspace. */
+  minted(toolset: string): Record<string, string> {
+    return toolsetHeaders(SECRET, this.ws, toolset);
   }
 
   /** The verifier's own read of the site: shown the rows, and leaving no entry in the ledger. */
@@ -140,8 +150,8 @@ export class Harness {
   ledgerEnd = async (): Promise<number> => (await this.ledger()).at(-1)?.seq ?? 0;
 
   /** A direct MCP client: initialised, so it has a session id a sign-in is kept under. */
-  async mcp(signInAs?: Pick<Persona, "email" | "password">): Promise<(name: string, args?: Record<string, unknown>) => Promise<Record<string, unknown>>> {
-    const rpc = (method: string, params: unknown, headers: Record<string, string> = {}) => fetch(`${this.base}/mcp`, { method: "POST", headers: { ...this.gateway(), "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  async mcp(signInAs?: Pick<Persona, "email" | "password">, toolset?: string): Promise<(name: string, args?: Record<string, unknown>) => Promise<Record<string, unknown>>> {
+    const rpc = (method: string, params: unknown, headers: Record<string, string> = {}) => fetch(`${this.base}/mcp`, { method: "POST", headers: { ...this.gateway(), ...(toolset ? this.minted(toolset) : {}), "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
     const init = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "stays-test", version: "0" } });
     await init.text();
     const session = { [MCP_SESSION_HEADER]: init.headers.get(MCP_SESSION_HEADER) ?? "" };

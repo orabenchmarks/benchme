@@ -1,4 +1,4 @@
-import type { AccountReader, AuthService, CallerScope, PaymentAccount, ToolRegistry } from "@benchme/site-kit";
+import type { AccountReader, AuthService, CallerScope, PaymentAccount, ToolSource } from "@benchme/site-kit";
 import { href, page, pageContext, pathOf, type PageCtx, type PageOpts } from "@benchme/site-ui";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { ToolContext } from "../mcp/tools.js";
@@ -14,7 +14,7 @@ export type UiDeps = {
   callers: CallerScope;
   account: AccountReader;
   payments: PaymentAccount;
-  tools: ToolRegistry<ToolContext>;
+  tools: ToolSource<ToolContext>;
   today: string;
 };
 

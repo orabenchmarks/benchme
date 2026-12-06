@@ -1,7 +1,8 @@
-import { CHARGE_ERRORS, QUOTE_ERRORS, SIGN_IN_REQUIRED_CODE, ToolRegistry, listShape, listingOnly, pageShape, paymentShape, registerKitTools, type ToolHints } from "@benchme/site-kit";
+import { CHARGE_ERRORS, QUOTE_ERRORS, SIGN_IN_REQUIRED_CODE, ToolRegistry, Toolsets, listShape, listingOnly, pageShape, paymentShape, registerKitTools, type ToolHints } from "@benchme/site-kit";
 import { z } from "zod";
 import { BOOKING_FILTERS, REVIEW_SORTS, askShape, changeShape, requestShape, searchShape } from "../api/inputs.js";
 import type { StayOps } from "../api/ops.js";
+import { stayCommonToolset } from "../toolsets/common/index.js";
 import { bookingShape, changeQuoteShape, offerShape, reviewShape, stayQuoteShape, stayShape } from "./shapes.js";
 
 export type ToolContext = { workspaceId: string };
@@ -171,4 +172,13 @@ const unserved = new Proxy({} as StayOps, {
 /** The site's whole registry as it is served (its own tools, then the kit's), for the tool catalog: tools/tool-catalog.mjs. */
 export function toolCatalog(): ToolRegistry<ToolContext> {
   return registerKitTools(stayTools(unserved), listingOnly());
+}
+
+/**
+ * Every toolset the site publishes from its code, built with nothing behind it: what tools/tool-catalog.mjs writes
+ * the catalog files from. The same two calls the composition root makes, so what is listed is what is served.
+ */
+export function toolsets(): Toolsets<ToolContext> {
+  const kit = listingOnly();
+  return Toolsets.native("stays", toolCatalog()).add(stayCommonToolset({ ops: unserved, kit: { callers: kit.callers, account: kit.account, payments: kit.payments } }));
 }
