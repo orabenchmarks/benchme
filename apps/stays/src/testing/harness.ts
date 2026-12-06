@@ -163,6 +163,19 @@ export class Harness {
     return call;
   }
 
+  /** The tools a direct MCP client is listed, by name and in order; with `toolset`, of a workspace minted with it for this site. */
+  async mcpTools(toolset?: string): Promise<string[]> {
+    const rpc = (method: string, params: unknown, headers: Record<string, string> = {}) =>
+      fetch(`${this.base}/mcp`, { method: "POST", headers: { ...this.gateway(), ...(toolset ? this.minted(toolset) : {}), "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    const init = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "stays-test", version: "0" } });
+    await init.text();
+    const text = await (await rpc("tools/list", {}, { [MCP_SESSION_HEADER]: init.headers.get(MCP_SESSION_HEADER) ?? "" })).text();
+    const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
+    const message = JSON.parse(line ? line.slice(5) : text) as { result?: { tools: { name: string }[] } };
+    if (!message.result) throw new Error(`the MCP server answered ${text.slice(0, 300)}`);
+    return message.result.tools.map((t) => t.name);
+  }
+
   /** The personas who hold `role` on the site, in id order. */
   personas(role: StaysRole, firstCard?: string): Persona[] {
     return this.rows.personas.filter((p) => this.rows.stays.personaRoles[p.id] === role && (firstCard === undefined || p.cards[0]?.behaviour === firstCard));

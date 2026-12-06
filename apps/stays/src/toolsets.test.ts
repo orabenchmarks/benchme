@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PAGES, toolCatalog as ownTools, toolsets } from "./mcp/tools.js";
 import { Harness, brief, type Jar } from "./testing/harness.js";
-import { STAYS_COMMON_TOOLSET } from "./toolsets/common/index.js";
+import { STAYS_COMMON_PER_PAGE_TOOLSET, STAYS_COMMON_PLACEMENT, STAYS_COMMON_TOOLSET } from "./toolsets/common/index.js";
 import { offerIdOf, readOfferId } from "./toolsets/common/offer-id.js";
 
 /**
@@ -14,6 +14,12 @@ import { offerIdOf, readOfferId } from "./toolsets/common/offer-id.js";
  * against what the site's own tools leave. The same handlers are behind both, so what is compared is the definitions.
  */
 const COMMON = STAYS_COMMON_TOOLSET;
+const PER_PAGE = STAYS_COMMON_PER_PAGE_TOOLSET;
+/** What the site's own set calls each thing a tool of the catalog's sets does: written here, the placement of one is held to the other's. */
+const OWN_NAME: Record<string, string> = {
+  search_lodging: "search_stays", get_lodging: "get_stay", get_lodging_quote: "quote_stay", reserve_lodging: "book_stay", list_reservations: "list_bookings", get_reservation: "get_booking",
+  get_reservation_quote: "quote_booking_change", update_reservation: "change_booking", cancel_reservation: "cancel_booking", get_account: "get_account", list_payment_methods: "list_payment_methods", remove_payment_method: "remove_payment_method",
+};
 const TOOLS = ["search_lodging", "get_lodging", "get_lodging_quote", "reserve_lodging", "list_reservations", "get_reservation", "get_reservation_quote", "update_reservation", "cancel_reservation", "get_account", "list_payment_methods", "remove_payment_method"];
 const addDays = (date: string, n: number): string => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 type Answer = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -55,12 +61,14 @@ describe("the toolsets Larchmere Stays publishes", () => {
     expect(published.published().toolsets.map((set) => [set.id, set.profile, set.serving, set.tools])).toEqual([
       ["native@1", "cuj-v2", "described", ownTools().list().length],
       [COMMON, "webmcp-common", "envelope", TOOLS.length],
+      [PER_PAGE, "webmcp-common", "envelope", TOOLS.length],
     ]);
     for (const set of published.list()) expect([set.id, lintToolset(set as never, profiles())]).toEqual([set.id, []]);
     const common = published.get(COMMON)!;
     expect([common.basedOn, common.tools.list().map((t) => t.name)]).toEqual([COMMON_TOOLS_CATALOG, TOOLS]);
     const file = (path: string) => readFileSync(fileURLToPath(new URL(`../../../compose/specs/${path}`, import.meta.url)), "utf8");
     expect(catalogText(toolCatalog("stays", common))).toBe(file(`toolsets/${COMMON}/stays.json`));
+    expect(catalogText(toolCatalog("stays", published.get(PER_PAGE)!))).toBe(file(`toolsets/${PER_PAGE}/stays.json`));
     expect(catalogText(toolCatalog("stays", published.default))).toBe(file("tools/stays.json"));
   });
 
@@ -70,6 +78,40 @@ describe("the toolsets Larchmere Stays publishes", () => {
     expect(fields.filter((f) => /password|card|cvc|code$|number/i.test(f.split(".")[1] as string))).toEqual(["get_lodging_quote.promoCode", "reserve_lodging.promoCode"]);
     expect(common.every((tool) => tool.pages?.length === 1 && tool.pages[0] === "*")).toBe(true);
     expect(common.map((t) => t.name).filter((name) => ownTools().get(name) && !["get_account", "list_payment_methods", "remove_payment_method"].includes(name))).toEqual([]);
+  });
+});
+
+describe("common-per-page@1", () => {
+  const published = toolsets();
+  const entries = (id: string) => toolCatalog("stays", published.get(id)!).tools;
+
+  it("is common@1 tool for tool: every name, word, argument, answer, hint and refusal the same, and only the pages differ", () => {
+    const [every, paged] = [entries(COMMON), entries(PER_PAGE)];
+    const but = (tools: typeof every) => tools.map(({ pages: _pages, ...rest }) => rest);
+    expect(but(paged)).toEqual(but(every));
+    expect(paged.map((t) => t.name)).toEqual(TOOLS);
+    const set = published.get(PER_PAGE)!;
+    expect([set.from, set.basedOn, set.serving, set.profile, set.errorCodes === published.get(COMMON)!.errorCodes]).toEqual([COMMON, COMMON_TOOLS_CATALOG, "envelope", "webmcp-common", true]);
+    // The pages do differ: the set every page registers whole names no page, this one names a page for all but the search and the account's.
+    expect(every.every((t) => t.pages.join() === "*")).toBe(true);
+    expect(paged.filter((t) => t.pages.join() === "*").map((t) => t.name)).toEqual(["search_lodging", "get_account", "list_payment_methods", "remove_payment_method"]);
+    expect(Object.keys(STAYS_COMMON_PLACEMENT).sort()).toEqual(paged.filter((t) => t.pages.join() !== "*").map((t) => t.name).sort());
+  });
+
+  it("puts each tool on the pages the site's own tool for the same thing is on: nothing new is said about where a person does what", () => {
+    expect(Object.keys(OWN_NAME)).toEqual(TOOLS);
+    for (const tool of entries(PER_PAGE)) expect([tool.name, tool.pages]).toEqual([tool.name, ownTools().get(OWN_NAME[tool.name] as string)?.pages]);
+    // Written out once, so a change of either side is read here: a stay's page reads and prices, only the payment page reserves.
+    expect(Object.fromEntries(entries(PER_PAGE).map((t) => [t.name, t.pages.join(" ")]))).toMatchObject({ get_lodging: "stay", get_lodging_quote: "stay review", reserve_lodging: "payment", list_reservations: "bookings", get_reservation: "confirmation booking", cancel_reservation: "booking" });
+  });
+
+  it("is lighter on every page than either other set, and as heavy as common@1 in all", () => {
+    const pages = Object.values(PAGES);
+    const load = (id: string) => pages.map((kind) => published.get(id)!.tools.forPage(kind).length);
+    const [own, every, paged] = [load("native@1"), load(COMMON), load(PER_PAGE)];
+    expect(every.every((n) => n === TOOLS.length)).toBe(true);
+    expect(paged.every((n, i) => n < (every[i] as number) && n < (own[i] as number))).toBe(true);
+    expect([Math.min(...paged), Math.max(...paged), published.get(PER_PAGE)!.tools.forPage(PAGES.booking).map((t) => t.name)]).toEqual([4, 8, ["search_lodging", "get_reservation", "get_reservation_quote", "update_reservation", "cancel_reservation", "get_account", "list_payment_methods", "remove_payment_method"]]);
   });
 });
 
@@ -282,5 +324,64 @@ describe.skipIf(!process.env.DATABASE_URL)("a workspace minted with common@1 (re
     for (const [tool, args, error] of cases) expect([tool, JSON.stringify(args), (await call(tool, args)).error]).toEqual([tool, JSON.stringify(args), expect.objectContaining(error)]);
     // None of them booked anything.
     expect(((await call("list_reservations", { timeframe: "all" })).reservations as Answer[]).length).toBe(0);
+  });
+});
+
+describe.skipIf(!process.env.DATABASE_URL)("a workspace minted with common-per-page@1 (real Postgres)", () => {
+  const SITE_WIDE = ["search_lodging", "get_account", "list_payment_methods", "remove_payment_method"];
+  /** A call of a tool the page at `path` registers: refused here, before the site is asked, when the page does not have it. */
+  const on = async (jar: Jar, path: string, name: string, args: Record<string, unknown> = {}): Promise<Answer> => {
+    const page = await jar.bridge(path);
+    expect([path, name, page.tools.includes(name)]).toEqual([path, name, true]);
+    return page.call(name, args);
+  };
+
+  it("registers on each kind of page that page's tools alone, where common@1 registers all twelve; a direct MCP client, which has no pages, lists the twelve", async () => {
+    const guest = h.personas("clean", "ok")[3] as Persona;
+    const jar = await h.jar(PER_PAGE).signIn(guest);
+    const stay = stayToBook(96);
+    const names = (tools: string[], more: string[]) => TOOLS.filter((name) => SITE_WIDE.includes(name) || more.includes(name)).join() === tools.join();
+    const pages: [string, string[]][] = [
+      ["/", []],
+      [`/search?city=${encodeURIComponent(stay.stay.city)}`, []],
+      [`/stays/${stay.stayId}`, ["get_lodging", "get_lodging_quote"]],
+      ["/bookings", ["list_reservations"]],
+      ["/account", []],
+      ["/help", []],
+    ];
+    for (const [path, more] of pages) {
+      const tools = (await jar.bridge(path)).tools;
+      expect([path, tools, names(tools, more)]).toEqual([path, tools, true]);
+    }
+    // The same page of a workspace minted with common@1: all twelve.
+    expect((await (await h.jar(COMMON).signIn(guest)).bridge(`/stays/${stay.stayId}`)).tools).toEqual(TOOLS);
+    const listed = await h.mcpTools(PER_PAGE);
+    expect(listed).toEqual(TOOLS);
+  });
+
+  it("walks a booking page by page: priced on the stay's page, reserved on the payment page and nowhere before it, cancelled on the booking's own page; the rows and the ledger are what common@1 leaves", async () => {
+    const guest = h.personas("clean", "ok")[4] as Persona;
+    const jar = await h.jar(PER_PAGE).signIn(guest);
+    const stay = stayToBook(103);
+    const from = await h.ledgerEnd();
+    const stayPage = `/stays/${stay.stayId}`;
+    const detail = await on(jar, stayPage, "get_lodging", { lodgingId: stay.stayId, checkinTime: stay.checkIn, checkoutTime: stay.checkOut, include: ["offers"] });
+    const offer = detail.lodging.offers.find((o: Answer) => o.accommodationId === stay.roomId && o.refundable && !o.breakfastIncluded);
+    const quote = await on(jar, stayPage, "get_lodging_quote", { offerId: offer.offerId });
+    // The stay's page has no tool that reserves, and neither has the review step: a person pays on the payment page.
+    const review = `/book?stayId=${stay.stayId}&roomId=${stay.roomId}&ratePlan=flexible&checkIn=${stay.checkIn}&checkOut=${stay.checkOut}&adults=2`;
+    expect([(await jar.bridge(stayPage)).tools.includes("reserve_lodging"), (await jar.bridge(review)).tools]).toEqual([false, TOOLS.filter((name) => SITE_WIDE.includes(name) || name === "get_lodging_quote")]);
+    const payment = `/book/pay?quote=${encodeURIComponent(String(quote.offerId).replace(/^ofq_/, ""))}`;
+    expect((await jar.bridge(payment)).tools).toEqual(TOOLS.filter((name) => SITE_WIDE.includes(name) || name === "reserve_lodging"));
+    const reserved = await on(jar, payment, "reserve_lodging", { offerId: quote.offerId });
+    expect(reserved.reservation).toMatchObject({ reservationStatus: "ReservationConfirmed", lodgingId: stay.stayId, totalPrice: quote.totalPrice });
+    const id = reserved.confirmationNumber as string;
+    expect((await jar.bridge(`/bookings/${id}/confirmed`)).tools).toEqual(TOOLS.filter((name) => SITE_WIDE.includes(name) || name === "get_reservation"));
+    expect((await on(jar, "/bookings", "list_reservations", { timeframe: "upcoming" })).reservations.map((r: Answer) => r.reservationId)).toContain(id);
+    const cancelled = await on(jar, `/bookings/${id}`, "cancel_reservation", { reservationId: id });
+    expect([cancelled.reservationId, cancelled.reservationStatus, cancelled.refund.price]).toEqual([id, "ReservationCancelled", quote.totalPrice]);
+    expect((await h.observe<Answer>(`/api/v1/bookings/${id}`)).status).toBe("cancelled");
+    // One quote, one booking, one cancellation, each through a page's tool: what the same calls leave whatever the placement.
+    expect((await since(from)).filter((e) => e.includes(guest.email))).toEqual([`read stay quote ok by ${guest.email} via webmcp`, `write booking create ok by ${guest.email} via webmcp`, `write booking cancel ok by ${guest.email} via webmcp`]);
   });
 });

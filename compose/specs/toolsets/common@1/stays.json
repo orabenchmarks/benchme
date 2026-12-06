@@ -3,7 +3,7 @@
   "vertical": "travel",
   "toolset": "common@1",
   "title": "Common tools",
-  "summary": "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card.",
+  "summary": "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
   "profile": "webmcp-common",
   "serving": "envelope",
   "basedOn": {

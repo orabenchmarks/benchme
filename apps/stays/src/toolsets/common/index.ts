@@ -1,6 +1,7 @@
 import { COMMON_TOOLS_CATALOG, NO_PAYMENT_METHOD_CODE, registerCommonKitTools, type CommonKitToolsDeps, type ErrorCodeMap, type Toolset } from "@benchme/site-kit";
 import type { StayOps } from "../../api/ops.js";
 import type { ToolContext } from "../../mcp/tools.js";
+import { stayCommonPerPageToolset } from "./per-page.js";
 import { stayCommonTools } from "./tools.js";
 
 /** The toolset's id: its first version follows release 0.1.0 of the catalog. */
@@ -48,14 +49,15 @@ export type StayCommonToolsetDeps = { ops: StayOps; kit: CommonKitToolsDeps };
 /**
  * Larchmere Stays' `common@1` toolset: the lodging and shared reservation tools of the WebMCP common-tools catalog
  * (./tools.ts), then the kit's account and payment-method tools. Held to the catalog's practices (the
- * `webmcp-common` profile) and answered in its envelope.
+ * `webmcp-common` profile) and answered in its envelope. Every page of the site registers all of it: the same twelve
+ * tools wherever an agent is (./per-page.ts is the same set placed page by page).
  */
 export function stayCommonToolset(d: StayCommonToolsetDeps): Toolset<ToolContext> {
   return {
     id: STAYS_COMMON_TOOLSET,
     title: "Common tools",
     summary:
-      "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card.",
+      "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
     profile: "webmcp-common",
     serving: "envelope",
     basedOn: COMMON_TOOLS_CATALOG,
@@ -63,3 +65,15 @@ export function stayCommonToolset(d: StayCommonToolsetDeps): Toolset<ToolContext
     tools: registerCommonKitTools(stayCommonTools({ ops: d.ops, kit: d.kit }), d.kit),
   };
 }
+
+/**
+ * Every toolset Larchmere Stays publishes from the catalog, in the order a list shows them: the set every page
+ * registers whole, then the same set placed page by page. One place builds both, for the site that serves them and
+ * for the catalog files written from them.
+ */
+export function stayCommonToolsets(d: StayCommonToolsetDeps): Toolset<ToolContext>[] {
+  const common = stayCommonToolset(d);
+  return [common, stayCommonPerPageToolset(common)];
+}
+
+export { STAYS_COMMON_PER_PAGE_TOOLSET, STAYS_COMMON_PLACEMENT } from "./per-page.js";

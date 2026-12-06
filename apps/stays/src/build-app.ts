@@ -31,7 +31,7 @@ import { registerApi } from "./api/routes.js";
 import { CatalogRepo } from "./db/catalog.js";
 import { seedStays } from "./db/seed.js";
 import { stayTools } from "./mcp/tools.js";
-import { stayCommonToolset } from "./toolsets/common/index.js";
+import { stayCommonToolsets } from "./toolsets/common/index.js";
 import { StaysFaults } from "./service/faults.js";
 import { STAYS_LEDGER } from "./service/ledger.js";
 import { PgStays, type StaysService } from "./service/stays.js";
@@ -109,10 +109,10 @@ export async function buildStays(d: BuildDeps): Promise<FastifyInstance> {
   });
 
   const ops = stayOps(stays, doors.callers);
-  // The site's toolsets: its own tools (native@1, the default), the catalog's (common@1), then the ones the deployment keeps as files.
+  // The site's toolsets: its own tools (native@1, the default), the catalog's (common@1 on every page, common-per-page@1 page by page), then the ones the deployment keeps as files.
   const native = registerKitTools(stayTools(ops), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
-  const common = stayCommonToolset({ ops, kit: { callers: doors.callers, account, payments: pay.account } });
-  const tools = publishToolsets(app, { site: "stays", native, more: [common], dir: d.toolsetsDir });
+  const common = stayCommonToolsets({ ops, kit: { callers: doors.callers, account, payments: pay.account } });
+  const tools = publishToolsets(app, { site: "stays", native, more: common, dir: d.toolsetsDir });
   registerApi(app, ops);
   registerAccountRoutes(app, { account, callers: doors.callers });
   const ui = registerUi(app, { stays, auth: doors.auth, callers: doors.callers, account, payments: pay.account, tools, today });
