@@ -1743,6 +1743,18 @@ docker compose down -v               # stop and drop the database volume
 
 ## Release
 
+_Chart 0.18.0: toolsets. A site's tool definitions have a name and a version,
+and a workspace is minted with the one its sites serve (`"toolset"` on
+`POST /api/workspaces`, optional; `BENCHME_TOOLSET` and the chart's `toolset`
+for a deployment). Every cuj-v2 site publishes its own tools as `native@1`,
+the default, served exactly as before. Larchmere Stays also publishes the
+lodging tools of the WebMCP common-tools catalog 0.1.0, on every page
+(`common@1`) and placed page by page (`common-per-page@1`). A toolset can be a
+JSON file that rewords another, and each is held to the rules it names
+(`node tools/toolset-lint.mjs`). A site's page on a deployment switches
+between its toolsets. No journey, prompt, answer key or expected call changed,
+and a workspace minted without a toolset is the workspace it always was._
+
 _Chart 0.17.1: every cuj-v2 journey of several prompts carries a user card. The two
 that had none (a family stay priced with its extras, a birthday matinee planned
 across two sites) now have theirs, and the corpus build refuses a journey of
