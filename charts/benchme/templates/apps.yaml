@@ -107,6 +107,9 @@ spec:
             # The doors a workspace is served through unless created with its own (README § Doors): values.doors.
             - name: BENCHME_DOORS
               value: {{ include "benchme.doors" $root | quote }}
+            # The toolset a workspace's sites serve unless created with its own (docs/toolsets.md): values.toolset; empty, each site's own.
+            - name: BENCHME_TOOLSET
+              value: {{ $root.Values.toolset | default "" | quote }}
             # The pages' "Leaderboards" link (values.gateway.leaderboardsUrl); empty, no link.
             - name: BENCHME_LEADERBOARDS_URL
               value: {{ ($root.Values.gateway | default dict).leaderboardsUrl | default "" | quote }}

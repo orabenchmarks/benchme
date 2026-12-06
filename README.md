@@ -14,6 +14,7 @@ state.
 ```
 POST /api/workspaces        {"scenario":"acme-v1","seed":4242}   → urls for every app
 POST /api/workspaces        {"scenario":"acme-v1","seed":4242,"doors":["page"]}   → the same, served through its pages alone (see Doors)
+POST /api/workspaces        {"scenario":"cuj-v2","seed":4242,"toolset":{"stays":"common@1"}}   → its sites serve those tool definitions (see Toolsets)
 /w/<id>/warehouse/          products, stock, orders, transfers (UI · /api/v1 · /mcp)
 /w/<id>/helpdesk/           tickets, comments, SLAs (UI · /api/v1 · /mcp)
 /w/<id>/vaultdocs/          the document vault (UI · /api/v1 · /mcp with resources + prompts)
@@ -144,6 +145,33 @@ copied out of the page's HTML without its cookie, which the page's own
 scripts cannot read either. Only a client that keeps the page's cookie jar —
 a browser, or something deliberately built to act as one — gets the WebMCP
 door.
+
+## Toolsets
+
+A site's tools have a name and a version: a **toolset**. A cuj-v2 site
+publishes its own (`native@1`, the default) and may publish others, and a
+workspace is minted with the one its sites serve: `POST /api/workspaces
+{"scenario":"cuj-v2","seed":4242,"toolset":"common@1"}`, or one site at a time
+(`"toolset":{"stays":"common@1"}`), or for a whole deployment
+(`BENCHME_TOOLSET`; the chart's `toolset` value). The site's pages then
+register that set through WebMCP, and its MCP server lists it. Its pages, its
+REST API, the verifier and what a call leaves in its rows and ledger are the
+same whatever the toolset, so the same journeys can be run on two sets of
+definitions and compared.
+
+- `common@1` is the [WebMCP common-tools catalog](https://github.com/GoogleChromeLabs/webmcp-common-tools)'s
+  definitions, on Larchmere Stays so far: the catalog's names
+  (`search_lodging`, `reserve_lodging`), a search that answers with bookable
+  offers, one consequential call to reserve, payment by a saved method, and no
+  tool that takes a password or a card.
+- A toolset that only rewords another is a JSON file in `compose/toolsets/`,
+  and needs no build.
+- A workspace keeps the toolset it was minted with, and a toolset some site
+  does not publish is refused (422 `TOOLSET_UNAVAILABLE`), saying what there is.
+
+[docs/toolsets.md](docs/toolsets.md) has the whole of it: minting, the
+toolsets here, writing one as a file or in code, and the rules each is held to
+(`node tools/toolset-lint.mjs`).
 
 ## Stores
 

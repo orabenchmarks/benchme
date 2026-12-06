@@ -72,15 +72,15 @@ test("the repository's own sites: it runs as it stands, and writes or checks onl
   assert.match(checked.stdout, /tool catalogs match the code \(\d+ sites?/);
 });
 
-test("writes <site>.json in the contract's shape: the site, its vertical, the native toolset, and every tool in registration order", () => {
+test("writes <site>.json in the contract's shape: the site, its vertical, its own toolset (native@1) and what it says of itself, and every tool in registration order", () => {
   const f = fixture({ stays: moduleOf("travel", SEARCH), air: moduleOf("travel", SEAT_MAP) });
   const wrote = run(f, "stays,air,care");
   assert.equal(wrote.status, 0, wrote.err);
   assert.match(wrote.out, /2 changed, 0 removed \(2 sites; not in the repository yet: care\)/);
   assert.deepEqual(written(f), ["air.json", "stays.json"]);
   const stays = catalog(f, "stays");
-  assert.deepEqual(Object.keys(stays), ["site", "vertical", "toolset", "tools"]);
-  assert.deepEqual([stays.site, stays.vertical, stays.toolset], ["stays", "travel", "native"]);
+  assert.deepEqual(Object.keys(stays), ["site", "vertical", "toolset", "title", "summary", "profile", "serving", "tools"]);
+  assert.deepEqual([stays.site, stays.vertical, stays.toolset, stays.profile, stays.serving], ["stays", "travel", "native@1", "cuj-v2", "described"]);
   assert.deepEqual(
     stays.tools.map((t) => t.name),
     ["search_stays", "sign_up", "verify_email", "sign_in", "sign_out", "whoami", "get_account", "list_payment_methods", "add_payment_method", "remove_payment_method"],
@@ -177,4 +177,46 @@ test("one site's failure writes no other site's catalog either: all or nothing",
   const f = fixture({ stays: moduleOf("travel", SEARCH), air: null });
   assert.equal(run(f, "stays,air").status, 1);
   assert.equal(existsSync(f.out), false);
+});
+
+/** A site that publishes two toolsets: its own tools, and the same under another name and version. */
+const twoSets = (other) => `import { ToolRegistry, Toolsets, listingOnly, registerKitTools } from ${JSON.stringify(KIT)};
+import { z } from ${JSON.stringify(ZOD)};
+const READS = { readOnly: true, destructive: false, idempotent: true };
+const own = () => { const tools = new ToolRegistry({ vertical: "travel" }); ${SEARCH} return registerKitTools(tools, listingOnly()); };
+export const toolCatalog = own;
+export const toolsets = () => Toolsets.native("stays", own())${other ? `.add({ id: ${JSON.stringify(other)}, title: "Other words", summary: "The same tools under another name.", profile: "cuj-v2", serving: "described", tools: own() })` : ""};
+`;
+
+test("a site that publishes more than its own tools gets a catalog for each toolset, beside the directory of the sites' own, and an index of them", () => {
+  const f = fixture({ stays: twoSets("plain@1"), air: moduleOf("travel", SEAT_MAP) });
+  const sets = join(f.root, "toolsets");
+  assert.match(run(f, "stays,air").out, /3 changed, 0 removed \(2 sites, 2 toolsets\)/);
+  // The directory of the sites' own tools holds one file per site, as ever.
+  assert.deepEqual(written(f), ["air.json", "stays.json"]);
+  assert.deepEqual(readdirSync(sets).sort(), ["index.json", "plain@1"]);
+  assert.deepEqual(readdirSync(join(sets, "plain@1")), ["stays.json"]);
+  const plain = JSON.parse(readFileSync(join(sets, "plain@1", "stays.json"), "utf8"));
+  assert.deepEqual([plain.site, plain.toolset, plain.title, plain.tools.length], ["stays", "plain@1", "Other words", catalog(f, "stays").tools.length]);
+  const index = JSON.parse(readFileSync(join(sets, "index.json"), "utf8"));
+  assert.deepEqual(index.toolsets.map((t) => [t.id, t.sites, t.defaultOf]), [["native@1", ["stays", "air"], ["stays", "air"]], ["plain@1", ["stays"], []]]);
+  assert.equal(run(f, "stays,air", "--check").status, 0);
+
+  // A toolset's file that is not what the code gives, and one of a toolset the site no longer publishes.
+  writeFileSync(join(sets, "plain@1", "stays.json"), "{}\n");
+  const drifted = run(f, "stays,air", "--check");
+  assert.equal(drifted.status, 1);
+  assert.match(drifted.err, /plain@1\/stays\.json is not what stays's tools give/);
+  writeFileSync(join(f.apps, "stays", "dist", "mcp", "tools.js"), twoSets(null));
+  const stale = run(f, "stays,air", "--check");
+  assert.equal(stale.status, 1);
+  assert.match(stale.err, /plain@1\/stays\.json is the catalog of no site/);
+  assert.match(run(f, "stays,air").out, /0 changed, 1 removed \(2 sites\)/);
+  assert.deepEqual(readdirSync(sets), ["index.json"]);
+  assert.equal(run(f, "stays,air", "--check").status, 0);
+
+  // Anything else in the toolsets directory is someone's, and is neither written over nor removed.
+  mkdirSync(join(sets, "notes"));
+  assert.equal(run(f, "stays,air", "--check").status, 1);
+  assert.match(run(f, "stays,air").err, /notes: not the catalog of any site, and not this tool's to remove/);
 });

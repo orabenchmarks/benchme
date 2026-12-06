@@ -80,6 +80,11 @@ x-cuj2-site: &cuj2-site
   environment:
     <<: *common-env
     MAIL_URL: http://mail:3000
+    # The toolsets this deployment keeps as files (docs/toolsets.md): <dir>/<name>@<version>/<site>.json, each a
+    # site's toolset made from another by rewording it. The sites publish them beside the ones their code has.
+    BENCHME_TOOLSETS_DIR: /toolsets
+  volumes:
+    - ./compose/toolsets:/toolsets:ro
 
 services:
   postgres:
@@ -297,6 +302,9 @@ services:
       WEBMCP_APPS: warehouse,helpdesk,vaultdocs,hotels,flights,dining,pizza,cinema,sports,homes,clinic,events,market,air,stays,tables,tickets,care,mail
       # The doors a workspace is served through unless created with its own (README § Doors); pages are always served.
       BENCHME_DOORS: ${BENCHME_DOORS:-page,rest,mcp,webmcp}
+      # The toolset a workspace's sites serve unless it is created with its own (docs/toolsets.md): one for every
+      # site (common@1), or one per site (stays=common@1). Unset: every site serves its own tools (native@1).
+      BENCHME_TOOLSET: ${BENCHME_TOOLSET:-}
       WORKSPACE_TTL_SECONDS: ${WORKSPACE_TTL_SECONDS:-86400}
       WORKSPACE_MAX_TTL_SECONDS: ${WORKSPACE_MAX_TTL_SECONDS:-604800}
       # Your own machine: no need to throttle yourself.

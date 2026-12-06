@@ -1,0 +1,20 @@
+{
+  "toolset": "terse@1",
+  "site": "stays",
+  "from": "native@1",
+  "title": "Terse",
+  "summary": "Larchmere Stays' own tools with one-line descriptions, the search under the catalog's name, and no tool that only says who is signed in.",
+  "tools": {
+    "search_stays": {
+      "name": "search_lodging",
+      "title": "Search places to stay",
+      "description": "Places to stay that match. Give checkIn and checkOut for prices and availability.",
+      "params": {
+        "city": { "name": "location", "description": "the city, by name" }
+      }
+    },
+    "get_stay": { "description": "One place: amenities, policies, rooms and rate plans; with dates, each rate's price." },
+    "quote_stay": { "description": "The full price of one stay, fixed for fifteen minutes. Answers with a quote id for book_stay. Books nothing." },
+    "whoami": false
+  }
+}

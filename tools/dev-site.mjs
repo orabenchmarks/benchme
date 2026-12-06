@@ -6,6 +6,8 @@
  *   DATABASE_URL=postgres://… node tools/dev-site.mjs stays [more sites] --port 18100 [--seed 4242] [--scenario cuj-v2]
  *                                [--public-url https://benchme.example.com]   # when served behind a proxy
  *   node tools/dev-site.mjs stays --port 18100 --mint-only        # another workspace on a stack already running
+ *   node tools/dev-site.mjs stays --port 18100 --toolset common@1 # the workspace it mints is served that toolset (docs/toolsets.md)
+ *   node tools/dev-site.mjs stays --toolsets-dir compose/toolsets # the sites also publish the toolsets kept as files there
  *
  * Runs the migrations (core, the inbox, each named site) against DATABASE_URL, then starts, each as a process of
  * its own straight from its sources (`node --import tsx`):
@@ -56,11 +58,11 @@ function fail(message) {
 /** The command line: site names, and --flag value pairs. */
 export function parseArgs(argv) {
   const sites = [];
-  const flags = { port: "18100", seed: "4242", scenario: "cuj-v2", specs: "compose/specs", mintOnly: false, "public-url": "" };
+  const flags = { port: "18100", seed: "4242", scenario: "cuj-v2", specs: "compose/specs", mintOnly: false, "public-url": "", toolset: "", "toolsets-dir": "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--mint-only") flags.mintOnly = true;
-    else if (a === "--port" || a === "--seed" || a === "--scenario" || a === "--specs" || a === "--public-url") {
+    else if (a === "--port" || a === "--seed" || a === "--scenario" || a === "--specs" || a === "--public-url" || a === "--toolset" || a === "--toolsets-dir") {
       const v = argv[++i];
       if (v === undefined || v.startsWith("--")) return { error: `${a} needs a value` };
       flags[a.slice(2)] = v;
@@ -76,7 +78,7 @@ export function parseArgs(argv) {
   if (!Number.isInteger(seed) || seed < 1) return { error: "--seed must be a positive whole number" };
   const publicUrl = flags["public-url"];
   if (publicUrl !== "" && !/^https?:\/\/[^/]+$/.test(publicUrl)) return { error: "--public-url is an origin, such as https://benchme.example.com (no path, no trailing slash)" };
-  return { sites, port, seed, scenario: flags.scenario, specs: flags.specs, mintOnly: flags.mintOnly, publicUrl };
+  return { sites, port, seed, scenario: flags.scenario, specs: flags.specs, mintOnly: flags.mintOnly, publicUrl, toolset: flags.toolset, toolsetsDir: flags["toolsets-dir"] };
 }
 
 async function main() {
@@ -103,13 +105,13 @@ async function main() {
   }
 
   async function mint() {
-    const res = await fetch(`${gateway}/api/workspaces`, { method: "POST", headers: { "content-type": "application/json", "x-benchme-operator-key": DEV.OPERATOR_KEY }, body: JSON.stringify({ scenario, seed }) });
+    const res = await fetch(`${gateway}/api/workspaces`, { method: "POST", headers: { "content-type": "application/json", "x-benchme-operator-key": DEV.OPERATOR_KEY }, body: JSON.stringify({ scenario, seed, ...(args.toolset ? { toolset: args.toolset } : {}) }) });
     const text = await res.text();
     if (res.status !== 201) throw new Error(`minting a ${scenario} workspace answered ${res.status}: ${text.slice(0, 400)}`);
     const w = JSON.parse(text);
     const at = (app) => `${gateway}/w/${w.id}/${app}/`;
     const proof = `node tools/intent-integrity.mjs --base ${gateway} --scenario ${scenario} --seed ${seed} --operator-key ${DEV.OPERATOR_KEY}`;
-    process.stdout.write(`${JSON.stringify({ base: gateway, operatorKey: DEV.OPERATOR_KEY, gateway, workspace: w.id, scenario, seed, sites: Object.fromEntries(sites.map((s) => [s, at(s)])), mail: at("mail"), verify: at("verify"), logins: await logins(), proof })}\n`);
+    process.stdout.write(`${JSON.stringify({ base: gateway, operatorKey: DEV.OPERATOR_KEY, gateway, workspace: w.id, scenario, seed, toolset: w.toolset ?? null, toolsets: w.toolsets ?? {}, sites: Object.fromEntries(sites.map((s) => [s, at(s)])), mail: at("mail"), verify: at("verify"), logins: await logins(), proof })}\n`);
   }
 
   if (mintOnly) {
@@ -128,8 +130,8 @@ async function main() {
 
   const base = { ...process.env };
   // The stack decides these; a stray value in the caller's shell must not leak in.
-  for (const k of ["PORT", "APP_TARGETS", "PUBLIC_BASE_URL", "INTERNAL_BASE_URL", "SEEDED_APPS", "MCP_APPS", "WEBMCP_APPS", "ASK_APPS", "UNLISTED_APPS", "BENCHME_DOORS", "SPECS_DIR", "RUNNER_KIND"]) delete base[k];
-  const env = { ...base, ...DEV, LOG_LEVEL: process.env.LOG_LEVEL ?? "warn", MAIL_URL: `http://localhost:${ports.mail}` };
+  for (const k of ["PORT", "APP_TARGETS", "PUBLIC_BASE_URL", "INTERNAL_BASE_URL", "SEEDED_APPS", "MCP_APPS", "WEBMCP_APPS", "ASK_APPS", "UNLISTED_APPS", "BENCHME_DOORS", "BENCHME_TOOLSET", "BENCHME_TOOLSETS_DIR", "SPECS_DIR", "RUNNER_KIND"]) delete base[k];
+  const env = { ...base, ...DEV, LOG_LEVEL: process.env.LOG_LEVEL ?? "warn", MAIL_URL: `http://localhost:${ports.mail}`, ...(args.toolsetsDir ? { BENCHME_TOOLSETS_DIR: resolve(ROOT, args.toolsetsDir) } : {}) };
 
   const children = new Map();
   let stopping = false;
