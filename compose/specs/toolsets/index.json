@@ -1,0 +1,62 @@
+{
+  "toolsets": [
+    {
+      "id": "native@1",
+      "title": "Native tools",
+      "summary": "The site's own tool definitions: the names and shapes it was built with, one tool for each thing a person can do, money in two calls (a quote, then a commit).",
+      "profile": "cuj-v2",
+      "serving": "described",
+      "sites": [
+        "market",
+        "air",
+        "stays",
+        "tables",
+        "tickets",
+        "care"
+      ],
+      "defaultOf": [
+        "market",
+        "air",
+        "stays",
+        "tables",
+        "tickets",
+        "care"
+      ]
+    },
+    {
+      "id": "common@1",
+      "title": "Common tools",
+      "summary": "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+      "profile": "webmcp-common",
+      "serving": "envelope",
+      "basedOn": {
+        "name": "webmcp-common-tools",
+        "version": "0.1.0",
+        "url": "https://github.com/GoogleChromeLabs/webmcp-common-tools",
+        "revision": "616df77ba5a20a243cd3c3852836543e7bea76f2"
+      },
+      "sites": [
+        "stays"
+      ],
+      "defaultOf": []
+    },
+    {
+      "id": "common-per-page@1",
+      "title": "Common tools, per page",
+      "summary": "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: a stay's page reads the place and prices an offer, only the payment page reserves, a booking's own page changes and cancels it. The search and the account's tools stay on every page.",
+      "profile": "webmcp-common",
+      "serving": "envelope",
+      "basedOn": {
+        "name": "webmcp-common-tools",
+        "version": "0.1.0",
+        "url": "https://github.com/GoogleChromeLabs/webmcp-common-tools",
+        "revision": "616df77ba5a20a243cd3c3852836543e7bea76f2"
+      },
+      "from": "common@1",
+      "sites": [
+        "stays"
+      ],
+      "defaultOf": []
+    }
+  ]
+}

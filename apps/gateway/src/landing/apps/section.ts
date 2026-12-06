@@ -1,7 +1,7 @@
 /**
  * The Apps section of a scenario's page: its apps as cards of one height, each with its name, the kind of business
- * it is, one line on what it is, how many tools it has and how many pages add their own, and a link to its own
- * view. An app whose tools are not shown says why where there is something to say, and has no link to follow.
+ * it is, one line on what it is, how many tools it has and how many pages add their own (of its own toolset; and how
+ * many toolsets it has, where it has more than that one), and a link to its own view. An app whose tools are not shown says why where there is something to say, and has no link to follow.
  */
 import { browserFrame } from "../frame.js";
 import { esc } from "../html.js";
@@ -18,7 +18,7 @@ function appCard(a: AppView, picture: SitePicture | null, at: number): string {
   const counts = a.tools ? countsOf(a.tools) : null;
   const name = counts ? `<a href="${esc(a.page)}">${esc(a.name)}</a>` : esc(a.name);
   const facts = counts
-    ? `<ul class="facts" aria-label="In short"><li data-fact="tools"><b>${counts.tools}</b> ${plural(counts.tools, "tool")}</li><li data-fact="pages"><b>${counts.ownPages}</b> ${plural(counts.ownPages, "page")} with their own</li></ul>`
+    ? `<ul class="facts" aria-label="In short"><li data-fact="tools"><b>${counts.tools}</b> ${plural(counts.tools, "tool")}</li><li data-fact="pages"><b>${counts.ownPages}</b> ${plural(counts.ownPages, "page")} with their own</li>${a.toolsets.length > 1 ? `<li data-fact="toolsets"><b>${a.toolsets.length}</b> toolsets</li>` : ""}</ul>`
     : a.note
       ? `<p class="card-note">${esc(a.note)}</p>`
       : "";

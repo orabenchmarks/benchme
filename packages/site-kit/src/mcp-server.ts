@@ -6,14 +6,18 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { refusalBody, refusalOf } from "./refusal.js";
 import { toolAnnotations } from "./tool-annotations.js";
-import { isDescribed, type ToolDef, type ToolRegistry } from "./tool-registry.js";
+import { isDescribed, type ToolDef } from "./tool-registry.js";
+import { serveEnvelope } from "./toolsets/envelope-serving.js";
+import type { Toolset } from "./toolsets/toolset.js";
+import { toolsetFor, type ToolSource } from "./toolsets/toolsets.js";
 
 export { DomainError } from "./domain-error.js";
 
 export type McpDeps<C> = {
   serverName: string;
   version: string;
-  tools: ToolRegistry<C>;
+  /** The site's tools: its one registry, or the toolsets it publishes, of which each request is served its workspace's. */
+  tools: ToolSource<C>;
   /** Build the tool context for one request's workspace. `prefix` is the gateway-forwarded `req.prefix` (existing callers that only take `workspaceId` still type-check and simply ignore it). */
   context: (workspaceId: string, prefix: string) => C;
   /** Register anything beyond tools (resources, prompts) — run after the tool loop. */
@@ -31,16 +35,35 @@ export type McpDeps<C> = {
 /** An MCP session's id, told apart at a glance from a site's own session tokens. */
 export const newMcpSessionId = (): string => `mcp-${randomUUID()}`;
 
-/** A fresh MCP server bound to one workspace (stateless per request). */
-export function buildMcpServer<C>(d: McpDeps<C>, ctx: C): McpServer {
+/**
+ * A fresh MCP server bound to one workspace (stateless per request), serving the site's tools: its one registry, or
+ * the default of the toolsets it publishes. What a request is served is `buildToolsetServer`, with its own toolset.
+ */
+export function buildMcpServer<C>(d: Pick<McpDeps<C>, "serverName" | "version" | "extras" | "tools">, ctx: C): McpServer {
+  return buildToolsetServer(d, toolsetFor(d.tools, { toolset: null }) as Toolset<C>, ctx);
+}
+
+/**
+ * A fresh MCP server serving one toolset, in the way the set is served (`Toolset.serving`): what a request gets,
+ * with the toolset its workspace was minted with for this site (`toolsetFor`).
+ */
+export function buildToolsetServer<C>(d: Pick<McpDeps<C>, "serverName" | "version" | "extras">, set: Toolset<C>, ctx: C, onFault?: (err: unknown, tool: string) => void): McpServer {
   const server = new McpServer({ name: d.serverName, version: d.version });
-  for (const tool of d.tools.list()) {
-    if (isDescribed(tool)) registerDescribed(server, tool, ctx);
-    else registerBare(server, tool, ctx);
-  }
+  SERVINGS[set.serving](server, set, ctx, onFault);
   d.extras?.(server, ctx);
   return server;
 }
+
+/** How a toolset's tools are put on an MCP server, by the way the set is served: a registry, so a new way is a new entry. */
+const SERVINGS: { [K in Toolset<unknown>["serving"]]: <C>(server: McpServer, set: Toolset<C>, ctx: C, onFault?: (err: unknown, tool: string) => void) => void } = {
+  described: (server, set, ctx) => {
+    for (const tool of set.tools.list()) {
+      if (isDescribed(tool)) registerDescribed(server, tool, ctx);
+      else registerBare(server, tool, ctx);
+    }
+  },
+  envelope: serveEnvelope,
+};
 
 /** A tool with no metadata, exactly as every site before cuj-v2 serves it: its refusal is `{ error, message }`. */
 function registerBare<C>(server: McpServer, tool: ToolDef<C>, ctx: C): void {
@@ -101,7 +124,10 @@ export function registerMcp<C>(app: FastifyInstance, d: McpDeps<C>): void {
   });
 
   app.all("/mcp", async (req, reply) => {
-    const server = buildMcpServer(d, d.context(req.workspaceId, req.prefix));
+    const set = toolsetFor(d.tools, req);
+    // A workspace minted with a toolset this site does not publish is served no tools, never another set in its place.
+    if (!set) return reply.code(404).send({ error: "UNKNOWN_TOOLSET", message: `this site publishes no toolset ${req.toolset}` });
+    const server = buildToolsetServer(d, set, d.context(req.workspaceId, req.prefix), (err, tool) => req.log.error({ err, tool }, "a tool failed"));
     const transport = new StreamableHTTPServerTransport(d.sessions ? sessionOptions(req) : { sessionIdGenerator: undefined });
     reply.hijack();
     reply.raw.on("close", () => {

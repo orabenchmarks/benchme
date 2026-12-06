@@ -13,6 +13,7 @@ import {
   PgUsersRepo,
   registerAccountRoutes,
   registerDoors,
+  publishToolsets,
   registerKitTools,
   registerMcp,
   registerPaymentRoutes,
@@ -45,6 +46,8 @@ export type BuildDeps = {
   mailer: Mailer;
   gatewaySecret: string;
   sessionTtlSeconds: number;
+  /** The deployment's directory of toolsets kept as files (`<dir>/<name>@<version>/tickets.json`), when it has one. */
+  toolsetsDir?: string | undefined;
   logLevel?: string;
   /** The wall clock a hold's minutes run on; default the real one. A test hands in one it can move. */
   wall?: () => Date;
@@ -106,7 +109,8 @@ export async function buildTickets(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  const tools = registerKitTools(ticketsTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
+  const tools = publishToolsets(app, { site: "tickets", native: registerKitTools(ticketsTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerApi(app, { catalog, boxOffice, callers: doors.callers });
   const ui = registerUi(app, { catalog, boxOffice, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY, clock: CUJ2_NOW });

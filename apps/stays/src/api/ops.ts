@@ -41,6 +41,8 @@ export function stayOps(stays: StaysService, callers: CallerScope) {
   return {
     cities: (ws: string) => stays.cities(ws),
     search: async (ws: string, input: SearchInput & Paging): Promise<Page<StaysOffer>> => paginate(await stays.search(ws, toSearch(input), await member()), input),
+    /** The same search, whole: for a door that narrows the list further before it pages it. */
+    searchAll: async (ws: string, input: SearchInput): Promise<StaysOffer[]> => stays.search(ws, toSearch(input), await member()),
     getStay: async (ws: string, stayId: string, ask: AskInput): Promise<StayView> => found(await stays.getStay(ws, stayId, askOf(ask), await member()), `stay ${stayId}`),
     listReviews: async (ws: string, stayId: string, input: Paging & { sort?: string | undefined }): Promise<Page<StaysReview>> => {
       const reviews = found(await stays.listReviews(ws, stayId), `stay ${stayId}`);

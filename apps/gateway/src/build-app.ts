@@ -1,4 +1,4 @@
-import { DoorSet, PgWorkspaceRepo, createApp, type Pool, type ReceiptSigner } from "@benchme/core";
+import { DoorSet, PgWorkspaceRepo, createApp, type Pool, type ReceiptSigner, type ToolsetSelection } from "@benchme/core";
 import { errorCodes, type FastifyInstance } from "fastify";
 import type { ScenarioRegistry } from "@benchme/scenarios";
 import { AppRegistry } from "./app-registry.js";
@@ -16,6 +16,7 @@ import { registerRobots } from "./routes/robots.js";
 import { registerServices } from "./routes/services.js";
 import { registerWorkspaceRoutes } from "./routes/workspaces.js";
 import type { WorkspaceSeeder } from "./seeder.js";
+import { NO_TOOLSETS, type ToolsetDirectory } from "./toolset-directory.js";
 import { WorkspaceService } from "./workspace-service.js";
 
 export type BuildDeps = {
@@ -37,6 +38,10 @@ export type BuildDeps = {
   services?: Record<string, string>;
   /** The doors a workspace is served through unless it was created with its own (BENCHME_DOORS); default every door. */
   doors?: DoorSet;
+  /** The toolsets a workspace's sites serve unless it was created with its own (BENCHME_TOOLSET); default none: each site's own tools. */
+  toolset?: ToolsetSelection | null;
+  /** What each site publishes of its toolsets (the server's: `HttpToolsetDirectory`, which asks the sites); default: none publishes any. */
+  toolsets?: ToolsetDirectory;
   /** The public task lists the scenario pages show (PUBLIC_TASKS_DIR); default none, and the pages say so. */
   lists?: ITaskLists;
   /** The sites' tool catalogs the scenario and app pages show (beside the task lists, in `tools/`); default none, and the apps are shown without their tools. */
@@ -69,6 +74,8 @@ export async function buildGateway(d: BuildDeps): Promise<{ app: FastifyInstance
     defaultTtlSeconds: d.defaultTtlSeconds,
     maxTtlSeconds: d.maxTtlSeconds,
     doors: d.doors ?? DoorSet.ALL,
+    toolset: d.toolset ?? null,
+    toolsets: d.toolsets ?? NO_TOOLSETS,
   });
   const app = createApp({
     name: "gateway",

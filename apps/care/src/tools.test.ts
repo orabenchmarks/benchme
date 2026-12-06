@@ -70,7 +70,7 @@ describe("Calvenor Health's tools", () => {
     expect(existsSync(file)).toBe(true);
     expect(readFileSync(file, "utf8")).toBe(catalogText(catalogOf("care", registry)));
     const catalog = JSON.parse(readFileSync(file, "utf8")) as { site: string; vertical: string; toolset: string; tools: { name: string }[] };
-    expect([catalog.site, catalog.vertical, catalog.toolset, catalog.tools.length]).toEqual(["care", "health", "native", registry.list().length]);
+    expect([catalog.site, catalog.vertical, catalog.toolset, catalog.tools.length]).toEqual(["care", "health", "native@1", registry.list().length]);
   });
 });
 

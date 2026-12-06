@@ -26,6 +26,9 @@ internalBaseUrl: ""
 
 # The doors a workspace is served through unless created with its own (README § Doors); page is always served.
 doors: [page, rest, mcp, webmcp]
+# The toolset a workspace's sites serve unless created with its own (docs/toolsets.md): "common@1" for every site that
+# publishes it, or one per site ("stays=common@1"). Empty: every site serves its own tools (native@1).
+toolset: ""
 
 gateway:
   # Where the pages' "Leaderboards" link goes: a path on the public host ("/leaderboards") or an http(s) address.

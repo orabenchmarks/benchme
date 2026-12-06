@@ -215,10 +215,10 @@ The same rules for every site and every door that has tools (MCP, WebMCP).
     and the pages it is registered on. It is generated from the code and is
     what a different set of definitions is compared against.
 
-A site's tools are a **toolset**. Wave 1 ships one, `native`. The registry is
-keyed by toolset so a second set (other names, other shapes, same site rules)
-can be served to a workspace that asks for it, and the same journeys run on
-both.
+A site's tools are a **toolset**. Wave 1 shipped one, `native`. A site now
+publishes its toolsets by name and version (`native@1`, the default, and
+`common@1` where it has it), a workspace is minted with the one its sites
+serve, and the same journeys run on each: [toolsets.md](../toolsets.md).
 
 The tools per site are listed in [cuj-v2-build.md](cuj-v2-build.md#tools-per-site).
 

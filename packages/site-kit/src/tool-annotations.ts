@@ -21,7 +21,7 @@ export function toolAnnotations(def: Pick<ToolMeta, "title" | "hints">): ToolAnn
  * A tool's annotations as a page's WebMCP registration carries them, in WebMCP's own three words: the tool changes
  * nothing, the tool does something a person should mean to do, the tool's answer holds other people's words.
  */
-export type WebmcpAnnotations = { readOnlyHint: boolean; consequentialHint?: true; untrustedContentHint?: true };
+export type WebmcpAnnotations = { readOnlyHint: boolean; consequentialHint?: boolean; untrustedContentHint?: boolean };
 
 /** A tool name a browser's WebMCP registry takes: 1 to 128 characters of letters, digits, `_`, `.` and `-`. */
 export const WEBMCP_TOOL_NAME = /^[A-Za-z0-9_.-]{1,128}$/;
@@ -41,15 +41,23 @@ export function isConsequential(def: Pick<ToolMeta, "effect" | "errors">): boole
 /**
  * What a tool's own metadata says in WebMCP's vocabulary, from the effect it declares: a `read` only reads (any other
  * tool only reads when its hints say so: a price quoted keeps nothing a person has, a table held does);
- * `isConsequential` says what commits; and a tool that declares its answer is other people's words (`untrustedContent`:
- * reviews) says so. Undefined for a tool that declares neither an effect nor hints, which is registered with no
- * annotations, as before. What MCP lists (`toolAnnotations`) is not changed by any of this.
+ * `isConsequential` says what commits, unless the tool states it itself (`consequential`); and a tool that declares
+ * its answer is other people's words (`untrustedContent`: reviews) says so. Undefined for a tool that declares
+ * neither an effect nor hints, which is registered with no annotations, as before. What MCP lists (`toolAnnotations`)
+ * is not changed by any of this.
+ *
+ * `explicit` is a toolset's choice (`Toolset.annotations`): all three hints on every tool, false included, as a set
+ * of definitions that states its whole safety posture registers them. Without it a hint is registered only when it
+ * is true, as every page has registered its tools so far.
  */
-export function webmcpAnnotations(def: Pick<ToolMeta, "effect" | "hints" | "errors" | "untrustedContent">): WebmcpAnnotations | undefined {
+export function webmcpAnnotations(def: Pick<ToolMeta, "effect" | "hints" | "errors" | "untrustedContent" | "consequential">, explicit = false): WebmcpAnnotations | undefined {
+  const readOnlyHint = def.effect === "read" || def.hints?.readOnly === true;
+  const consequential = def.consequential ?? isConsequential(def);
+  if (explicit) return { readOnlyHint, consequentialHint: consequential, untrustedContentHint: def.untrustedContent === true };
   if (def.effect === undefined && def.hints === undefined && !def.untrustedContent) return undefined;
   return {
-    readOnlyHint: def.effect === "read" || def.hints?.readOnly === true,
-    ...(isConsequential(def) ? { consequentialHint: true as const } : {}),
+    readOnlyHint,
+    ...(consequential ? { consequentialHint: true as const } : {}),
     ...(def.untrustedContent ? { untrustedContentHint: true as const } : {}),
   };
 }

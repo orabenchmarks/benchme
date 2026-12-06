@@ -1,4 +1,4 @@
-import { DOORS, DoorSet, loadConfig } from "@benchme/core";
+import { DOORS, DoorSet, ToolsetSelection, loadConfig } from "@benchme/core";
 import { z } from "zod";
 
 const appTargets = z.record(z.string().min(1), z.string().url());
@@ -77,6 +77,24 @@ export const configSchema = z.object({
     .transform((s, ctx) => {
       try {
         return DoorSet.parse(s);
+      } catch (e) {
+        ctx.addIssue({ code: "custom", message: (e as Error).message });
+        return z.NEVER;
+      }
+    }),
+  /**
+   * The toolsets a workspace's sites serve unless it is created with its own `toolset`, shared workspaces included:
+   * one for every site (`common@1`, or `common` for its highest version) or one per site (`stays=common@1`). Unset:
+   * every site serves its own tools. It is checked against what the sites publish when a workspace is created, and a
+   * workspace keeps what it was created with.
+   */
+  BENCHME_TOOLSET: z
+    .string()
+    .optional()
+    .transform((s, ctx) => {
+      if (s === undefined || s.trim() === "") return null;
+      try {
+        return ToolsetSelection.parse(s);
       } catch (e) {
         ctx.addIssue({ code: "custom", message: (e as Error).message });
         return z.NEVER;

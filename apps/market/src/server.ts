@@ -13,6 +13,7 @@ const app = await buildMarket({
   gatewaySecret: cfg.GATEWAY_SECRET,
   sessionTtlSeconds: cfg.SESSION_TTL_SECONDS,
   logLevel: cfg.LOG_LEVEL,
+  toolsetsDir: cfg.BENCHME_TOOLSETS_DIR,
 });
 const shutdown = async () => {
   await app.close();

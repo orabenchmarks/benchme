@@ -2,7 +2,7 @@ import cookie from "@fastify/cookie";
 import formbody from "@fastify/formbody";
 import { createApp, transactions, type Pool } from "@benchme/core";
 import { CUJ2_TODAY, UnknownScenarioError, type ScenarioRegistry } from "@benchme/scenarios";
-import { ACCOUNT_LEDGER, Accounts, AuthService, PgFaults, PgLedger, PgPaymentsRepo, PgProfilesRepo, PgQuotesRepo, PgUsersRepo, Quotes, registerAccountRoutes, registerDoors, registerKitTools, registerMcp, registerPaymentRoutes, registerWorkspaceScope, seedPersonaAccounts, sitePayments, type AccountReader, type Mailer } from "@benchme/site-kit";
+import { ACCOUNT_LEDGER, Accounts, AuthService, PgFaults, PgLedger, PgPaymentsRepo, PgProfilesRepo, PgQuotesRepo, PgUsersRepo, Quotes, registerAccountRoutes, registerDoors, publishToolsets, registerKitTools, registerMcp, registerPaymentRoutes, registerWorkspaceScope, seedPersonaAccounts, sitePayments, type AccountReader, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { registerStoreAccountRoutes } from "./api/account-routes.js";
@@ -27,6 +27,8 @@ export type BuildDeps = {
   mailer: Mailer;
   gatewaySecret: string;
   sessionTtlSeconds: number;
+  /** The deployment's directory of toolsets kept as files (`<dir>/<name>@<version>/market.json`), when it has one. */
+  toolsetsDir?: string | undefined;
   logLevel?: string;
 };
 
@@ -84,7 +86,8 @@ export async function buildMarket(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  const tools = registerKitTools(marketTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
+  const tools = publishToolsets(app, { site: "market", native: registerKitTools(marketTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerCatalogRoutes(app, { catalog });
   registerShopRoutes(app, { basket, checkout, callers: doors.callers });

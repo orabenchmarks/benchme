@@ -1,5 +1,5 @@
 import { tablesRules as rules, type TablesTypes as T } from "@benchme/scenarios";
-import type { AccountReader, AuthService, PaymentAccount, ToolRegistry } from "@benchme/site-kit";
+import type { AccountReader, AuthService, PaymentAccount, ToolSource } from "@benchme/site-kit";
 import { assetHref, esc, href, page, pageContext, pathOf, type PageCtx, type PageOpts } from "@benchme/site-ui";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { TablesRepo } from "../db/tables-repo.js";
@@ -24,7 +24,7 @@ export type UiDeps = {
   auth: AuthService;
   account: AccountReader;
   payments: PaymentAccount;
-  tools: ToolRegistry<ToolContext>;
+  tools: ToolSource<ToolContext>;
 };
 
 type Values = Record<string, string | string[] | undefined>;

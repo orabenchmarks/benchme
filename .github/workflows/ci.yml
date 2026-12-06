@@ -25,9 +25,14 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
-      # The cuj-v2 sites' tool catalogs (compose/specs/tools/<site>.json) ARE their registries, read from the dist
-      # typecheck built: a tool changed without its catalog fails here.
+      # The cuj-v2 sites' tool catalogs (compose/specs/tools/<site>.json, and compose/specs/toolsets/ for every toolset
+      # beside a site's own) ARE their registries, read from the dist typecheck built: a tool changed without its
+      # catalog fails here.
       - run: node tools/tool-catalog.mjs --check
+      # Every toolset a site publishes keeps the rules of the profile it names (docs/toolsets.md): a tool of the
+      # catalog's set that takes a secret, leaves a hint unsaid or shows no example fails here.
+      - run: node tools/toolset-lint.mjs --quiet
+      - run: node --test tools/toolset-lint.test.mjs tools/tool-catalog.test.mjs
       - run: npm test
       # The intent corpora's answer keys and records (acme-v1's, webmcp-v1's, cuj-v1's, cuj-v2's and its one-machine
       # copy, and cuj-v2's size in its scenario) ARE the generator's output — never hand-edited.

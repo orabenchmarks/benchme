@@ -13,6 +13,7 @@ export const SCENARIO_PAGE_CSS = `
 .page-head .tiles,.page-head .doors{margin-top:12px}
 .page-head .missing{margin-top:10px}
 .page-side{display:grid;gap:14px;min-width:0}
+.page-side .next-more{margin-top:-6px;font-size:14px;color:var(--ink-3)}
 .sources{margin:4px 0 0;font-size:14px;color:var(--ink-3)}.sources a{color:var(--ink-2)}
 .key{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);white-space:nowrap}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}

@@ -1,19 +1,14 @@
-import { CHARGE_ERRORS, QUOTE_ERRORS, SIGN_IN_REQUIRED_CODE, ToolRegistry, listShape, listingOnly, pageShape, paymentShape, registerKitTools, type ToolHints } from "@benchme/site-kit";
+import { CHARGE_ERRORS, QUOTE_ERRORS, SIGN_IN_REQUIRED_CODE, ToolRegistry, Toolsets, listShape, listingOnly, pageShape, paymentShape, registerKitTools, type ToolHints } from "@benchme/site-kit";
 import { z } from "zod";
 import { BOOKING_FILTERS, REVIEW_SORTS, askShape, changeShape, requestShape, searchShape } from "../api/inputs.js";
 import type { StayOps } from "../api/ops.js";
+import { stayCommonToolsets } from "../toolsets/common/index.js";
+import { PAGES } from "./pages.js";
 import { bookingShape, changeQuoteShape, offerShape, reviewShape, stayQuoteShape, stayShape } from "./shapes.js";
 
 export type ToolContext = { workspaceId: string };
 
-/**
- * The kinds of page the site has. A page registers, through WebMCP, the tools whose `pages` name its kind and the
- * site-wide ones (search, the account tools): a tool for each thing a person can do on a page of that kind, and no
- * other. A stay's page reads the stay and its reviews and prices it; the review step prices it and makes the quote;
- * only the payment page books; the list of trips lists; a booking's own pages read it, price a change, change and
- * cancel it. A page that only links to another does none of what that other page does.
- */
-export const PAGES = { home: "home", results: "results", stay: "stay", review: "review", payment: "payment", confirmation: "confirmation", bookings: "bookings", booking: "booking", account: "account", help: "help", auth: "auth" } as const;
+export { PAGES } from "./pages.js";
 
 const READS: ToolHints = { readOnly: true, destructive: false, idempotent: true };
 const QUOTES: ToolHints = { readOnly: true, destructive: false, idempotent: false };
@@ -171,4 +166,15 @@ const unserved = new Proxy({} as StayOps, {
 /** The site's whole registry as it is served (its own tools, then the kit's), for the tool catalog: tools/tool-catalog.mjs. */
 export function toolCatalog(): ToolRegistry<ToolContext> {
   return registerKitTools(stayTools(unserved), listingOnly());
+}
+
+/**
+ * Every toolset the site publishes from its code, built with nothing behind it: what tools/tool-catalog.mjs writes
+ * the catalog files from. The same two calls the composition root makes, so what is listed is what is served.
+ */
+export function toolsets(): Toolsets<ToolContext> {
+  const kit = listingOnly();
+  const published = Toolsets.native("stays", toolCatalog());
+  for (const set of stayCommonToolsets({ ops: unserved, kit: { callers: kit.callers, account: kit.account, payments: kit.payments } })) published.add(set);
+  return published;
 }

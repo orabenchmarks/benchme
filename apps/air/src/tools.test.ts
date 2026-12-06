@@ -98,7 +98,7 @@ describe("the airline's tools", () => {
     const file = readFileSync(join(ROOT, "compose", "specs", "tools", "air.json"), "utf8");
     expect(file).toBe(catalogText(catalogOf("air", registry)));
     const catalog = JSON.parse(file) as { site: string; vertical: string; toolset: string; tools: { name: string; inputSchema: { additionalProperties?: boolean } }[] };
-    expect([catalog.site, catalog.vertical, catalog.toolset, catalog.tools.length]).toEqual(["air", "travel", "native", tools.length]);
+    expect([catalog.site, catalog.vertical, catalog.toolset, catalog.tools.length]).toEqual(["air", "travel", "native@1", tools.length]);
     expect(file).not.toContain('"$ref"');
     for (const t of catalog.tools) expect([t.name, t.inputSchema.additionalProperties]).toEqual([t.name, false]);
   });

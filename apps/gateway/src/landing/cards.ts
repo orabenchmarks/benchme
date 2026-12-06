@@ -43,8 +43,13 @@ export type ScenarioCard = {
    * open these pages, and they stay one step further away, in the repository.
    */
   links: LinkView[];
-  /** The command that mints a workspace of it here (at its corpus's seed, where it has one), or null where this deployment cannot. */
+  /**
+   * The command that mints a workspace of it here (at its corpus's seed, where it has one, and with its sites' own
+   * toolset named, where they have toolsets), or null where this deployment cannot.
+   */
   mint: string | null;
+  /** The toolset that command names (`exampleToolset`): null where its sites have none to choose between. */
+  toolset: string | null;
   /** Its apps, each with its tools where there are tools to show (apps/views.ts): what its own page's Apps section shows. */
   apps: AppView[];
   /** How many tools its apps have between them, where any are shown here; null where none is. */
@@ -124,6 +129,7 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
   const list = d.lists?.listOf(s) ?? null;
   const areas = list ? new Set(list.map((t) => t.area).filter((a): a is string => a !== null)).size : 0;
   const apps = scenarioApps(s, { apps: d.apps, doors: d.doors, catalogs: d.catalogs ?? NO_CATALOGS });
+  const toolset = exampleToolset(apps);
   return {
     key: s.key,
     title: s.title,
@@ -140,7 +146,8 @@ function cardOf(s: Scenario, d: CardDeps): ScenarioCard {
     areas: areas > 0 ? areas : null,
     seed: corpus?.seed ?? null,
     links,
-    mint: mintable(s, d) ? mintCommand(d.publicBaseUrl, corpus ? { scenario: s.key, seed: corpus.seed } : { scenario: s.key }) : null,
+    mint: mintable(s, d) ? mintCommand(d.publicBaseUrl, mintBody(s.key, corpus?.seed ?? null, toolset)) : null,
+    toolset,
     apps,
     toolCount: toolTotal(apps),
   };
@@ -156,6 +163,24 @@ export function mintable(s: Scenario, d: Pick<CardDeps, "service">): boolean {
     throw err;
   }
 }
+
+/**
+ * The toolset a scenario's mint example names: its sites' own (docs/toolsets.md), where every site whose tools are
+ * shown here has the same one. Naming it changes nothing, since a workspace minted without a toolset is served each
+ * site's own: it is there so the command a person copies works as it is and shows where another toolset goes. Null
+ * where no site of the scenario has toolsets (a request that names one is refused there) or they do not agree.
+ */
+export function exampleToolset(apps: readonly Pick<AppView, "toolset">[]): string | null {
+  const own = new Set(apps.flatMap((a) => (a.toolset ? [a.toolset.id] : [])));
+  const [only] = [...own];
+  return own.size === 1 && only !== undefined ? only : null;
+}
+
+/**
+ * What a mint example asks for, in the order a person reads it: the scenario, its corpus's seed, a toolset (one for
+ * every site, or one for the sites it names). Each only where there is one.
+ */
+export const mintBody = (scenario: string, seed: number | null, toolset: string | Readonly<Record<string, string>> | null): Record<string, unknown> => ({ scenario, ...(seed === null ? {} : { seed }), ...(toolset === null ? {} : { toolset }) });
 
 /** What a copy button copies, said: "the command that mints a cuj-v1 workspace", "… an acme-v1 workspace". */
 export const mintsWhat = (key: string): string => `the command that mints ${/^[aeiou]/i.test(key) ? "an" : "a"} ${key} workspace`;

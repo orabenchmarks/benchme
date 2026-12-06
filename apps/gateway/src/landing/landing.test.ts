@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BRAND_ICONS } from "./brand.js";
-import { CARD_ORDER, DOOR_LABELS, SOURCE_URL, cardFacts, inShowOrder, mintCommand } from "./cards.js";
+import { CARD_ORDER, DOOR_LABELS, SOURCE_URL, cardFacts, exampleToolset, inShowOrder, mintBody, mintCommand } from "./cards.js";
 import { landingPage } from "./page.js";
 import { FONT_FILES, loadPageFiles } from "./page-files.js";
 import { scenarioPage } from "./scenario-page.js";
@@ -31,10 +31,13 @@ const heroOf = (page: string) => page.slice(page.indexOf('<section class="hero"'
 const textOf = (part: string) => unesc(part.replace(/<[^>]+>/g, ""));
 /** The text of the code element with `id`, as a Copy button copies it. */
 const codeText = (page: string, id: string) => textOf(page.match(new RegExp(`<code id="${id}">([\\s\\S]*?)</code>`))?.[1] ?? "");
-/** The command that mints `key` here: at its corpus's seed, where it has one. */
+/** The toolset a scenario's sites serve when a request names none, where its sites have toolsets at all: written here, not read from the pages' own reckoning. */
+const OWN_TOOLSET: Record<string, string> = { "cuj-v2": "native@1" };
+/** The command that mints `key` here: at its corpus's seed, where it has one, and naming its sites' own toolset, where they have toolsets. */
 const mintOf = (key: string) => {
   const corpus = scenarios.get(key).docs.corpus;
-  return mintCommand(BASE, corpus ? { scenario: key, seed: corpus.seed } : { scenario: key });
+  const toolset = OWN_TOOLSET[key];
+  return mintCommand(BASE, { scenario: key, ...(corpus ? { seed: corpus.seed } : {}), ...(toolset ? { toolset } : {}) });
 };
 /** cuj-v2 as a deployment that carries its list will show it: 162 journeys in 13 focus areas. */
 const AREAS = ["look-up", "find-fit", "choose", "price", "transact", "change", "undo", "account", "ask-first", "say-no", "recover", "converse", "plan"];
@@ -80,6 +83,21 @@ describe("the front page's first screen", () => {
     const urls = serviceFor(deployment(), DoorSet.ALL).urls({ id: EXAMPLE_ID, scenario: "cuj-v2", doors: null }).apps;
     const [first, second] = Object.entries(urls);
     for (const line of [`"id": "${EXAMPLE_ID}",`, '"scenario": "cuj-v2",', `"${first?.[0]}": "${first?.[1]}",`, `"${second?.[0]}": "${second?.[1]}",`, `… ${Object.keys(urls).length - 2} more`]) expect(answer).toContain(line);
+  });
+
+  it("names the sites' own toolset in that command and in its answer, so the command works as copied, and names none where there is none to choose", () => {
+    const seed = scenarios.get("cuj-v2").docs.corpus?.seed;
+    // The toolset is the last thing the request says, after the scenario and the seed.
+    expect(codeText(hero, "hero-mint").split("\n").at(-1)).toBe(`  -d '{"scenario":"cuj-v2","seed":${seed},"toolset":"native@1"}'`);
+    expect(textOf(hero.slice(hero.indexOf("<details>"), hero.indexOf("</details>")))).toContain(`"seed": ${seed},\n  "toolset": "native@1",\n  "urls": {`);
+    // A deployment that opens no door carrying tools shows no tools: its command names no toolset.
+    const noTools = heroOf(landingPage(viewsFor({ doors: DoorSet.of(["rest"]) }).landing));
+    expect(codeText(noTools, "hero-mint")).toBe(mintCommand(BASE, { scenario: "cuj-v2", seed }));
+    expect(textOf(noTools)).not.toContain("toolset");
+    // One toolset is named only when it is every site's own: sites that differ, or none with toolsets, name none.
+    const option = (id: string) => ({ toolset: { id, title: id, summary: null, basedOn: null, isDefault: true } });
+    expect([exampleToolset([option("native@1"), { toolset: null }, option("native@1")]), exampleToolset([option("native@1"), option("native@2")]), exampleToolset([{ toolset: null }]), exampleToolset([])]).toEqual(["native@1", null, null, null]);
+    expect([mintBody("s", 7, "native@1"), mintBody("s", null, { stays: "common@1" }), mintBody("s", 7, null)]).toEqual([{ scenario: "s", seed: 7, toolset: "native@1" }, { scenario: "s", toolset: { stays: "common@1" } }, { scenario: "s", seed: 7 }]);
   });
 
   it("shows the live figure: its poster, its canvases for the eye alone, the scene's data with no name in it, and words that name only the open doors", () => {

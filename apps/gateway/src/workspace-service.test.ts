@@ -38,12 +38,12 @@ describe("WorkspaceService — the apps a scenario advertises", () => {
     expect(caught).toBeInstanceOf(WorkspaceError);
     expect(caught).toMatchObject({ status: 422, code: "SCENARIO_UNAVAILABLE" });
     expect((caught as Error).message).toContain("guide");
-    expect(s.validate({ scenario: "acme-v1" })).toEqual({ ttl: 3600, doors: null });
+    expect(s.validate({ scenario: "acme-v1" })).toEqual({ ttl: 3600, doors: null, toolset: null });
   });
 
   it("serves guide-v1 where the guide is routed", () => {
     const s = service(new AppRegistry({ warehouse: "http://w", guide: "http://g" }, [], [], [], [], ["guide"]));
-    expect(s.validate({ scenario: "guide-v1", seed: 104_729 })).toEqual({ ttl: 3600, doors: null });
+    expect(s.validate({ scenario: "guide-v1", seed: 104_729 })).toEqual({ ttl: 3600, doors: null, toolset: null });
     expect(Object.keys(s.urls({ id: "ws_0123456789ab", scenario: "guide-v1", doors: null }).apps)).toEqual(["guide"]);
   });
 });
@@ -60,7 +60,7 @@ describe("WorkspaceService — the cuj-v2 sites", () => {
 
   it("are advertised, in the scenario's order with the inbox last, by a cuj-v2 workspace, and it can be minted", () => {
     const s = service(served(SITES));
-    expect(s.validate({ scenario: "cuj-v2", seed: 4242 })).toEqual({ ttl: 3600, doors: null });
+    expect(s.validate({ scenario: "cuj-v2", seed: 4242 })).toEqual({ ttl: 3600, doors: null, toolset: null });
     expect(Object.keys(s.urls({ id, scenario: "cuj-v2", doors: null }).apps)).toEqual([...SITES, "mail"]);
   });
 
@@ -85,7 +85,7 @@ describe("WorkspaceService — the cuj-v2 sites", () => {
   it("cannot be minted where the deployment does not serve its sites (422 SCENARIO_UNAVAILABLE), and other scenarios still can", () => {
     const s = service(new AppRegistry({ warehouse: "http://w", mail: "http://m" }, []));
     expect(() => s.validate({ scenario: "cuj-v2" })).toThrow(/needs market, air, stays, tables, tickets, care/);
-    expect(s.validate({ scenario: "acme-v1" })).toEqual({ ttl: 3600, doors: null });
+    expect(s.validate({ scenario: "acme-v1" })).toEqual({ ttl: 3600, doors: null, toolset: null });
   });
 });
 

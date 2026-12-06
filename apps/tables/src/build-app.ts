@@ -15,6 +15,7 @@ import {
   Quotes,
   registerAccountRoutes,
   registerDoors,
+  publishToolsets,
   registerKitTools,
   registerMcp,
   registerPaymentRoutes,
@@ -41,6 +42,8 @@ export type BuildDeps = {
   mailer: Mailer;
   gatewaySecret: string;
   sessionTtlSeconds: number;
+  /** The deployment's directory of toolsets kept as files (`<dir>/<name>@<version>/tables.json`), when it has one. */
+  toolsetsDir?: string | undefined;
   logLevel?: string;
   /** The wall clock a held table's five minutes run on; a test moves it. */
   now?: () => Date;
@@ -104,7 +107,8 @@ export async function buildTables(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  const tools = registerKitTools(tablesTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
+  const tools = publishToolsets(app, { site: "tables", native: registerKitTools(tablesTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
   registerApi(app, { tables, callers: doors.callers });
   registerAccountRoutes(app, { account, callers: doors.callers });
   const page = registerUi(app, { tables, auth: doors.auth, tools, account, payments: pay.account });

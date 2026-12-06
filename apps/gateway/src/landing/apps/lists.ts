@@ -7,7 +7,7 @@
  */
 import { esc } from "../html.js";
 import type { CatalogTool } from "../tool-catalogs.js";
-import { HINT_WORDS, effectClass, effectIcon, effectLook } from "./effects.js";
+import { HINT_WORDS, PAGE_HINT_WORDS, effectClass, effectIcon, effectLook } from "./effects.js";
 import { pageAnchor, pagesOf, type AppTools, type ToolPage } from "./model.js";
 import { inputFields, schemaText } from "./schema.js";
 
@@ -35,6 +35,26 @@ ${fields.length ? `<ul class="fields">${rows}</ul>` : `<p class="tool-noinput">I
 ${errors}</details>`;
 }
 
+/** A tool's first example, folded: a call and what it answered, as the catalog holds them. Nothing for a tool that shows none. */
+function exampleBlock(t: CatalogTool): string {
+  const example = t.examples?.[0];
+  if (!example) return "";
+  return `<details class="tool-more tool-example"><summary>Example</summary>
+<p class="label">A call</p><pre><code>${esc(JSON.stringify(example.input, null, 2))}</code></pre>
+<p class="label">Its answer</p><pre><code>${esc(JSON.stringify(example.output ?? null, null, 2))}</code></pre></details>`;
+}
+
+/** What a page tells the browser of a tool, where its toolset states all three hints: beside the hints every tool declares. */
+function pageHints(t: CatalogTool): string {
+  const says = t.annotations;
+  if (!says) return "";
+  return `<p class="label">A page says</p><ul class="hints" data-hints="page">${PAGE_HINT_WORDS.map((h) => `<li data-says="${h.key}" data-is="${says[h.key]}">${h.label}<b>${says[h.key] ? "yes" : "no"}</b></li>`).join("")}</ul>`;
+}
+
+/** The Schema.org action a tool performs and the type it acts on, where its toolset says. */
+const schemaOrgLine = (t: CatalogTool): string =>
+  t.schemaOrg ? `<p class="tool-schemaorg"><span class="label">Schema.org</span> ${t.schemaOrg.action ? `<code>${esc(t.schemaOrg.action)}</code> on ` : ""}<code>${esc(t.schemaOrg.object)}</code></p>` : "";
+
 /** One tool, written out: the one place in a list that holds its definition. `level` is its heading's. */
 export function toolEntry(t: CatalogTool, m: AppTools, links: ListLinks, level: 3 | 4): string {
   const name = esc(t.name);
@@ -42,11 +62,11 @@ export function toolEntry(t: CatalogTool, m: AppTools, links: ListLinks, level: 
   const hints = HINT_WORDS.map((h) => `<li data-hint="${h.key}" data-is="${t.hints[h.key]}">${h.label}<b>${t.hints[h.key] ? "yes" : "no"}</b></li>`).join("");
   return `<article class="tool" id="tool-${name}" data-tool="${name}" data-effect="${esc(t.effect)}" aria-labelledby="tool-${name}-h">
 <div class="tool-main">
-<header class="tool-head"><h${level} id="tool-${name}-h"><code>${name}</code></h${level}><span class="tool-title">${esc(t.title)}</span>${effectChip(t.effect)}</header>
+<header class="tool-head"><h${level} id="tool-${name}-h"><code>${name}</code></h${level}><span class="tool-title">${esc(t.title)}</span>${effectChip(t.effect)}${t.requiresAuth ? `<span class="tool-auth" data-auth="required">Needs sign-in</span>` : ""}</header>
 <p class="tool-desc">${esc(t.description)}</p>
-${inputBlock(t)}
+${schemaOrgLine(t)}${inputBlock(t)}${exampleBlock(t)}
 </div>
-<div class="tool-meta"><p class="label">On</p><ul class="tool-on">${on}</ul><p class="label">Hints</p><ul class="hints">${hints}</ul></div>
+<div class="tool-meta"><p class="label">On</p><ul class="tool-on">${on}</ul><p class="label">Hints</p><ul class="hints">${hints}</ul>${pageHints(t)}</div>
 </article>`;
 }
 

@@ -45,6 +45,30 @@ export const APPS_CSS = `
 .views a:hover{color:var(--ink)}
 .views a[aria-current]{background:var(--ink);color:var(--bg)}
 @media (max-width:420px){.views a{padding:8px 10px;font-size:13px}}
+.toolset-bar{display:grid;gap:14px 32px;margin-bottom:28px;padding:16px 18px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface)}
+@media (min-width:900px){.toolset-bar{grid-template-columns:auto minmax(0,1fr);align-items:start}}
+.toolsets .label{font-size:10.5px;margin:0 0 8px}
+.toolsets ul{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;gap:6px}
+.toolsets a{display:flex;flex-direction:column;gap:3px;padding:8px 12px;border:1px solid var(--line-2);border-radius:9px;text-decoration:none;color:var(--ink-3)}
+.toolsets a b{font:500 14px/1.2 var(--font);color:var(--ink-2)}
+.toolsets a code{font:500 11.5px/1.2 var(--mono);color:var(--ink-4)}
+.toolsets a:hover{border-color:var(--ink-4)}
+.toolsets a[aria-current]{background:var(--ink);border-color:var(--ink)}
+.toolsets a[aria-current] b{color:var(--bg)}
+.toolsets a[aria-current] code{color:var(--bg);opacity:.72}
+.toolset-says{min-width:0;font-size:14.5px;line-height:1.55;color:var(--ink-2);max-width:60em}
+.toolset-says p{margin:0}
+.toolset-says .toolset-mint{margin-top:8px;font-size:13.5px;color:var(--ink-3)}
+.toolset-says>p code{font:500 12.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.toolset-says .term{margin-top:10px}
+.toolsets-has{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.tool-auth{font:500 11.5px/1 var(--font);padding:4px 8px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-3);white-space:nowrap}
+.tool-schemaorg{margin:8px 0 0;font-size:13px;color:var(--ink-3)}
+.tool-schemaorg .label{font-size:10.5px;margin-right:6px}
+.tool-schemaorg code{font:500 12.5px/1.4 var(--mono);color:var(--ink-2)}
+.tool-example pre{margin:6px 0 12px;max-height:22em;overflow:auto}
+.tool-example .label{font-size:10.5px;margin:10px 0 0}
+.tool-meta .hints + .label{margin-top:14px}
 #tools{scroll-margin-top:60px}
 /* the graph: the app, its pages, its tools, a line from a page to each tool on it */
 .graph-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:16px}

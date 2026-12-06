@@ -15,8 +15,8 @@ const SHOWN = 2;
 
 /**
  * The first screen's example, from the scenarios this deployment mints: the first of FEATURED it mints, else the
- * first it mints at all, else none. Its command is the card's (the same body, the same seed), and its answer is an
- * excerpt of what the create call answers, the addresses written by the service itself for an example id, so it
+ * first it mints at all, else none. Its command is the card's (the same body: the same seed, the same toolset), and its
+ * answer is an excerpt of what the create call answers, the addresses written by the service itself for an example id, so it
  * names only the apps that scenario's workspaces advertise here.
  */
 export function heroExample(cards: readonly ScenarioCard[], service: Pick<WorkspaceService, "urls">): HeroExample | null {
@@ -32,6 +32,7 @@ export function heroExample(cards: readonly ScenarioCard[], service: Pick<Worksp
     `  "id": ${JSON.stringify(EXAMPLE_ID)},`,
     `  "scenario": ${JSON.stringify(pick.key)},`,
     ...(pick.seed === null ? [] : [`  "seed": ${pick.seed},`]),
+    ...(pick.toolset === null ? [] : [`  "toolset": ${JSON.stringify(pick.toolset)},`]),
     `  "urls": {`,
     `    "apps": {`,
     ...shown.map(([name, url], i) => `      ${JSON.stringify(name)}: ${JSON.stringify(url)}${i < shown.length - 1 || more > 0 ? "," : ""}`),
@@ -41,7 +42,7 @@ export function heroExample(cards: readonly ScenarioCard[], service: Pick<Worksp
     "}",
   ].join("\n");
   const pictured: VisualApp[] = [...pick.sites].sort((a, b) => rank(a.key) - rank(b.key));
-  return { scenario: pick.key, seed: pick.seed, id: EXAMPLE_ID, command: pick.mint, answer, apps: pictured, doors: pick.doors };
+  return { scenario: pick.key, seed: pick.seed, toolset: pick.toolset, id: EXAMPLE_ID, command: pick.mint, answer, apps: pictured, doors: pick.doors };
 }
 
 /** Where a site comes in the picture: PICTURED's first, in its order, then the rest in the scenario's. */

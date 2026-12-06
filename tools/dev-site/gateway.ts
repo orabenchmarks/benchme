@@ -12,6 +12,7 @@ import { DirectoryTaskLists, defaultTaskListsDir } from "../../apps/gateway/src/
 import { DirectoryToolCatalogs, toolCatalogsDirOf } from "../../apps/gateway/src/landing/tool-catalogs.js";
 import { MemoryRateLimiter } from "../../apps/gateway/src/rate-limit.js";
 import { HttpWorkspaceSeeder, seedTargetsFor } from "../../apps/gateway/src/seeder.js";
+import { HttpToolsetDirectory } from "../../apps/gateway/src/toolset-directory.js";
 
 const cfg = readConfig({ ...process.env, REDIS_URL: process.env.REDIS_URL ?? "redis://unused" });
 const pool = createPool(cfg.DATABASE_URL);
@@ -43,6 +44,8 @@ const { app } = await buildGateway({
   sharedSeed: cfg.SHARED_SEED,
   services: cfg.SERVICE_TARGETS,
   doors: cfg.BENCHME_DOORS,
+  toolset: cfg.BENCHME_TOOLSET,
+  toolsets: new HttpToolsetDirectory(),
   lists: new DirectoryTaskLists(listsDir),
   catalogs: new DirectoryToolCatalogs(toolCatalogsDirOf(listsDir)),
   leaderboardsUrl: cfg.BENCHME_LEADERBOARDS_URL ?? null,

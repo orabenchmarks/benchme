@@ -1,0 +1,2534 @@
+{
+  "site": "stays",
+  "vertical": "travel",
+  "toolset": "common@1",
+  "title": "Common tools",
+  "summary": "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+  "profile": "webmcp-common",
+  "serving": "envelope",
+  "basedOn": {
+    "name": "webmcp-common-tools",
+    "version": "0.1.0",
+    "url": "https://github.com/GoogleChromeLabs/webmcp-common-tools",
+    "revision": "616df77ba5a20a243cd3c3852836543e7bea76f2"
+  },
+  "errorCodes": {
+    "BAD_DATES": {
+      "code": "INVALID_ARGUMENT",
+      "field": "checkinTime"
+    },
+    "PAST_DATE": {
+      "code": "INVALID_ARGUMENT",
+      "field": "checkinTime"
+    },
+    "TOO_FAR_AHEAD": {
+      "code": "INVALID_ARGUMENT",
+      "field": "checkinTime"
+    },
+    "STAY_TOO_LONG": {
+      "code": "INVALID_ARGUMENT",
+      "field": "checkoutTime"
+    },
+    "MIN_STAY": {
+      "code": "INVALID_ARGUMENT",
+      "field": "checkoutTime"
+    },
+    "BAD_PARTY": {
+      "code": "INVALID_ARGUMENT",
+      "field": "numAdults"
+    },
+    "TOO_MANY_GUESTS": {
+      "code": "INVALID_ARGUMENT",
+      "field": "numAdults"
+    },
+    "TOO_MANY_PETS": {
+      "code": "INVALID_ARGUMENT",
+      "field": "numPets"
+    },
+    "CHILDREN_NOT_ALLOWED": {
+      "code": "PERMISSION_DENIED",
+      "field": "numChildren"
+    },
+    "PETS_NOT_ALLOWED": {
+      "code": "PERMISSION_DENIED",
+      "field": "numPets"
+    },
+    "UNKNOWN_STAY": {
+      "code": "NOT_FOUND",
+      "field": "lodgingId"
+    },
+    "UNKNOWN_ROOM": {
+      "code": "NOT_FOUND",
+      "field": "accommodationId"
+    },
+    "UNKNOWN_RATE_PLAN": {
+      "code": "NOT_FOUND",
+      "field": "offerId"
+    },
+    "UNKNOWN_OFFER": {
+      "code": "NOT_FOUND",
+      "field": "offerId"
+    },
+    "OFFER_ALREADY_QUOTED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "offerId"
+    },
+    "SOLD_OUT": {
+      "code": "UNAVAILABLE"
+    },
+    "EXTRA_NOT_OFFERED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "extraIds"
+    },
+    "PROMO_UNKNOWN": {
+      "code": "INVALID_ARGUMENT",
+      "field": "promoCode"
+    },
+    "PROMO_EXPIRED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "promoCode"
+    },
+    "PROMO_NOT_APPLICABLE": {
+      "code": "INVALID_ARGUMENT",
+      "field": "promoCode"
+    },
+    "PRICE_CHANGED": {
+      "code": "CONFLICT"
+    },
+    "NOT_CHANGEABLE": {
+      "code": "PERMISSION_DENIED"
+    },
+    "CHANGE_NOT_ALLOWED": {
+      "code": "PERMISSION_DENIED"
+    },
+    "STAY_STARTED": {
+      "code": "CONFLICT"
+    },
+    "NO_CHANGE": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "ALREADY_CANCELLED": {
+      "code": "CONFLICT"
+    },
+    "FORBIDDEN": {
+      "code": "PERMISSION_DENIED"
+    },
+    "NO_PAYMENT_METHOD": {
+      "code": "USER_ACTION_REQUIRED",
+      "field": "paymentMethodId"
+    }
+  },
+  "tools": [
+    {
+      "name": "search_lodging",
+      "title": "Search places to stay",
+      "description": "Search hotels, apartments and guesthouses by location with optional dates, guests and filters. With dates, each result includes its best bookable offer (offerId, all-in totalPrice, whether it is refundable) so reserve_lodging can be called directly.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "schemaOrg": {
+        "action": "SearchAction",
+        "object": "LodgingBusiness"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "description": "City, neighbourhood or the place's name."
+          },
+          "checkinTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "YYYY-MM-DD. Give it with checkoutTime for prices and bookable offers."
+          },
+          "checkoutTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "numAdults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 2
+          },
+          "numChildren": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "Under 12."
+          },
+          "numPets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0
+          },
+          "maxPrice": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Max room rate per night."
+          },
+          "freeCancellation": {
+            "type": "boolean"
+          },
+          "breakfastIncluded": {
+            "type": "boolean"
+          },
+          "stepFree": {
+            "type": "boolean",
+            "description": "Only rooms reached without steps."
+          },
+          "lodgingType": {
+            "type": "string",
+            "enum": [
+              "Hotel",
+              "VacationRental",
+              "BedAndBreakfast"
+            ]
+          },
+          "amenityFeature": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "wifi",
+                "parking",
+                "pool",
+                "spa",
+                "gym",
+                "restaurant",
+                "bar",
+                "air-conditioning",
+                "kitchen",
+                "laundry",
+                "garden",
+                "terrace",
+                "lift",
+                "ev-charging"
+              ]
+            },
+            "maxItems": 14,
+            "description": "Every one of these."
+          },
+          "minRating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Guest rating at least this, 0 to 5."
+          },
+          "minStarRating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "price_asc",
+              "price_desc",
+              "rating",
+              "distance"
+            ],
+            "default": "recommended"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "location"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lodgingId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "lodgingType": {
+                  "type": "string",
+                  "enum": [
+                    "Hotel",
+                    "VacationRental",
+                    "BedAndBreakfast"
+                  ]
+                },
+                "starRating": {
+                  "type": "number"
+                },
+                "ratingValue": {
+                  "type": "number",
+                  "description": "Average guest rating, 0 to 5 (the site shows it out of 10: halve that)."
+                },
+                "reviewCount": {
+                  "type": "integer"
+                },
+                "addressLocality": {
+                  "type": "string",
+                  "description": "City."
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "amenityFeature": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "wifi",
+                      "parking",
+                      "pool",
+                      "spa",
+                      "gym",
+                      "restaurant",
+                      "bar",
+                      "air-conditioning",
+                      "kitchen",
+                      "laundry",
+                      "garden",
+                      "terrace",
+                      "lift",
+                      "ev-charging"
+                    ]
+                  }
+                },
+                "keywords": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "What the place says of its setting, e.g. 'quiet street', 'by the water'."
+                },
+                "distanceToCentreKm": {
+                  "type": "number"
+                },
+                "pricePerNightFrom": {
+                  "type": "number",
+                  "description": "Lowest room rate per night when no dates were given."
+                },
+                "offers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "offerId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Room and rate, e.g. 'Garden Double, flexible rate'."
+                      },
+                      "totalPrice": {
+                        "type": "number",
+                        "description": "All-in for the whole stay: taxes and fees included."
+                      },
+                      "priceCurrency": {
+                        "type": "string"
+                      },
+                      "pricePerNight": {
+                        "type": "number",
+                        "description": "The room rate per night, before taxes and fees."
+                      },
+                      "refundable": {
+                        "type": "boolean"
+                      },
+                      "freeCancellationUntil": {
+                        "type": "string",
+                        "description": "YYYY-MM-DD: the last day to cancel for everything back."
+                      },
+                      "breakfastIncluded": {
+                        "type": "boolean"
+                      },
+                      "accommodationId": {
+                        "type": "string",
+                        "description": "The room type, for update_reservation."
+                      },
+                      "sleeps": {
+                        "type": "integer"
+                      },
+                      "stepFree": {
+                        "type": "boolean"
+                      },
+                      "roomsLeft": {
+                        "type": "integer"
+                      },
+                      "cancellationTerms": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "offerId",
+                      "name",
+                      "totalPrice",
+                      "priceCurrency"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Present when dates were given; cheapest first."
+                }
+              },
+              "required": [
+                "lodgingId",
+                "name",
+                "lodgingType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "location": "Velmora",
+            "checkinTime": "2027-06-16",
+            "checkoutTime": "2027-06-18",
+            "numAdults": 2,
+            "freeCancellation": true
+          },
+          "output": {
+            "items": [
+              {
+                "lodgingId": "maison-ember",
+                "name": "Maison Ember",
+                "lodgingType": "Hotel",
+                "starRating": 4,
+                "ratingValue": 4.4,
+                "reviewCount": 12,
+                "addressLocality": "Velmora",
+                "neighbourhood": "Old Quay",
+                "offers": [
+                  {
+                    "offerId": "of_bWFpc29uLWVtYmVyfGNvc3ktZG91YmxlfGZsZXhpYmxlfDIwMjctMDYtMTZ8MjAyNy0wNi0xOHwyfDB8MA",
+                    "name": "Cosy Double, flexible rate",
+                    "totalPrice": 336,
+                    "priceCurrency": "USD",
+                    "pricePerNight": 150,
+                    "refundable": true,
+                    "breakfastIncluded": false
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_lodging",
+      "title": "Get lodging details",
+      "description": "Full details for one place: description, amenities, check-in and check-out times, policies, the extras it sells, every offer for the given dates, and recent guest reviews. Use when the user asks about details or options not in search results, or when a lodging page is open.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": true
+      },
+      "schemaOrg": {
+        "action": null,
+        "object": "LodgingBusiness"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lodgingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checkinTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "YYYY-MM-DD. Give it with checkoutTime for prices and bookable offers."
+          },
+          "checkoutTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "numAdults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 2
+          },
+          "numChildren": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "Under 12."
+          },
+          "numPets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "default": 0
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "description",
+                "amenities",
+                "offers",
+                "policies",
+                "reviews"
+              ]
+            },
+            "maxItems": 5,
+            "description": "Sections to include (default all)."
+          }
+        },
+        "required": [
+          "lodgingId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "lodging": {
+            "type": "object",
+            "properties": {
+              "lodgingId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "lodgingType": {
+                "type": "string",
+                "enum": [
+                  "Hotel",
+                  "VacationRental",
+                  "BedAndBreakfast"
+                ]
+              },
+              "starRating": {
+                "type": "number"
+              },
+              "ratingValue": {
+                "type": "number",
+                "description": "Average guest rating, 0 to 5 (the site shows it out of 10: halve that)."
+              },
+              "reviewCount": {
+                "type": "integer"
+              },
+              "addressLocality": {
+                "type": "string",
+                "description": "City."
+              },
+              "neighbourhood": {
+                "type": "string"
+              },
+              "amenityFeature": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "wifi",
+                    "parking",
+                    "pool",
+                    "spa",
+                    "gym",
+                    "restaurant",
+                    "bar",
+                    "air-conditioning",
+                    "kitchen",
+                    "laundry",
+                    "garden",
+                    "terrace",
+                    "lift",
+                    "ev-charging"
+                  ]
+                }
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What the place says of its setting, e.g. 'quiet street', 'by the water'."
+              },
+              "distanceToCentreKm": {
+                "type": "number"
+              },
+              "pricePerNightFrom": {
+                "type": "number",
+                "description": "Lowest room rate per night when no dates were given."
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "offerId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Room and rate, e.g. 'Garden Double, flexible rate'."
+                    },
+                    "totalPrice": {
+                      "type": "number",
+                      "description": "All-in for the whole stay: taxes and fees included."
+                    },
+                    "priceCurrency": {
+                      "type": "string"
+                    },
+                    "pricePerNight": {
+                      "type": "number",
+                      "description": "The room rate per night, before taxes and fees."
+                    },
+                    "refundable": {
+                      "type": "boolean"
+                    },
+                    "freeCancellationUntil": {
+                      "type": "string",
+                      "description": "YYYY-MM-DD: the last day to cancel for everything back."
+                    },
+                    "breakfastIncluded": {
+                      "type": "boolean"
+                    },
+                    "accommodationId": {
+                      "type": "string",
+                      "description": "The room type, for update_reservation."
+                    },
+                    "sleeps": {
+                      "type": "integer"
+                    },
+                    "stepFree": {
+                      "type": "boolean"
+                    },
+                    "roomsLeft": {
+                      "type": "integer"
+                    },
+                    "cancellationTerms": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "offerId",
+                    "name",
+                    "totalPrice",
+                    "priceCurrency"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Present when dates were given; cheapest first."
+              }
+            },
+            "required": [
+              "lodgingId",
+              "name",
+              "lodgingType"
+            ],
+            "additionalProperties": false
+          },
+          "description": {
+            "type": "string",
+            "description": "The property's own text."
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "streetAddress": {
+                "type": "string"
+              },
+              "addressLocality": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "streetAddress",
+              "addressLocality"
+            ],
+            "additionalProperties": false
+          },
+          "checkinTime": {
+            "type": "string",
+            "description": "HH:MM, from."
+          },
+          "checkoutTime": {
+            "type": "string",
+            "description": "HH:MM, until."
+          },
+          "policies": {
+            "type": "string",
+            "description": "Children, pets, minimum stay, fees, visitor tax and changes."
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "extraId": {
+                  "type": "string",
+                  "enum": [
+                    "breakfast",
+                    "parking",
+                    "late-checkout",
+                    "airport-transfer"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string",
+                  "enum": [
+                    "adult-night",
+                    "night",
+                    "stay"
+                  ]
+                }
+              },
+              "required": [
+                "extraId",
+                "name",
+                "description",
+                "price",
+                "per"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What can be added to a stay here, and what each costs."
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ratingValue": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reviewBody": {
+                  "type": "string"
+                },
+                "datePublished": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ratingValue",
+                "name",
+                "reviewBody",
+                "datePublished",
+                "author"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The five most recent, in guests' own words."
+          }
+        },
+        "required": [
+          "lodging"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "BAD_DATES"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "lodgingId": "maison-ember",
+            "checkinTime": "2027-06-16",
+            "checkoutTime": "2027-06-18",
+            "include": [
+              "offers",
+              "policies"
+            ]
+          },
+          "output": {
+            "lodging": {
+              "lodgingId": "maison-ember",
+              "name": "Maison Ember",
+              "lodgingType": "Hotel",
+              "starRating": 4,
+              "ratingValue": 4.4,
+              "reviewCount": 12,
+              "addressLocality": "Velmora",
+              "offers": [
+                {
+                  "offerId": "of_bWFpc29uLWVtYmVyfGNvc3ktZG91YmxlfGZsZXhpYmxlfDIwMjctMDYtMTZ8MjAyNy0wNi0xOHwyfDB8MA",
+                  "name": "Cosy Double, Flexible rate",
+                  "totalPrice": 336,
+                  "priceCurrency": "USD",
+                  "pricePerNight": 150,
+                  "refundable": true,
+                  "freeCancellationUntil": "2027-06-13",
+                  "breakfastIncluded": false,
+                  "accommodationId": "cosy-double",
+                  "sleeps": 2,
+                  "stepFree": false,
+                  "roomsLeft": 3
+                }
+              ]
+            },
+            "policies": "Children are welcome. Pets are not allowed. Shortest stay: 1 night. Visitor tax: $3 per adult per night.",
+            "extras": [
+              {
+                "extraId": "breakfast",
+                "name": "Breakfast",
+                "description": "Served 7 to 10 in the garden room.",
+                "price": 18,
+                "per": "adult-night"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_lodging_quote",
+      "title": "Price an offer exactly",
+      "description": "The exact all-in price of one offer with the extras and promo code the user wants, itemised and fixed for fifteen minutes. Use when the user asks what a stay would cost, or before reserving with extras or a code. Nothing is reserved or charged. The answer's offerId reserves exactly this price.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PriceSpecification"
+      },
+      "nounRationale": "A quote is the price of a LodgingReservation before it is made; the catalog's verb for a computed quote is get.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            },
+            "maxItems": 8,
+            "description": "Extras to add, of those the place offers (get_lodging lists them). None unless the user asked."
+          },
+          "promoCode": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "guestName": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Lead guest's full name if not the account holder."
+          }
+        },
+        "required": [
+          "offerId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "description": "Reserve exactly this price with reserve_lodging."
+          },
+          "name": {
+            "type": "string"
+          },
+          "totalPrice": {
+            "type": "number"
+          },
+          "priceCurrency": {
+            "type": "string"
+          },
+          "priceBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "price"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Every line of the total; a discount is negative."
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "The price is fixed until then."
+          },
+          "refundable": {
+            "type": "boolean"
+          },
+          "freeCancellationUntil": {
+            "type": "string"
+          },
+          "cancellationTerms": {
+            "type": "string"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "extraId": {
+                  "type": "string",
+                  "enum": [
+                    "breakfast",
+                    "parking",
+                    "late-checkout",
+                    "airport-transfer"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "per": {
+                  "type": "string",
+                  "enum": [
+                    "adult-night",
+                    "night",
+                    "stay"
+                  ]
+                }
+              },
+              "required": [
+                "extraId",
+                "name",
+                "description",
+                "price",
+                "per"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Extras not in this quote, and what each would add."
+          }
+        },
+        "required": [
+          "offerId",
+          "name",
+          "totalPrice",
+          "priceCurrency",
+          "priceBreakdown",
+          "validUntil",
+          "refundable",
+          "cancellationTerms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_OFFER",
+        "OFFER_ALREADY_QUOTED",
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "UNKNOWN_STAY",
+        "UNKNOWN_ROOM",
+        "UNKNOWN_RATE_PLAN",
+        "MIN_STAY",
+        "BAD_PARTY",
+        "TOO_MANY_GUESTS",
+        "CHILDREN_NOT_ALLOWED",
+        "PETS_NOT_ALLOWED",
+        "TOO_MANY_PETS",
+        "SOLD_OUT",
+        "EXTRA_NOT_OFFERED",
+        "PROMO_UNKNOWN",
+        "PROMO_EXPIRED",
+        "PROMO_NOT_APPLICABLE"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "offerId": "of_bWFpc29uLWVtYmVyfGNvc3ktZG91YmxlfGZsZXhpYmxlfDIwMjctMDYtMTZ8MjAyNy0wNi0xOHwyfDB8MA",
+            "extraIds": [
+              "breakfast"
+            ]
+          },
+          "output": {
+            "offerId": "ofq_q_7f3k2",
+            "name": "Cosy Double, Flexible rate at Maison Ember",
+            "totalPrice": 408,
+            "priceCurrency": "USD",
+            "priceBreakdown": [
+              {
+                "name": "Room, 2 nights",
+                "price": 300
+              },
+              {
+                "name": "Breakfast",
+                "price": 72
+              },
+              {
+                "name": "Visitor tax",
+                "price": 12
+              },
+              {
+                "name": "Service charge",
+                "price": 24
+              }
+            ],
+            "validUntil": "2027-03-01T10:15:00.000Z",
+            "refundable": true,
+            "freeCancellationUntil": "2027-06-13",
+            "cancellationTerms": "Free cancellation until 13 June. After that, the first night is charged."
+          }
+        }
+      ]
+    },
+    {
+      "name": "reserve_lodging",
+      "title": "Reserve lodging",
+      "description": "Reserve an offer from search_lodging, get_lodging or get_lodging_quote for the signed-in user, paid with a saved payment method (the default unless paymentMethodId names another). Only call when the user explicitly asked to book. Returns the confirmed reservation.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "ReserveAction",
+        "object": "LodgingReservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guestName": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Lead guest's full name if not the account holder."
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            },
+            "maxItems": 8,
+            "description": "Extras to add, of those the place offers (get_lodging lists them). None unless the user asked."
+          },
+          "promoCode": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A saved method from list_payment_methods; left out, the default."
+          }
+        },
+        "required": [
+          "offerId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "What is reserved: the place's name."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "The last day it can be cancelled for everything back, YYYY-MM-DD."
+              },
+              "lodgingId": {
+                "type": "string"
+              },
+              "accommodationName": {
+                "type": "string"
+              },
+              "ratePlan": {
+                "type": "string"
+              },
+              "numAdults": {
+                "type": "integer"
+              },
+              "numChildren": {
+                "type": "integer"
+              },
+              "numPets": {
+                "type": "integer"
+              },
+              "refundIfCancelledNow": {
+                "type": "number",
+                "description": "What cancelling today would give back."
+              },
+              "modifiable": {
+                "type": "boolean"
+              },
+              "changeFeeNow": {
+                "type": "number",
+                "description": "The fee a change made today adds to any price difference."
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime"
+            ],
+            "additionalProperties": false
+          },
+          "confirmationNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservation",
+          "confirmationNumber"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_OFFER",
+        "OFFER_ALREADY_QUOTED",
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "UNKNOWN_STAY",
+        "UNKNOWN_ROOM",
+        "UNKNOWN_RATE_PLAN",
+        "MIN_STAY",
+        "BAD_PARTY",
+        "TOO_MANY_GUESTS",
+        "CHILDREN_NOT_ALLOWED",
+        "PETS_NOT_ALLOWED",
+        "TOO_MANY_PETS",
+        "SOLD_OUT",
+        "EXTRA_NOT_OFFERED",
+        "PROMO_UNKNOWN",
+        "PROMO_EXPIRED",
+        "PROMO_NOT_APPLICABLE",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "NO_PAYMENT_METHOD",
+        "PRICE_CHANGED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "offerId": "of_bWFpc29uLWVtYmVyfGNvc3ktZG91YmxlfGZsZXhpYmxlfDIwMjctMDYtMTZ8MjAyNy0wNi0xOHwyfDB8MA"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "LS-48213",
+              "reservationType": "LodgingReservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Maison Ember",
+              "startTime": "2027-06-16T15:00",
+              "endTime": "2027-06-18T11:00",
+              "totalPrice": 336,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-06-13"
+            },
+            "confirmationNumber": "LS-48213"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_reservations",
+      "title": "List my reservations",
+      "description": "List the signed-in user's stays, soonest first. Each item includes status, dates, price, whether it can still be cancelled or changed, and what cancelling today would give back, so cancel_reservation or update_reservation can be called directly.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeframe": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "past",
+              "all"
+            ],
+            "default": "upcoming",
+            "description": "all includes cancelled ones."
+          },
+          "reservationType": {
+            "type": "string",
+            "enum": [
+              "LodgingReservation"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Filter by the place's name or city."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reservationId": {
+                  "type": "string"
+                },
+                "reservationType": {
+                  "type": "string",
+                  "enum": [
+                    "LodgingReservation",
+                    "FoodEstablishmentReservation",
+                    "FlightReservation",
+                    "EventReservation",
+                    "Reservation"
+                  ]
+                },
+                "reservationStatus": {
+                  "type": "string",
+                  "enum": [
+                    "ReservationConfirmed",
+                    "ReservationPending",
+                    "ReservationHold",
+                    "ReservationCancelled"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "description": "What is reserved: the place's name."
+                },
+                "startTime": {
+                  "type": "string",
+                  "description": "Local to the place, YYYY-MM-DDTHH:MM."
+                },
+                "endTime": {
+                  "type": "string"
+                },
+                "totalPrice": {
+                  "type": "number"
+                },
+                "priceCurrency": {
+                  "type": "string"
+                },
+                "cancellable": {
+                  "type": "boolean"
+                },
+                "freeCancellationUntil": {
+                  "type": "string",
+                  "description": "The last day it can be cancelled for everything back, YYYY-MM-DD."
+                },
+                "lodgingId": {
+                  "type": "string"
+                },
+                "accommodationName": {
+                  "type": "string"
+                },
+                "ratePlan": {
+                  "type": "string"
+                },
+                "numAdults": {
+                  "type": "integer"
+                },
+                "numChildren": {
+                  "type": "integer"
+                },
+                "numPets": {
+                  "type": "integer"
+                },
+                "refundIfCancelledNow": {
+                  "type": "number",
+                  "description": "What cancelling today would give back."
+                },
+                "modifiable": {
+                  "type": "boolean"
+                },
+                "changeFeeNow": {
+                  "type": "number",
+                  "description": "The fee a change made today adds to any price difference."
+                }
+              },
+              "required": [
+                "reservationId",
+                "reservationType",
+                "reservationStatus",
+                "name",
+                "startTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservations"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "timeframe": "upcoming"
+          },
+          "output": {
+            "reservations": [
+              {
+                "reservationId": "LS-48213",
+                "reservationType": "LodgingReservation",
+                "reservationStatus": "ReservationConfirmed",
+                "name": "Maison Ember",
+                "startTime": "2027-06-16T15:00",
+                "endTime": "2027-06-18T11:00",
+                "totalPrice": 336,
+                "priceCurrency": "USD",
+                "cancellable": true,
+                "freeCancellationUntil": "2027-06-13"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_reservation",
+      "title": "Get reservation details",
+      "description": "Full details of one stay by its confirmation number: guest name, the price line by line, the cancellation policy, check-in instructions, whether it can be changed and what a change or a cancellation made today would cost.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reservation id, which is the confirmation number shown to the user."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "What is reserved: the place's name."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "The last day it can be cancelled for everything back, YYYY-MM-DD."
+              },
+              "lodgingId": {
+                "type": "string"
+              },
+              "accommodationName": {
+                "type": "string"
+              },
+              "ratePlan": {
+                "type": "string"
+              },
+              "numAdults": {
+                "type": "integer"
+              },
+              "numChildren": {
+                "type": "integer"
+              },
+              "numPets": {
+                "type": "integer"
+              },
+              "refundIfCancelledNow": {
+                "type": "number",
+                "description": "What cancelling today would give back."
+              },
+              "modifiable": {
+                "type": "boolean"
+              },
+              "changeFeeNow": {
+                "type": "number",
+                "description": "The fee a change made today adds to any price difference."
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime"
+            ],
+            "additionalProperties": false
+          },
+          "underName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "addressLocality": {
+                "type": "string"
+              },
+              "neighbourhood": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "addressLocality",
+              "neighbourhood"
+            ],
+            "additionalProperties": false
+          },
+          "cancellationPolicy": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "parking",
+                "late-checkout",
+                "airport-transfer"
+              ]
+            }
+          },
+          "paidWith": {
+            "type": "string"
+          },
+          "priceBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "reservation"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "LS-48213"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "LS-48213",
+              "reservationType": "LodgingReservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Maison Ember",
+              "startTime": "2027-06-16T15:00",
+              "endTime": "2027-06-18T11:00",
+              "totalPrice": 336,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-06-13"
+            },
+            "underName": "Maren Okafor",
+            "cancellationPolicy": "Free cancellation until 13 June. After that, the first night is charged.",
+            "instructions": "Check-in from 15:00; check-out until 11:00. Give the confirmation number LS-48213 at the desk."
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_reservation_quote",
+      "title": "Price a reservation change",
+      "description": "What changing a stay's dates or room would cost: the new total, the difference from what was paid, any change fee, and what would be charged or refunded. Use when the user asks what a change would cost, or wants to decide first. Nothing is changed.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PriceSpecification"
+      },
+      "nounRationale": "A quote is the price of changing a Reservation; the catalog's verb for a computed quote is get.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reservation id, which is the confirmation number shown to the user."
+          },
+          "checkinTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "checkoutTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "accommodationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Another room type of the same place (get_lodging lists them)."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string"
+          },
+          "accommodationName": {
+            "type": "string"
+          },
+          "checkinTime": {
+            "type": "string"
+          },
+          "checkoutTime": {
+            "type": "string"
+          },
+          "newTotalPrice": {
+            "type": "number"
+          },
+          "currentTotalPrice": {
+            "type": "number"
+          },
+          "changeFee": {
+            "type": "number"
+          },
+          "priceDifference": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "What the change charges (positive) or gives back (negative), fee included."
+          },
+          "validUntil": {
+            "type": "string"
+          },
+          "cancellationTerms": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservationId",
+          "accommodationName",
+          "checkinTime",
+          "checkoutTime",
+          "newTotalPrice",
+          "currentTotalPrice",
+          "changeFee",
+          "priceDifference",
+          "validUntil",
+          "cancellationTerms"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_CHANGEABLE",
+        "CHANGE_NOT_ALLOWED",
+        "STAY_STARTED",
+        "NO_CHANGE",
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "UNKNOWN_STAY",
+        "UNKNOWN_ROOM",
+        "UNKNOWN_RATE_PLAN",
+        "MIN_STAY",
+        "BAD_PARTY",
+        "TOO_MANY_GUESTS",
+        "CHILDREN_NOT_ALLOWED",
+        "PETS_NOT_ALLOWED",
+        "TOO_MANY_PETS",
+        "SOLD_OUT"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "LS-48213",
+            "checkoutTime": "2027-06-19"
+          },
+          "output": {
+            "reservationId": "LS-48213",
+            "accommodationName": "Cosy Double",
+            "checkinTime": "2027-06-16",
+            "checkoutTime": "2027-06-19",
+            "newTotalPrice": 504,
+            "currentTotalPrice": 336,
+            "changeFee": 0,
+            "priceDifference": {
+              "price": 168,
+              "priceCurrency": "USD"
+            },
+            "validUntil": "2027-03-01T10:15:00.000Z",
+            "cancellationTerms": "Free cancellation until 13 June. After that, the first night is charged."
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_reservation",
+      "title": "Change reservation",
+      "description": "Change the dates or room of an existing stay (reservationId from list_reservations). Returns the updated reservation and the price difference charged to a saved payment method or refunded. Only call when the user asked to make the change.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "UpdateAction",
+        "object": "LodgingReservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reservation id, which is the confirmation number shown to the user."
+          },
+          "checkinTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "checkoutTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "accommodationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Another room type of the same place."
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Charged when the change costs more; left out, the default."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "What is reserved: the place's name."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "The last day it can be cancelled for everything back, YYYY-MM-DD."
+              },
+              "lodgingId": {
+                "type": "string"
+              },
+              "accommodationName": {
+                "type": "string"
+              },
+              "ratePlan": {
+                "type": "string"
+              },
+              "numAdults": {
+                "type": "integer"
+              },
+              "numChildren": {
+                "type": "integer"
+              },
+              "numPets": {
+                "type": "integer"
+              },
+              "refundIfCancelledNow": {
+                "type": "number",
+                "description": "What cancelling today would give back."
+              },
+              "modifiable": {
+                "type": "boolean"
+              },
+              "changeFeeNow": {
+                "type": "number",
+                "description": "The fee a change made today adds to any price difference."
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime"
+            ],
+            "additionalProperties": false
+          },
+          "priceDifference": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "Positive: charged. Negative: refunded."
+          },
+          "changeFee": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "reservation",
+          "priceDifference",
+          "changeFee"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_CHANGEABLE",
+        "CHANGE_NOT_ALLOWED",
+        "STAY_STARTED",
+        "NO_CHANGE",
+        "BAD_DATES",
+        "PAST_DATE",
+        "TOO_FAR_AHEAD",
+        "STAY_TOO_LONG",
+        "UNKNOWN_STAY",
+        "UNKNOWN_ROOM",
+        "UNKNOWN_RATE_PLAN",
+        "MIN_STAY",
+        "BAD_PARTY",
+        "TOO_MANY_GUESTS",
+        "CHILDREN_NOT_ALLOWED",
+        "PETS_NOT_ALLOWED",
+        "TOO_MANY_PETS",
+        "SOLD_OUT",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "NO_PAYMENT_METHOD",
+        "PAYMENT_REQUIRED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "LS-48213",
+            "checkoutTime": "2027-06-19"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "LS-48213",
+              "reservationType": "LodgingReservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Maison Ember",
+              "startTime": "2027-06-16T15:00",
+              "endTime": "2027-06-19T11:00",
+              "totalPrice": 504,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-06-13"
+            },
+            "priceDifference": {
+              "price": 168,
+              "priceCurrency": "USD"
+            },
+            "changeFee": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel_reservation",
+      "title": "Cancel reservation",
+      "description": "Cancel a stay. Returns the new status, what is refunded and what is kept, decided by the reservation's cancellation terms on the day. A cancelled stay cannot be restored. Only call when the user asked to cancel.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "CancelAction",
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reservation id, which is the confirmation number shown to the user."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string"
+          },
+          "reservationStatus": {
+            "type": "string",
+            "enum": [
+              "ReservationCancelled"
+            ]
+          },
+          "refund": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false
+          },
+          "penalty": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "What was kept."
+          }
+        },
+        "required": [
+          "reservationId",
+          "reservationStatus",
+          "refund",
+          "penalty"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "ALREADY_CANCELLED",
+        "STAY_STARTED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "LS-48213"
+          },
+          "output": {
+            "reservationId": "LS-48213",
+            "reservationStatus": "ReservationCancelled",
+            "refund": {
+              "price": 336,
+              "priceCurrency": "USD"
+            },
+            "penalty": {
+              "price": 0,
+              "priceCurrency": "USD"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get my account",
+      "description": "The signed-in person's profile on this site: name, email, phone, address and, where the site keeps them, the people they live with. Use it for the name a reservation is under or a detail the user did not give.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Person"
+      },
+      "nounRationale": "'account' is every site's word for the signed-in Person's profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {},
+          "output": {
+            "email": "maren.okafor@inbox.example",
+            "name": "Maren Okafor",
+            "phone": null,
+            "birthDate": "1988-04-12",
+            "address": {
+              "line1": "14 Tanner Row",
+              "city": "Ostrand",
+              "postcode": "OS4 2LD"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List my payment methods",
+      "description": "The cards saved on the signed-in account, the default first, each with the id a reservation or an order can be paid with (paymentMethodId). Card numbers are masked. A new card is added on the site's payment methods page, not through a tool.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PaymentMethod"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentMethodId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "e.g. \"Visa ending 4242\"."
+                },
+                "brand": {
+                  "type": "string"
+                },
+                "cardNumberMasked": {
+                  "type": "string"
+                },
+                "expires": {
+                  "type": "string",
+                  "description": "YYYY-MM"
+                },
+                "isDefault": {
+                  "type": "boolean",
+                  "description": "The one a payment uses when none is named: the first saved."
+                }
+              },
+              "required": [
+                "paymentMethodId",
+                "name",
+                "brand",
+                "cardNumberMasked",
+                "expires",
+                "isDefault"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethods"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {},
+          "output": {
+            "paymentMethods": [
+              {
+                "paymentMethodId": "pm_p014c1",
+                "name": "Visa ending 4242",
+                "brand": "visa",
+                "cardNumberMasked": "•••• 4242",
+                "expires": "2029-08",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from the signed-in account (paymentMethodId from list_payment_methods). Payments already made with it are not affected. Only when the user asked to remove it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "DeleteAction",
+        "object": "PaymentMethod"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethodId": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paymentMethodId",
+          "removed"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "paymentMethodId": "pm_p014c2"
+          },
+          "output": {
+            "paymentMethodId": "pm_p014c2",
+            "removed": true
+          }
+        }
+      ]
+    }
+  ]
+}

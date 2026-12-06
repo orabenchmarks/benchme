@@ -22,6 +22,8 @@ export type ScenarioPageView = {
   doors: Door[];
   /** The command that mints it here, or null where this deployment cannot. */
   mint: string | null;
+  /** The toolset that command names, its sites' own (cards.ts `exampleToolset`); null where its sites have none to choose between. */
+  toolset: string | null;
   /** Its public tasks, or null when it has no list or this deployment does not carry it. */
   tasks: readonly PublicTask[] | null;
   /** How many tasks its corpus holds by its own metadata, where it has a corpus: said when the list is not here. */
@@ -141,6 +143,17 @@ function stats(v: ScenarioPageView, tasks: readonly PublicTask[]): string {
  * filterable (by site, and by focus area, level and prompts where the list has them), server-side from the address
  * so it works without the script, live with it. Like the front page, it names no door this deployment keeps closed.
  */
+/**
+ * What the command's `toolset` is, where it names one: optional, and the sites' own, so leaving it out mints the
+ * same workspace. Then the sites that have another to put there, each a link to its page, where its toolsets are shown.
+ */
+function toolsetNote(v: Pick<ScenarioPageView, "toolset" | "apps">): string {
+  if (v.toolset === null) return "";
+  const more = v.apps.filter((a) => a.toolsets.length > 1).map((a) => `<a href="${esc(a.page)}">${esc(a.name)}</a> (${a.toolsets.length - 1} more)`);
+  const others = more.length > 0 ? ` To run the same tasks on another set of tool definitions, name it there: ${more.join(", ")}.` : "";
+  return `\n<p class="next next-more" data-says="toolset"><code>toolset</code> is optional: <code>${esc(v.toolset)}</code> is these sites' own tools, and what a workspace is served when the request names none.${others}</p>`;
+}
+
 export function scenarioPage(v: ScenarioPageView, f: TaskFilters = {}): string {
   const tasks = v.tasks ?? [];
   const where = v.links[1];
@@ -153,7 +166,7 @@ export function scenarioPage(v: ScenarioPageView, f: TaskFilters = {}): string {
       }</p>`;
   const mint = v.mint
     ? `${mintTerminal({ id: "page-mint", anchor: "mint", command: v.mint, what: mintsWhat(v.key), title: "Mint a workspace of it" })}
-<p class="next">The answer gives every site's address under <code>/w/&lt;id&gt;/</code>. Point your agent there${v.tasks?.length ? ", and give it a task below" : ""}.</p>`
+<p class="next">The answer gives every site's address under <code>/w/&lt;id&gt;/</code>. Point your agent there${v.tasks?.length ? ", and give it a task below" : ""}.</p>${toolsetNote(v)}`
     : `<p class="unavailable">This deployment cannot mint it: it does not serve the sites it needs.</p>`;
   const missing = v.missing.length ? `<p class="missing">Not on this deployment: ${esc(spoken(v.missing.map((s) => s.name)))}.</p>` : "";
   const doors = `<ul class="doors" aria-label="Ways in">${v.doors.map((d) => `<li data-door="${d}">${DOOR_LABELS[d]}</li>`).join("")}</ul>`;

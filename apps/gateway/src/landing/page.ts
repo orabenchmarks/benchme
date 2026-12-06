@@ -24,7 +24,8 @@ export type AppView = { key: string; name: string; seeded: boolean; mcp: boolean
  * answer, its addresses as this deployment gives them. The picture beside it shows the same workspace: its id, its
  * seed, its apps (the first few by name) and the doors its sites are served through.
  */
-export type HeroExample = { scenario: string; seed: number | null; id: string; command: string; answer: string; apps: VisualApp[]; doors: Door[] };
+/** `toolset`: the toolset the example's command names, its sites' own (cards.ts `exampleToolset`); null where they have none. */
+export type HeroExample = { scenario: string; seed: number | null; toolset: string | null; id: string; command: string; answer: string; apps: VisualApp[]; doors: Door[] };
 
 export type LandingView = {
   cards: ScenarioCard[];
