@@ -46,6 +46,13 @@ export const HINT_WORDS = [
   { key: "idempotent", label: "Safe to repeat" },
 ] as const satisfies readonly { key: keyof CatalogTool["hints"]; label: string }[];
 
+/** The three hints a page registers a tool with through WebMCP, where its toolset states them, each in plain words. */
+export const PAGE_HINT_WORDS = [
+  { key: "readOnlyHint", label: "Only reads" },
+  { key: "consequentialHint", label: "Consequential" },
+  { key: "untrustedContentHint", label: "Other people's words" },
+] as const satisfies readonly { key: keyof NonNullable<CatalogTool["annotations"]>; label: string }[];
+
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
 /** An effect's mark, drawn about (cx, cy) in the units of the SVG it is put in: its shape, in its colour. For the eye; the word is beside it. */

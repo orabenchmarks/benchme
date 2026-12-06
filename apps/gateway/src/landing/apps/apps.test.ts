@@ -2,20 +2,22 @@ import { DoorSet } from "@benchme/core";
 import { scenarios, sitesOf } from "@benchme/scenarios";
 import { TOOL_EFFECTS } from "@benchme/site-kit";
 import Fastify from "fastify";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { registerPortal } from "../../routes/portal.js";
+import { mintBody, mintCommand } from "../cards.js";
 import { landingPage } from "../page.js";
 import { scenarioPage } from "../scenario-page.js";
 import { BASE, CATALOGS, PUBLIC_LISTS, ROOT, SPECS_DIR, appPagesOf, byId, deployment, serviceFor, unesc, viewsFor } from "../testing.js";
-import { toolCatalogOf, type IToolCatalogs } from "../tool-catalogs.js";
+import { DirectoryToolCatalogs, singleCatalogs, toolCatalogOf, toolCatalogsDirOf, type IToolCatalogs } from "../tool-catalogs.js";
 import { EFFECT_LOOKS, effectLook } from "./effects.js";
 import { layoutOf } from "./graph.js";
 import { appTools, pageLabel } from "./model.js";
-import { TOOLS_VIEWS, appPage, viewHref } from "./page.js";
+import { TOOLS_VIEWS, appPage, unknownToolsetPage, viewHref } from "./page.js";
 import { inputFields, typeWords } from "./schema.js";
-import { NOTES, NO_CATALOG_WHY, type AppView } from "./views.js";
+import { NOTES, NO_CATALOG_WHY, withToolset, type AppView } from "./views.js";
 
 /** A catalog file as it is on disk, read here with nothing of the pages' own reader: what the pages are held to. */
 type RawTool = { name: string; title: string; description: string; effect: string; hints: Record<string, boolean>; inputSchema: { properties: Record<string, unknown> }; errors: string[]; pages: string[] };
@@ -24,6 +26,17 @@ const TOOLS_DIR = join(SPECS_DIR, "tools");
 const FILES = readdirSync(TOOLS_DIR).filter((f) => f.endsWith(".json")).sort();
 const RAW = new Map(FILES.map((f) => [f.replace(/\.json$/, ""), JSON.parse(readFileSync(join(TOOLS_DIR, f), "utf8")) as RawCatalog]));
 const CATALOGUED = [...RAW.keys()];
+/** Every other toolset's catalog file, as it is on disk: `toolsets/<name>@<version>/<site>.json`. */
+type RawSet = RawCatalog & { toolset: string; title: string; summary: string; basedOn?: { name: string; version: string; url?: string } };
+const SETS_DIR = join(SPECS_DIR, "toolsets");
+const SETS = readdirSync(SETS_DIR, { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .flatMap((d) => readdirSync(join(SETS_DIR, d.name)).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(SETS_DIR, d.name, f), "utf8")) as RawSet))
+  .sort((a, b) => {
+    // By site, then as a site lists its toolsets: by name, then by version as a number.
+    const [an, av, bn, bv] = [...a.toolset.split("@"), ...b.toolset.split("@")] as [string, string, string, string];
+    return a.site !== b.site ? (a.site < b.site ? -1 : 1) : an !== bn ? (an < bn ? -1 : 1) : Number(av) - Number(bv);
+  });
 const rawPairs = (c: RawCatalog) => c.tools.flatMap((t) => t.pages.map((p) => `${p} > ${t.name}`)).sort();
 
 const views = viewsFor();
@@ -32,6 +45,8 @@ const cuj = views.scenarios.get("cuj-v2")!;
 const appOf = (key: string, from = cuj.apps): AppView => from.find((a) => a.key === key)!;
 const NAV = { registry: true, leaderboards: null };
 const pageOf = (a: AppView, view?: string) => appPage(a, { view, nav: NAV });
+/** The command the current benchmark's card mints it with here. */
+const MINT = views.landing.cards.find((c) => c.key === "cuj-v2")!.mint!;
 
 /** What a person reads in some HTML: its text, tags dropped. */
 const textOf = (html: string) => unesc(html.replace(/<[^>]+>/g, ""));
@@ -150,7 +165,7 @@ describe.each(CATALOGUED)("%s: its view shows exactly its catalog", (site) => {
     const at = raw.tools.findIndex((t) => t.pages.length > 1);
     expect(at).toBeGreaterThanOrEqual(0);
     const less = { ...raw, toolset: "native", tools: raw.tools.map((t, i) => (i === at ? { ...t, pages: t.pages.slice(1) } : t)) };
-    const other: IToolCatalogs = { catalogOf: (key) => (key === site ? toolCatalogOf(JSON.stringify(less)) : null) };
+    const other: IToolCatalogs = singleCatalogs((key) => (key === site ? toolCatalogOf(JSON.stringify(less)) : null));
     const changed = appOf(site, viewsFor({ catalogs: other }).scenarios.get("cuj-v2")!.apps);
     for (const view of ["graph", "pages", "tools"] as const) {
       const pairs = shownPairs[view](pageOf(changed, view));
@@ -229,7 +244,9 @@ describe("a scenario's Apps section", () => {
       const raw = RAW.get(key);
       if (!raw) continue;
       const own = new Set(raw.tools.flatMap((t) => t.pages).filter((p) => p !== "*")).size;
-      expect([key, [...card.matchAll(/<li data-fact="(\w+)"><b>(\d+)<\/b> ([^<]+)<\/li>/g)].map((m) => [m[1], Number(m[2]), m[3]])]).toEqual([key, [["tools", raw.tools.length, "tools"], ["pages", own, "pages with their own"]]]);
+      // A site with more than its own toolset says how many it has; the counts beside are its own toolset's.
+      const sets = SETS.filter((set) => set.site === key).length + 1;
+      expect([key, [...card.matchAll(/<li data-fact="(\w+)"><b>(\d+)<\/b> ([^<]+)<\/li>/g)].map((m) => [m[1], Number(m[2]), m[3]])]).toEqual([key, [["tools", raw.tools.length, "tools"], ["pages", own, "pages with their own"], ...(sets > 1 ? [["toolsets", sets, "toolsets"]] : [])]]);
       expect([...card.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([`/scenarios/cuj-v2/apps/${key}`, `/scenarios/cuj-v2/apps/${key}`]);
       expect(card).toMatch(/<p class="app-line">[^<]{10,80}<\/p>/);
     }
@@ -305,6 +322,143 @@ describe("the front page's scenario cards and the apps", () => {
   });
 });
 
+describe("a site's toolsets", () => {
+  const withSets = [...new Set(SETS.map((set) => set.site))];
+  const shown = (site: string, id: string) => withToolset(appOf(site), CATALOGS, id)!;
+
+  it("are its own first, then every other there is a catalog of, by name and version; a site with no other has the one", () => {
+    expect(withSets).toEqual(["stays"]);
+    for (const site of CATALOGUED) {
+      const others = SETS.filter((set) => set.site === site);
+      expect([site, CATALOGS.toolsetsOf(site).map((t) => [t.id, t.isDefault])]).toEqual([site, [["native@1", true], ...others.map((set) => [set.toolset, false])]]);
+      for (const set of others) {
+        const option = CATALOGS.toolsetsOf(site).find((t) => t.id === set.toolset);
+        expect(option).toEqual({ id: set.toolset, title: set.title, summary: set.summary, basedOn: set.basedOn ? { name: set.basedOn.name, version: set.basedOn.version, url: set.basedOn.url } : null, isDefault: false });
+        expect(CATALOGS.catalogOf(site, set.toolset)?.tools.map((t) => t.name)).toEqual(set.tools.map((t) => t.name));
+      }
+      // Its own toolset by name is its own catalog; one it does not have, or a name that is no toolset's, is none.
+      expect([CATALOGS.catalogOf(site, "native@1") === CATALOGS.catalogOf(site), CATALOGS.catalogOf(site, "no-such@1"), CATALOGS.catalogOf(site, "../tools"), CATALOGS.catalogOf(site, "common")]).toEqual([true, null, null, null]);
+    }
+    expect([CATALOGS.toolsetsOf("mail"), CATALOGS.toolsetsOf("no-such")]).toEqual([[], []]);
+  });
+
+  it("are read from the folder of their own name alone: a catalog filed under another toolset, or another site's, is no catalog", () => {
+    const dir = mkdtempSync(join(tmpdir(), "toolset-catalogs-"));
+    const { site, vertical, tools } = RAW.get("stays")!;
+    const own = { site, vertical, tools };
+    const write = (path: string, body: unknown) => {
+      mkdirSync(join(dir, path, ".."), { recursive: true });
+      writeFileSync(join(dir, path), JSON.stringify(body));
+    };
+    write("tools/stays.json", { ...own, toolset: "native@1" });
+    write("toolsets/b@2/stays.json", { ...own, toolset: "b@2", title: "B two" });
+    write("toolsets/b@10/stays.json", { ...own, toolset: "b@10" });
+    write("toolsets/a@1/stays.json", { ...own, toolset: "a@1" });
+    // Filed under c@1 but saying it is a@1; filed for stays but another site's; and a folder that is no toolset's name.
+    write("toolsets/c@1/stays.json", { ...own, toolset: "a@1" });
+    write("toolsets/d@1/stays.json", { ...own, site: "air", toolset: "d@1" });
+    write("toolsets/notes/stays.json", { ...own, toolset: "notes" });
+    try {
+      const catalogs = new DirectoryToolCatalogs(toolCatalogsDirOf(dir));
+      // Versions sort as numbers: b@2 before b@10. A catalog that says nothing of itself is called by its id.
+      expect(catalogs.toolsetsOf("stays").map((t) => [t.id, t.title, t.isDefault])).toEqual([["native@1", "native@1", true], ["a@1", "a@1", false], ["b@2", "B two", false], ["b@10", "b@10", false]]);
+      expect([catalogs.catalogOf("stays", "c@1"), catalogs.catalogOf("stays", "d@1"), catalogs.catalogOf("stays", "notes")]).toEqual([null, null, null]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  for (const set of SETS) {
+    describe(`${set.site} ${set.toolset}: its view shows exactly that toolset's catalog`, () => {
+      const app = shown(set.site, set.toolset);
+      const html = { graph: pageOf(app, "graph"), pages: pageOf(app, "pages"), tools: pageOf(app, "tools") } as const;
+
+      it("every view joins the same pages to the same tools as the toolset's file, and none of the site's own", () => {
+        for (const view of ["graph", "pages", "tools"] as const) {
+          expect([view, shownPairs[view](html[view])]).toEqual([view, rawPairs(set)]);
+          expect([view, html[view].includes(`data-toolset="${set.toolset}"`), html[view].includes(`compose/specs/toolsets/${set.toolset}/${set.site}.json">This toolset's catalog file in the repository</a>`)]).toEqual([view, true, true]);
+        }
+        expect(rawPairs(set)).not.toEqual(rawPairs(RAW.get(set.site)!));
+        expect(written(html.tools).sort()).toEqual(set.tools.map((t) => t.name).sort());
+      });
+
+      it("the reading bites: the toolset's view with one tool taken from its file is not the file's", () => {
+        const less: IToolCatalogs = { catalogOf: (key, id) => (id === set.toolset ? toolCatalogOf(JSON.stringify({ ...set, tools: set.tools.slice(1) })) : CATALOGS.catalogOf(key, id)), toolsetsOf: (key) => CATALOGS.toolsetsOf(key) };
+        const changed = withToolset(appOf(set.site), less, set.toolset)!;
+        expect(shownPairs.tools(pageOf(changed, "tools")).length).toBe(rawPairs(set).length - set.tools[0]!.pages.length);
+      });
+
+      it("a tool's entry says what the toolset states of it: the sign-in it needs, its Schema.org action, the three hints a page registers, an example", () => {
+        const stated = set.tools as (RawTool & { requiresAuth?: boolean; schemaOrg?: { action: string | null; object: string }; annotations?: Record<string, boolean>; examples?: { input: unknown; output?: unknown }[] })[];
+        const entries = new Map(blocks(html.tools, "article", "data-tool"));
+        for (const t of stated) {
+          const entry = entries.get(t.name) ?? "";
+          expect([t.name, entry.includes('<span class="tool-auth" data-auth="required">Needs sign-in</span>')]).toEqual([t.name, t.requiresAuth === true]);
+          if (t.schemaOrg) expect(textOf(entry)).toContain(`Schema.org ${t.schemaOrg.action ? `${t.schemaOrg.action} on ` : ""}${t.schemaOrg.object}`);
+          expect([t.name, [...entry.matchAll(/<li data-says="(\w+)" data-is="(\w+)">/g)].map((m) => [m[1], m[2] === "true"])]).toEqual([t.name, t.annotations ? [["readOnlyHint", t.annotations.readOnlyHint], ["consequentialHint", t.annotations.consequentialHint], ["untrustedContentHint", t.annotations.untrustedContentHint]] : []]);
+          expect([t.name, entry.includes('<details class="tool-more tool-example"><summary>Example</summary>')]).toEqual([t.name, (t.examples?.length ?? 0) > 0]);
+          if (t.examples?.[0]) expect(unesc(entry)).toContain(JSON.stringify(t.examples[0].input, null, 2));
+        }
+        // The set states them on every tool, and at least one of each kind is there to be read.
+        expect([stated.every((t) => t.annotations && t.schemaOrg), stated.some((t) => t.requiresAuth), stated.some((t) => t.examples?.length)]).toEqual([true, true, true]);
+      });
+    });
+  }
+
+  it("the site's own tools say none of that: no sign-in chip, no Schema.org line, no page hints, no example", () => {
+    for (const site of CATALOGUED) {
+      const entries = blocks(pageOf(appOf(site), "tools"), "article", "data-tool");
+      expect([site, entries.length, entries.some(([, entry]) => /tool-auth|tool-schemaorg|data-says=|tool-example/.test(entry))]).toEqual([site, RAW.get(site)!.tools.length, false]);
+    }
+  });
+
+  it("offers a switch between them where there are several, the shown one marked and each link keeping the view; a site with one toolset has no switch", () => {
+    for (const site of withSets) {
+      const options = CATALOGS.toolsetsOf(site);
+      for (const option of options) {
+        const app = shown(site, option.id);
+        for (const view of ["graph", "pages", "tools"] as const) {
+          const nav = pageOf(app, view).match(/<nav class="toolsets"[\s\S]*?<\/nav>/)?.[0] ?? "";
+          const links = [...nav.matchAll(/<a href="([^"]+)" data-toolset="([^"]+)"( aria-current="page")?>/g)].map((m) => [unesc(m[1]!), m[2], m[3] !== undefined]);
+          const query = (id: string, isDefault: boolean) => [...(isDefault ? [] : [`toolset=${encodeURIComponent(id)}`]), ...(view === "graph" ? [] : [`view=${view}`])].join("&");
+          expect([option.id, view, links]).toEqual([option.id, view, options.map((o) => [`/scenarios/cuj-v2/apps/${site}${query(o.id, o.isDefault) ? `?${query(o.id, o.isDefault)}` : ""}#tools`, o.id, o.id === option.id])]);
+        }
+        // What the toolset says of itself, and the catalog it follows where it follows one.
+        const says = textOf(pageOf(app).match(/<div class="toolset-says">[\s\S]*?<\/p>/)?.[0] ?? "");
+        expect(says).toBe(`${option.summary ?? ""}${option.basedOn ? ` It follows ${option.basedOn.name} ${option.basedOn.version}.` : ""}`);
+        // A link inside a view stays in its toolset.
+        const inside = [...pageOf(app, "pages").matchAll(/href="(\/scenarios\/cuj-v2\/apps\/[^"#]+)#(?:tool|page)-/g)].map((m) => unesc(m[1]!));
+        expect(inside.length).toBeGreaterThan(0);
+        expect([option.id, inside.every((href) => href.includes(`toolset=${encodeURIComponent(option.id)}`) === !option.isDefault)]).toEqual([option.id, true]);
+      }
+    }
+    for (const site of CATALOGUED.filter((key) => !withSets.includes(key))) expect([site, /class="toolset-bar"|data-toolset="[^"]+"[^>]*aria-current/.test(pageOf(appOf(site)))]).toEqual([site, false]);
+  });
+
+  it("gives the command that mints a workspace served the toolset shown, as it is copied; without one, the words to add", () => {
+    const site = withSets[0]!;
+    const other = CATALOGS.toolsetsOf(site).find((t) => !t.isDefault)!;
+    const command = (html: string) => unesc(html.match(/<code id="toolset-mint">([\s\S]*?)<\/code>/)?.[1]?.replace(/<[^>]+>/g, "") ?? "");
+    const asked = mintCommand(BASE, mintBody("cuj-v2", 4242, { [site]: other.id }));
+    const page = appPage(shown(site, other.id), { nav: NAV, mint: asked });
+    expect(command(page)).toBe(asked);
+    expect(page).toMatch(new RegExp(`<button type="button" class="copy" data-copy="toolset-mint"[^>]*aria-label="Copy the command that mints a cuj-v2 workspace with ${other.id} on ${appOf(site).name}">Copy</button>`));
+    // No command to give (this deployment does not mint the scenario): what the request must say, and no Copy button.
+    const bare = appPage(shown(site, other.id), { nav: NAV });
+    expect([command(bare), textOf(bare).includes(`A workspace is served it when minted with {"toolset":{"${site}":"${other.id}"}}.`), bare.includes('data-copy="toolset-mint"')]).toEqual(["", true, false]);
+    // Its own toolset: the default, said so.
+    expect(textOf(appPage(appOf(site), { nav: NAV, mint: MINT }))).toContain(`${appOf(site).name}'s own, and the default: a workspace is served it unless it is minted with another.`);
+  });
+
+  it("names no toolset an app does not have: none in its place, and the ones it has", () => {
+    expect([withToolset(appOf("stays"), CATALOGS, "no-such@1"), withToolset(appOf("air"), CATALOGS, SETS[0]!.toolset), withToolset(appOf("mail"), CATALOGS, "native@1")]).toEqual([null, null, null]);
+    expect(withToolset(appOf("stays"), CATALOGS, "native@1")).toBe(appOf("stays"));
+    const page = unknownToolsetPage(appOf("stays"), "no-such@1", NAV);
+    expect(textOf(page)).toContain("Larchmere Stays has no toolset no-such@1 here.");
+    expect([...page.matchAll(/<ul class="toolsets-has">[\s\S]*?<\/ul>/g)].flatMap((m) => [...m[0].matchAll(/href="([^"]+)"/g)].map((h) => unesc(h[1]!)))).toEqual(CATALOGS.toolsetsOf("stays").map((t) => `/scenarios/cuj-v2/apps/stays${t.isDefault ? "" : `?toolset=${encodeURIComponent(t.id)}`}#tools`));
+  });
+});
+
 describe("the routes", () => {
   async function portal() {
     const app = Fastify();
@@ -319,13 +473,35 @@ describe("the routes", () => {
     for (const [url, view] of [["/scenarios/cuj-v2/apps/stays", "graph"], ["/scenarios/cuj-v2/apps/stays?view=pages", "pages"], ["/scenarios/cuj-v2/apps/stays?view=tools", "tools"], ["/scenarios/cuj-v2/apps/stays?view=zebra", "graph"]] as const) {
       const res = await app.inject(url);
       expect([url, res.statusCode, res.headers["content-type"], res.body.includes(`data-view="${view}"`)]).toEqual([url, 200, "text/html; charset=utf-8", true]);
-      expect(res.body).toBe(pageOf(appOf("stays"), view));
+      // The page is the app's own toolset's, with the scenario's own command to mint it.
+      expect(res.body).toBe(appPage(appOf("stays"), { view, nav: NAV, mint: MINT }));
     }
     // An app the repository holds no catalog for answers too, and says so.
     const inbox = await app.inject("/scenarios/cuj-v2/apps/mail");
     expect([inbox.statusCode, inbox.body.includes(`<p class="empty">${NOTES.noCatalog}</p>`), inbox.body.includes("data-view=")]).toEqual([200, true, false]);
     for (const url of ["/scenarios/cuj-v2/apps/hotels", "/scenarios/cuj-v2/apps/no-such", "/scenarios/no-such-v9/apps/stays", "/scenarios/cuj-v2/apps/stays/extra", "/scenarios/cuj-v2/apps/..%2Fstays"]) expect([url, (await app.inject(url)).statusCode]).toEqual([url, 404]);
     expect((await app.inject("/scenarios/cuj-v2/apps/no-such")).body).toContain("This scenario has no app <code>no-such</code>.");
+    await app.close();
+  });
+
+  it("serve an app's view of another of its toolsets at `?toolset=`, with the command that mints it, and a 404 that names what the app has for one it has not", async () => {
+    const app = await portal();
+    for (const set of SETS) {
+      const shownApp = withToolset(appOf(set.site), CATALOGS, set.toolset)!;
+      const mint = mintCommand(BASE, mintBody("cuj-v2", scenarios.get("cuj-v2").docs.corpus!.seed, { [set.site]: set.toolset }));
+      for (const view of ["graph", "pages"] as const) {
+        const res = await app.inject(`/scenarios/cuj-v2/apps/${set.site}?toolset=${encodeURIComponent(set.toolset)}&view=${view}`);
+        expect([set.toolset, view, res.statusCode]).toEqual([set.toolset, view, 200]);
+        expect(res.body).toBe(appPage(shownApp, { view, nav: NAV, mint }));
+      }
+    }
+    // Its own toolset by name is its own page; one it does not have is not served another in its place.
+    expect((await app.inject("/scenarios/cuj-v2/apps/stays?toolset=native%401")).body).toBe(appPage(appOf("stays"), { nav: NAV, mint: MINT }));
+    expect((await app.inject("/scenarios/cuj-v2/apps/stays?toolset=")).body).toBe(appPage(appOf("stays"), { nav: NAV, mint: MINT }));
+    for (const url of ["/scenarios/cuj-v2/apps/stays?toolset=no-such%401", `/scenarios/cuj-v2/apps/air?toolset=${encodeURIComponent(SETS[0]!.toolset)}`, "/scenarios/cuj-v2/apps/mail?toolset=native%401"]) {
+      const res = await app.inject(url);
+      expect([url, res.statusCode, res.body.includes("<h1>No such toolset</h1>")]).toEqual([url, 404, true]);
+    }
     await app.close();
   });
 

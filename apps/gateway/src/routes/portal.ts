@@ -3,13 +3,15 @@ import type { FastifyInstance } from "fastify";
 import type { AppRegistry } from "../app-registry.js";
 import type { ScenarioRegistry } from "@benchme/scenarios";
 import { openCapabilities } from "../capabilities.js";
-import { appPage, unknownAppPage } from "../landing/apps/page.js";
+import { appPage, unknownAppPage, unknownToolsetPage } from "../landing/apps/page.js";
+import { withToolset } from "../landing/apps/views.js";
 import { ICON_LINKS, MAKER_META } from "../landing/brand.js";
+import { mintBody, mintCommand } from "../landing/cards.js";
 import { pictureKey, type SitePicture } from "../landing/page-files.js";
 import { landingPage } from "../landing/page.js";
 import { FILTER_NAMES, scenarioPage, unknownScenarioPage, type TaskFilters } from "../landing/scenario-page.js";
 import type { ITaskLists } from "../landing/task-lists.js";
-import type { IToolCatalogs } from "../landing/tool-catalogs.js";
+import { NO_CATALOGS, type IToolCatalogs } from "../landing/tool-catalogs.js";
 import { portalViews } from "../landing/views.js";
 import type { WorkspaceService } from "../workspace-service.js";
 
@@ -79,14 +81,21 @@ export function registerPortal(app: FastifyInstance, d: PortalDeps): void {
     return reply.type("text/html; charset=utf-8").send(scenarioPage(view, filters));
   });
 
-  // An app's own view, under its scenario: its tools as a graph (the default) or as a list, picked by `?view=`.
-  app.get<{ Params: { key: string; app: string }; Querystring: { view?: unknown } }>("/scenarios/:key/apps/:app", async (req, reply) => {
+  // An app's own view, under its scenario: its tools as a graph (the default) or as a list, picked by `?view=`, and
+  // of its own toolset unless `?toolset=` names another it has (docs/toolsets.md).
+  app.get<{ Params: { key: string; app: string }; Querystring: { view?: unknown; toolset?: unknown } }>("/scenarios/:key/apps/:app", async (req, reply) => {
     const html = reply.type("text/html; charset=utf-8");
     const scenario = views.scenarios.get(req.params.key);
     if (!scenario) return html.code(404).send(unknownScenarioPage(req.params.key, views.landing.nav));
     const found = scenario.apps.find((a) => a.key === req.params.app);
     if (!found) return html.code(404).send(unknownAppPage({ key: scenario.key, title: scenario.title }, req.params.app, views.landing.nav));
-    return html.send(appPage(found, { view: param(req.query.view), nav: views.landing.nav, picture: scenario.pictures.get(pictureKey(found.key, "home")) ?? null }));
+    const asked = param(req.query.toolset);
+    const shown = asked === undefined ? found : withToolset(found, d.catalogs ?? NO_CATALOGS, asked);
+    if (!shown) return html.code(404).send(unknownToolsetPage(found, asked as string, views.landing.nav));
+    // The command that mints a workspace served the toolset shown: the scenario's own for the site's own toolset, else one that names it for this site.
+    const card = views.landing.cards.find((c) => c.key === scenario.key);
+    const mint = !card?.mint || !shown.toolset ? null : shown.toolset.isDefault ? card.mint : mintCommand(views.landing.publicBaseUrl, mintBody(card.key, card.seed, { [shown.key]: shown.toolset.id }));
+    return html.send(appPage(shown, { view: param(req.query.view), nav: views.landing.nav, picture: scenario.pictures.get(pictureKey(found.key, "home")) ?? null, mint }));
   });
 
   app.get("/registry", async (_req, reply) => {

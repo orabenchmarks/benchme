@@ -40,6 +40,18 @@ const CASES: [string, TaskFilters, (t: PublicTask) => boolean][] = [
 
 
 describe("a scenario's page", () => {
+  it("says of a command that names a toolset that it is optional and the sites' own, and where another can be chosen; of a command that names none, nothing", () => {
+    const text = (html: string) => unesc(html.replace(/<[^>]+>/g, ""));
+    const note = (html: string) => html.match(/<p class="next next-more" data-says="toolset">([\s\S]*?)<\/p>/)?.[1] ?? null;
+    const v2 = scenarioPage(views.scenarios.get("cuj-v2")!);
+    expect(unesc(v2.match(/<code id="page-mint">([\s\S]*?)<\/code>/)?.[1]?.replace(/<[^>]+>/g, "") ?? "")).toBe(mintCommand(BASE, { scenario: "cuj-v2", seed: scenarios.get("cuj-v2").docs.corpus!.seed, toolset: "native@1" }));
+    expect(text(note(v2) ?? "")).toBe("toolset is optional: native@1 is these sites' own tools, and what a workspace is served when the request names none. To run the same tasks on another set of tool definitions, name it there: Larchmere Stays (2 more).");
+    // The site with more toolsets is a link to its page, where they are shown.
+    expect(note(v2)).toContain('<a href="/scenarios/cuj-v2/apps/stays">Larchmere Stays</a> (2 more)');
+    // A scenario whose sites have no toolsets: its command names none, and nothing is said of one.
+    for (const key of ["cuj-v1", "webmcp-v1", "acme-v1"]) expect([key, note(scenarioPage(views.scenarios.get(key)!)), scenarioPage(views.scenarios.get(key)!).includes('"toolset"')]).toEqual([key, null, false]);
+  });
+
   it("says what the scenario is, mints it here with a Copy button, links its write-up and its list, and counts its tasks", () => {
     const s = scenarios.get("cuj-v1");
     expect(page).toContain(`<h1 id="page-h">${esc(s.title)}</h1>`);

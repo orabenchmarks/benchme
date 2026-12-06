@@ -68,6 +68,7 @@ function scenarioView(c: ScenarioCard, d: PortalViewDeps, nav: NavView, pictures
     missing: c.missing,
     doors: c.doors,
     mint: c.mint,
+    toolset: c.toolset,
     tasks: d.lists.listOf(s),
     corpusTasks: s.docs.corpus?.tasks ?? null,
     registry: d.registry,

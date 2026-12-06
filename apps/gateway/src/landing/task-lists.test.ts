@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DirectoryTaskLists, PUBLIC_LIST_NAME, publicTaskOf } from "./task-lists.js";
-import { toolCatalogsDirOf } from "./tool-catalogs.js";
+import { toolCatalogsDirOf, toolsetCatalogsDirBeside } from "./tool-catalogs.js";
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const SPECS_DIR = join(ROOT, "compose/specs");
@@ -69,8 +69,7 @@ describe("the image", () => {
   it("carries the scenarios' public lists and the sites' tool catalogs beside the gateway, each by name, and nothing else from the corpus directory", () => {
     const copies = [...dockerfile.matchAll(/^COPY\s+(?!--from)(.+)$/gm)].map((m) => (m[1] as string).trim().split(/\s+/));
     const fromSpecs = copies.filter((args) => args.some((a) => a.startsWith("compose/")));
-    expect(fromSpecs).toHaveLength(2);
-    const [line, catalogs] = fromSpecs as [string[], string[]];
+    const [line, catalogs, ...toolsets] = fromSpecs as [string[], string[], ...string[][]];
     expect(line.at(-1)).toBe("./apps/gateway/tasks/");
     const sources = line.slice(0, -1);
     expect(sources.every((src) => src.startsWith("compose/specs/") && PUBLIC_LIST_NAME.test(src.slice("compose/specs/".length)))).toBe(true);
@@ -80,6 +79,18 @@ describe("the image", () => {
     expect(new Set(catalogs.slice(0, -1))).toEqual(new Set(readdirSync(join(SPECS_DIR, "tools")).map((f) => `compose/specs/tools/${f}`)));
     expect(catalogs.slice(0, -1).every((src) => /^compose\/specs\/tools\/[a-z][a-z0-9-]*\.json$/.test(src))).toBe(true);
     expect(toolCatalogsDirOf("/app/apps/gateway/tasks")).toBe("/app/apps/gateway/tasks/tools");
+    // The other toolsets' catalogs: every one the repository has, each by name, in the folder of its toolset beside tools/.
+    const setsDir = join(SPECS_DIR, "toolsets");
+    const sets = readdirSync(setsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    expect(sets.length).toBeGreaterThan(0);
+    expect(new Set(toolsets.map((args) => args.at(-1)))).toEqual(new Set(sets.map((id) => `./apps/gateway/tasks/toolsets/${id}/`)));
+    expect(toolsets).toHaveLength(sets.length);
+    for (const args of toolsets) {
+      const id = (args.at(-1) as string).split("/").at(-2) as string;
+      expect([id, new Set(args.slice(0, -1))]).toEqual([id, new Set(readdirSync(join(setsDir, id)).map((f) => `compose/specs/toolsets/${id}/${f}`))]);
+      expect([id, args.slice(0, -1).every((src) => /^compose\/specs\/toolsets\/[a-z][a-z0-9-]*@[0-9][0-9.]*\/[a-z][a-z0-9-]*\.json$/.test(src))]).toEqual([id, true]);
+    }
+    expect(toolsetCatalogsDirBeside("/app/apps/gateway/tasks/tools")).toBe("/app/apps/gateway/tasks/toolsets");
     // And nothing copies the whole of compose/ or its specs, or the whole context: no glob, no directory.
     expect(dockerfile).not.toMatch(/^COPY\s+(?:\S+\s+)*compose\/?(?:specs\/?)?\s/m);
     expect(dockerfile).not.toMatch(/^COPY\s+.*compose\/specs\/\*/m);

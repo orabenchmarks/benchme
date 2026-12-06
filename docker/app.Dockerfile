@@ -67,6 +67,11 @@ COPY compose/specs/intent-tasks.json compose/specs/webmcp-tasks.json compose/spe
 # And the sites' tool catalogs, which its scenario and app pages show (apps/gateway/src/landing/tool-catalogs.ts):
 # each by name, in tools/ beside the lists. A gateway test holds this line to the catalog files the repository has.
 COPY compose/specs/tools/market.json compose/specs/tools/air.json compose/specs/tools/stays.json compose/specs/tools/tables.json compose/specs/tools/tickets.json compose/specs/tools/care.json ./apps/gateway/tasks/tools/
+# And the catalogs of every other toolset a site publishes (docs/toolsets.md), which an app's page switches between:
+# each by name, in toolsets/<name>@<version>/ beside tools/, one line a toolset. The same gateway test holds these
+# lines to the files the repository has, so a toolset added without its line fails there.
+COPY compose/specs/toolsets/common@1/stays.json ./apps/gateway/tasks/toolsets/common@1/
+COPY compose/specs/toolsets/common-per-page@1/stays.json ./apps/gateway/tasks/toolsets/common-per-page@1/
 
 FROM ${NODE_IMAGE} AS runtime
 ARG APP
