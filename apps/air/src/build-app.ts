@@ -37,6 +37,7 @@ import type { AirCatalog, AirTrips } from "./domain/ports.js";
 import { Situations } from "./domain/situation.js";
 import { Trips } from "./domain/trips.js";
 import { airTools } from "./mcp/tools.js";
+import { airCommonToolsets } from "./toolsets/common/index.js";
 import { SITE_NAME } from "./skin.js";
 import { registerUi } from "./ui/routes.js";
 import { SESSION_COOKIE } from "./ui/site.js";
@@ -105,8 +106,10 @@ export async function buildAir(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
-  const tools = publishToolsets(app, { site: "air", native: registerKitTools(airTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
+  // The site's toolsets: its own tools (native@1, the default), the catalog's (common@1 on every page, common-per-page@1 page by page), then the ones the deployment keeps as files.
+  const native = registerKitTools(airTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  const common = airCommonToolsets({ kit: { callers: doors.callers, account, payments: pay.account }, today: CUJ2_TODAY });
+  const tools = publishToolsets(app, { site: "air", native, more: common, dir: d.toolsetsDir });
   registerApi(app, { catalog, trips, callers: doors.callers });
   registerAccountRoutes(app, { account, callers: doors.callers });
   // The pages are given the same two objects the API and the tools have, and nothing behind them.

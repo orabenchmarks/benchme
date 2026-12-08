@@ -1,4 +1,4 @@
-import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
+import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, toolsetHeaders, type Pool } from "@benchme/core";
 import { cujV2, scenarios, type AirSiteRows, type Persona } from "@benchme/scenarios";
 import { MCP_SESSION_HEADER, ledgerPath, personaMethodId, type LedgerEntry } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
@@ -63,11 +63,16 @@ export interface Workspace {
   mcp(persona?: Persona): Promise<Client>;
   /** The journey's client through the tools the pages register (WebMCP), in a browser of its own signed in by the sign-in tool. */
   webmcp(persona: Persona): Promise<Client>;
-  /** A browser on the site's pages: its cookies kept, its forms posted, nothing followed by itself. */
-  jar(): Jar;
+  /** A browser on the site's pages: its cookies kept, its forms posted, nothing followed by itself. With `toolset`, as the gateway serves a workspace minted with that toolset for this site. */
+  jar(toolset?: string): Jar;
+  /** The gateway's headers for a workspace minted with `toolset` for this site: the toolset, signed for the workspace. */
+  minted(toolset: string): Record<string, string>;
   /** Raw tool call through MCP as a persona's client: for what the journey client has no method for. */
   tool(session: Record<string, string>, name: string, args: Json): Promise<{ result: Json; isError: boolean }>;
-  mcpSession(persona?: Persona): Promise<Record<string, string>>;
+  /** A direct MCP client's session, signed in by tool when a persona is given; with `toolset`, of a workspace minted with it for this site. */
+  mcpSession(persona?: Persona, toolset?: string): Promise<Record<string, string>>;
+  /** The tools a direct MCP client is listed, by name and in order; with `toolset`, of a workspace minted with it for this site. */
+  mcpTools(toolset?: string): Promise<string[]>;
   /** The verifier's signed read of a path: state after the fact, recorded nowhere. */
   verifier(path: string): Promise<{ status: number; body: Json }>;
   ledger(after?: number): Promise<LedgerEntry[]>;
@@ -108,8 +113,13 @@ export async function startAir(databaseUrl: string): Promise<Site> {
       const res = await fetch(`${baseUrl}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...gateway(ws), ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
       const text = await res.text();
       const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
-      return { res, message: JSON.parse(line ? line.slice(5) : text) as { result: { isError?: boolean; content: { text: string }[] } } };
+      const message = JSON.parse(line ? line.slice(5) : text) as { result?: { isError?: boolean; content: { text: string }[]; tools?: { name: string }[] } };
+      // A call the protocol itself refused (a tool the server does not have) carries no result: said, not left to fail further on.
+      if (!message.result) throw new Error(`the MCP server answered ${text.slice(0, 300)}`);
+      return { res, message: { result: message.result } };
     }
+
+    const minted: Workspace["minted"] = (toolset) => toolsetHeaders(SECRET, ws, toolset);
 
     const tool: Workspace["tool"] = async (session, name, args) => {
       const { message } = await rpc("tools/call", { name, arguments: args }, session);
@@ -124,9 +134,10 @@ export async function startAir(databaseUrl: string): Promise<Site> {
       return { result, isError: message.result.isError === true };
     };
 
-    const mcpSession: Workspace["mcpSession"] = async (persona) => {
-      const { res } = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, {});
-      const session = { [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
+    const mcpSession: Workspace["mcpSession"] = async (persona, toolset) => {
+      const served = toolset ? minted(toolset) : {};
+      const { res } = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, served);
+      const session = { ...served, [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
       if (persona) {
         const signed = await tool(session, "sign_in", { email: persona.email, password: persona.password });
         if (signed.isError) throw new Error(`sign_in failed for ${persona.email}: ${JSON.stringify(signed.result)}`);
@@ -204,9 +215,11 @@ export async function startAir(databaseUrl: string): Promise<Site> {
       rest,
       mcp,
       webmcp: (persona) => webmcpClient(new Jar(baseUrl, () => gateway(ws), `/w/${ws}/air`), persona),
-      jar: () => new Jar(baseUrl, () => gateway(ws), `/w/${ws}/air`),
+      jar: (toolset) => new Jar(baseUrl, () => ({ ...gateway(ws), ...(toolset ? minted(toolset) : {}) }), `/w/${ws}/air`),
+      minted,
       tool,
       mcpSession,
+      mcpTools: async (toolset) => ((await rpc("tools/list", {}, await mcpSession(undefined, toolset))).message.result.tools ?? []).map((t) => t.name),
       verifier: (path) => inject("GET", path, verifierHeaders),
       ledger,
       ledgerEnd: async () => (await ledger()).at(-1)?.seq ?? 0,

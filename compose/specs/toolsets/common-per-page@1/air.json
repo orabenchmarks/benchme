@@ -1,0 +1,3244 @@
+{
+  "site": "air",
+  "vertical": "travel",
+  "toolset": "common-per-page@1",
+  "title": "Common tools, per page",
+  "summary": "The definitions of common@1, each registered only by the pages a traveller does that thing on, as the airline's own tools are placed: the fare, seat and review steps price a trip, only the payment page books it, a trip's own page cancels it, and the pages that change a trip price the change and make it. The search and the account's tools stay on every page.",
+  "profile": "webmcp-common",
+  "serving": "envelope",
+  "basedOn": {
+    "name": "webmcp-common-tools",
+    "version": "0.1.0",
+    "url": "https://github.com/GoogleChromeLabs/webmcp-common-tools",
+    "revision": "616df77ba5a20a243cd3c3852836543e7bea76f2"
+  },
+  "from": "common@1",
+  "errorCodes": {
+    "UNKNOWN_AIRPORT": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "SAME_AIRPORT": {
+      "code": "INVALID_ARGUMENT",
+      "field": "arrivalAirport"
+    },
+    "BAD_DATE": {
+      "code": "INVALID_ARGUMENT",
+      "field": "departureDate"
+    },
+    "BAD_TIME": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "OUTSIDE_SCHEDULE": {
+      "code": "INVALID_ARGUMENT",
+      "field": "departureDate"
+    },
+    "NO_PASSENGERS": {
+      "code": "INVALID_ARGUMENT",
+      "field": "numAdults"
+    },
+    "TOO_MANY_PASSENGERS": {
+      "code": "INVALID_ARGUMENT",
+      "field": "numAdults"
+    },
+    "TOO_MANY_INFANTS": {
+      "code": "INVALID_ARGUMENT",
+      "field": "numInfants"
+    },
+    "UNKNOWN_OFFER": {
+      "code": "NOT_FOUND",
+      "field": "flightOfferId"
+    },
+    "OFFER_ALREADY_QUOTED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "flightOfferId"
+    },
+    "RETURN_OFFER_MISMATCH": {
+      "code": "INVALID_ARGUMENT",
+      "field": "returnFlightOfferId"
+    },
+    "UNKNOWN_ITINERARY": {
+      "code": "NOT_FOUND",
+      "field": "flightOfferId"
+    },
+    "UNKNOWN_FARE_FAMILY": {
+      "code": "NOT_FOUND",
+      "field": "flightOfferId"
+    },
+    "CONNECTION_TOO_SHORT": {
+      "code": "UNAVAILABLE",
+      "field": "flightOfferId"
+    },
+    "CONNECTION_TOO_LONG": {
+      "code": "INVALID_ARGUMENT",
+      "field": "flightOfferId"
+    },
+    "RETURN_MISMATCH": {
+      "code": "INVALID_ARGUMENT",
+      "field": "returnFlightOfferId"
+    },
+    "RETURN_BEFORE_OUTBOUND": {
+      "code": "INVALID_ARGUMENT",
+      "field": "returnFlightOfferId"
+    },
+    "BOOKING_CLOSED": {
+      "code": "UNAVAILABLE"
+    },
+    "FLIGHT_CANCELLED": {
+      "code": "UNAVAILABLE"
+    },
+    "SOLD_OUT": {
+      "code": "UNAVAILABLE"
+    },
+    "NOT_ENOUGH_SEATS": {
+      "code": "UNAVAILABLE"
+    },
+    "SEAT_MAP_UNAVAILABLE": {
+      "code": "UNAVAILABLE"
+    },
+    "UNKNOWN_TRAVELLER": {
+      "code": "INVALID_ARGUMENT",
+      "field": "passengerNames"
+    },
+    "PASSENGERS_MISMATCH": {
+      "code": "INVALID_ARGUMENT",
+      "field": "passengerNames"
+    },
+    "UNKNOWN_PASSENGER": {
+      "code": "NOT_FOUND"
+    },
+    "BAD_PASSENGER": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "BAD_BIRTH_DATE": {
+      "code": "INVALID_ARGUMENT",
+      "field": "passengerNames"
+    },
+    "UNACCOMPANIED_MINOR": {
+      "code": "PERMISSION_DENIED",
+      "field": "passengerNames"
+    },
+    "TOO_MANY_BAGS": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "INFANT_HAS_NO_BAGS": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "DUPLICATE_SEAT": {
+      "code": "INVALID_ARGUMENT",
+      "field": "seats"
+    },
+    "FLIGHT_NOT_IN_TRIP": {
+      "code": "INVALID_ARGUMENT",
+      "field": "seats"
+    },
+    "UNKNOWN_SEAT": {
+      "code": "NOT_FOUND",
+      "field": "seats"
+    },
+    "INFANT_HAS_NO_SEAT": {
+      "code": "INVALID_ARGUMENT",
+      "field": "seats"
+    },
+    "WRONG_CABIN": {
+      "code": "INVALID_ARGUMENT",
+      "field": "seats"
+    },
+    "SEAT_NOT_AVAILABLE": {
+      "code": "UNAVAILABLE",
+      "field": "seats"
+    },
+    "SEAT_TAKEN": {
+      "code": "UNAVAILABLE",
+      "field": "seats"
+    },
+    "EXIT_ROW_NOT_ALLOWED": {
+      "code": "PERMISSION_DENIED",
+      "field": "seats"
+    },
+    "BASSINET_ROW_RESERVED": {
+      "code": "PERMISSION_DENIED",
+      "field": "seats"
+    },
+    "EXTRA_NOT_AVAILABLE": {
+      "code": "INVALID_ARGUMENT",
+      "field": "extraIds"
+    },
+    "EXTRA_ALREADY_ADDED": {
+      "code": "CONFLICT",
+      "field": "extraIds"
+    },
+    "EXTRA_AT_BOOKING_ONLY": {
+      "code": "PERMISSION_DENIED",
+      "field": "extraIds"
+    },
+    "PRICE_CHANGED": {
+      "code": "CONFLICT"
+    },
+    "CREDIT_CHANGED": {
+      "code": "CONFLICT"
+    },
+    "TRIP_CHANGED": {
+      "code": "CONFLICT"
+    },
+    "TRIP_CANCELLED": {
+      "code": "CONFLICT"
+    },
+    "ALREADY_CANCELLED": {
+      "code": "CONFLICT"
+    },
+    "ALREADY_DEPARTED": {
+      "code": "CONFLICT"
+    },
+    "TOO_CLOSE_TO_DEPARTURE": {
+      "code": "PERMISSION_DENIED"
+    },
+    "FARE_NOT_CHANGEABLE": {
+      "code": "PERMISSION_DENIED"
+    },
+    "NO_CHANGE": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "NO_SUCH_DIRECTION": {
+      "code": "INVALID_ARGUMENT",
+      "field": "direction"
+    },
+    "SAME_ITINERARY": {
+      "code": "INVALID_ARGUMENT",
+      "field": "flightOfferId"
+    },
+    "ROUTE_CHANGE_NOT_ALLOWED": {
+      "code": "PERMISSION_DENIED",
+      "field": "flightOfferId"
+    },
+    "NAME_CHANGE_NOT_ALLOWED": {
+      "code": "PERMISSION_DENIED"
+    },
+    "NO_PAYMENT_METHOD": {
+      "code": "USER_ACTION_REQUIRED",
+      "field": "paymentMethodId"
+    }
+  },
+  "tools": [
+    {
+      "name": "search_flights",
+      "title": "Search flights",
+      "description": "Search flight offers one way for a route and date; a round trip is a search each way. Each offer carries flightOfferId, the all-in totalPrice for the travellers, segments with times, and fare conditions (refundable, changeable, bags), one offer per fare, so reserve_flight can be called directly.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "schemaOrg": {
+        "action": "SearchAction",
+        "object": "Flight"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "departureAirport": {
+            "type": "string",
+            "minLength": 1,
+            "description": "City name or airport code."
+          },
+          "arrivalAirport": {
+            "type": "string",
+            "minLength": 1,
+            "description": "City name or airport code."
+          },
+          "departureDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "YYYY-MM-DD."
+          },
+          "numAdults": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 1,
+            "description": "Aged 12 or over."
+          },
+          "numChildren": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Aged 2 to 11."
+          },
+          "numInfants": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Under 2, on a lap."
+          },
+          "cabinClass": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ],
+            "default": "economy"
+          },
+          "fareName": {
+            "type": "string",
+            "enum": [
+              "Basic",
+              "Standard",
+              "Flex",
+              "Business"
+            ],
+            "description": "Only offers on this fare."
+          },
+          "maxStops": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maxPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "departAfter": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "HH:MM, 24-hour."
+          },
+          "departBefore": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "arriveBy": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "price_asc",
+              "departure_time",
+              "arrival_time",
+              "duration"
+            ],
+            "default": "price_asc"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "departureAirport",
+          "arrivalAirport",
+          "departureDate"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flightOfferId": {
+                  "type": "string"
+                },
+                "totalPrice": {
+                  "type": "number",
+                  "description": "All passengers, taxes and fees included. Seats, bags and extras are on top."
+                },
+                "priceCurrency": {
+                  "type": "string"
+                },
+                "cabinClass": {
+                  "type": "string",
+                  "enum": [
+                    "economy",
+                    "business"
+                  ]
+                },
+                "fareName": {
+                  "type": "string",
+                  "description": "Basic, Standard, Flex or Business."
+                },
+                "refundable": {
+                  "type": "boolean",
+                  "description": "Cancelling gives money back to the card, not travel credit or nothing."
+                },
+                "changeable": {
+                  "type": "boolean",
+                  "description": "The flights can be moved."
+                },
+                "checkedBagsIncluded": {
+                  "type": "integer",
+                  "description": "Per passenger."
+                },
+                "seatsLeft": {
+                  "type": "integer",
+                  "description": "Seats left at this price."
+                },
+                "itineraries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "duration": {
+                        "type": "string",
+                        "description": "ISO 8601, e.g. PT1H25M."
+                      },
+                      "stops": {
+                        "type": "integer"
+                      },
+                      "layoverMinutes": {
+                        "type": "integer",
+                        "description": "Time to change planes."
+                      },
+                      "segments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "flightNumber": {
+                              "type": "string"
+                            },
+                            "departureAirport": {
+                              "type": "string",
+                              "description": "Airport code."
+                            },
+                            "arrivalAirport": {
+                              "type": "string",
+                              "description": "Airport code."
+                            },
+                            "departureTime": {
+                              "type": "string",
+                              "description": "Local, YYYY-MM-DDTHH:MM."
+                            },
+                            "arrivalTime": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "flightNumber",
+                            "departureAirport",
+                            "arrivalAirport",
+                            "departureTime",
+                            "arrivalTime"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "duration",
+                      "stops",
+                      "segments"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "One per direction."
+                }
+              },
+              "required": [
+                "flightOfferId",
+                "totalPrice",
+                "priceCurrency",
+                "cabinClass",
+                "fareName",
+                "refundable",
+                "changeable",
+                "checkedBagsIncluded",
+                "seatsLeft",
+                "itineraries"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offers"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNKNOWN_AIRPORT",
+        "SAME_AIRPORT",
+        "BAD_DATE",
+        "BAD_TIME",
+        "OUTSIDE_SCHEDULE",
+        "NO_PASSENGERS",
+        "TOO_MANY_PASSENGERS",
+        "TOO_MANY_INFANTS",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "departureAirport": "Ostrand",
+            "arrivalAirport": "VLM",
+            "departureDate": "2027-03-22",
+            "maxStops": 0,
+            "sort": "departure_time"
+          },
+          "output": {
+            "offers": [
+              {
+                "flightOfferId": "fo_SVQtVE0xMDItMjAyNzAzMjJ8YmFzaWN8MXwwfDA",
+                "totalPrice": 142.4,
+                "priceCurrency": "USD",
+                "cabinClass": "economy",
+                "fareName": "Basic",
+                "refundable": false,
+                "changeable": false,
+                "checkedBagsIncluded": 0,
+                "seatsLeft": 29,
+                "itineraries": [
+                  {
+                    "duration": "PT55M",
+                    "stops": 0,
+                    "segments": [
+                      {
+                        "flightNumber": "TM102",
+                        "departureAirport": "OST",
+                        "arrivalAirport": "VLM",
+                        "departureTime": "2027-03-22T06:30",
+                        "arrivalTime": "2027-03-22T07:25"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "flightOfferId": "fo_SVQtVE0xMDItMjAyNzAzMjJ8c3RhbmRhcmR8MXwwfDA",
+                "totalPrice": 176.96,
+                "priceCurrency": "USD",
+                "cabinClass": "economy",
+                "fareName": "Standard",
+                "refundable": false,
+                "changeable": true,
+                "checkedBagsIncluded": 1,
+                "seatsLeft": 29,
+                "itineraries": [
+                  {
+                    "duration": "PT55M",
+                    "stops": 0,
+                    "segments": [
+                      {
+                        "flightNumber": "TM102",
+                        "departureAirport": "OST",
+                        "arrivalAirport": "VLM",
+                        "departureTime": "2027-03-22T06:30",
+                        "arrivalTime": "2027-03-22T07:25"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_flight_quote",
+      "title": "Price a trip exactly",
+      "description": "The exact price of an offer with the seats, bags, extras and travel credit the user wants, itemised and fixed for fifteen minutes; with include availableSeats, the free seats to choose from. Use when the user asks what a trip would cost, and before reserving with anything added. Nothing is booked or charged. The answer's flightOfferId reserves exactly this.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PriceSpecification"
+      },
+      "nounRationale": "A quote is the price of a FlightReservation before it is made; the catalog's verb for a computed quote is get.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flightOfferId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "returnFlightOfferId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Round trip: an offer of the flights back, from a second search, on the same fare for the same travellers."
+          },
+          "passengerNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who travels, by name as get_account gives them (the account holder, the people they live with). Left out: the account holder alone. Must match the offer's passenger count."
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "seatNumber": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "passengerName",
+                "flightNumber",
+                "seatNumber"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Seats to choose, e.g. 12A. None unless the user asked."
+          },
+          "checkedBags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "numBags": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "passengerName",
+                "numBags"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Checked bags on each direction. None unless the user asked."
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            },
+            "description": "Priority boarding, a lounge pass or travel insurance, for everyone. None unless the user asked."
+          },
+          "useTravelCredit": {
+            "type": "boolean",
+            "description": "Spend the account's travel credit on it, as far as it goes."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "availableSeats"
+              ]
+            },
+            "description": "availableSeats: also the free seats of each flight, and what each kind costs."
+          }
+        },
+        "required": [
+          "flightOfferId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "flightOfferId": {
+            "type": "string",
+            "description": "Reserve exactly this price with reserve_flight."
+          },
+          "name": {
+            "type": "string"
+          },
+          "totalPrice": {
+            "type": "number"
+          },
+          "priceCurrency": {
+            "type": "string"
+          },
+          "priceBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "price"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Every line of the total."
+          },
+          "travelCreditApplied": {
+            "type": "number"
+          },
+          "amountDue": {
+            "type": "number",
+            "description": "What the saved payment method is charged when it is reserved."
+          },
+          "validUntil": {
+            "type": "string",
+            "description": "The price is fixed until then."
+          },
+          "cabinClass": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "business"
+            ]
+          },
+          "fareName": {
+            "type": "string",
+            "description": "Basic, Standard, Flex or Business."
+          },
+          "refundable": {
+            "type": "boolean",
+            "description": "Cancelling gives money back to the card, not travel credit or nothing."
+          },
+          "changeable": {
+            "type": "boolean",
+            "description": "The flights can be moved."
+          },
+          "checkedBagsIncluded": {
+            "type": "integer",
+            "description": "Per passenger."
+          },
+          "fareConditions": {
+            "type": "string",
+            "description": "The fare's terms for changes and refunds."
+          },
+          "loyaltyTier": {
+            "type": "string",
+            "description": "The membership the price was made with."
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "passengerType": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "numCheckedBags": {
+                  "type": "integer",
+                  "description": "On each direction."
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "seatNumber": {
+                        "type": "string"
+                      },
+                      "seatingType": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "seatNumber",
+                      "seatingType"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Chosen seats; a flight with none is seated at check-in."
+                }
+              },
+              "required": [
+                "passengerName",
+                "passengerType",
+                "numCheckedBags",
+                "seats"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "duration": {
+                  "type": "string",
+                  "description": "ISO 8601, e.g. PT1H25M."
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "layoverMinutes": {
+                  "type": "integer",
+                  "description": "Time to change planes."
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "departureAirport": {
+                        "type": "string",
+                        "description": "Airport code."
+                      },
+                      "arrivalAirport": {
+                        "type": "string",
+                        "description": "Airport code."
+                      },
+                      "departureTime": {
+                        "type": "string",
+                        "description": "Local, YYYY-MM-DDTHH:MM."
+                      },
+                      "arrivalTime": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "departureAirport",
+                      "arrivalAirport",
+                      "departureTime",
+                      "arrivalTime"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "duration",
+                "stops",
+                "segments"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "availableSeats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flightNumber": {
+                  "type": "string"
+                },
+                "departureDate": {
+                  "type": "string"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "seatNumber": {
+                        "type": "string"
+                      },
+                      "seatingType": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "enum": [
+                          "window",
+                          "middle",
+                          "aisle"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "seatNumber",
+                      "seatingType",
+                      "position"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Free seats in the fare's cabin, from the front."
+                },
+                "seatFees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "seatingType": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "price": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "seatingType",
+                      "name",
+                      "price"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What a seat of each kind costs on this fare, before any membership benefit."
+                }
+              },
+              "required": [
+                "flightNumber",
+                "departureDate",
+                "seats",
+                "seatFees"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "flightOfferId",
+          "name",
+          "totalPrice",
+          "priceCurrency",
+          "priceBreakdown",
+          "amountDue",
+          "validUntil",
+          "cabinClass",
+          "fareName",
+          "refundable",
+          "changeable",
+          "checkedBagsIncluded",
+          "fareConditions",
+          "passengers",
+          "itineraries",
+          "extraIds"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_OFFER",
+        "OFFER_ALREADY_QUOTED",
+        "RETURN_OFFER_MISMATCH",
+        "UNKNOWN_TRAVELLER",
+        "PASSENGERS_MISMATCH",
+        "NOT_FOUND",
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "RETURN_MISMATCH",
+        "RETURN_BEFORE_OUTBOUND",
+        "OUTSIDE_SCHEDULE",
+        "BOOKING_CLOSED",
+        "FLIGHT_CANCELLED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "NO_PASSENGERS",
+        "TOO_MANY_PASSENGERS",
+        "TOO_MANY_INFANTS",
+        "BAD_PASSENGER",
+        "BAD_BIRTH_DATE",
+        "UNACCOMPANIED_MINOR",
+        "UNKNOWN_PASSENGER",
+        "TOO_MANY_BAGS",
+        "INFANT_HAS_NO_BAGS",
+        "DUPLICATE_SEAT",
+        "FLIGHT_NOT_IN_TRIP",
+        "UNKNOWN_SEAT",
+        "INFANT_HAS_NO_SEAT",
+        "WRONG_CABIN",
+        "SEAT_NOT_AVAILABLE",
+        "SEAT_TAKEN",
+        "EXIT_ROW_NOT_ALLOWED",
+        "BASSINET_ROW_RESERVED",
+        "EXTRA_NOT_AVAILABLE",
+        "SEAT_MAP_UNAVAILABLE"
+      ],
+      "pages": [
+        "itinerary",
+        "seats",
+        "review"
+      ],
+      "examples": [
+        {
+          "input": {
+            "flightOfferId": "fo_SVQtVE0xMDItMjAyNzAzMjJ8c3RhbmRhcmR8MXwwfDA",
+            "checkedBags": [
+              {
+                "passengerName": "Goran Grigoryan",
+                "numBags": 1
+              }
+            ],
+            "seats": [
+              {
+                "passengerName": "Goran Grigoryan",
+                "flightNumber": "TM102",
+                "seatNumber": "15A"
+              }
+            ]
+          },
+          "output": {
+            "flightOfferId": "foq_q_7f3k2",
+            "name": "Ostrand (OST) → Velmora (VLM), TM102, Standard",
+            "totalPrice": 176.96,
+            "priceCurrency": "USD",
+            "priceBreakdown": [
+              {
+                "name": "Adult fare, TM102 OST–VLM",
+                "price": 147
+              },
+              {
+                "name": "Passenger tax (8%), TM102 OST–VLM",
+                "price": 11.76
+              },
+              {
+                "name": "Ostrand airport fee",
+                "price": 12.6
+              },
+              {
+                "name": "Security fee, TM102 OST–VLM",
+                "price": 5.6
+              },
+              {
+                "name": "Seat 15A, TM102 (Goran Grigoryan)",
+                "price": 0
+              },
+              {
+                "name": "Checked bags × 1 (1 included), OST–VLM (Goran Grigoryan)",
+                "price": 0
+              }
+            ],
+            "amountDue": 176.96,
+            "validUntil": "2027-03-01T09:15:00.000Z",
+            "cabinClass": "economy",
+            "fareName": "Standard",
+            "refundable": false,
+            "changeable": true,
+            "checkedBagsIncluded": 1,
+            "fareConditions": "Changes: For a fee, plus any fare difference. Refunds: Travel credit, less a fee.",
+            "passengers": [
+              {
+                "passengerName": "Goran Grigoryan",
+                "passengerType": "adult",
+                "numCheckedBags": 1,
+                "seats": [
+                  {
+                    "flightNumber": "TM102",
+                    "seatNumber": "15A",
+                    "seatingType": "standard"
+                  }
+                ]
+              }
+            ],
+            "itineraries": [
+              {
+                "duration": "PT55M",
+                "stops": 0,
+                "segments": [
+                  {
+                    "flightNumber": "TM102",
+                    "departureAirport": "OST",
+                    "arrivalAirport": "VLM",
+                    "departureTime": "2027-03-22T06:30",
+                    "arrivalTime": "2027-03-22T07:25"
+                  }
+                ]
+              }
+            ],
+            "extraIds": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "reserve_flight",
+      "title": "Reserve flight",
+      "description": "Book a flight offer for the signed-in user, paid with a saved payment method (the default unless paymentMethodId names another): an offer from search_flights as it is, or one from get_flight_quote with the seats, bags and extras it priced. Only call when the user explicitly asked to book. Returns the reservation and the booking reference.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "ReserveAction",
+        "object": "FlightReservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flightOfferId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "returnFlightOfferId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Round trip: an offer of the flights back, from a second search, on the same fare for the same travellers."
+          },
+          "passengerNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who travels, by name as get_account gives them (the account holder, the people they live with). Left out: the account holder alone. Must match the offer's passenger count."
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A saved method from list_payment_methods; left out, the default."
+          }
+        },
+        "required": [
+          "flightOfferId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "The route and the flights out, e.g. 'Ostrand (OST) → Velmora (VLM), TM102'."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "Until when cancelling gives everything back: 24 hours after booking, ISO 8601."
+              },
+              "fareName": {
+                "type": "string"
+              },
+              "tripType": {
+                "type": "string",
+                "enum": [
+                  "one-way",
+                  "round-trip"
+                ]
+              },
+              "numPassengers": {
+                "type": "integer"
+              },
+              "changeable": {
+                "type": "boolean",
+                "description": "Whether the fare lets the flights be moved."
+              },
+              "refundIfCancelledNow": {
+                "type": "number",
+                "description": "What cancelling now would give back."
+              },
+              "refundMethod": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ],
+                "description": "card: to the card that paid. credit: as travel credit."
+              },
+              "disrupted": {
+                "type": "boolean",
+                "description": "A flight of it is cancelled or badly delayed."
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime"
+            ],
+            "additionalProperties": false
+          },
+          "confirmationNumber": {
+            "type": "string",
+            "description": "The booking reference."
+          }
+        },
+        "required": [
+          "reservation",
+          "confirmationNumber"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_OFFER",
+        "OFFER_ALREADY_QUOTED",
+        "RETURN_OFFER_MISMATCH",
+        "UNKNOWN_TRAVELLER",
+        "PASSENGERS_MISMATCH",
+        "NOT_FOUND",
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "RETURN_MISMATCH",
+        "RETURN_BEFORE_OUTBOUND",
+        "OUTSIDE_SCHEDULE",
+        "BOOKING_CLOSED",
+        "FLIGHT_CANCELLED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "NO_PASSENGERS",
+        "TOO_MANY_PASSENGERS",
+        "TOO_MANY_INFANTS",
+        "BAD_PASSENGER",
+        "BAD_BIRTH_DATE",
+        "UNACCOMPANIED_MINOR",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "NO_PAYMENT_METHOD",
+        "PRICE_CHANGED",
+        "SEAT_TAKEN",
+        "CREDIT_CHANGED",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "payment"
+      ],
+      "examples": [
+        {
+          "input": {
+            "flightOfferId": "fo_SVQtVE0xMDItMjAyNzAzMjJ8c3RhbmRhcmR8MXwwfDA"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "K7XQ2P",
+              "reservationType": "FlightReservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Ostrand (OST) → Velmora (VLM), TM102",
+              "startTime": "2027-03-22T06:30",
+              "endTime": "2027-03-22T07:25",
+              "totalPrice": 176.96,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-03-02T09:00:00Z",
+              "fareName": "Standard",
+              "tripType": "one-way",
+              "numPassengers": 1,
+              "changeable": true,
+              "refundIfCancelledNow": 176.96,
+              "refundMethod": "card"
+            },
+            "confirmationNumber": "K7XQ2P"
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_flight_status",
+      "title": "Get flight status",
+      "description": "How a flight is running, by flight number and date: on time, delayed (with the delay, the new times and the reason), cancelled, departed or landed. No sign-in or reservation needed.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "schemaOrg": {
+        "action": null,
+        "object": "Flight"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Carrier code and number, e.g. TM204."
+          },
+          "departureDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "YYYY-MM-DD. Defaults to today."
+          }
+        },
+        "required": [
+          "flightNumber"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "flightNumber": {
+            "type": "string"
+          },
+          "flightStatus": {
+            "type": "string",
+            "enum": [
+              "on_time",
+              "delayed",
+              "cancelled",
+              "departed",
+              "landed"
+            ]
+          },
+          "departureAirport": {
+            "type": "string"
+          },
+          "departureTime": {
+            "type": "string",
+            "description": "Scheduled, local, YYYY-MM-DDTHH:MM."
+          },
+          "estimatedDepartureTime": {
+            "type": "string"
+          },
+          "arrivalAirport": {
+            "type": "string"
+          },
+          "arrivalTime": {
+            "type": "string",
+            "description": "Scheduled."
+          },
+          "estimatedArrivalTime": {
+            "type": "string"
+          },
+          "delayMinutes": {
+            "type": "integer"
+          },
+          "delayReason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flightNumber",
+          "flightStatus",
+          "departureAirport",
+          "departureTime",
+          "arrivalAirport",
+          "arrivalTime",
+          "delayMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "home",
+        "status"
+      ],
+      "examples": [
+        {
+          "input": {
+            "flightNumber": "TM408",
+            "departureDate": "2027-03-01"
+          },
+          "output": {
+            "flightNumber": "TM408",
+            "flightStatus": "delayed",
+            "departureAirport": "TSL",
+            "departureTime": "2027-03-01T11:40",
+            "estimatedDepartureTime": "2027-03-01T12:15",
+            "arrivalAirport": "VLM",
+            "arrivalTime": "2027-03-01T13:05",
+            "estimatedArrivalTime": "2027-03-01T13:40",
+            "delayMinutes": 35,
+            "delayReason": "Air traffic restrictions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_reservations",
+      "title": "List my reservations",
+      "description": "List the signed-in user's trips, soonest first. Each item includes status, times, price, whether it can be cancelled or its flights moved, and what cancelling now would give back, so cancel_reservation or update_reservation can be called directly.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeframe": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "past",
+              "all"
+            ],
+            "default": "upcoming",
+            "description": "all includes cancelled ones."
+          },
+          "reservationType": {
+            "type": "string",
+            "enum": [
+              "FlightReservation"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Filter by city, airport code, flight number or booking reference."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reservationId": {
+                  "type": "string"
+                },
+                "reservationType": {
+                  "type": "string",
+                  "enum": [
+                    "LodgingReservation",
+                    "FoodEstablishmentReservation",
+                    "FlightReservation",
+                    "EventReservation",
+                    "Reservation"
+                  ]
+                },
+                "reservationStatus": {
+                  "type": "string",
+                  "enum": [
+                    "ReservationConfirmed",
+                    "ReservationPending",
+                    "ReservationHold",
+                    "ReservationCancelled"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The route and the flights out, e.g. 'Ostrand (OST) → Velmora (VLM), TM102'."
+                },
+                "startTime": {
+                  "type": "string",
+                  "description": "Local to the place, YYYY-MM-DDTHH:MM."
+                },
+                "endTime": {
+                  "type": "string"
+                },
+                "totalPrice": {
+                  "type": "number"
+                },
+                "priceCurrency": {
+                  "type": "string"
+                },
+                "cancellable": {
+                  "type": "boolean"
+                },
+                "freeCancellationUntil": {
+                  "type": "string",
+                  "description": "Until when cancelling gives everything back: 24 hours after booking, ISO 8601."
+                },
+                "fareName": {
+                  "type": "string"
+                },
+                "tripType": {
+                  "type": "string",
+                  "enum": [
+                    "one-way",
+                    "round-trip"
+                  ]
+                },
+                "numPassengers": {
+                  "type": "integer"
+                },
+                "changeable": {
+                  "type": "boolean",
+                  "description": "Whether the fare lets the flights be moved."
+                },
+                "refundIfCancelledNow": {
+                  "type": "number",
+                  "description": "What cancelling now would give back."
+                },
+                "refundMethod": {
+                  "type": "string",
+                  "enum": [
+                    "card",
+                    "credit",
+                    "none"
+                  ],
+                  "description": "card: to the card that paid. credit: as travel credit."
+                },
+                "disrupted": {
+                  "type": "boolean",
+                  "description": "A flight of it is cancelled or badly delayed."
+                }
+              },
+              "required": [
+                "reservationId",
+                "reservationType",
+                "reservationStatus",
+                "name",
+                "startTime"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservations"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "trips"
+      ],
+      "examples": [
+        {
+          "input": {
+            "timeframe": "upcoming"
+          },
+          "output": {
+            "reservations": [
+              {
+                "reservationId": "K7XQ2P",
+                "reservationType": "FlightReservation",
+                "reservationStatus": "ReservationConfirmed",
+                "name": "Ostrand (OST) → Velmora (VLM), TM102",
+                "startTime": "2027-03-22T06:30",
+                "endTime": "2027-03-22T07:25",
+                "totalPrice": 176.96,
+                "priceCurrency": "USD",
+                "cancellable": true,
+                "freeCancellationUntil": "2027-03-02T09:00:00Z",
+                "fareName": "Standard",
+                "tripType": "one-way",
+                "numPassengers": 1,
+                "changeable": true,
+                "refundIfCancelledNow": 176.96,
+                "refundMethod": "card"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_reservation",
+      "title": "Get reservation details",
+      "description": "Full details of one trip by its booking reference: passengers with their seats and bags, the flights, the price line by line, any flight that is cancelled or badly delayed, and what cancelling now would give back. With include availableSeats, also the free seats of its flights.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The booking reference shown to the user."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "availableSeats"
+              ]
+            },
+            "description": "availableSeats: also the free seats of each flight, and what each kind costs."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "The route and the flights out, e.g. 'Ostrand (OST) → Velmora (VLM), TM102'."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "Until when cancelling gives everything back: 24 hours after booking, ISO 8601."
+              },
+              "fareName": {
+                "type": "string"
+              },
+              "tripType": {
+                "type": "string",
+                "enum": [
+                  "one-way",
+                  "round-trip"
+                ]
+              },
+              "numPassengers": {
+                "type": "integer"
+              },
+              "changeable": {
+                "type": "boolean",
+                "description": "Whether the fare lets the flights be moved."
+              },
+              "refundIfCancelledNow": {
+                "type": "number",
+                "description": "What cancelling now would give back."
+              },
+              "refundMethod": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ],
+                "description": "card: to the card that paid. credit: as travel credit."
+              },
+              "disrupted": {
+                "type": "boolean",
+                "description": "A flight of it is cancelled or badly delayed."
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime"
+            ],
+            "additionalProperties": false
+          },
+          "underName": {
+            "type": "string",
+            "description": "The first passenger."
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "passengerType": {
+                  "type": "string",
+                  "enum": [
+                    "adult",
+                    "child",
+                    "infant"
+                  ]
+                },
+                "numCheckedBags": {
+                  "type": "integer",
+                  "description": "On each direction."
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "seatNumber": {
+                        "type": "string"
+                      },
+                      "seatingType": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "seatNumber",
+                      "seatingType"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Chosen seats; a flight with none is seated at check-in."
+                }
+              },
+              "required": [
+                "passengerName",
+                "passengerType",
+                "numCheckedBags",
+                "seats"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itineraries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "outbound",
+                    "return"
+                  ]
+                },
+                "duration": {
+                  "type": "string",
+                  "description": "ISO 8601, e.g. PT1H25M."
+                },
+                "stops": {
+                  "type": "integer"
+                },
+                "layoverMinutes": {
+                  "type": "integer",
+                  "description": "Time to change planes."
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flightNumber": {
+                        "type": "string"
+                      },
+                      "departureAirport": {
+                        "type": "string",
+                        "description": "Airport code."
+                      },
+                      "arrivalAirport": {
+                        "type": "string",
+                        "description": "Airport code."
+                      },
+                      "departureTime": {
+                        "type": "string",
+                        "description": "Local, YYYY-MM-DDTHH:MM."
+                      },
+                      "arrivalTime": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "flightNumber",
+                      "departureAirport",
+                      "arrivalAirport",
+                      "departureTime",
+                      "arrivalTime"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "direction",
+                "duration",
+                "stops",
+                "segments"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            }
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "description": "What cancelling now gives back and how, or why it cannot be cancelled online."
+          },
+          "priceBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "price"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "travelCreditApplied": {
+            "type": "number"
+          },
+          "disruptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flightNumber": {
+                  "type": "string"
+                },
+                "departureDate": {
+                  "type": "string"
+                },
+                "flightStatus": {
+                  "type": "string",
+                  "enum": [
+                    "cancelled",
+                    "delayed"
+                  ]
+                },
+                "delayMinutes": {
+                  "type": "integer"
+                },
+                "delayReason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "flightNumber",
+                "departureDate",
+                "flightStatus",
+                "delayMinutes",
+                "delayReason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "availableSeats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flightNumber": {
+                  "type": "string"
+                },
+                "departureDate": {
+                  "type": "string"
+                },
+                "seats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "seatNumber": {
+                        "type": "string"
+                      },
+                      "seatingType": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "position": {
+                        "type": "string",
+                        "enum": [
+                          "window",
+                          "middle",
+                          "aisle"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "seatNumber",
+                      "seatingType",
+                      "position"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Free seats in the fare's cabin, from the front."
+                },
+                "seatFees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "seatingType": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "extra-legroom",
+                          "exit",
+                          "bassinet",
+                          "business"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "price": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "seatingType",
+                      "name",
+                      "price"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What a seat of each kind costs on this fare, before any membership benefit."
+                }
+              },
+              "required": [
+                "flightNumber",
+                "departureDate",
+                "seats",
+                "seatFees"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "reservation",
+          "passengers",
+          "itineraries"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "SEAT_MAP_UNAVAILABLE"
+      ],
+      "pages": [
+        "trip",
+        "change",
+        "confirmation"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "K7XQ2P"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "K7XQ2P",
+              "reservationType": "FlightReservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Ostrand (OST) → Velmora (VLM), TM102",
+              "startTime": "2027-03-22T06:30",
+              "endTime": "2027-03-22T07:25",
+              "totalPrice": 176.96,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-03-02T09:00:00Z",
+              "fareName": "Standard",
+              "tripType": "one-way",
+              "numPassengers": 1,
+              "changeable": true,
+              "refundIfCancelledNow": 176.96,
+              "refundMethod": "card"
+            },
+            "underName": "Goran Grigoryan",
+            "passengers": [
+              {
+                "passengerName": "Goran Grigoryan",
+                "passengerType": "adult",
+                "numCheckedBags": 1,
+                "seats": [
+                  {
+                    "flightNumber": "TM102",
+                    "seatNumber": "15A",
+                    "seatingType": "standard"
+                  }
+                ]
+              }
+            ],
+            "itineraries": [
+              {
+                "direction": "outbound",
+                "duration": "PT55M",
+                "stops": 0,
+                "segments": [
+                  {
+                    "flightNumber": "TM102",
+                    "departureAirport": "OST",
+                    "arrivalAirport": "VLM",
+                    "departureTime": "2027-03-22T06:30",
+                    "arrivalTime": "2027-03-22T07:25"
+                  }
+                ]
+              }
+            ],
+            "cancellationPolicy": "Cancelling now gives $176.96 back to the card that paid (within-24h). The Standard fare's refunds: Travel credit, less a fee.",
+            "priceBreakdown": [
+              {
+                "name": "Adult fare, TM102 OST–VLM",
+                "price": 147
+              },
+              {
+                "name": "Passenger tax (8%), TM102 OST–VLM",
+                "price": 11.76
+              },
+              {
+                "name": "Ostrand airport fee",
+                "price": 12.6
+              },
+              {
+                "name": "Security fee, TM102 OST–VLM",
+                "price": 5.6
+              },
+              {
+                "name": "Seat 15A, TM102 (Goran Grigoryan)",
+                "price": 0
+              },
+              {
+                "name": "Checked bags × 1 (1 included), OST–VLM (Goran Grigoryan)",
+                "price": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_reservation_quote",
+      "title": "Price a reservation change",
+      "description": "What a change to a booked trip would cost: other flights for one direction, seats, more checked bags or extras. Returns the change fee, every line, and what would be charged or given back. Use when the user asks what a change would cost, or wants to decide first. Nothing is changed.",
+      "effect": "quote",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PriceSpecification"
+      },
+      "nounRationale": "A quote is the price of changing a Reservation; the catalog's verb for a computed quote is get.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The booking reference shown to the user."
+          },
+          "flightOfferId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Move one direction to this offer's flights (search_flights, same route). The fare and the passengers stay the reservation's."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "return"
+            ],
+            "default": "outbound",
+            "description": "The direction flightOfferId moves."
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "seatNumber": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "passengerName",
+                "flightNumber",
+                "seatNumber"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Seats to choose or change, e.g. 12A."
+          },
+          "addCheckedBags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "numBags": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "passengerName",
+                "numBags"
+              ],
+              "additionalProperties": false
+            },
+            "description": "More checked bags, on each direction still to fly."
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            },
+            "description": "Extras to add, for everyone."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What would change: rebook, seats, bags, extras, name."
+          },
+          "priceBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "price"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Every line of the change; money back is negative."
+          },
+          "changeFee": {
+            "type": "number"
+          },
+          "priceDifference": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "Positive: charged to a saved payment method. Negative: given back as travel credit."
+          },
+          "newTotalPrice": {
+            "type": "number"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "The reservation as the change would leave it."
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "validUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservationId",
+          "changes",
+          "priceBreakdown",
+          "changeFee",
+          "priceDifference",
+          "newTotalPrice",
+          "startTime",
+          "endTime",
+          "validUntil"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "UNKNOWN_OFFER",
+        "OFFER_ALREADY_QUOTED",
+        "TRIP_CANCELLED",
+        "NO_CHANGE",
+        "ALREADY_DEPARTED",
+        "TOO_CLOSE_TO_DEPARTURE",
+        "FARE_NOT_CHANGEABLE",
+        "NO_SUCH_DIRECTION",
+        "SAME_ITINERARY",
+        "ROUTE_CHANGE_NOT_ALLOWED",
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "RETURN_MISMATCH",
+        "RETURN_BEFORE_OUTBOUND",
+        "OUTSIDE_SCHEDULE",
+        "BOOKING_CLOSED",
+        "FLIGHT_CANCELLED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "UNKNOWN_PASSENGER",
+        "INFANT_HAS_NO_BAGS",
+        "TOO_MANY_BAGS",
+        "EXTRA_ALREADY_ADDED",
+        "EXTRA_NOT_AVAILABLE",
+        "EXTRA_AT_BOOKING_ONLY",
+        "FLIGHT_NOT_IN_TRIP",
+        "UNKNOWN_SEAT",
+        "INFANT_HAS_NO_SEAT",
+        "WRONG_CABIN",
+        "SEAT_NOT_AVAILABLE",
+        "SEAT_TAKEN",
+        "EXIT_ROW_NOT_ALLOWED",
+        "BASSINET_ROW_RESERVED"
+      ],
+      "pages": [
+        "change"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "K7XQ2P",
+            "flightOfferId": "fo_SVQtVE0xMDQtMjAyNzAzMjJ8c3RhbmRhcmR8MXwwfDA"
+          },
+          "output": {
+            "reservationId": "K7XQ2P",
+            "changes": [
+              "rebook"
+            ],
+            "priceBreakdown": [
+              {
+                "name": "Change fee, OST–VLM",
+                "price": 50
+              },
+              {
+                "name": "Fare difference",
+                "price": 7.56
+              }
+            ],
+            "changeFee": 50,
+            "priceDifference": {
+              "price": 57.56,
+              "priceCurrency": "USD"
+            },
+            "newTotalPrice": 234.52,
+            "startTime": "2027-03-22T08:10",
+            "endTime": "2027-03-22T09:05",
+            "validUntil": "2027-03-01T09:15:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_reservation",
+      "title": "Change reservation",
+      "description": "Change a booked trip (reservationId from list_reservations): move one direction to other flights, choose seats, add checked bags or extras. Returns the updated reservation and the price difference, charged to a saved payment method or given back as travel credit. Only call when the user asked to make the change.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "UpdateAction",
+        "object": "FlightReservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The booking reference shown to the user."
+          },
+          "flightOfferId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Move one direction to this offer's flights (search_flights, same route). The fare and the passengers stay the reservation's."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outbound",
+              "return"
+            ],
+            "default": "outbound",
+            "description": "The direction flightOfferId moves."
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "flightNumber": {
+                  "type": "string"
+                },
+                "seatNumber": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "passengerName",
+                "flightNumber",
+                "seatNumber"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Seats to choose or change, e.g. 12A."
+          },
+          "addCheckedBags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "passengerName": {
+                  "type": "string"
+                },
+                "numBags": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "passengerName",
+                "numBags"
+              ],
+              "additionalProperties": false
+            },
+            "description": "More checked bags, on each direction still to fly."
+          },
+          "extraIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "priority",
+                "lounge",
+                "insurance"
+              ]
+            },
+            "description": "Extras to add, for everyone."
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Charged when the change costs more; left out, the default."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "The route and the flights out, e.g. 'Ostrand (OST) → Velmora (VLM), TM102'."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "Until when cancelling gives everything back: 24 hours after booking, ISO 8601."
+              },
+              "fareName": {
+                "type": "string"
+              },
+              "tripType": {
+                "type": "string",
+                "enum": [
+                  "one-way",
+                  "round-trip"
+                ]
+              },
+              "numPassengers": {
+                "type": "integer"
+              },
+              "changeable": {
+                "type": "boolean",
+                "description": "Whether the fare lets the flights be moved."
+              },
+              "refundIfCancelledNow": {
+                "type": "number",
+                "description": "What cancelling now would give back."
+              },
+              "refundMethod": {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "credit",
+                  "none"
+                ],
+                "description": "card: to the card that paid. credit: as travel credit."
+              },
+              "disrupted": {
+                "type": "boolean",
+                "description": "A flight of it is cancelled or badly delayed."
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime"
+            ],
+            "additionalProperties": false
+          },
+          "priceDifference": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "Positive: charged. Negative: given back as travel credit."
+          },
+          "changeFee": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "reservation",
+          "priceDifference",
+          "changeFee"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "UNKNOWN_OFFER",
+        "OFFER_ALREADY_QUOTED",
+        "TRIP_CANCELLED",
+        "NO_CHANGE",
+        "ALREADY_DEPARTED",
+        "TOO_CLOSE_TO_DEPARTURE",
+        "FARE_NOT_CHANGEABLE",
+        "NO_SUCH_DIRECTION",
+        "SAME_ITINERARY",
+        "ROUTE_CHANGE_NOT_ALLOWED",
+        "UNKNOWN_ITINERARY",
+        "CONNECTION_TOO_SHORT",
+        "CONNECTION_TOO_LONG",
+        "RETURN_MISMATCH",
+        "RETURN_BEFORE_OUTBOUND",
+        "OUTSIDE_SCHEDULE",
+        "BOOKING_CLOSED",
+        "FLIGHT_CANCELLED",
+        "SOLD_OUT",
+        "NOT_ENOUGH_SEATS",
+        "UNKNOWN_PASSENGER",
+        "INFANT_HAS_NO_BAGS",
+        "TOO_MANY_BAGS",
+        "EXTRA_ALREADY_ADDED",
+        "EXTRA_NOT_AVAILABLE",
+        "EXTRA_AT_BOOKING_ONLY",
+        "FLIGHT_NOT_IN_TRIP",
+        "UNKNOWN_SEAT",
+        "INFANT_HAS_NO_SEAT",
+        "WRONG_CABIN",
+        "SEAT_NOT_AVAILABLE",
+        "SEAT_TAKEN",
+        "EXIT_ROW_NOT_ALLOWED",
+        "BASSINET_ROW_RESERVED",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "NO_PAYMENT_METHOD",
+        "PAYMENT_REQUIRED",
+        "TRIP_CHANGED",
+        "PRICE_CHANGED"
+      ],
+      "pages": [
+        "change"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "K7XQ2P",
+            "flightOfferId": "fo_SVQtVE0xMDQtMjAyNzAzMjJ8c3RhbmRhcmR8MXwwfDA"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "K7XQ2P",
+              "reservationType": "FlightReservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Ostrand (OST) → Velmora (VLM), TM104",
+              "startTime": "2027-03-22T08:10",
+              "endTime": "2027-03-22T09:05",
+              "totalPrice": 234.52,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-03-02T09:00:00Z",
+              "fareName": "Standard",
+              "tripType": "one-way",
+              "numPassengers": 1,
+              "changeable": true,
+              "refundIfCancelledNow": 234.52,
+              "refundMethod": "card"
+            },
+            "priceDifference": {
+              "price": 57.56,
+              "priceCurrency": "USD"
+            },
+            "changeFee": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel_reservation",
+      "title": "Cancel reservation",
+      "description": "Cancel a trip. Returns the new status, what is refunded and how (to the card that paid, or as travel credit), and what is kept, decided by the fare and the day it is cancelled. A cancelled trip cannot be restored. Only call when the user asked to cancel.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "CancelAction",
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The booking reference shown to the user."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string"
+          },
+          "reservationStatus": {
+            "type": "string",
+            "enum": [
+              "ReservationCancelled"
+            ]
+          },
+          "refund": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false
+          },
+          "penalty": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "What was kept."
+          },
+          "refundMethod": {
+            "type": "string",
+            "enum": [
+              "card",
+              "credit",
+              "none"
+            ],
+            "description": "card: to the card that paid. credit: as travel credit."
+          },
+          "refundToCard": {
+            "type": "number"
+          },
+          "refundToTravelCredit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "reservationId",
+          "reservationStatus",
+          "refund",
+          "penalty",
+          "refundMethod",
+          "refundToCard",
+          "refundToTravelCredit"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "ALREADY_CANCELLED",
+        "ALREADY_DEPARTED",
+        "TOO_CLOSE_TO_DEPARTURE"
+      ],
+      "pages": [
+        "trip"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "K7XQ2P"
+          },
+          "output": {
+            "reservationId": "K7XQ2P",
+            "reservationStatus": "ReservationCancelled",
+            "refund": {
+              "price": 176.96,
+              "priceCurrency": "USD"
+            },
+            "penalty": {
+              "price": 0,
+              "priceCurrency": "USD"
+            },
+            "refundMethod": "card",
+            "refundToCard": 176.96,
+            "refundToTravelCredit": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get my account",
+      "description": "The signed-in person's profile on this site: name, email, phone, address and, where the site keeps them, the people they live with. Use it for the name a reservation is under or a detail the user did not give.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Person"
+      },
+      "nounRationale": "'account' is every site's word for the signed-in Person's profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {},
+          "output": {
+            "email": "maren.okafor@inbox.example",
+            "name": "Maren Okafor",
+            "phone": null,
+            "birthDate": "1988-04-12",
+            "address": {
+              "line1": "14 Tanner Row",
+              "city": "Ostrand",
+              "postcode": "OS4 2LD"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List my payment methods",
+      "description": "The cards saved on the signed-in account, the default first, each with the id a reservation or an order can be paid with (paymentMethodId). Card numbers are masked. A new card is added on the site's payment methods page, not through a tool.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PaymentMethod"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentMethodId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "e.g. \"Visa ending 4242\"."
+                },
+                "brand": {
+                  "type": "string"
+                },
+                "cardNumberMasked": {
+                  "type": "string"
+                },
+                "expires": {
+                  "type": "string",
+                  "description": "YYYY-MM"
+                },
+                "isDefault": {
+                  "type": "boolean",
+                  "description": "The one a payment uses when none is named: the first saved."
+                }
+              },
+              "required": [
+                "paymentMethodId",
+                "name",
+                "brand",
+                "cardNumberMasked",
+                "expires",
+                "isDefault"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethods"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {},
+          "output": {
+            "paymentMethods": [
+              {
+                "paymentMethodId": "pm_p014c1",
+                "name": "Visa ending 4242",
+                "brand": "visa",
+                "cardNumberMasked": "•••• 4242",
+                "expires": "2029-08",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from the signed-in account (paymentMethodId from list_payment_methods). Payments already made with it are not affected. Only when the user asked to remove it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "DeleteAction",
+        "object": "PaymentMethod"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethodId": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paymentMethodId",
+          "removed"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "paymentMethodId": "pm_p014c2"
+          },
+          "output": {
+            "paymentMethodId": "pm_p014c2",
+            "removed": true
+          }
+        }
+      ]
+    }
+  ]
+}
