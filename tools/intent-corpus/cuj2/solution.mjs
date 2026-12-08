@@ -13,6 +13,7 @@
  *
  *   call(tool, args, { as, site, label, expected, refused })   one call
  *   from(ref, pick, constraint)   a value an earlier call's result holds
+ *   again(value, pick, constraint)   the same, from the call an existing such value is taken from (./toolsets.mjs)
  *   signUp(persona, site)         the four calls of a sign-up with an emailed code
  *   analyse(steps, { sites, toolsOf, ledgerWrites })   → { problems, calls, props, reference }
  *   newRun()                      what a run of calls has answered so far
@@ -45,10 +46,16 @@ const isSignIn = (name) => SIGN_IN_TOOLS.includes(name);
  * can take a value from its result (`from`); `expected` overrides whether it
  * is published (see above); `refused` is the reason code the site refuses it
  * with, for an attempt that must fail (a declined card, a rule that says no).
+ * `stands` lists the names a later call may also know its result by: a call of
+ * another toolset made in place of a call of the site's own (./toolsets.mjs)
+ * answers to that call's label and its tool's name.
  */
-export function call(tool, args = {}, { as = {}, site, label, expected, refused } = {}) {
-  return { functionName: tool, args, as, ...(site ? { site } : {}), ...(label ? { label } : {}), ...(expected !== undefined ? { expected } : {}), ...(refused ? { refused } : {}) };
+export function call(tool, args = {}, { as = {}, site, label, expected, refused, stands } = {}) {
+  return { functionName: tool, args, as, ...(site ? { site } : {}), ...(label ? { label } : {}), ...(expected !== undefined ? { expected } : {}), ...(refused ? { refused } : {}), ...(stands?.length ? { stands } : {}) };
 }
+
+/** Whether a call answers to `ref`: its label, its tool's name, or a name it stands for. */
+const answersTo = (c, ref) => c.label === ref || c.functionName === ref || (c.stands ?? []).includes(ref);
 
 /** The values made with `from`, and the call each takes its value from: what `analyse` reads a call's dependencies off. */
 const FROM = new WeakMap();
@@ -62,6 +69,23 @@ export function from(ref, pick = (result) => result, constraint = present) {
   const value = made((run) => pick(run.result(ref)), constraint);
   FROM.set(value, ref);
   return value;
+}
+
+/** The call a value made with `from` is taken from; undefined for any other value. */
+export const refOf = (value) => (value !== null && typeof value === "object" ? FROM.get(value) : undefined);
+
+/**
+ * A value taken from the SAME call as `value` (one made with `from`), read another way: what a call of another
+ * toolset sends where the site's own call sent `value`. `pick` reads the answer AS THAT TOOLSET GAVE IT (`run.raw`),
+ * where a template's own `from` reads it as the site's own call would have answered (./toolsets.mjs `answers`). A
+ * value no call made is given back as it is.
+ */
+export function again(value, pick, constraint = present) {
+  const ref = refOf(value);
+  if (ref === undefined) return value;
+  const taken = made((run) => pick(run.raw(ref)), constraint);
+  FROM.set(taken, ref);
+  return taken;
 }
 
 /** The newest six-digit code a site mailed, in what the inbox's `list_messages` answered (newest first). */
@@ -79,22 +103,28 @@ export const signUp = (persona, site) => [
   call("sign_in", { email: persona.email, password: persona.password }, { site }),
 ];
 
-/** What a run of calls has answered so far: every result, by the call's label or its tool's name. */
+/**
+ * What a run of calls has answered so far: every result, by the call's label or its tool's name. A call made in
+ * another toolset in place of a site's own (./toolsets.mjs) is kept twice: `raw` is what that toolset answered, and
+ * `result` is what the site's own call would have (the call's `answerAs`), which is what a template's `from` reads.
+ */
 export function newRun() {
   const done = [];
   const latest = (match, what) => {
     const hit = done.findLast(match);
     if (!hit) throw new Error(`no result of ${what} yet`);
-    return hit.result;
+    return hit;
   };
   return {
     done,
     record(c, site, result) {
-      done.push({ label: c.label, functionName: c.functionName, site, result });
+      done.push({ label: c.label, functionName: c.functionName, stands: c.stands, site, result: typeof c.answerAs === "function" ? c.answerAs(result) : result, raw: result });
     },
-    result: (ref) => latest((d) => d.label === ref || d.functionName === ref, `"${ref}"`),
+    result: (ref) => latest((d) => answersTo(d, ref), `"${ref}"`).result,
+    /** The same call's answer as its own toolset gave it. */
+    raw: (ref) => latest((d) => answersTo(d, ref), `"${ref}"`).raw,
     /** ../calls.mjs `madeBy`: the latest result of a tool, on a site. */
-    last: (functionName, site) => latest((d) => d.functionName === functionName && (!site || d.site === site), functionName),
+    last: (functionName, site) => latest((d) => d.functionName === functionName && (!site || d.site === site), functionName).result,
   };
 }
 
@@ -106,12 +136,18 @@ function refsIn(value, out = []) {
   return out;
 }
 
-/** The earlier calls (their places in `before`) a call takes values from, or the reference it names that no earlier call is. */
-function dependencies(c, before) {
+/**
+ * The earlier calls (their places in `before`) a call takes values from, or the reference it names that no earlier
+ * call is. A reference in `gone` is one a call that could not be made answered to (./toolsets.mjs): the call that
+ * needs it cannot be made either (`gone`), which is no mistake of the template's.
+ */
+function dependencies(c, before, gone) {
   const deps = new Set();
   for (const ref of refsIn(c.args)) {
-    const i = before.findLastIndex((b) => b.call.label === ref || b.call.functionName === ref);
+    const i = before.findLastIndex((b) => answersTo(b.call, ref));
+    if (i < 0 && gone.has(ref)) return { deps: [...deps], gone: ref };
     if (i < 0) return { deps: [...deps], problem: `takes a value from "${ref}", which no earlier call of the journey is` };
+    if (before[i].gone !== undefined) return { deps: [...deps], gone: ref };
     deps.add(i);
   }
   return { deps: [...deps] };
@@ -126,6 +162,9 @@ function dependencies(c, before) {
  *   ledgerWrites   { <site>: { <tool>: n } }: how many writes a successful
  *                  call leaves in the site's ledger, when not one (a booking
  *                  and its payment are two)
+ *   gone           the names answered to by calls left out because they could
+ *                  not be made (./toolsets.mjs): a call that takes a value
+ *                  from one is marked `gone` too, and is no problem
  *
  * → problems  why it is no solution (a template's mistake)
  *   calls     per step, every call with what was worked out about it:
@@ -133,7 +172,7 @@ function dependencies(c, before) {
  *   props     the level properties a solution shows
  *   reference { calls, writes }
  */
-export function analyse(steps, { sites, toolsOf, ledgerWrites = {} }) {
+export function analyse(steps, { sites, toolsOf, ledgerWrites = {}, gone = new Set() }) {
   const problems = [];
   const flat = [];
   for (const [s, list] of steps.entries()) {
@@ -164,8 +203,9 @@ export function analyse(steps, { sites, toolsOf, ledgerWrites = {} }) {
       }
       if (c.label && labels.has(c.label)) problems.push(`${at}: the label "${c.label}" is used twice`);
       if (c.label) labels.add(c.label);
-      const found = dependencies(c, flat);
+      const found = dependencies(c, flat, gone);
       if (found.problem) problems.push(`${at} ${found.problem}`);
+      if (found.gone !== undefined) entry.gone = found.gone;
       entry.deps = found.deps;
       flat.push(entry);
     }

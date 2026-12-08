@@ -16,10 +16,20 @@
  * `navigator.modelContext`. No browser runs here; that is the script's own
  * test (packages/site-kit/src/webmcp.test.ts).
  *
- *   bridgeDriver(live, ws, { pageFor }) → { door, call(site, name, args, persona, entry) }
+ *   bridgeDriver(live, ws, { pageFor, signIn }) → { door, call(site, name, args, persona, entry) }
  *
  * `pageFor(call, { run })` is the site module's: the path of the page a call
  * is made from ("/", "/stays/<id>", "/account"), on the site.
+ *
+ * `signIn` is how a persona with an account gets a session: "tool" (the
+ * default) through the bridge's `sign_in`, as an agent in a page of the site's
+ * own tools would; "form" through the site's sign-in page, as a person does,
+ * for a toolset that has no tool to sign anybody in (docs/toolsets.md): the
+ * agent then works in the session the person's browser already has.
+ *
+ * A refusal answers with the site's own reason whichever way the toolset
+ * words it: a site's own tools answer `{ error: "<REASON>" }`, a toolset
+ * served in the catalog's envelope `{ error: { code, reason: "<REASON>" } }`.
  */
 import { INBOX } from "../intent-corpus/cuj2/table.mjs";
 
@@ -29,6 +39,13 @@ const BRIDGE_SCRIPT = /<script data-webmcp="bridge">\(function\(\)\{var cfg=(\{.
 /** A browser's cookies for one site: what its responses set, sent back with every request. */
 class CookieJar {
   #cookies = new Map();
+  /** Cookies a sign-in elsewhere gave (`name=value`), as if this browser had made it. */
+  add(pairs) {
+    for (const pair of pairs) {
+      const at = pair.indexOf("=");
+      this.#cookies.set(pair.slice(0, at).trim(), pair.slice(at + 1).trim());
+    }
+  }
   take(res) {
     for (const line of res.headers.getSetCookie()) {
       const [pair] = line.split(";");
@@ -48,7 +65,10 @@ export function bridgeIn(html, where) {
   return JSON.parse(found[1]);
 }
 
-export function bridgeDriver(live, ws, { pageFor }) {
+/** The site's own reason for a refusal, however the answer words it. */
+export const refusalCodeOf = (body) => (body?.error !== null && typeof body?.error === "object" ? (body.error.reason ?? body.error.code ?? null) : (body?.error ?? null));
+
+export function bridgeDriver(live, ws, { pageFor, signIn = "tool" }) {
   const browsers = new Map();
   const said = (text) => {
     const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
@@ -60,7 +80,7 @@ export function bridgeDriver(live, ws, { pageFor }) {
     } catch {
       body = message.result.content?.[0]?.text ?? null;
     }
-    return message.result.isError ? { ok: false, code: body?.error ?? null, body } : { ok: true, result: body };
+    return message.result.isError ? { ok: false, code: refusalCodeOf(body), body } : { ok: true, result: body };
   };
 
   /** Opens a page of a site in a persona's browser, and answers its bridge. */
@@ -100,7 +120,8 @@ export function bridgeDriver(live, ws, { pageFor }) {
           key,
           (async () => {
             const jar = new CookieJar();
-            if (persona.accounts.includes(site)) {
+            if (persona.accounts.includes(site) && signIn === "form") jar.add(await live.logIn(ws, site, { email: persona.email, password: persona.password }));
+            else if (persona.accounts.includes(site)) {
               const signedIn = await through(site, "/", "sign_in", { email: persona.email, password: persona.password }, jar);
               if (!signedIn.ok) throw new Error(`${persona.id} cannot sign in through ${site}'s pages: ${JSON.stringify(signedIn.body).slice(0, 200)}`);
             }
