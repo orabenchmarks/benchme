@@ -38,7 +38,8 @@
       "sites": [
         "air",
         "stays",
-        "tables"
+        "tables",
+        "tickets"
       ],
       "defaultOf": []
     },
@@ -58,7 +59,8 @@
       "sites": [
         "air",
         "stays",
-        "tables"
+        "tables",
+        "tickets"
       ],
       "defaultOf": []
     }

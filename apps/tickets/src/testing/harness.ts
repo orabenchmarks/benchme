@@ -1,4 +1,4 @@
-import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
+import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, toolsetHeaders, type Pool } from "@benchme/core";
 import { cujV2, scenarios, ticketsHoursUntil, ticketsIndex, ticketsOccupancyOf, ticketsSeatingOf, ticketsSeatsLeft, type Persona, type TicketsIndex, type TicketsRole, type TicketsRows, type TicketsShowing } from "@benchme/scenarios";
 import { BRIDGE_TOKEN_HEADER, MCP_SESSION_HEADER, ledgerPath, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
@@ -136,9 +136,14 @@ export class Harness {
 
   gateway = (ws = this.ws): Record<string, string> => ({ [WORKSPACE_HEADER]: ws, [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(SECRET, ws), "x-forwarded-prefix": `/w/${ws}/${SITE}` });
 
-  /** A browser on the site's pages, with no cookies yet. */
-  jar(ws = this.ws): Jar {
-    return new Jar(this.baseUrl, this.gateway(ws));
+  /** A browser on the site's pages, with no cookies yet; with `toolset`, as the gateway serves a workspace minted with that toolset for this site. */
+  jar(toolset?: string, ws = this.ws): Jar {
+    return new Jar(this.baseUrl, { ...this.gateway(ws), ...(toolset ? this.minted(toolset, ws) : {}) });
+  }
+
+  /** The gateway's headers for a workspace minted with `toolset` for this site: the toolset, signed for the workspace. */
+  minted(toolset: string, ws = this.ws): Record<string, string> {
+    return toolsetHeaders(SECRET, ws, toolset);
   }
   private verifierHeaders = (ws = this.ws) => ({ ...this.gateway(ws), [VERIFIER_SIG_HEADER]: signVerifierHeader(SECRET, ws) });
 
@@ -212,13 +217,20 @@ export class Harness {
     const res = await fetch(`${this.baseUrl}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
     const text = await res.text();
     const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
-    return { res, message: JSON.parse(line ? line.slice(5) : text) as { result: { isError?: boolean; content: { text: string }[]; tools?: Json[] } } };
+    const message = JSON.parse(line ? line.slice(5) : text) as { result?: { isError?: boolean; content: { text: string }[]; tools?: Json[] } };
+    // What the protocol itself refuses (a tool the set does not have) is no result at all.
+    if (!message.result) throw new Error(`the MCP server answered ${text.slice(0, 300)}`);
+    return { res, message: { result: message.result } };
   }
 
-  /** An MCP client, signed in with the sign-in tool when a persona is given: an agent that has only the tools. */
-  async mcp(persona?: Persona, ws = this.ws): Promise<Visitor & { listTools(): Promise<Json[]> }> {
-    const { res } = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, this.gateway(ws));
-    const headers = { ...this.gateway(ws), [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
+  /**
+   * An MCP client, signed in with the sign-in tool when a persona is given: an agent that has only the tools. With
+   * `toolset`, of a workspace minted with it for this site (a set with no sign-in tool is used by nobody).
+   */
+  async mcp(persona?: Persona, toolset?: string, ws = this.ws): Promise<Visitor & { listTools(): Promise<Json[]> }> {
+    const forwarded = { ...this.gateway(ws), ...(toolset ? this.minted(toolset, ws) : {}) };
+    const { res } = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, forwarded);
+    const headers = { ...forwarded, [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
     const call = async (tool: string, args: Json = {}) => {
       const text = (await this.rpc("tools/call", { name: tool, arguments: args }, headers)).message.result.content[0]!.text;
       // A tool's own answer is JSON; what the protocol itself refuses (an argument the tool does not take) is words.
@@ -229,6 +241,11 @@ export class Harness {
       throw new Error("the MCP door has no REST routes");
     };
     return { call, get: none, post: none, listTools: async () => (await this.rpc("tools/list", {}, headers)).message.result.tools ?? [] };
+  }
+
+  /** The tools a direct MCP client is listed, by name and in order; with `toolset`, of a workspace minted with it for this site. */
+  async mcpTools(toolset?: string): Promise<string[]> {
+    return (await (await this.mcp(undefined, toolset)).listTools()).map((tool) => tool.name as string);
   }
 
   /** The site's ledger as the verifier reads it: every entry after `from`. */

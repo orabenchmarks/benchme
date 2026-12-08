@@ -1,6 +1,7 @@
-import { ToolRegistry, listingOnly, registerKitTools, type CallerScope } from "@benchme/site-kit";
+import { ToolRegistry, Toolsets, listingOnly, registerKitTools, type CallerScope } from "@benchme/site-kit";
 import type { BoxOffice } from "../services/box-office.js";
 import type { Catalog } from "../services/catalog.js";
+import { ticketsCommonToolsets } from "../toolsets/common/index.js";
 import { registerBrowseTools } from "./browse-tools.js";
 import { registerOrderTools } from "./order-tools.js";
 
@@ -19,3 +20,14 @@ export const ticketsTools = (): ToolRegistry<ToolContext> => registerOrderTools(
 
 /** The site's whole registry as it is served, built with nothing behind it: what tools/tool-catalog.mjs writes compose/specs/tools/tickets.json from. */
 export const toolCatalog = (): ToolRegistry<ToolContext> => registerKitTools(ticketsTools(), listingOnly());
+
+/**
+ * Every toolset the site publishes from its code, built with nothing behind it: what tools/tool-catalog.mjs writes
+ * the catalog files from. The same call the composition root makes, so what is listed is what is served.
+ */
+export function toolsets(): Toolsets<ToolContext> {
+  const kit = listingOnly();
+  const published = Toolsets.native("tickets", toolCatalog());
+  for (const set of ticketsCommonToolsets({ kit: { callers: kit.callers, account: kit.account, payments: kit.payments } })) published.add(set);
+  return published;
+}

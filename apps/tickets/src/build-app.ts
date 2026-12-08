@@ -31,6 +31,7 @@ import { BOX_OFFICE_LEDGER, CATALOG_LEDGER } from "./db/ledger.js";
 import { SalesStore } from "./db/sales-store.js";
 import { seedTickets } from "./db/seed.js";
 import { ticketsTools } from "./mcp/tools.js";
+import { ticketsCommonToolsets } from "./toolsets/common/index.js";
 import { BoxOfficeService } from "./services/box-office-service.js";
 import type { BoxOffice } from "./services/box-office.js";
 import { CatalogService, type Catalog } from "./services/catalog.js";
@@ -109,8 +110,10 @@ export async function buildTickets(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
-  const tools = publishToolsets(app, { site: "tickets", native: registerKitTools(ticketsTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
+  // The site's toolsets: its own tools (native@1, the default), the catalog's (common@1 on every page, common-per-page@1 page by page), then the ones the deployment keeps as files.
+  const native = registerKitTools(ticketsTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  const common = ticketsCommonToolsets({ kit: { callers: doors.callers, account, payments: pay.account } });
+  const tools = publishToolsets(app, { site: "tickets", native, more: common, dir: d.toolsetsDir });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerApi(app, { catalog, boxOffice, callers: doors.callers });
   const ui = registerUi(app, { catalog, boxOffice, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY, clock: CUJ2_NOW });
