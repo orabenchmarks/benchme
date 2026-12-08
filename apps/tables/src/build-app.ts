@@ -34,6 +34,7 @@ import { seedTables } from "./db/seed.js";
 import { TablesStore } from "./db/store.js";
 import type { TablesRepo } from "./db/tables-repo.js";
 import { tablesTools } from "./mcp/tools.js";
+import { tablesCommonToolsets } from "./toolsets/common/index.js";
 import { SESSION_COOKIE, SITE, registerUi } from "./ui/routes.js";
 
 export type BuildDeps = {
@@ -107,8 +108,10 @@ export async function buildTables(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
-  const tools = publishToolsets(app, { site: "tables", native: registerKitTools(tablesTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
+  // The site's toolsets: its own tools (native@1, the default), the catalog's (common@1 on every page, common-per-page@1 page by page), then the ones the deployment keeps as files.
+  const native = registerKitTools(tablesTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  const common = tablesCommonToolsets({ kit: { callers: doors.callers, account, payments: pay.account } });
+  const tools = publishToolsets(app, { site: "tables", native, more: common, dir: d.toolsetsDir });
   registerApi(app, { tables, callers: doors.callers });
   registerAccountRoutes(app, { account, callers: doors.callers });
   const page = registerUi(app, { tables, auth: doors.auth, tools, account, payments: pay.account });
