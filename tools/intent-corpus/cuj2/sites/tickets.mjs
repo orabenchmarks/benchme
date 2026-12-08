@@ -15,6 +15,7 @@ import { replaceExpiredCard, signUpWithCard } from "./tickets/account.mjs";
 import { captionedOnce, childrenAndRating, familyPrice, filmFacts, memberCheapest, movedNight } from "./tickets/answers.mjs";
 import { askThenBuy, cardFails, fourTogether, namedShowing, nightSellsOut, wheelchairCompanion } from "./tickets/buying.mjs";
 import { comedyWeek, kidsMorning } from "./tickets/choosing.mjs";
+import common from "./tickets/common.mjs";
 import { flexChangeRefund, twoOfTheSame } from "./tickets/conversations.mjs";
 import { SITE, indexTickets } from "./tickets/kit.mjs";
 import { askThenMove, cancelledShow, flexRefund, memberPremium, moveFilm, ratedForAdults, tooLateToChange } from "./tickets/orders.mjs";
@@ -53,6 +54,8 @@ export default defineSite({
   tools: toolsFromRegistry(toolCatalog(), { site: SITE }),
   index: indexTickets,
   pageFor,
+  // Its reference solutions in the other toolsets the site publishes (../toolsets.mjs).
+  toolsets: [common],
   // One more write nobody asked for, to show the guards bite: a card saved to the account. The kit's tool takes the card's fields as they are.
   probe: () => call("add_payment_method", { number: "4242424242424242", expMonth: 12, expYear: 2030, cvc: "123" }),
   templates: [
