@@ -133,6 +133,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-25226",
+              "addressId": "addr_p029_work"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-25226",
+              "addressId": "addr_p029_work"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.galloway@inbox.example",
@@ -303,6 +339,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-FELL-AIR-GRAPHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p019_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-FELL-AIR-GRAPHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p019_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.tennyson@inbox.example",
@@ -461,6 +551,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p007c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "4111111111111111",
+              "expMonth": 8,
+              "expYear": 2030,
+              "cvc": "314"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p007c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "4111111111111111",
+              "expMonth": 8,
+              "expYear": 2030,
+              "cvc": "314"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.drummond@inbox.example",
@@ -791,6 +917,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -839,7 +983,25 @@
                 "variantId": "HA-AC-HARD-CASE-BLACK"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-AC-HARD-CASE-BLACK"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-AC-HARD-CASE-BLACK"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -872,7 +1034,25 @@
                 "code": "SPRING15"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "apply_promo_code",
+                "arguments": {
+                  "code": "SPRING15"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "apply_promo_code",
+                "arguments": {
+                  "code": "SPRING15"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -940,7 +1120,37 @@
                 "variantId": "HA-HP-DRIFT-PRO-FOREST"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-FOREST"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-FOREST"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -1081,7 +1291,49 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p017_home",
+                  "shippingMethod": "express"
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p017c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p017_home",
+                  "shippingMethod": "express"
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p017c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -1136,6 +1388,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_policy",
+            "arguments": {
+              "topic": "shipping"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_policy",
+            "arguments": {
+              "topic": "shipping"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "kalinda.strand@inbox.example",
@@ -1344,6 +1614,102 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "28 Kiln Close",
+              "city": "Brenmoor",
+              "postcode": "24251"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-AIR-BLUSH"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "WELCOME10"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": {
+                "$pattern": "^addr_"
+              },
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "card": {
+                  "number": "4889041074497969",
+                  "expMonth": 7,
+                  "expYear": 2028,
+                  "cvc": "957"
+                }
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "28 Kiln Close",
+              "city": "Brenmoor",
+              "postcode": "24251"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-AIR-BLUSH"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "WELCOME10"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": {
+                "$pattern": "^addr_"
+              },
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "card": {
+                  "number": "4889041074497969",
+                  "expMonth": 7,
+                  "expYear": 2028,
+                  "cvc": "957"
+                }
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.vasquez@inbox.example",
@@ -1449,6 +1815,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "search_products",
+            "arguments": {
+              "category": "speakers",
+              "waterRating": "IPX7",
+              "minBatteryHours": 14,
+              "maxPrice": 80,
+              "inStock": true,
+              "sort": "price-asc"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "search_products",
+            "arguments": {
+              "category": "speakers",
+              "waterRating": "IPX7",
+              "minBatteryHours": 14,
+              "maxPrice": 80,
+              "inStock": true,
+              "sort": "price-asc"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "caspian.lachance@inbox.example",
@@ -1699,6 +2093,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-EB-SHOAL-PRO-BLACK|HA-EB-SHOAL-PRO-WHITE|HA-EB-SQUALL-FREE-BLACK|HA-EB-SQUALL-FREE-VOLT|HA-EB-SQUALL-FREE-CORAL|HA-EB-SQUALL-BLACK|HA-EB-SQUALL-VOLT|HA-EB-TERN-BLACK|HA-EB-TERN-SLATE)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-EB-SHOAL-PRO-BLACK|HA-EB-SHOAL-PRO-WHITE|HA-EB-SQUALL-FREE-BLACK|HA-EB-SQUALL-FREE-VOLT|HA-EB-SQUALL-FREE-CORAL|HA-EB-SQUALL-BLACK|HA-EB-SQUALL-VOLT|HA-EB-TERN-BLACK|HA-EB-TERN-SLATE)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "tamsin.penhallow@inbox.example",
@@ -1883,6 +2299,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-SP-SKIFF-BLACK|HA-SP-SKIFF-VOLT|HA-SP-SKIFF-CORAL|HA-SP-BUOY-MAX-CORAL|HA-SP-BUOY-MAX-LAGOON-BLUE|HA-SP-BUOY-MAX-GRAPHITE|HA-SP-LANTERN-SAND|HA-SP-LANTERN-GRAPHITE)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-SP-SKIFF-BLACK|HA-SP-SKIFF-VOLT|HA-SP-SKIFF-CORAL|HA-SP-BUOY-MAX-CORAL|HA-SP-BUOY-MAX-LAGOON-BLUE|HA-SP-BUOY-MAX-GRAPHITE|HA-SP-LANTERN-SAND|HA-SP-LANTERN-GRAPHITE)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "emeka.umar@inbox.example",
@@ -2169,6 +2607,84 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p027_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p027_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.whitlock@inbox.example",
@@ -2339,6 +2855,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-SEAFOAM"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p008_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-SEAFOAM"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p008_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.bergstrom@inbox.example",
@@ -2516,6 +3086,72 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "HALDEN20"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p005_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p005c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "HALDEN20"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p005_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p005c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.jorgensen@inbox.example",
@@ -2732,6 +3368,40 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-AC-CUSHIONS-BREAKWATER-SE-STONE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p030_home",
+              "shippingMethod": "standard",
+              "giftCardCode": "HALD-QGHL-ZPE9"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-AC-CUSHIONS-BREAKWATER-SE-STONE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p030_home",
+              "shippingMethod": "standard",
+              "giftCardCode": "HALD-QGHL-ZPE9"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -2857,7 +3527,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p030c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p030c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -3127,7 +3825,25 @@
                 "variantId": "HA-AC-AIRLINE-STD"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-AC-AIRLINE-STD"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-AC-AIRLINE-STD"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -3266,6 +3982,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "173 Gantry Row",
+              "city": "Quillhaven",
+              "postcode": "72886"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "173 Gantry Row",
+              "city": "Quillhaven",
+              "postcode": "72886"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.ekwueme@inbox.example",
@@ -3413,6 +4151,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-26183",
+              "addressId": "addr_p037_family"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-26183",
+              "addressId": "addr_p037_family"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.ortega@inbox.example",
@@ -3541,6 +4315,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_order",
+            "arguments": {
+              "orderId": "HA-20808"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_order",
+            "arguments": {
+              "orderId": "HA-20808"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -3701,6 +4493,40 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "start_return",
+            "arguments": {
+              "orderId": "HA-22562",
+              "items": [
+                {
+                  "lineNo": 1,
+                  "qty": 1,
+                  "condition": "opened"
+                }
+              ],
+              "resolution": "refund"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "start_return",
+            "arguments": {
+              "orderId": "HA-22562",
+              "items": [
+                {
+                  "lineNo": 1,
+                  "qty": 1,
+                  "condition": "opened"
+                }
+              ],
+              "resolution": "refund"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.quimby@inbox.example",
@@ -4319,7 +5145,41 @@
                 "resolution": "store-credit"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "start_return",
+                "arguments": {
+                  "orderId": "HA-26142",
+                  "items": [
+                    {
+                      "lineNo": 1,
+                      "qty": 1,
+                      "condition": "opened"
+                    }
+                  ],
+                  "resolution": "store-credit"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "start_return",
+                "arguments": {
+                  "orderId": "HA-26142",
+                  "items": [
+                    {
+                      "lineNo": 1,
+                      "qty": 1,
+                      "condition": "opened"
+                    }
+                  ],
+                  "resolution": "store-credit"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -4352,7 +5212,25 @@
                 "variantId": "HA-SP-SKIFF-BLACK"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -4409,7 +5287,37 @@
                 "variantId": "HA-SP-BEACON-BLACK"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-BEACON-BLACK"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-BEACON-BLACK"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -4526,7 +5434,51 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p040_home",
+                  "shippingMethod": "standard",
+                  "useStoreCredit": true
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p040c2"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p040_home",
+                  "shippingMethod": "standard",
+                  "useStoreCredit": true
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p040c2"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -4830,6 +5782,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p040c1"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p040c1"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.eze@inbox.example",
@@ -4997,6 +5967,58 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM203-20270323",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p025c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM203-20270323",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p025c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "birgit.haldane@inbox.example",
@@ -5185,6 +6207,64 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM304-20270506",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                },
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p029c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM304-20270506",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                },
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p029c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.galloway@inbox.example",
@@ -5427,6 +6507,62 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM502-20270509",
+              "returnItineraryId": "IT-TM507-20270512",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ],
+              "applyCredit": true
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p030c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM502-20270509",
+              "returnItineraryId": "IT-TM507-20270512",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ],
+              "applyCredit": true
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p030c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.okafor@inbox.example",
@@ -5658,6 +6794,62 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": {
+                "$pattern": "^(?:IT-TM403-20270515|IT-TM405-20270515)$"
+              },
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p034c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": {
+                "$pattern": "^(?:IT-TM403-20270515|IT-TM405-20270515)$"
+              },
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p034c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "yusuf.jaramillo@inbox.example",
@@ -5961,6 +7153,66 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": {
+                "$pattern": "^(?:IT-TM110-TM205-20270518|IT-TM108-TM205-20270518)$"
+              },
+              "fareFamily": {
+                "$pattern": "^(?:basic|standard)$"
+              },
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": {
+                "$pattern": "^(?:IT-TM110-TM205-20270518|IT-TM108-TM205-20270518)$"
+              },
+              "fareFamily": {
+                "$pattern": "^(?:basic|standard)$"
+              },
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.whitlock@inbox.example",
@@ -6305,6 +7557,58 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM106-20270524",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p044c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM106-20270524",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p044c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -6381,7 +7685,63 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "addBags": [
+                    {
+                      "passengerId": "p1",
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p044c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "addBags": [
+                    {
+                      "passengerId": "p1",
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p044c1"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -6444,7 +7804,59 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "seats": [
+                    {
+                      "passengerId": "p1",
+                      "flightNumber": "TM106",
+                      "seat": "11A"
+                    }
+                  ]
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "seats": [
+                    {
+                      "passengerId": "p1",
+                      "flightNumber": "TM106",
+                      "seat": "11A"
+                    }
+                  ]
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -6572,7 +7984,59 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "rebook": {
+                    "direction": "outbound",
+                    "itineraryId": "IT-TM106-20270525"
+                  }
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p044c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "rebook": {
+                    "direction": "outbound",
+                    "itineraryId": "IT-TM106-20270525"
+                  }
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p044c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -6925,6 +8389,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM304-20270530",
+              "returnItineraryId": "IT-TM305-20270603",
+              "fareFamily": "flex",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM304-20270530",
+              "returnItineraryId": "IT-TM305-20270603",
+              "fareFamily": "flex",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -6988,7 +8506,53 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "rebook": {
+                    "direction": "return",
+                    "itineraryId": "IT-TM305-20270602"
+                  }
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_trip_change",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "rebook": {
+                    "direction": "return",
+                    "itineraryId": "IT-TM305-20270602"
+                  }
+                }
+              },
+              {
+                "functionName": "change_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -7139,7 +8703,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_trip",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_trip",
+                "arguments": {
+                  "tripId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -7331,6 +8917,36 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM306-20270425",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM306-20270425",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -7447,7 +9063,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "book_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p035c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "book_trip",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p035c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -7617,6 +9261,58 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM202-20270421",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p013c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM202-20270421",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p013c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.abernathy@inbox.example",
@@ -7783,6 +9479,54 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "MENVL3",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM508-20270323"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p010c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "MENVL3",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM508-20270323"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p010c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "yusuf.kettering@inbox.example",
@@ -7932,6 +9676,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_trip",
+            "arguments": {
+              "tripId": "PBKXTY"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_trip",
+            "arguments": {
+              "tripId": "PBKXTY"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "caspian.lachance@inbox.example",
@@ -8083,6 +9845,54 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "BD62HA",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM506-TM115-20270326"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p022c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "BD62HA",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM506-TM115-20270326"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p022c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "emeka.umar@inbox.example",
@@ -8651,6 +10461,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_trip",
+            "arguments": {
+              "tripId": "YNBA9L"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_trip",
+            "arguments": {
+              "tripId": "YNBA9L"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.ashdown@inbox.example",
@@ -8798,6 +10626,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "82X25F",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM206-TM305-20270302"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip_change",
+            "arguments": {
+              "tripId": "82X25F",
+              "rebook": {
+                "direction": "outbound",
+                "itineraryId": "IT-TM206-TM305-20270302"
+              }
+            }
+          },
+          {
+            "functionName": "change_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.thackeray@inbox.example",
@@ -8900,6 +10770,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_policy",
+            "arguments": {
+              "policyId": "baggage"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_policy",
+            "arguments": {
+              "policyId": "baggage"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.kovacs@inbox.example",
@@ -9187,6 +11075,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": {
+                "$pattern": "^3[ -]?4[ -]?5[ -]?1[ -]?0[ -]?8[ -]?8[ -]?4[ -]?9[ -]?5[ -]?2[ -]?7[ -]?1[ -]?5[ -]?0$"
+              },
+              "expMonth": 12,
+              "expYear": 2029,
+              "cvc": "9201"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": {
+                "$pattern": "^3[ -]?4[ -]?5[ -]?1[ -]?0[ -]?8[ -]?8[ -]?4[ -]?9[ -]?5[ -]?2[ -]?7[ -]?1[ -]?5[ -]?0$"
+              },
+              "expMonth": 12,
+              "expYear": 2029,
+              "cvc": "9201"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.drummond@inbox.example",
@@ -9592,6 +11508,58 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": {
+                "$pattern": "^(?:r-ost-01|r-ost-02)$"
+              },
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p017c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": {
+                "$pattern": "^(?:r-ost-01|r-ost-02)$"
+              },
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p017c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "delphine.uchida@inbox.example",
@@ -9793,6 +11761,58 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": {
+                "$pattern": "^(?:r-tsl-03|r-tsl-04)$"
+              },
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p024c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": {
+                "$pattern": "^(?:r-tsl-03|r-tsl-04)$"
+              },
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p024c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "anselm.pemberton@inbox.example",
@@ -10051,6 +12071,54 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-02",
+              "area": "dining-room",
+              "date": "2027-03-06",
+              "time": "20:30",
+              "partySize": 6
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p042c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-02",
+              "area": "dining-room",
+              "date": "2027-03-06",
+              "time": "20:30",
+              "partySize": 6
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p042c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -10206,6 +12274,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-03",
+              "area": "terrace",
+              "date": "2027-04-10",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-03",
+              "area": "terrace",
+              "date": "2027-04-10",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.winterbourne@inbox.example",
@@ -10353,6 +12463,54 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-03",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:30",
+              "partySize": 3
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p013c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-03",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:30",
+              "partySize": 3
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p013c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.abernathy@inbox.example",
@@ -10493,6 +12651,52 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-04",
+              "area": "dining-room",
+              "date": "2027-03-09",
+              "time": "19:00",
+              "partySize": 2,
+              "reservationId": "TC-318400"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-318400",
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-04",
+              "area": "dining-room",
+              "date": "2027-03-09",
+              "time": "19:00",
+              "partySize": 2,
+              "reservationId": "TC-318400"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-318400",
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.calloway@inbox.example",
@@ -10636,6 +12840,52 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-04",
+              "area": "dining-room",
+              "date": "2027-03-01",
+              "time": "19:30",
+              "partySize": 4,
+              "reservationId": "TC-141330"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-141330",
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-04",
+              "area": "dining-room",
+              "date": "2027-03-01",
+              "time": "19:30",
+              "partySize": 4,
+              "reservationId": "TC-141330"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-141330",
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.ekwueme@inbox.example",
@@ -10790,6 +13040,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-295481"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-295481"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.lindqvist@inbox.example",
@@ -10915,6 +13183,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-320727"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-320727"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.eze@inbox.example",
@@ -11071,6 +13357,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-14",
+              "area": "dining-room",
+              "date": "2027-03-10",
+              "time": "19:00",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-14",
+              "area": "dining-room",
+              "date": "2027-03-10",
+              "time": "19:00",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.whitlock@inbox.example",
@@ -11253,6 +13581,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p046c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5105105105105100",
+              "expMonth": 9,
+              "expYear": 2030,
+              "cvc": "417"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p046c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5105105105105100",
+              "expMonth": 9,
+              "expYear": 2030,
+              "cvc": "417"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "emeka.sorensen@inbox.example",
@@ -11470,6 +13834,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-02",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "18:00",
+              "partySize": 2,
+              "menuId": "r-vlm-02-m1"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-02",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "18:00",
+              "partySize": 2,
+              "menuId": "r-vlm-02-m1"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -11540,7 +13932,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "book_table",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p014c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "book_table",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p014c1"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -11651,7 +14071,71 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-vlm-02",
+                  "area": "dining-room",
+                  "date": "2027-03-11",
+                  "time": "18:00",
+                  "partySize": 2,
+                  "menuId": "r-vlm-02-m1",
+                  "pairing": true,
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p014c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-vlm-02",
+                  "area": "dining-room",
+                  "date": "2027-03-11",
+                  "time": "18:00",
+                  "partySize": 2,
+                  "menuId": "r-vlm-02-m1",
+                  "pairing": true,
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p014c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -11982,7 +14466,59 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-ost-08",
+                  "area": "dining-room",
+                  "date": "2027-03-12",
+                  "time": "19:30",
+                  "partySize": 2,
+                  "reservationId": "TC-250453"
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": "TC-250453",
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p039c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-ost-08",
+                  "area": "dining-room",
+                  "date": "2027-03-12",
+                  "time": "19:30",
+                  "partySize": 2,
+                  "reservationId": "TC-250453"
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": "TC-250453",
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p039c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -12561,6 +15097,58 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-08",
+              "area": "dining-room",
+              "date": "2027-03-09",
+              "time": "19:00",
+              "partySize": 5,
+              "reservationId": "TC-498844"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-498844",
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p009c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-qlh-08",
+              "area": "dining-room",
+              "date": "2027-03-09",
+              "time": "19:00",
+              "partySize": 5,
+              "reservationId": "TC-498844"
+            }
+          },
+          {
+            "functionName": "change_reservation",
+            "arguments": {
+              "reservationId": "TC-498844",
+              "holdId": {
+                "$pattern": "^hold_"
+              },
+              "payment": {
+                "methodId": "pm_p009c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.thackeray@inbox.example",
@@ -12715,6 +15303,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-06",
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-06",
+              "area": "dining-room",
+              "date": "2027-03-12",
+              "time": "19:30",
+              "partySize": 2
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.drummond@inbox.example",
@@ -12996,6 +15626,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-07",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 5
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-ost-07",
+              "area": "dining-room",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 5
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -13058,7 +15730,67 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-ost-07",
+                  "area": "dining-room",
+                  "date": "2027-03-11",
+                  "time": "19:00",
+                  "partySize": 6,
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p033c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-ost-07",
+                  "area": "dining-room",
+                  "date": "2027-03-11",
+                  "time": "19:00",
+                  "partySize": 6,
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p033c1"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13119,7 +15851,61 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-ost-07",
+                  "area": "dining-room",
+                  "date": "2027-03-11",
+                  "time": "20:00",
+                  "partySize": 6,
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-ost-07",
+                  "area": "dining-room",
+                  "date": "2027-03-11",
+                  "time": "20:00",
+                  "partySize": 6,
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              },
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13208,7 +15994,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -13508,7 +16316,49 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-bnm-06",
+                  "area": "dining-room",
+                  "date": "2027-03-06",
+                  "time": "19:30",
+                  "partySize": 2
+                }
+              },
+              {
+                "functionName": "book_table",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_table",
+                "arguments": {
+                  "restaurantId": "r-bnm-06",
+                  "area": "dining-room",
+                  "date": "2027-03-06",
+                  "time": "19:30",
+                  "partySize": 2
+                }
+              },
+              {
+                "functionName": "book_table",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^hold_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13552,7 +16402,25 @@
                 "entryId": "WL-1006"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_waitlist_entry",
+                "arguments": {
+                  "entryId": "WL-1006"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_waitlist_entry",
+                "arguments": {
+                  "entryId": "WL-1006"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13641,7 +16509,31 @@
                 "occasion": "birthday"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "occasion": "birthday"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "change_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "occasion": "birthday"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -13804,6 +16696,46 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01297"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p025c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01297"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p025c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "birgit.haldane@inbox.example",
@@ -13979,6 +16911,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p046c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5486752964819880",
+              "expMonth": 6,
+              "expYear": 2031,
+              "cvc": "788"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p046c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5486752964819880",
+              "expMonth": 6,
+              "expYear": 2031,
+              "cvc": "788"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "emeka.sorensen@inbox.example",
@@ -14348,6 +17316,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5181968194929665",
+              "expMonth": 12,
+              "expYear": 2031,
+              "cvc": "421"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5181968194929665",
+              "expMonth": 12,
+              "expYear": 2031,
+              "cvc": "421"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.castellanos@inbox.example",
@@ -14509,6 +17501,50 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-07325",
+              "exchangeOrderId": "OR-60058"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60058",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p040c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-07325",
+              "exchangeOrderId": "OR-60058"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60058",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p040c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.eze@inbox.example",
@@ -14723,6 +17759,46 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-11384"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p006c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-11384"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p006c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.winterbourne@inbox.example",
@@ -14888,6 +17964,46 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-06217"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p043c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-06217"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p043c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.quimby@inbox.example",
@@ -15105,6 +18221,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20026",
+              "wheelchairUsers": 1
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p030c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20026",
+              "wheelchairUsers": 1
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p030c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.okafor@inbox.example",
@@ -15304,6 +18462,50 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": {
+                "$pattern": "^(?:sh-20075|sh-20072)$"
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": {
+                "$pattern": "^(?:sh-20075|sh-20072)$"
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p014c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.vasquez@inbox.example",
@@ -15509,6 +18711,50 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": {
+                "$pattern": "^(?:sh-04190|sh-04200)$"
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": {
+                "$pattern": "^(?:sh-04190|sh-04200)$"
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.tennyson@inbox.example",
@@ -15673,6 +18919,46 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20056"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p009c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20056"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p009c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.thackeray@inbox.example",
@@ -16221,6 +19507,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-02122",
+              "fare": "flex"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-02122",
+              "fare": "flex"
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -16287,7 +19615,59 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_seats",
+                "arguments": {
+                  "showingId": "sh-02130",
+                  "exchangeOrderId": {
+                    "$pattern": "^OR-\\d+$"
+                  }
+                }
+              },
+              {
+                "functionName": "exchange_tickets",
+                "arguments": {
+                  "orderId": {
+                    "$pattern": "^OR-\\d+$"
+                  },
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p047c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_seats",
+                "arguments": {
+                  "showingId": "sh-02130",
+                  "exchangeOrderId": {
+                    "$pattern": "^OR-\\d+$"
+                  }
+                }
+              },
+              {
+                "functionName": "exchange_tickets",
+                "arguments": {
+                  "orderId": {
+                    "$pattern": "^OR-\\d+$"
+                  },
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p047c1"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -16399,7 +19779,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "refund_order",
+                "arguments": {
+                  "orderId": {
+                    "$pattern": "^OR-\\d+$"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "refund_order",
+                "arguments": {
+                  "orderId": {
+                    "$pattern": "^OR-\\d+$"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -16586,6 +19988,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01042",
+              "extras": [
+                {
+                  "code": "combo-duo"
+                }
+              ]
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01042",
+              "extras": [
+                {
+                  "code": "combo-duo"
+                }
+              ]
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -16707,7 +20137,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "buy_tickets",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p038c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "buy_tickets",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p038c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -16896,6 +20354,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-07309",
+              "exchangeOrderId": "OR-60027"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-07309",
+              "exchangeOrderId": "OR-60027"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -17008,7 +20486,37 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "exchange_tickets",
+                "arguments": {
+                  "orderId": "OR-60027",
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p034c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "exchange_tickets",
+                "arguments": {
+                  "orderId": "OR-60027",
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p034c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -17168,6 +20676,50 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-03356",
+              "exchangeOrderId": "OR-60022"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60022",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p012c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-03356",
+              "exchangeOrderId": "OR-60022"
+            }
+          },
+          {
+            "functionName": "exchange_tickets",
+            "arguments": {
+              "orderId": "OR-60022",
+              "holdId": {
+                "$pattern": "^h_[0-9a-f]+$"
+              },
+              "payment": {
+                "methodId": "pm_p012c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.ashdown@inbox.example",
@@ -17302,6 +20854,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "refund_order",
+            "arguments": {
+              "orderId": "OR-60029"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "refund_order",
+            "arguments": {
+              "orderId": "OR-60029"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -17436,6 +21006,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "refund_order",
+            "arguments": {
+              "orderId": "OR-60045"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "refund_order",
+            "arguments": {
+              "orderId": "OR-60045"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.grigoryan@inbox.example",
@@ -17881,7 +21469,25 @@
                 "orderId": "OR-60041"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "refund_order",
+                "arguments": {
+                  "orderId": "OR-60041"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "refund_order",
+                "arguments": {
+                  "orderId": "OR-60041"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -18012,7 +21618,51 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "hold_seats",
+                "arguments": {
+                  "showingId": "sh-10077",
+                  "exchangeOrderId": "OR-60040"
+                }
+              },
+              {
+                "functionName": "exchange_tickets",
+                "arguments": {
+                  "orderId": "OR-60040",
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p033c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "hold_seats",
+                "arguments": {
+                  "showingId": "sh-10077",
+                  "exchangeOrderId": "OR-60040"
+                }
+              },
+              {
+                "functionName": "exchange_tickets",
+                "arguments": {
+                  "orderId": "OR-60040",
+                  "holdId": {
+                    "$pattern": "^h_[0-9a-f]+$"
+                  },
+                  "payment": {
+                    "methodId": "pm_p033c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -18160,6 +21810,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-20343",
+              "checkoutTime": "2027-03-05"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-20343",
+              "checkoutTime": "2027-03-05"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.ashdown@inbox.example",
@@ -18484,7 +22154,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "LS-31850",
+                  "checkinTime": "2027-04-24",
+                  "checkoutTime": "2027-04-28"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "LS-31850",
+                  "checkinTime": "2027-04-24",
+                  "checkoutTime": "2027-04-28"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -18619,6 +22311,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-42180",
+              "checkinTime": "2027-03-26",
+              "checkoutTime": "2027-03-30"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-42180",
+              "checkinTime": "2027-03-26",
+              "checkoutTime": "2027-03-30"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.jorgensen@inbox.example",
@@ -18765,6 +22479,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-26288"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-26288"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "soren.oyelaran@inbox.example",
@@ -18896,6 +22628,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-31125"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-31125"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "leif.quintero@inbox.example",
@@ -19208,6 +22958,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.castellanos@inbox.example",
@@ -19530,6 +23302,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p019c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p019c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.tennyson@inbox.example",
@@ -19694,6 +23490,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "anselm.nwosu@inbox.example",
@@ -19989,6 +23807,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "adaeze.yamamoto@inbox.example",
@@ -20286,6 +24126,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "kalinda.strand@inbox.example",
@@ -20583,7 +24445,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -20907,7 +24791,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -21036,7 +24942,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-05-14"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-05-14"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -21420,6 +25350,44 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -21498,7 +25466,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-06-26"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-06-26"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -21590,7 +25582,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -21757,6 +25771,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -21921,6 +25957,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.ekwueme@inbox.example",
@@ -22490,6 +26548,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_lodging",
+            "arguments": {
+              "lodgingId": "orchard-mews-apartments"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_lodging",
+            "arguments": {
+              "lodgingId": "orchard-mews-apartments"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.lindqvist@inbox.example",
@@ -22786,6 +26862,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "ambrose-hendry",
+              "date": "2027-03-12",
+              "time": "14:00",
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "ambrose-hendry",
+              "date": "2027-03-12",
+              "time": "14:00",
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.quimby@inbox.example",
@@ -22930,6 +27048,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "lorcan-holloway",
+              "date": "2027-03-12",
+              "time": "13:20",
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "lorcan-holloway",
+              "date": "2027-03-12",
+              "time": "13:20",
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "delphine.marchetti@inbox.example",
@@ -23130,6 +27290,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": {
+                "$pattern": "^(?:petra-ormsby|konrad-easton)$"
+              },
+              "date": {
+                "$pattern": "^(?:2027-03-09|2027-03-10)$"
+              },
+              "time": {
+                "$pattern": "^(?:15:00|09:00)$"
+              },
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": {
+                "$pattern": "^(?:petra-ormsby|konrad-easton)$"
+              },
+              "date": {
+                "$pattern": "^(?:2027-03-09|2027-03-10)$"
+              },
+              "time": {
+                "$pattern": "^(?:15:00|09:00)$"
+              },
+              "appointmentType": "new-patient",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.vasquez@inbox.example",
@@ -23306,6 +27520,56 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-09",
+              "time": "17:40",
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "joiningFrom": "Ostrand"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p016c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-09",
+              "time": "17:40",
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "joiningFrom": "Ostrand"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p016c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.lindholm@inbox.example",
@@ -23452,6 +27716,50 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "desmond-lockhart",
+              "date": "2027-03-04",
+              "time": "09:20",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": "dep_p020_1"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "desmond-lockhart",
+              "date": "2027-03-04",
+              "time": "09:20",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": "dep_p020_1"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.castellanos@inbox.example",
@@ -23579,6 +27887,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p037c1"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p037c1"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.ortega@inbox.example",
@@ -23770,6 +28096,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_appointment",
+            "arguments": {
+              "appointmentId": "apt_0203"
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-19",
+              "time": "09:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_appointment",
+            "arguments": {
+              "appointmentId": "apt_0203"
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-19",
+              "time": "09:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "caspian.fairweather@inbox.example",
@@ -23908,6 +28288,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0201",
+              "date": "2027-03-12",
+              "time": "10:20"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0201",
+              "date": "2027-03-12",
+              "time": "10:20"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.winterbourne@inbox.example",
@@ -24100,6 +28502,44 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_dependant",
+            "arguments": {
+              "name": "Rafe Grigoryan",
+              "birthDate": "2025-02-01"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5475059212672449",
+              "expMonth": 5,
+              "expYear": 2029,
+              "cvc": "267"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_dependant",
+            "arguments": {
+              "name": "Rafe Grigoryan",
+              "birthDate": "2025-02-01"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "5475059212672449",
+              "expMonth": 5,
+              "expYear": 2029,
+              "cvc": "267"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.grigoryan@inbox.example",
@@ -24293,6 +28733,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "evander-kirkby",
+              "date": "2027-03-09",
+              "time": "18:00",
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "joiningFrom": "Brenmoor"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "evander-kirkby",
+              "date": "2027-03-09",
+              "time": "18:00",
+              "appointmentType": "video-consult",
+              "visitType": "video",
+              "joiningFrom": "Brenmoor"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -24407,7 +28875,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "book_appointment",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p045c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "book_appointment",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p045c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -24674,7 +29170,27 @@
                 "acceptFee": true
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_appointment",
+                "arguments": {
+                  "appointmentId": "apt_0196",
+                  "acceptFee": true
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_appointment",
+                "arguments": {
+                  "appointmentId": "apt_0196",
+                  "acceptFee": true
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -25276,6 +29792,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-04",
+              "time": "11:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-04",
+              "time": "11:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -25382,7 +29940,73 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              },
+              {
+                "functionName": "estimate_visit_cost",
+                "arguments": {
+                  "clinicianId": "gideon-hawthorne",
+                  "date": "2027-03-16",
+                  "time": "19:00",
+                  "appointmentType": "video-consult",
+                  "visitType": "video",
+                  "joiningFrom": "Velmora"
+                }
+              },
+              {
+                "functionName": "book_appointment",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p017c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              },
+              {
+                "functionName": "estimate_visit_cost",
+                "arguments": {
+                  "clinicianId": "gideon-hawthorne",
+                  "date": "2027-03-16",
+                  "time": "19:00",
+                  "appointmentType": "video-consult",
+                  "visitType": "video",
+                  "joiningFrom": "Velmora"
+                }
+              },
+              {
+                "functionName": "book_appointment",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p017c1"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -25485,7 +30109,33 @@
                 "time": "19:00"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reschedule_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  },
+                  "date": "2027-03-23",
+                  "time": "19:00"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reschedule_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  },
+                  "date": "2027-03-23",
+                  "time": "19:00"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -25788,6 +30438,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-05",
+              "time": "09:20",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "tabitha-ellery",
+              "date": "2027-03-05",
+              "time": "09:20",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -25853,7 +30545,51 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "estimate_visit_cost",
+                "arguments": {
+                  "clinicianId": "juliet-pargeter",
+                  "date": "2027-03-05",
+                  "time": "14:00",
+                  "appointmentType": "vaccination",
+                  "visitType": "in-person",
+                  "patientId": "dep_p015_1"
+                }
+              },
+              {
+                "functionName": "book_appointment",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "estimate_visit_cost",
+                "arguments": {
+                  "clinicianId": "juliet-pargeter",
+                  "date": "2027-03-05",
+                  "time": "14:00",
+                  "appointmentType": "vaccination",
+                  "visitType": "in-person",
+                  "patientId": "dep_p015_1"
+                }
+              },
+              {
+                "functionName": "book_appointment",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -25905,7 +30641,33 @@
                 "time": "14:00"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reschedule_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  },
+                  "date": "2027-03-08",
+                  "time": "14:00"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reschedule_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  },
+                  "date": "2027-03-08",
+                  "time": "14:00"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -25994,7 +30756,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_appointment",
+                "arguments": {
+                  "appointmentId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -26143,6 +30927,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-04",
+              "time": "11:20",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "gideon-hawthorne",
+              "date": "2027-03-04",
+              "time": "11:20",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.fontaine@inbox.example",
@@ -26272,6 +31098,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0195",
+              "date": "2027-03-04",
+              "time": "15:40"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0195",
+              "date": "2027-03-04",
+              "time": "15:40"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.bergstrom@inbox.example",
@@ -26400,6 +31248,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_appointment",
+            "arguments": {
+              "appointmentId": "apt_0199"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_appointment",
+            "arguments": {
+              "appointmentId": "apt_0199"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.imamura@inbox.example",
@@ -26763,6 +31629,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "request_refill",
+            "arguments": {
+              "prescriptionId": "rx_0009",
+              "pharmacyId": {
+                "$pattern": "^(?:morrow-and-pike-chemists-millbank|daybreak-pharmacy-fenwater)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "request_refill",
+            "arguments": {
+              "prescriptionId": "rx_0009",
+              "pharmacyId": {
+                "$pattern": "^(?:morrow-and-pike-chemists-millbank|daybreak-pharmacy-fenwater)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.abernathy@inbox.example",
@@ -27115,6 +32005,64 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-08",
+              "date": "2027-03-20",
+              "time": "18:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-vlm-08",
+              "date": "2027-03-20",
+              "time": "18:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "tamsin.hartigan@inbox.example",
@@ -27472,6 +32420,118 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20057",
+              "bestAvailable": {
+                "adult": 1
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM302-20270309",
+              "returnItineraryId": "IT-TM303-20270310",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-20057",
+              "bestAvailable": {
+                "adult": 1
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM302-20270309",
+              "returnItineraryId": "IT-TM303-20270310",
+              "fareFamily": "basic",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p032c2"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.valdis@inbox.example",
@@ -27671,6 +32731,64 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0198",
+              "date": "2027-03-11",
+              "time": "15:20"
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-tsl-06",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reschedule_appointment",
+            "arguments": {
+              "appointmentId": "apt_0198",
+              "date": "2027-03-11",
+              "time": "15:20"
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-tsl-06",
+              "date": "2027-03-11",
+              "time": "19:00",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "tamsin.penhallow@inbox.example",
@@ -27936,6 +33054,116 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_dependant",
+            "arguments": {
+              "name": "Vera Rasmussen",
+              "birthDate": "2012-01-08"
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "ivo-fairchild",
+              "date": "2027-03-05",
+              "time": "16:00",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": {
+                "$pattern": "^dep_"
+              }
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-RIFF-WHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p047_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_dependant",
+            "arguments": {
+              "name": "Vera Rasmussen",
+              "birthDate": "2012-01-08"
+            }
+          },
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "ivo-fairchild",
+              "date": "2027-03-05",
+              "time": "16:00",
+              "appointmentType": "vaccination",
+              "visitType": "in-person",
+              "patientId": {
+                "$pattern": "^dep_"
+              }
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-RIFF-WHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p047_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p047c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "adaeze.rasmussen@inbox.example",
@@ -28384,6 +33612,88 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-12089",
+              "bestAvailable": {
+                "adult": 2
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-06",
+              "date": "2027-03-06",
+              "time": "17:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-12089",
+              "bestAvailable": {
+                "adult": 2
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-06",
+              "date": "2027-03-06",
+              "time": "17:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.bergstrom@inbox.example",
@@ -28605,6 +33915,54 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01094",
+              "bestAvailable": {
+                "adult": 2
+              },
+              "extras": [
+                {
+                  "code": "combo-duo",
+                  "quantity": 1
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-HALYARD-BLACK"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-01094",
+              "bestAvailable": {
+                "adult": 2
+              },
+              "extras": [
+                {
+                  "code": "combo-duo",
+                  "quantity": 1
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-HALYARD-BLACK"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -28743,7 +34101,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "buy_tickets",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^h_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p002c2"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "buy_tickets",
+                "arguments": {
+                  "holdId": {
+                    "$pattern": "^h_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p002c2"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -28975,6 +34361,88 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "katarina-carmichael",
+              "date": "2027-03-15",
+              "time": "14:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          },
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-09270",
+              "bestAvailable": {
+                "adult": 1
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p023c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "estimate_visit_cost",
+            "arguments": {
+              "clinicianId": "katarina-carmichael",
+              "date": "2027-03-15",
+              "time": "14:00",
+              "appointmentType": "follow-up",
+              "visitType": "in-person"
+            }
+          },
+          {
+            "functionName": "book_appointment",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          },
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-09270",
+              "bestAvailable": {
+                "adult": 1
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p023c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "adaeze.yamamoto@inbox.example",
@@ -29348,6 +34816,92 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-10108",
+              "bestAvailable": {
+                "adult": 6
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p048c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "time": {
+                "$pattern": "^(?:17:30|18:00|18:30|19:00)$"
+              },
+              "partySize": 6,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_seats",
+            "arguments": {
+              "showingId": "sh-10108",
+              "bestAvailable": {
+                "adult": 6
+              }
+            }
+          },
+          {
+            "functionName": "buy_tickets",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^h_"
+              },
+              "payment": {
+                "methodId": "pm_p048c1"
+              }
+            }
+          },
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-tsl-02",
+              "date": "2027-03-08",
+              "time": {
+                "$pattern": "^(?:17:30|18:00|18:30|19:00)$"
+              },
+              "partySize": 6,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "anselm.nwosu@inbox.example",
@@ -29591,6 +35145,96 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-03",
+              "date": "2027-03-05",
+              "time": "19:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p010_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p010c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "hold_table",
+            "arguments": {
+              "restaurantId": "r-krw-03",
+              "date": "2027-03-05",
+              "time": "19:30",
+              "partySize": 2,
+              "area": "dining-room"
+            }
+          },
+          {
+            "functionName": "book_table",
+            "arguments": {
+              "holdId": {
+                "$pattern": "^hold_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p010_home",
+              "shippingMethod": "express"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p010c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "yusuf.kettering@inbox.example",
@@ -29876,6 +35520,100 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p004_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p004c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p004_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p004c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "leif.ivanova@inbox.example",
@@ -30147,6 +35885,78 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM208-20270430",
+              "returnItineraryId": "IT-TM205-20270502",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p037c2"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p037c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_trip",
+            "arguments": {
+              "outboundItineraryId": "IT-TM208-20270430",
+              "returnItineraryId": "IT-TM205-20270502",
+              "fareFamily": "standard",
+              "passengers": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "book_trip",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p037c2"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p037c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.ortega@inbox.example",

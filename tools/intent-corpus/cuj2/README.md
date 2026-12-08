@@ -69,6 +69,57 @@ export const SITE_MODULES = [stays];
 - Journeys that span sites (`plan`) live in a module of their own with no
   `site` (`id: "plan"`), whose templates name their `sites`. Every site they
   name must have its module listed.
+- `toolsets` (needed once the site's app publishes a toolset besides its own,
+  docs/toolsets.md): how each of the site's own calls is made in that toolset,
+  so every journey's expected calls are published for it too
+  (`expectedCallByToolset`). See [Another toolset](#another-toolset).
+
+### Another toolset
+
+A site that publishes its tools as another toolset says, tool by tool, how
+each of its own calls is made there. The templates are not touched: every
+journey's reference solution is translated call by call
+(`../toolsets.mjs`), and read by the one rule that reads the site's own.
+
+```js
+// tools/intent-corpus/cuj2/sites/stays/common.mjs (the worked example)
+export default defineTranslation({
+  toolset: "common@1",
+  same: ["common-per-page@1"],                 // the same definitions placed page by page: the same calls
+  tools: toolsFromRegistry(common.tools, { site: "stays" }),
+  calls: {
+    quote_stay: (a) => [call("get_lodging_quote", { offerId: offerOf(a) }, { expected: false })],
+    book_stay: (a, c, { persona }) => [
+      call("reserve_lodging", { offerId: again(a.quoteId, (q) => q.offerId, pattern("^ofq?_")), paymentMethodId: a.payment?.methodId },
+        { as: paymentAs(a.payment?.methodId, persona) }),
+    ],
+    change_booking: (a, c, { taken }) => [call("update_reservation", { …what the change quote `taken(a.quoteId)` asked… })],
+    sign_up: NONE,                             // nobody signs up through a tool of this toolset
+    …                                          // every tool any of the site's solutions calls
+  },
+  answers: { book_stay: (answer) => ({ id: answer.confirmationNumber }) },   // what a template's `from("book", (b) => b.id)` reads
+  pageFor: (call, { args }) => "/stays/…",     // a page where common-per-page@1 registers the call's tool
+});
+```
+
+- The last call made in a call's place keeps its site, its label, its
+  `refused` and its `expected`, and answers to its tool's name, so a later
+  `from("quote", …)` still finds it.
+- A call the other toolset does not need is still made, with
+  `expected: false` (a reservation that takes an offer whether or not it was
+  priced first does not need the quote).
+- `again(value, pick)` takes a value from the OTHER toolset's answer of the
+  call `value` came from; `taken(value)` is what that call ASKED; `answers`
+  says how the other toolset's answer reads where a template takes a value
+  from it.
+- `paymentAs(methodId, persona)`: a toolset whose payments use the person's
+  first saved method when none is named leaves that card out of the key.
+- `NONE`: the toolset has no way to make the call (an account made by a
+  tool, a card typed into one). Its step expects no call there, and neither
+  does a later step that needs what it answered.
+- A test refuses a site whose app publishes a toolset its module does not
+  translate into (`toolsets.test.mjs`): the corpus would otherwise publish
+  the site's own calls for a workspace served the other definitions.
 
 ## A template
 
@@ -398,6 +449,13 @@ journeys whose id has that text. Its passes (`tools/intent-integrity/cuj2.mjs`):
    without `pageFor` is passed over, by name. No browser runs: the bridge's
    configuration is read out of the page and its call made with the page's
    cookie and token, which is what the bridge script does.
+
+9. for every other toolset a site publishes, in a workspace minted with it,
+   every journey it can carry by its translated solution through the pages'
+   WebMCP tools, each call from a page that registers its tool, in the session
+   the person's own sign-in page made; every state step passes and every write
+   came through `webmcp`. A journey with a step the toolset cannot make, or
+   whose person has no account to sign in to, is passed over by name.
 
 8. every journey that carries a user card, with a person who answers: the
    rule-based user of `tools/simulated-user`, no model. Every entry of the
