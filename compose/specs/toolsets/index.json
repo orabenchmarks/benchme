@@ -36,7 +36,8 @@
         "revision": "616df77ba5a20a243cd3c3852836543e7bea76f2"
       },
       "sites": [
-        "stays"
+        "stays",
+        "care"
       ],
       "defaultOf": []
     },
@@ -54,7 +55,8 @@
       },
       "from": "common@1",
       "sites": [
-        "stays"
+        "stays",
+        "care"
       ],
       "defaultOf": []
     }

@@ -32,6 +32,7 @@ import { AccountStore } from "./db/account-store.js";
 import { CatalogStore } from "./db/catalog-store.js";
 import { seedCare, seedCharges } from "./db/seed.js";
 import { careTools, type ToolContext } from "./mcp/tools.js";
+import { careCommonToolsets } from "./toolsets/common/index.js";
 import { AppointmentsService, type CareAppointments } from "./services/appointments.js";
 import { CatalogService, type CareCatalog } from "./services/catalog.js";
 import { APPOINTMENTS_LEDGER, CATALOG_LEDGER, PATIENTS_LEDGER, PRESCRIPTIONS_LEDGER } from "./services/ledger.js";
@@ -108,8 +109,10 @@ export async function buildCare(d: BuildDeps): Promise<FastifyInstance> {
     }
   });
 
-  // The site's toolsets: its own tools (native@1, the default), then the ones the deployment keeps as files.
-  const tools = publishToolsets(app, { site: "care", native: registerKitTools(careTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account }), dir: d.toolsetsDir });
+  // The site's toolsets: its own tools (native@1, the default), the catalog's (common@1 on every page, common-per-page@1 page by page), then the ones the deployment keeps as files.
+  const native = registerKitTools(careTools(), { auth: doors.auth, callers: doors.callers, account, payments: pay.account });
+  const common = careCommonToolsets({ kit: { callers: doors.callers, account, payments: pay.account } });
+  const tools = publishToolsets(app, { site: "care", native, more: common, dir: d.toolsetsDir });
   registerAccountRoutes(app, { account, callers: doors.callers });
   registerApi(app, { catalog, patients, appointments, prescriptions, callers: doors.callers });
   const ui = registerUi(app, { catalog, patients, appointments, prescriptions, auth: doors.auth, account, payments: pay.account, tools, today: CUJ2_TODAY });
