@@ -4,6 +4,7 @@ export { KIT_ERROR_CODES, STANDARD_ERROR_CODES, envelopeOf, internalError, inval
 export { serveEnvelope } from "./envelope-serving.js";
 export { OverlayError, overlaidToolset, toolsetOverlaySchema, type ToolsetOverlay } from "./overlay.js";
 export { addOverlayToolsets } from "./overlay-files.js";
+export { perPageIdOf, perPageToolset, placementDifferences, type PerPagePlacement } from "./per-page.js";
 export { registerToolsetRoutes } from "./routes.js";
 export { publishToolsets, toolsetsConfigShape, type PublishToolsetsInput } from "./publish.js";
 export * from "./profiles/index.js";

@@ -1,9 +1,9 @@
-import { overlaidToolset, toolsetOverlaySchema, type Toolset } from "@benchme/site-kit";
+import { perPageIdOf, perPageToolset, type Toolset } from "@benchme/site-kit";
 import { PAGES } from "../../mcp/pages.js";
 import type { ToolContext } from "../../mcp/tools.js";
 
 /** The toolset's id: `common@1`'s definitions, placed page by page. */
-export const STAYS_COMMON_PER_PAGE_TOOLSET = "common-per-page@1";
+export const STAYS_COMMON_PER_PAGE_TOOLSET = perPageIdOf("common@1");
 
 /**
  * Where each tool of `common@1` is registered in the per-page set: by the pages a person does that thing on, which
@@ -25,23 +25,12 @@ export const STAYS_COMMON_PLACEMENT: Readonly<Record<string, readonly string[]>>
   cancel_reservation: [PAGES.booking],
 };
 
-/**
- * Larchmere Stays' `common-per-page@1` toolset: every definition of `common@1` as it is (the same names, words,
- * arguments, answers and refusals, over the same handlers), each registered only by the pages above. Nothing but the
- * placement differs, so a run on one beside a run on the other compares placement and nothing else. Through the
- * site's MCP server, which has no pages, the two list the same tools.
- */
+/** Larchmere Stays' `common-per-page@1` toolset: `common@1` placed as above (site-kit's `perPageToolset`). */
 export function stayCommonPerPageToolset(common: Toolset<ToolContext>): Toolset<ToolContext> {
-  return overlaidToolset(
-    common,
-    toolsetOverlaySchema.parse({
-      toolset: STAYS_COMMON_PER_PAGE_TOOLSET,
-      site: "stays",
-      from: common.id,
-      title: "Common tools, per page",
-      summary:
-        "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: a stay's page reads the place and prices an offer, only the payment page reserves, a booking's own page changes and cancels it. The search and the account's tools stay on every page.",
-      tools: Object.fromEntries(Object.entries(STAYS_COMMON_PLACEMENT).map(([name, pages]) => [name, { pages: [...pages] }])),
-    }),
-  );
+  return perPageToolset(common, {
+    site: "stays",
+    placement: STAYS_COMMON_PLACEMENT,
+    summary:
+      "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: a stay's page reads the place and prices an offer, only the payment page reserves, a booking's own page changes and cancels it. The search and the account's tools stay on every page.",
+  });
 }
