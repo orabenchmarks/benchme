@@ -162,13 +162,20 @@ same whatever the toolset, so the same journeys can be run on two sets of
 definitions and compared.
 
 - `common@1` is the [WebMCP common-tools catalog](https://github.com/GoogleChromeLabs/webmcp-common-tools)'s
-  definitions, on Larchmere Stays so far: the catalog's names
-  (`search_lodging`, `reserve_lodging`), a search that answers with bookable
-  offers, one consequential call to reserve, payment by a saved method, and no
-  tool that takes a password or a card.
+  definitions, on every cuj-v2 site whose business the catalog has a domain
+  for: Larchmere Stays, Tallowmere Air, Thistlecombe Tables, Orrowen and
+  Calvenor Health (Halden Audio follows when the catalog publishes commerce).
+  Each site's tools by the catalog's names (`search_lodging`,
+  `reserve_lodging` on Stays), a search that answers with bookable offers or
+  slots, one consequential call to book, reserve or buy, payment by a saved
+  method, and no tool that takes a password or a card.
 - `common-per-page@1` is the same twelve definitions, each registered only by
   the pages a person does that thing on, as the site's own tools are placed:
   the two differ in placement and nothing else.
+- A workspace may be served a toolset on some sites and each site's own on
+  the rest (`"toolset": {"stays": "common@1", "air": "common@1"}`, or
+  `BENCHME_TOOLSET=stays=common@1,air=common@1` for a deployment): one
+  toolset named for every site is refused while a site does not publish it.
 - A toolset that only rewords another is a JSON file in `compose/toolsets/`,
   and needs no build.
 - A workspace keeps the toolset it was minted with, and a toolset some site

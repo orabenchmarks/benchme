@@ -153,9 +153,11 @@ exactly as it was before toolsets existed.
 ### `common@1` and `common-per-page@1`: the WebMCP common-tools catalog
 
 The definitions of the [WebMCP common-tools catalog](https://github.com/GoogleChromeLabs/webmcp-common-tools)
-(release 0.1.0), for the sites whose business the catalog has a domain for.
-Larchmere Stays (`stays`) has it now; the other sites follow. It comes in two
-placements of the same twelve definitions:
+(release 0.1.0), for the sites whose business the catalog has a domain for:
+Larchmere Stays (`stays`), Tallowmere Air (`air`), Thistlecombe Tables
+(`tables`), Orrowen (`tickets`) and Calvenor Health (`care`). Halden Audio
+(`market`) follows when the catalog publishes commerce. Each site's comes in
+two placements of the same twelve definitions:
 
 - **`common@1`**: every page registers all twelve.
 - **`common-per-page@1`**: each tool is registered only by the pages a person
@@ -393,8 +395,8 @@ A toolset is served one of two ways (`serving` in its catalog):
 
 ## Not in this change
 
-- `common@1` for the other five sites (air, tables, tickets, care; market when
-  the catalog publishes commerce).
+- `common@1` and `common-per-page@1` for market, when the catalog publishes
+  commerce.
 - The webmcp-evals suite (`compose/specs/cuj-v2.webmcp-evals.json`) holds the
   sites' own calls only. A toolset's calls are in the corpus, beside them
   (`expectedCallByToolset`).
