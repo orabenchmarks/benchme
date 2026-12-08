@@ -395,8 +395,9 @@ A toolset is served one of two ways (`serving` in its catalog):
 
 - `common@1` for the other five sites (air, tables, tickets, care; market when
   the catalog publishes commerce).
-- A journey's expected calls per toolset: the corpus carries them for
-  `native@1` only, so the evals of a journey are measured on that toolset.
+- The webmcp-evals suite (`compose/specs/cuj-v2.webmcp-evals.json`) holds the
+  sites' own calls only. A toolset's calls are in the corpus, beside them
+  (`expectedCallByToolset`).
 - The verdict does not say which toolset a workspace was served; a platform
   reads it from the workspace (`GET /api/workspaces/<id>`).
 - Toolsets kept as files, for a deployment on Kubernetes: the chart sets

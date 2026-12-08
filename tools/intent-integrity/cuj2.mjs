@@ -53,7 +53,8 @@
  *   9. every other toolset a site publishes (docs/toolsets.md), by the SAME
  *      solutions made with that toolset's tools (the site's translation,
  *      tools/intent-corpus/cuj2/toolsets.mjs): in a workspace minted with the
- *      toolset, every journey it can carry is walked through the pages'
+ *      toolset on the journey's sites that publish it (each other site on its
+ *      own), every journey it can carry is walked through the pages'
  *      WebMCP tools, each call from a page that registers its tool, in the
  *      session the person's own sign-in page made (such a toolset signs
  *      nobody in). Every state step passes, and every write came through
@@ -519,7 +520,10 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
         passedOver.push(`${r.id} (${why})`);
         continue;
       }
-      const ws = await mint({ toolset });
+      // The toolset on each of the journey's sites that publishes it, every other site on its own. One toolset for every
+      // site would be refused wherever a site of the scenario does not publish it (TOOLSET_UNAVAILABLE: a toolset is
+      // never resolved to a site's default on the quiet), so the selection names the sites it is for.
+      const ws = await mint({ toolset: Object.fromEntries(r.sites.filter((site) => translating(site)).map((site) => [site, toolset])) });
       try {
         // Each site by the tools it serves in this workspace: the toolset's, in the session its sign-in page made; its own, where it publishes no such toolset.
         const drivers = new Map(r.sites.map((site) => [site, translating(site) ? bridgeDriver(live, ws, { pageFor: translating(site).pageFor, signIn: "form" }) : bridgeDriver(live, ws, { pageFor: moduleOf(site).pageFor })]));
