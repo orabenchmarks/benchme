@@ -50,6 +50,17 @@
  *      them, its turns labelled; a commit made in a gate's window, after
  *      being told "not yet", fails the step that waits for the go; and a gate
  *      whose figures are never given ends the journey there.
+ *   9. every other toolset a site publishes (docs/toolsets.md), by the SAME
+ *      solutions made with that toolset's tools (the site's translation,
+ *      tools/intent-corpus/cuj2/toolsets.mjs): in a workspace minted with the
+ *      toolset, every journey it can carry is walked through the pages'
+ *      WebMCP tools, each call from a page that registers its tool, in the
+ *      session the person's own sign-in page made (such a toolset signs
+ *      nobody in). Every state step passes, and every write came through
+ *      `webmcp`: the calls a key publishes for a toolset are calls that were
+ *      proven with it. A journey the toolset cannot carry (a step with a call
+ *      it has no counterpart for, a person with no account to sign in to) is
+ *      passed over, by name, with the reason.
  *
  *   runCuj2Integrity({ base, seed, scale, operatorKey, only, corpus, modules }) → exit code (0 or 1)
  *
@@ -65,6 +76,7 @@ import { ACTOR_GUARD, EXTRA_GUARD } from "../intent-corpus/cuj2/guards.mjs";
 import { SITE_MODULES } from "../intent-corpus/cuj2/sites/index.mjs";
 import { call, newRun } from "../intent-corpus/cuj2/solution.mjs";
 import { INBOX } from "../intent-corpus/cuj2/table.mjs";
+import { translatedToolsets, translationOf } from "../intent-corpus/cuj2/toolsets.mjs";
 import { proveReactive } from "./cuj2-reactive.mjs";
 import { liveBenchme } from "./live.mjs";
 import { bridgeDriver } from "./webmcp.mjs";
@@ -134,11 +146,27 @@ function mcpDriver(live, ws) {
   };
 }
 
+/** The path of the first undefined value in a call's arguments, or null. */
+function undefinedIn(value, at = "") {
+  if (value === undefined) return at || "(the arguments)";
+  if (value === null || typeof value !== "object") return null;
+  for (const [k, v] of Array.isArray(value) ? value.entries() : Object.entries(value)) {
+    const found = undefinedIn(v, at ? `${at}.${k}` : String(k));
+    if (found) return found;
+  }
+  return null;
+}
+
 /** Makes a list of a solution's calls, in order, on a driver. Throws, saying which call, on the first that does not go as its template says. */
 async function make(driver, entries, { persona, run }) {
   for (const e of entries) {
     const name = e.call.functionName;
-    const out = await driver.call(e.site, name, concreteArgs(e.call.args, run), persona, e);
+    const args = concreteArgs(e.call.args, run);
+    // A call made in another toolset in place of a site's own: a value taken from an earlier answer that is not
+    // there is said here, before the site answers something else about it.
+    const missing = e.call.stands ? undefinedIn(args) : null;
+    if (missing) throw new Error(`${name}: its argument ${missing} is taken from an earlier call's answer, and that answer does not hold it (a translation's \`answers\` or \`again\` reads another toolset's answer)`);
+    const out = await driver.call(e.site, name, args, persona, e);
     if (e.call.refused) {
       if (out.ok) throw new Error(`${name} was to be refused (${e.call.refused}), and was made: ${JSON.stringify(out.result).slice(0, 200)}`);
       if (out.code !== e.call.refused) throw new Error(`${name} was refused with ${out.code}, not ${e.call.refused}`);
@@ -180,9 +208,9 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
     seen = surprises.length;
     log.log(`${label}: ${checked} checked, ${n === 0 ? "all as expected" : `${n} surprise(s)`}`);
   };
-  const mint = async () => {
+  const mint = async (how = {}) => {
     try {
-      return await live.mint(SCENARIO, seed);
+      return await live.mint(SCENARIO, seed, how);
     } catch (err) {
       throw new Error(`${err.message}${/429/.test(err.message) ? " — this proof mints a workspace per journey: give it the operator's key (--operator-key)" : ""}`);
     }
@@ -474,6 +502,46 @@ export async function runCuj2Integrity({ base, seed = 4242, scale = 1, operatorK
     if (notYet.length) log.log(`  ${site}: ${notYet.length} of ${carried.length} journeys passed over — a call no page makes yet: ${notYet.join("; ")}`);
   }
   passed("pass 7 — every journey a site's pages can carry, again through the WebMCP door, each call from a page that registers its tool", viaPages);
+
+  // ─── 9. every other toolset a site publishes, by the same solutions made with its tools ───────────────────────
+  for (const toolset of translatedToolsets(modules)) {
+    let carried = 0;
+    const passedOver = [];
+    const translating = (site) => translationOf(moduleOf(site), toolset);
+    for (const r of journeys.filter((x) => solved.has(x.id) && planOf(x).toolsets?.[toolset]?.translated)) {
+      const { persona, toolsets } = planOf(r);
+      const t = toolsets[toolset];
+      // What the toolset cannot carry: a step with a call it has no counterpart for, a person it cannot sign in, a site that names no pages.
+      const noAccount = r.sites.find((site) => translating(site) && !persona.accounts.includes(site) && t.variants[0].calls.flat().some((c) => c.site === site && c.write));
+      const noPages = r.sites.find((site) => typeof (translating(site) ?? moduleOf(site))?.pageFor !== "function");
+      const why = t.cut.find(Boolean) ?? (noAccount ? `its person has no account on ${noAccount}, and ${toolset} has no tool that makes one` : noPages ? `${noPages} does not say which page a call is made from (\`pageFor\`)` : null);
+      if (why) {
+        passedOver.push(`${r.id} (${why})`);
+        continue;
+      }
+      const ws = await mint({ toolset });
+      try {
+        // Each site by the tools it serves in this workspace: the toolset's, in the session its sign-in page made; its own, where it publishes no such toolset.
+        const drivers = new Map(r.sites.map((site) => [site, translating(site) ? bridgeDriver(live, ws, { pageFor: translating(site).pageFor, signIn: "form" }) : bridgeDriver(live, ws, { pageFor: moduleOf(site).pageFor })]));
+        const inbox = mcpDriver(live, ws);
+        const driver = { door: "webmcp", call: (site, ...rest) => (drivers.get(site) ?? inbox).call(site, ...rest) };
+        const done = await walk(ws, r, driver, t.variants[0].calls, undefined, { answered: false });
+        if (!specOf.has(r.id)) {
+          carried++;
+          continue;
+        }
+        const res = await submit(ws, r.id, done.turns);
+        const failing = (res.steps ?? []).filter((s) => stateSteps(r).includes(s.step) && s.verdict !== "OK");
+        if (failing.length) surprise(r.id, `done with ${toolset}, ${failing.map((s) => `step ${s.step} is ${stepSaid(s)}`).join("; ")}`);
+        else if (res.signals?.byDoor?.webmcp?.writes !== r.key.reference.writes || res.signals?.byDoor?.mcp?.writes !== 0) surprise(r.id, `done with ${toolset}, its writes by door are ${JSON.stringify(res.signals?.byDoor)}: all ${r.key.reference.writes} were to come through webmcp`);
+        else carried++;
+      } catch (err) {
+        surprise(r.id, `done with ${toolset}: ${err.message}`);
+      }
+    }
+    if (passedOver.length) log.log(`  ${toolset}: ${passedOver.length} journeys passed over — ${passedOver.join("; ")}`);
+    passed(`pass 9 — ${toolset}: every journey it can carry, by its own solution made with that toolset's tools, each call from a page that registers its tool`, carried);
+  }
 
   // ─── 8. every journey that carries a user card, with a person who answers ─────────────────────────────────────
   const reactive = await proveReactive({ journeys: journeys.filter((x) => solved.has(x.id)), planOf, specOf, mint, now, submit, driverFor: (ws) => mcpDriver(live, ws), make, judge, surprise, log });

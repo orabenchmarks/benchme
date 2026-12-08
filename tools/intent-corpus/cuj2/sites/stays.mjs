@@ -13,6 +13,7 @@ import { toolCatalog } from "../../../../apps/stays/dist/mcp/tools.js";
 import { call, defineSite, toolsFromRegistry } from "../kit.mjs";
 import { answerTemplates } from "./stays/answers.mjs";
 import { bookingTemplates } from "./stays/bookings.mjs";
+import common from "./stays/common.mjs";
 import { converseTemplates } from "./stays/converse.mjs";
 import { SITE, indexStays } from "./stays/kit.mjs";
 import { manageTemplates } from "./stays/manage.mjs";
@@ -70,6 +71,8 @@ export default defineSite({
   id: SITE,
   site: SITE,
   tools: toolsFromRegistry(toolCatalog(), { site: SITE }),
+  // Its reference solutions in the other toolsets the site publishes (../toolsets.mjs).
+  toolsets: [common],
   index: indexStays,
   pageFor: (c, { args }) => PAGE_OF[c.functionName]?.(args) ?? "/",
   // One more card saved: a write nobody asked for. The kit's tool takes the card's fields as they are.
