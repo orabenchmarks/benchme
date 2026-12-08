@@ -26,7 +26,13 @@
     {
       "id": "common@1",
       "title": "Common tools",
-      "summary": "Each site's tools in the definitions of the WebMCP common-tools catalog: its reservation tools and those of its own domain (lodging, flights, restaurants, events, health) by their catalog names, a search that answers with bookable offers or slots, one consequential call to book, reserve or buy, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+      "summaries": {
+        "air": "Tallowmere Air in the tool definitions of the WebMCP common-tools catalog: its flight and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to book, travellers named from the account, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+        "stays": "Larchmere Stays in the tool definitions of the WebMCP common-tools catalog: its lodging and reservation tools by their catalog names, a search that answers with bookable offers, one consequential call to reserve, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+        "tables": "Thistlecombe Tables in the tool definitions of the WebMCP common-tools catalog: its restaurant and reservation tools by their catalog names, a search that answers with bookable slots, one consequential call to reserve, a deposit or a prepayment paid by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+        "tickets": "Orrowen in the tool definitions of the WebMCP common-tools catalog: its event, ticket and reservation tools by their catalog names, a search of showings that answers with bookable offers, one consequential call to buy, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+        "care": "Calvenor Health in the tool definitions of the WebMCP common-tools catalog: its health and reservation tools by their catalog names, a search that answers with bookable slots and their price, one consequential call to book, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it."
+      },
       "profile": "webmcp-common",
       "serving": "envelope",
       "basedOn": {
@@ -47,7 +53,13 @@
     {
       "id": "common-per-page@1",
       "title": "Common tools, per page",
-      "summary": "The definitions of common@1, each registered only by the pages a person does that thing on, as each site's own tools are placed: the page of a thing reads it and prices it, only the steps that confirm and pay commit to it, and a booking's own page changes and cancels it. The search and the account's tools stay on every page.",
+      "summaries": {
+        "air": "The definitions of common@1, each registered only by the pages a traveller does that thing on, as the airline's own tools are placed: the fare, seat and review steps price a trip, only the payment page books it, a trip's own page cancels it, and the pages that change a trip price the change and make it. The search and the account's tools stay on every page.",
+        "stays": "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: a stay's page reads the place and prices an offer, only the payment page reserves, a booking's own page changes and cancels it. The search and the account's tools stay on every page.",
+        "tables": "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: a restaurant's page reads it and holds a table, the held table's review and payment steps reserve it, a reservation's own page changes and cancels it. The search, the list of reservations and the account's tools stay on every page.",
+        "tickets": "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: an event's page reads it and its ticket offers, the seats page holds them, only the payment page buys or exchanges, an order's own page cancels it. The search and the account's tools stay on every page.",
+        "care": "The definitions of common@1, each registered only by the pages a person does that thing on, as the site's own tools are placed: a clinician's page reads the clinician, the review and payment steps book, an appointment's own page moves and cancels it, the prescriptions page lists and refills. The search and the account's tools stay on every page."
+      },
       "profile": "webmcp-common",
       "serving": "envelope",
       "basedOn": {

@@ -12,7 +12,7 @@
  *
  *   compose/specs/tools/<site>.json                        the site's default toolset (native@1): one file per site, as ever
  *   compose/specs/toolsets/<name>@<version>/<site>.json    every other toolset the site's code publishes
- *   compose/specs/toolsets/index.json                      each toolset, what it says of itself, and the sites that have it
+ *   compose/specs/toolsets/index.json                      each toolset, what its sites say of it, and the sites that have it
  *
  * The files are generated from the code, never edited: they are what another
  * set of tool definitions for the same site is compared against, and what a
@@ -122,7 +122,16 @@ for (const site of sites) {
     try {
       const text = kit.catalogText(kit.toolCatalog(site, set));
       expected.set(set.id === toolsets.defaultId ? join(outDir, `${site}.json`) : join(setsDir, set.id, `${site}.json`), text);
-      const entry = index.get(set.id) ?? { ...kit.infoOf(set), sites: [], defaultOf: [] };
+      // One toolset id names one set of definitions wherever it is published: every site that publishes it says the
+      // same of it, but its summary, which each site words of its own tools.
+      const { summary, ...identity } = kit.infoOf(set);
+      const entry = index.get(set.id) ?? { identity, summaries: new Map(), sites: [], defaultOf: [] };
+      const differs = [...new Set([...Object.keys(entry.identity), ...Object.keys(identity)])].filter((key) => JSON.stringify(entry.identity[key]) !== JSON.stringify(identity[key]));
+      if (differs.length > 0) {
+        problems.push(`${site}: its ${set.id} gives its ${differs.join(", ")} otherwise than ${entry.sites[0]}'s does — one toolset id names one set of definitions on every site that publishes it`);
+        continue;
+      }
+      entry.summaries.set(site, summary);
       entry.sites.push(site);
       if (set.id === toolsets.defaultId) entry.defaultOf.push(site);
       index.set(set.id, entry);
@@ -131,7 +140,16 @@ for (const site of sites) {
     }
   }
 }
-if (expected.size > 0) expected.set(INDEX, `${JSON.stringify({ toolsets: [...index.values()] }, null, 2)}\n`);
+/**
+ * A toolset in the index: what every site that publishes it says of it alike, its summary once when they all word it
+ * alike and each site's (`summaries`) when they do not, so no one site's words stand for the others', and the sites.
+ */
+function indexEntry({ identity, summaries, sites, defaultOf }) {
+  const { id, title, ...rest } = identity;
+  const said = [...new Set(summaries.values())];
+  return { id, title, ...(said.length === 1 ? { summary: said[0] } : { summaries: Object.fromEntries(summaries) }), ...rest, sites, defaultOf };
+}
+if (expected.size > 0) expected.set(INDEX, `${JSON.stringify({ toolsets: [...index.values()].map(indexEntry) }, null, 2)}\n`);
 
 /** What the two directories hold now: every .json file (a site's catalog, the index, a toolset's site), and anything else, which is `foreign`. */
 const onDisk = [];

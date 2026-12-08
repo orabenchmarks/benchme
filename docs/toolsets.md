@@ -142,6 +142,14 @@ neither does a later step that needs what that call answered.
 site's default at `compose/specs/tools/<site>.json`, every other at
 `compose/specs/toolsets/<name>@<version>/<site>.json`.
 
+The index says of each toolset what every site that publishes it says alike
+(its title, profile, serving and the catalog it is based on), its summary once
+where the sites word it alike and each site's (`summaries`, by site) where each
+describes its own tools in it, and the sites that have it.
+`node tools/tool-catalog.mjs` writes it from the sites' code, and refuses a site
+that gives a toolset id another title, profile, serving or source than the
+others do: one id names one set of definitions wherever it is published.
+
 ### `native@1`: the sites' own tools
 
 What every cuj-v2 site was built with and what every result so far was
