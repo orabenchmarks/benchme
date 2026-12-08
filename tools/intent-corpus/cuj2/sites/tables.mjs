@@ -10,6 +10,7 @@ import { answerTemplates } from "./tables/answers.mjs";
 import { askingTemplates } from "./tables/asking.mjs";
 import { bookingTemplates } from "./tables/bookings.mjs";
 import { changeTemplates } from "./tables/changes.mjs";
+import common from "./tables/common.mjs";
 import { conversationTemplates } from "./tables/conversations.mjs";
 import { index } from "./tables/kit.mjs";
 
@@ -54,6 +55,8 @@ export default defineSite({
   index,
   // The page a person is on to make each call: one whose kind registers the call's tool. Any other, from the home page.
   pageFor: (c, { args }) => PAGE_FOR[c.functionName]?.(args) ?? "/",
+  // Its journeys in the WebMCP common-tools catalog's definitions (common@1, and common-per-page@1, the same placed page by page).
+  toolsets: [common],
   // The site's card tool takes the card's fields flat, not under `card`: the guards' probe says so.
   probe: () => call("add_payment_method", { number: "4242424242424242", expMonth: 12, expYear: 2030, cvc: "123" }),
   // In the order of the areas: a template earlier in the list takes its persona and its restaurants first.

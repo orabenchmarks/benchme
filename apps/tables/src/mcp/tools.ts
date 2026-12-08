@@ -1,5 +1,6 @@
-import { ToolRegistry, listShape, listingOnly, pageShape, paginate, registerKitTools, signedIn } from "@benchme/site-kit";
+import { ToolRegistry, Toolsets, listShape, listingOnly, pageShape, paginate, registerKitTools, signedIn } from "@benchme/site-kit";
 import { menuInput, reservationId, reservationsInput, restaurantId, searchInput, slotsInput } from "../api/inputs.js";
+import { tablesCommonToolsets } from "../toolsets/common/index.js";
 import { registerBookingTools } from "./booking-tools.js";
 import { EVERYWHERE, READS, notFound, on, type ToolContext } from "./context.js";
 import { cardShape, dayShape, menuItemShape, privateDiningShape, reservationShape, restaurantShape, waitlistShape } from "./shapes.js";
@@ -116,3 +117,14 @@ export function tablesTools(): ToolRegistry<ToolContext> {
  */
 export { PAGE_KINDS, type PageKind, type ToolContext } from "./context.js";
 export const toolCatalog = (): ToolRegistry<ToolContext> => registerKitTools(tablesTools(), listingOnly());
+
+/**
+ * Every toolset the site publishes from its code, built with nothing behind it: what tools/tool-catalog.mjs writes
+ * the catalog files from. The same two calls the composition root makes, so what is listed is what is served.
+ */
+export function toolsets(): Toolsets<ToolContext> {
+  const kit = listingOnly();
+  const published = Toolsets.native("tables", toolCatalog());
+  for (const set of tablesCommonToolsets({ kit: { callers: kit.callers, account: kit.account, payments: kit.payments } })) published.add(set);
+  return published;
+}
