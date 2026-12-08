@@ -25,7 +25,7 @@ type Journey = {
   id: string; vertical: string; verticals: string[]; sites: string[]; area: string; level: string; start: string; polarity: string; tags: string[]; user: string; context: string;
   userCard?: { version: number; steps: { step: number; gate?: true }[]; notYet: { until: number }[] };
   intent: string; rubric: string[]; steps: { intent: string; rubric: string[]; kind: string; fact: string }[]; kind: string; stateChecked?: true;
-  key: { blind: boolean; oracle: Oracle; expectedCall?: Call[]; steps: { oracle: Oracle; expectedCall?: Call[] }[]; journey: { actor: string; sites: string[] }; reference: { calls: number; writes: number } };
+  key: { blind: boolean; oracle: Oracle; expectedCall?: Call[]; expectedCallByToolset?: Record<string, Call[]>; steps: { oracle: Oracle; expectedCall?: Call[]; expectedCallByToolset?: Record<string, Call[]> }[]; journey: { actor: string; sites: string[] }; reference: { calls: number; writes: number } };
 };
 
 const AREAS = ["look-up", "find-fit", "choose", "price", "transact", "change", "undo", "account", "ask-first", "say-no", "recover", "converse", "plan"];
@@ -101,7 +101,7 @@ describe("compose/specs/cuj2-corpus.json", () => {
 
   it("has cuj2-tasks.json as its records less their keys, row for row, with no answer in it", () => {
     expect(tasks).toEqual(corpus.map(({ key: _key, ...rest }) => rest));
-    expect(JSON.stringify(tasks)).not.toMatch(/"(expectedCall|functionName|oracle|reference)"/);
+    expect(JSON.stringify(tasks)).not.toMatch(/"(expectedCall|expectedCallByToolset|functionName|oracle|reference)"/);
   });
 
   it("carries `stateChecked: true` exactly when a step is checked by state, and never false", () => {
@@ -119,9 +119,10 @@ describe("compose/specs/cuj2-corpus.json", () => {
       expect(existsSync(file)).toBe(checkable);
       if (!checkable) continue;
       const spec = taskSpecSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-      const { expectedCall: _calls, steps, ...key } = r.key;
+      // The calls a run makes, in any toolset, are the platform's to check: a spec carries none of them.
+      const { expectedCall: _calls, expectedCallByToolset: _byToolset, steps, ...key } = r.key;
       expect({ blind: spec.blind, oracle: spec.oracle, steps: spec.steps, journey: spec.journey, reference: spec.reference }).toEqual({ ...key, steps: steps.map(({ oracle }) => ({ oracle })) });
-      expect(readFileSync(file, "utf8")).not.toContain('"expectedCall"');
+      expect(readFileSync(file, "utf8")).not.toMatch(/"expectedCall(ByToolset)?"/);
     }
     const ids = new Set(corpus.map((r) => `${r.id}.json`));
     // The corpus files themselves; cuj2-corpus.local.json is cuj2-corpus.json with {{base}} filled.
