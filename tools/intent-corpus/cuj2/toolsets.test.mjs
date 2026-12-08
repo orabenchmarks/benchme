@@ -251,3 +251,19 @@ describe("the corpus of a site that translates its solutions", () => {
     assert.deepEqual(lists(journey("cancel-later", cut)), lists(journey("cancel-later")));
   });
 });
+
+// The corpus publishes a site's OWN calls under a toolset it has no translation into: right for a site that does not
+// publish that toolset (a workspace minted with it is served that site's own tools), and wrong for one that does. So
+// every toolset a listed site's app publishes, its own apart, must be one its module translates into.
+describe("the sites of the shipped corpus", () => {
+  test("every toolset a site publishes is one its module translates its solutions into", async () => {
+    const { SITE_MODULES } = await import("./sites/index.mjs");
+    const untranslated = [];
+    for (const module of SITE_MODULES.filter((m) => m.site)) {
+      const app = await import(`../../../apps/${module.site}/dist/mcp/tools.js`);
+      const published = typeof app.toolsets === "function" ? app.toolsets().list().map((t) => t.id) : [];
+      for (const id of published.filter((x) => x !== "native@1")) if (!translationOf(module, id)) untranslated.push(`${module.site} publishes ${id}`);
+    }
+    assert.deepEqual(untranslated, [], "a site that publishes a toolset says how its journeys are done in it (sites/<site>/common.mjs)");
+  });
+});
