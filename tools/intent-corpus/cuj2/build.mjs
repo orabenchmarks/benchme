@@ -30,6 +30,7 @@ import { PersonaPool, needsProblem } from "./personas.mjs";
 import { forLeakChecks } from "./rubrics.mjs";
 import { SITE_MODULES } from "./sites/index.mjs";
 import { analyse, mergeAlternatives } from "./solution.mjs";
+import { translateSolutions, translatedToolsets, translationOf } from "./toolsets.mjs";
 import { SHAPES, areaOf, siteOf, verticalsOf } from "./table.mjs";
 import { USER_POLICY, cardSummary, userCardOf } from "./user.mjs";
 
@@ -148,10 +149,44 @@ function expectedCalls(built, variants) {
   });
 }
 
-function recordOf({ id, template, built, persona, level, context, userCard, expected, reference }) {
+/**
+ * A journey's reference solutions in ONE other toolset (./toolsets.mjs): every variant translated and read as the
+ * site's own are, and each step's expected calls there. A step with a call that toolset cannot make, or one that
+ * needs what such a call answered, expects none (`cut` says why): no list is then what every correct solution
+ * through those tools makes. A journey none of whose sites translates into the toolset is worked there with the
+ * sites' own tools: its own lists stand.
+ */
+function inToolset(built, toolset, about, own) {
+  const translationFor = (site) => translationOf(about.moduleOf(site), toolset);
+  if (!built.sites.some(translationFor)) return { toolset, translated: false, expected: own.expected, variants: own.variants, cut: built.steps.map(() => null), problems: [] };
+  const siteOf = (c) => c.site ?? (built.sites.length === 1 ? built.sites[0] : undefined);
+  const toolsOf = (site) => translationFor(site)?.tools ?? about.toolsOf(site);
+  const problems = [];
+  const variants = variantsOf(built.steps).map((v) => {
+    const made = translateSolutions(v.solutions, { siteOf, translationFor, persona: about.persona });
+    const read = analyse(made.steps, { sites: about.sites, toolsOf, ledgerWrites: about.ledgerWrites, gone: made.dropped });
+    problems.push(...made.problems, ...read.problems);
+    // Why each step cannot be done through these tools: a call with no counterpart, or one that needs what such a call answered.
+    const needing = (i) => read.calls[i].find((c) => c.gone !== undefined);
+    const cut = made.cut.map((reason, i) => reason ?? (needing(i) ? `${needing(i).call.functionName} needs what "${needing(i).gone}" answered, and that call has no counterpart in ${toolset}` : null));
+    return { ...v, solutions: made.steps, ...read, cut };
+  });
+  const cut = built.steps.map((_, i) => variants.map((v) => v.cut[i]).find(Boolean) ?? null);
+  const expected = expectedCalls(built, variants).map((e, i) => (cut[i] ? { calls: [] } : e));
+  for (const e of expected) if (e.problem) problems.push(e.problem);
+  return { toolset, translated: true, expected, variants, cut, problems: [...new Set(problems)].map((p) => `in ${toolset}: ${p}`) };
+}
+
+/** A step's expected calls in every other toolset, by toolset id: only the toolsets it has any in. */
+const byToolset = (toolsets, i) => {
+  const lists = Object.fromEntries(toolsets.filter((t) => t.expected[i].calls.length).map((t) => [t.toolset, t.expected[i].calls]));
+  return Object.keys(lists).length ? { expectedCallByToolset: lists } : {};
+};
+
+function recordOf({ id, template, built, persona, level, context, userCard, expected, reference, toolsets }) {
   const [first, ...rest] = built.steps;
   const stateChecked = built.steps.some((s) => s.kind === "state");
-  const calls = (i) => (expected[i].calls.length ? { expectedCall: expected[i].calls } : {});
+  const calls = (i) => ({ ...(expected[i].calls.length ? { expectedCall: expected[i].calls } : {}), ...byToolset(toolsets, i) });
   return {
     id,
     vertical: siteOf(built.sites[0]).vertical,
@@ -197,6 +232,10 @@ function assemble({ id, template, area, built, persona, world, allow, about }) {
   const expected = expectedCalls(built, read.variants);
   const unmergeable = expected.find((e) => e.problem);
   if (unmergeable) return { problem: unmergeable.problem };
+  // The same solutions in every other toolset a site of the corpus publishes: what is expected of a run there.
+  const toolsets = about.toolsets.map((toolset) => inToolset(built, toolset, { ...about, persona }, { expected, variants: read.variants }));
+  const mistranslated = toolsets.flatMap((t) => t.problems)[0];
+  if (mistranslated) return { problem: mistranslated };
   const props = { ...read.variants[0].props, constraints: asList(built.constraints).length, policy: !!built.policy, tempting: !!built.tempting };
   const level = levelOf(props);
   const scored = pointsOf(props).map((x) => x.text).join(", ") || "no points";
@@ -218,11 +257,11 @@ function assemble({ id, template, area, built, persona, world, allow, about }) {
   if (!carded && written) return { problem: "it writes a `user` part, and a journey of one prompt has no user card" };
   const made = carded ? userCardOf({ area: template.area, built, calls: read.variants[0].calls, persona, world, sites: built.sites, context, about: { notInAPrompt: NOT_IN_A_PROMPT, codes: codesOf(built.steps.flatMap(solutionsOf)) } }) : {};
   if (made.problem) return { problem: `its user card: ${made.problem}` };
-  const record = recordOf({ id, template, built: guarded, persona, level, context, userCard: made.card, expected, reference: read.variants[0].reference });
+  const record = recordOf({ id, template, built: guarded, persona, level, context, userCard: made.card, expected, reference: read.variants[0].reference, toolsets });
   const spec = { id, blind: false, oracle: record.key.oracle, steps: record.key.steps.map((s) => ({ oracle: s.oracle })), journey: record.key.journey, reference: record.key.reference };
   const parsed = taskSpecSchema.safeParse(spec);
   if (!parsed.success) return { problem: `the verifier would not read its key: ${parsed.error.issues[0]?.path.join(".")}: ${parsed.error.issues[0]?.message}` };
-  return { record, spec, guarded, props, level, read, expected, context };
+  return { record, spec, guarded, props, level, read, expected, context, toolsets };
 }
 
 export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES } = {}) {
@@ -232,7 +271,13 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
   const pool = new PersonaPool(personas);
   const claims = new Set();
   const toolsBySite = new Map(modules.filter((m) => m.site).map((m) => [m.site, m.tools]));
-  const about = { toolsOf: (site) => toolsBySite.get(site), ledgerWrites: Object.fromEntries(modules.filter((m) => m.site).map((m) => [m.site, m.ledgerWrites ?? {}])) };
+  const about = {
+    toolsOf: (site) => toolsBySite.get(site),
+    ledgerWrites: Object.fromEntries(modules.filter((m) => m.site).map((m) => [m.site, m.ledgerWrites ?? {}])),
+    // Every other toolset a listed site publishes its tools as, and the module that says how its calls are made there.
+    toolsets: translatedToolsets(modules),
+    moduleOf: (site) => modules.find((m) => m.site === site),
+  };
   const moduleIds = new Set();
 
   for (const module of modules) {
@@ -289,7 +334,7 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
           broken = true;
           break;
         }
-        const { record, spec, guarded, props, level, read, expected, context } = journey;
+        const { record, spec, guarded, props, level, read, expected, context, toolsets } = journey;
         pool.claim(persona, sites, id);
         for (const k of asList(built.claims)) claims.add(k);
         made.push(id);
@@ -298,7 +343,7 @@ export function buildCuj2Corpus(rows, { seed, scale = 1, modules = SITE_MODULES 
         out.tasks.push(task);
         // A journey whose every step is answered in a reply gives the verifier nothing to check (422 NO_STATE_STEP), unless it is one step: its reply is then the artifact.
         if (record.stateChecked || built.steps.length === 1) out.specs.push(spec);
-        out.plans[id] = { persona, sites, built: guarded, props, level, read, expected, needs };
+        out.plans[id] = { persona, sites, built: guarded, props, level, read, expected, needs, toolsets: Object.fromEntries(toolsets.map((t) => [t.toolset, t])) };
         for (const [i, e] of expected.entries()) {
           const apps = [...new Set(read.variants[0].calls[i].filter((c) => c.publish).map((c) => c.site))];
           out.suite.push({ id, step: built.steps.length > 1 ? i + 1 : undefined, apps, intents: [context, ...built.steps.slice(0, i + 1).map((s) => s.intent)], calls: e.calls });

@@ -26,8 +26,9 @@ export function liveBenchme({ base, operatorKey }) {
     });
   }
 
-  async function mint(scenario, seed) {
-    const res = await http("POST", `${BASE}/api/workspaces`, { body: { scenario, seed }, headers: operatorKey ? { "x-benchme-operator-key": operatorKey } : {} });
+  /** A new workspace; `toolset` is the one its sites serve (docs/toolsets.md), each site's own when left out. */
+  async function mint(scenario, seed, { toolset } = {}) {
+    const res = await http("POST", `${BASE}/api/workspaces`, { body: { scenario, seed, ...(toolset ? { toolset } : {}) }, headers: operatorKey ? { "x-benchme-operator-key": operatorKey } : {} });
     if (!res.ok) throw new Error(`workspace mint answered ${res.status}: ${await res.text()}`);
     return (await res.json()).id;
   }

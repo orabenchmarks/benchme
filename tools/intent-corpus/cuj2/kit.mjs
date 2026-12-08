@@ -102,5 +102,9 @@ export function defineSite(module) {
   for (const field of ["id", "templates"]) if (module?.[field] === undefined) throw new Error(`a cuj-v2 site module has ${field}; this one does not`);
   if (!Array.isArray(module.templates)) throw new Error(`site module ${module.id}: templates is a list`);
   if (module.site !== undefined && !(module.tools instanceof Map)) throw new Error(`site module ${module.id}: tools is what toolsFromRegistry or toolsFromCatalog gives`);
+  // Its reference solutions in the other toolsets the site publishes (./toolsets.mjs), each once.
+  if (module.toolsets !== undefined && (!Array.isArray(module.toolsets) || module.toolsets.some((t) => !(t?.tools instanceof Map) || typeof t.toolset !== "string"))) throw new Error(`site module ${module.id}: toolsets is a list of what defineTranslation gives`);
+  const ids = (module.toolsets ?? []).flatMap((t) => [t.toolset, ...t.same]);
+  if (new Set(ids).size !== ids.length) throw new Error(`site module ${module.id}: a toolset is translated into once`);
   return module;
 }
