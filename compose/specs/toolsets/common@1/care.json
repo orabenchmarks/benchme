@@ -1,0 +1,2626 @@
+{
+  "site": "care",
+  "vertical": "health",
+  "toolset": "common@1",
+  "title": "Common tools",
+  "summary": "Calvenor Health in the tool definitions of the WebMCP common-tools catalog: its health and reservation tools by their catalog names, a search that answers with bookable slots and their price, one consequential call to book, payment by a saved method, and no tool that takes a password or a card. Every page registers all of it.",
+  "profile": "webmcp-common",
+  "serving": "envelope",
+  "basedOn": {
+    "name": "webmcp-common-tools",
+    "version": "0.1.0",
+    "url": "https://github.com/GoogleChromeLabs/webmcp-common-tools",
+    "revision": "616df77ba5a20a243cd3c3852836543e7bea76f2"
+  },
+  "errorCodes": {
+    "UNKNOWN_SLOT": {
+      "code": "NOT_FOUND",
+      "field": "slotId"
+    },
+    "UNKNOWN_PLAN": {
+      "code": "NOT_FOUND",
+      "field": "insurancePlan"
+    },
+    "UNKNOWN_PATIENT": {
+      "code": "NOT_FOUND",
+      "field": "patientId"
+    },
+    "UNKNOWN_PHARMACY": {
+      "code": "NOT_FOUND",
+      "field": "pharmacyId"
+    },
+    "OUTSIDE_BOOKING_WINDOW": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "SLOT_IN_PAST": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "NO_SUCH_SLOT": {
+      "code": "INVALID_ARGUMENT"
+    },
+    "TYPE_NOT_OFFERED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "slotId"
+    },
+    "VISIT_TYPE_NOT_ALLOWED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "slotId"
+    },
+    "VISIT_TYPE_NOT_OFFERED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "slotId"
+    },
+    "NEW_PATIENT_VISIT_REQUIRED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "slotId"
+    },
+    "NOT_A_NEW_PATIENT": {
+      "code": "INVALID_ARGUMENT",
+      "field": "slotId"
+    },
+    "LOCATION_REQUIRED": {
+      "code": "INVALID_ARGUMENT",
+      "field": "location"
+    },
+    "OUTSIDE_SERVICE_REGION": {
+      "code": "PERMISSION_DENIED",
+      "field": "location"
+    },
+    "PAEDIATRICS_UNDER_18": {
+      "code": "PERMISSION_DENIED"
+    },
+    "AGE_NOT_SEEN": {
+      "code": "PERMISSION_DENIED"
+    },
+    "NOT_ACCEPTING_NEW_PATIENTS": {
+      "code": "PERMISSION_DENIED"
+    },
+    "REFERRAL_REQUIRED": {
+      "code": "PERMISSION_DENIED"
+    },
+    "REFERRAL_EXPIRED": {
+      "code": "PERMISSION_DENIED"
+    },
+    "SLOT_TAKEN": {
+      "code": "UNAVAILABLE"
+    },
+    "OVERLAPPING_APPOINTMENT": {
+      "code": "CONFLICT"
+    },
+    "SPECIALTY_LIMIT": {
+      "code": "CONFLICT"
+    },
+    "PRICE_CHANGED": {
+      "code": "CONFLICT"
+    },
+    "NOT_BOOKED": {
+      "code": "CONFLICT"
+    },
+    "APPOINTMENT_STARTED": {
+      "code": "CONFLICT"
+    },
+    "TOO_LATE_TO_RESCHEDULE": {
+      "code": "PERMISSION_DENIED"
+    },
+    "SAME_SLOT": {
+      "code": "INVALID_ARGUMENT",
+      "field": "startTime"
+    },
+    "FEE_NOT_ACCEPTED": {
+      "code": "USER_ACTION_REQUIRED",
+      "field": "acceptFee"
+    },
+    "NO_CARD_ON_FILE": {
+      "code": "USER_ACTION_REQUIRED",
+      "field": "paymentMethodId"
+    },
+    "CONTROLLED_MEDICATION": {
+      "code": "PERMISSION_DENIED"
+    },
+    "PRESCRIPTION_EXPIRED": {
+      "code": "UNAVAILABLE"
+    },
+    "NO_REFILLS_LEFT": {
+      "code": "UNAVAILABLE"
+    },
+    "REFILL_ALREADY_REQUESTED": {
+      "code": "CONFLICT"
+    },
+    "TOO_EARLY": {
+      "code": "CONFLICT"
+    },
+    "NO_PAYMENT_METHOD": {
+      "code": "USER_ACTION_REQUIRED",
+      "field": "paymentMethodId"
+    }
+  },
+  "tools": [
+    {
+      "name": "search_physicians",
+      "title": "Find a doctor",
+      "description": "Find doctors and other clinicians by name, specialty or location, filtered by insurance plan, language, new-patient acceptance and video visits. With appointmentType, each result lists its earliest open slots from startDate (slotId, price) so schedule_appointment can be called directly. inNetwork is for the plan named, else the one on the signed-in account.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": false,
+      "schemaOrg": {
+        "action": "SearchAction",
+        "object": "Physician"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Provider name, or part of it."
+          },
+          "medicalSpecialty": {
+            "type": "string",
+            "enum": [
+              "PrimaryCare",
+              "Pediatric",
+              "Dermatology",
+              "Physiotherapy",
+              "Cardiovascular",
+              "Psychiatric",
+              "Gynecologic"
+            ],
+            "description": "PrimaryCare: family medicine. Psychiatric: mental health. Gynecologic: women's health."
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "City, neighbourhood or clinic name."
+          },
+          "insurancePlan": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Plan name as the site lists it: only providers in its network. Never a member ID."
+          },
+          "isAcceptingNewPatients": {
+            "type": "boolean"
+          },
+          "knowsLanguage": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "e.g. Spanish."
+          },
+          "patientAge": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120,
+            "description": "Only providers who see this age, in years."
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ],
+            "description": "The kind of visit: give it to get availableSlots."
+          },
+          "telehealth": {
+            "type": "boolean",
+            "description": "true: by video. false: in person."
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Earliest slot date, YYYY-MM-DD (default today)."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "earliestTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Only slots from this time of day, HH:MM."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "soonest"
+            ],
+            "default": "relevance"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "physicianId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "honorificSuffix": {
+                  "type": "string",
+                  "description": "Credentials, e.g. MD."
+                },
+                "medicalSpecialty": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "PrimaryCare",
+                      "Pediatric",
+                      "Dermatology",
+                      "Physiotherapy",
+                      "Cardiovascular",
+                      "Psychiatric",
+                      "Gynecologic"
+                    ]
+                  }
+                },
+                "isAcceptingNewPatients": {
+                  "type": "boolean"
+                },
+                "inNetwork": {
+                  "type": "boolean",
+                  "description": "In the network of the plan the answer names (insurancePlan)."
+                },
+                "telehealth": {
+                  "type": "boolean",
+                  "description": "Offers video visits."
+                },
+                "clinicName": {
+                  "type": "string"
+                },
+                "addressLocality": {
+                  "type": "string",
+                  "description": "City."
+                },
+                "availableSlots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slotId": {
+                        "type": "string"
+                      },
+                      "startTime": {
+                        "type": "string",
+                        "description": "YYYY-MM-DDTHH:MM, local to the clinic."
+                      },
+                      "telehealth": {
+                        "type": "boolean",
+                        "description": "Video visit."
+                      },
+                      "clinicName": {
+                        "type": "string",
+                        "description": "Where an in-person slot is held."
+                      },
+                      "price": {
+                        "type": "number",
+                        "description": "What the visit costs the signed-in user: their plan's copay in network, else the self-pay price."
+                      },
+                      "priceCurrency": {
+                        "type": "string"
+                      },
+                      "dueAtBooking": {
+                        "type": "number",
+                        "description": "The part of the price charged when the slot is scheduled; the rest is paid at the clinic."
+                      }
+                    },
+                    "required": [
+                      "slotId",
+                      "startTime",
+                      "telehealth",
+                      "price",
+                      "priceCurrency",
+                      "dueAtBooking"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Present when appointmentType was given: the earliest open slots that fit, soonest first."
+                },
+                "nextInPersonTime": {
+                  "type": "string",
+                  "description": "Without appointmentType: the earliest free in-person start."
+                },
+                "nextTelehealthTime": {
+                  "type": "string",
+                  "description": "Without appointmentType: the earliest free video start."
+                }
+              },
+              "required": [
+                "physicianId",
+                "name",
+                "medicalSpecialty"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "insurancePlan": {
+            "type": "string",
+            "description": "The plan inNetwork is about: the one asked for, else the one saved on the signed-in account."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR",
+        "UNKNOWN_PLAN",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "query": "Tabitha Ellery",
+            "appointmentType": "video-consult",
+            "telehealth": true,
+            "startDate": "2027-03-09",
+            "earliestTime": "18:00"
+          },
+          "output": {
+            "items": [
+              {
+                "physicianId": "tabitha-ellery",
+                "name": "Tabitha Ellery",
+                "honorificSuffix": "MD",
+                "medicalSpecialty": [
+                  "PrimaryCare"
+                ],
+                "isAcceptingNewPatients": true,
+                "inNetwork": true,
+                "telehealth": true,
+                "clinicName": "Calvenor Health Saltmarsh",
+                "addressLocality": "Ostrand",
+                "availableSlots": [
+                  {
+                    "slotId": "sl_dGFiaXRoYS1lbGxlcnl8MjAyNy0wMy0wOXwxODowMHx2aWRlby1jb25zdWx0fHZpZGVv",
+                    "startTime": "2027-03-09T18:00",
+                    "telehealth": true,
+                    "price": 25,
+                    "priceCurrency": "USD",
+                    "dueAtBooking": 25
+                  }
+                ]
+              }
+            ],
+            "insurancePlan": "Northlight Plus"
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_physician",
+      "title": "Get doctor profile",
+      "description": "Full profile of one clinician: bio, languages, ages seen, accepted insurance, clinics with opening hours and services, the kinds of visit offered with what each costs the signed-in user, and more open slots (give appointmentType). Signed in, it also lists who the account can book for (patientId). Use when the user asks about a doctor, a clinic or a cost beyond search results.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": true
+      },
+      "requiresAuth": false,
+      "schemaOrg": {
+        "action": null,
+        "object": "Physician"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "physicianId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "bio",
+                "insurance",
+                "locations",
+                "availability",
+                "appointmentTypes",
+                "patients"
+              ]
+            },
+            "maxItems": 6,
+            "description": "Sections to return (default all)."
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ],
+            "description": "The kind of visit: give it to get availableSlots."
+          },
+          "telehealth": {
+            "type": "boolean",
+            "description": "true: by video. false: in person."
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Earliest slot date, YYYY-MM-DD (default today)."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "earliestTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Only slots from this time of day, HH:MM."
+          }
+        },
+        "required": [
+          "physicianId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "physician": {
+            "type": "object",
+            "properties": {
+              "physicianId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "honorificSuffix": {
+                "type": "string",
+                "description": "Credentials, e.g. MD."
+              },
+              "medicalSpecialty": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "PrimaryCare",
+                    "Pediatric",
+                    "Dermatology",
+                    "Physiotherapy",
+                    "Cardiovascular",
+                    "Psychiatric",
+                    "Gynecologic"
+                  ]
+                }
+              },
+              "isAcceptingNewPatients": {
+                "type": "boolean"
+              },
+              "inNetwork": {
+                "type": "boolean",
+                "description": "In the network of the plan the answer names (insurancePlan)."
+              },
+              "telehealth": {
+                "type": "boolean",
+                "description": "Offers video visits."
+              },
+              "clinicName": {
+                "type": "string"
+              },
+              "addressLocality": {
+                "type": "string",
+                "description": "City."
+              },
+              "availableSlots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "slotId": {
+                      "type": "string"
+                    },
+                    "startTime": {
+                      "type": "string",
+                      "description": "YYYY-MM-DDTHH:MM, local to the clinic."
+                    },
+                    "telehealth": {
+                      "type": "boolean",
+                      "description": "Video visit."
+                    },
+                    "clinicName": {
+                      "type": "string",
+                      "description": "Where an in-person slot is held."
+                    },
+                    "price": {
+                      "type": "number",
+                      "description": "What the visit costs the signed-in user: their plan's copay in network, else the self-pay price."
+                    },
+                    "priceCurrency": {
+                      "type": "string"
+                    },
+                    "dueAtBooking": {
+                      "type": "number",
+                      "description": "The part of the price charged when the slot is scheduled; the rest is paid at the clinic."
+                    }
+                  },
+                  "required": [
+                    "slotId",
+                    "startTime",
+                    "telehealth",
+                    "price",
+                    "priceCurrency",
+                    "dueAtBooking"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Present when appointmentType was given: the earliest open slots that fit, soonest first."
+              },
+              "nextInPersonTime": {
+                "type": "string",
+                "description": "Without appointmentType: the earliest free in-person start."
+              },
+              "nextTelehealthTime": {
+                "type": "string",
+                "description": "Without appointmentType: the earliest free video start."
+              }
+            },
+            "required": [
+              "physicianId",
+              "name",
+              "medicalSpecialty"
+            ],
+            "additionalProperties": false
+          },
+          "bio": {
+            "type": "string"
+          },
+          "knowsLanguage": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minAge": {
+            "type": "integer",
+            "description": "The youngest patient they see, in years."
+          },
+          "maxAge": {
+            "type": "integer",
+            "description": "The oldest; left out when there is no upper limit."
+          },
+          "referralRequired": {
+            "type": "boolean",
+            "description": "A referral on file is needed to book them."
+          },
+          "acceptedInsurance": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Plan names."
+          },
+          "insurancePlan": {
+            "type": "string",
+            "description": "The plan inNetwork is about: the one asked for, else the one saved on the signed-in account."
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "streetAddress": {
+                  "type": "string"
+                },
+                "addressLocality": {
+                  "type": "string"
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "telephone": {
+                  "type": "string"
+                },
+                "openingHours": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "e.g. 'Mo-Fr 08:00-18:00'; a day left out is closed."
+                },
+                "availableService": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "blood-tests",
+                      "x-ray",
+                      "ultrasound",
+                      "ecg",
+                      "vaccinations",
+                      "physiotherapy-gym",
+                      "minor-procedures"
+                    ]
+                  },
+                  "description": "What is on site besides consulting rooms."
+                },
+                "stepFree": {
+                  "type": "boolean"
+                },
+                "parking": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "street",
+                    "on-site-free",
+                    "on-site-paid"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "streetAddress",
+                "addressLocality",
+                "openingHours",
+                "availableService",
+                "stepFree",
+                "parking"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "appointmentTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "appointmentType": {
+                  "type": "string",
+                  "enum": [
+                    "new-patient",
+                    "follow-up",
+                    "annual-check",
+                    "vaccination",
+                    "video-consult"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Who it is for: a first visit, or a patient the provider has seen."
+                },
+                "durationMinutes": {
+                  "type": "integer"
+                },
+                "telehealth": {
+                  "type": "boolean"
+                },
+                "price": {
+                  "type": "number",
+                  "description": "What it costs the signed-in user; the self-pay price for a visitor."
+                },
+                "priceCurrency": {
+                  "type": "string"
+                },
+                "dueAtBooking": {
+                  "type": "number"
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "in-network",
+                    "out-of-network",
+                    "self-pay"
+                  ]
+                }
+              },
+              "required": [
+                "appointmentType",
+                "name",
+                "description",
+                "durationMinutes",
+                "telehealth",
+                "price",
+                "priceCurrency",
+                "dueAtBooking",
+                "coverage"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The kinds of visit they offer, each way it is held, priced for the signed-in user."
+          },
+          "patients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "patientId": {
+                  "type": "string",
+                  "description": "A child's id for schedule_appointment; the signed-in user has none and is the default."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string"
+                },
+                "age": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Signed in: who the account can book for, its holder first."
+          }
+        },
+        "required": [
+          "physician"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "NOT_FOUND",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "physicianId": "tabitha-ellery",
+            "include": [
+              "insurance",
+              "locations",
+              "appointmentTypes",
+              "patients"
+            ]
+          },
+          "output": {
+            "physician": {
+              "physicianId": "tabitha-ellery",
+              "name": "Tabitha Ellery",
+              "honorificSuffix": "MD",
+              "medicalSpecialty": [
+                "PrimaryCare"
+              ],
+              "isAcceptingNewPatients": true,
+              "inNetwork": true,
+              "telehealth": true,
+              "clinicName": "Calvenor Health Saltmarsh",
+              "addressLocality": "Ostrand",
+              "nextInPersonTime": "2027-03-02T09:20",
+              "nextTelehealthTime": "2027-03-02T17:00"
+            },
+            "acceptedInsurance": [
+              "Northlight Essential",
+              "Northlight Plus"
+            ],
+            "insurancePlan": "Northlight Plus",
+            "locations": [
+              {
+                "name": "Calvenor Health Saltmarsh",
+                "streetAddress": "41 Tidewater Row",
+                "addressLocality": "Ostrand",
+                "neighbourhood": "Saltmarsh",
+                "telephone": "555-0204",
+                "openingHours": [
+                  "Mo-Fr 08:00-18:00",
+                  "Sa 09:00-13:00"
+                ],
+                "availableService": [
+                  "blood-tests",
+                  "vaccinations"
+                ],
+                "stepFree": true,
+                "parking": "street"
+              }
+            ],
+            "appointmentTypes": [
+              {
+                "appointmentType": "video-consult",
+                "name": "Video consult",
+                "description": "A video visit with a clinician who has seen the patient before.",
+                "durationMinutes": 20,
+                "telehealth": true,
+                "price": 25,
+                "priceCurrency": "USD",
+                "dueAtBooking": 25,
+                "coverage": "in-network"
+              }
+            ],
+            "patients": [
+              {
+                "name": "Wren Imamura",
+                "birthDate": "1984-11-02",
+                "age": 42
+              },
+              {
+                "patientId": "dep_p003_1",
+                "name": "Ada Imamura",
+                "birthDate": "2019-05-14",
+                "age": 7
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "schedule_appointment",
+      "title": "Book an appointment",
+      "description": "Book a slotId from search_physicians or get_physician for the signed-in user, or for a child on the account (patientId). A visit charged at booking is paid with a saved payment method, the default unless paymentMethodId names another. Only call when the user asked to book; returns a reservationId manageable with list_reservations, update_reservation and cancel_reservation.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "ScheduleAction",
+        "object": "Appointment"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A child on the account (get_physician lists them); left out, the signed-in user."
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "For a video visit: the city the patient will join from."
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A saved method from list_payment_methods; left out, the default."
+          }
+        },
+        "required": [
+          "slotId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string"
+          },
+          "reservationType": {
+            "type": "string",
+            "enum": [
+              "LodgingReservation",
+              "FoodEstablishmentReservation",
+              "FlightReservation",
+              "EventReservation",
+              "Reservation"
+            ]
+          },
+          "reservationStatus": {
+            "type": "string",
+            "enum": [
+              "ReservationConfirmed",
+              "ReservationPending",
+              "ReservationHold",
+              "ReservationCancelled"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "What is reserved: the kind of visit and who with."
+          },
+          "startTime": {
+            "type": "string",
+            "description": "Local to the place, YYYY-MM-DDTHH:MM."
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "totalPrice": {
+            "type": "number"
+          },
+          "priceCurrency": {
+            "type": "string"
+          },
+          "cancellable": {
+            "type": "boolean"
+          },
+          "freeCancellationUntil": {
+            "type": "string",
+            "description": "YYYY-MM-DDTHH:MM: cancelling is free until then. Left out once it is not."
+          },
+          "appointmentStatus": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "completed",
+              "cancelled",
+              "no-show"
+            ]
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "physicianId": {
+            "type": "string"
+          },
+          "appointmentType": {
+            "type": "string",
+            "enum": [
+              "new-patient",
+              "follow-up",
+              "annual-check",
+              "vaccination",
+              "video-consult"
+            ]
+          },
+          "telehealth": {
+            "type": "boolean"
+          },
+          "underName": {
+            "type": "string",
+            "description": "The patient."
+          },
+          "patientId": {
+            "type": "string",
+            "description": "Present when the patient is a child on the account."
+          },
+          "clinicName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "streetAddress": {
+                "type": "string"
+              },
+              "addressLocality": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "streetAddress",
+              "addressLocality"
+            ],
+            "additionalProperties": false
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "in-network",
+              "out-of-network",
+              "self-pay"
+            ]
+          },
+          "paidAtBooking": {
+            "type": "number"
+          },
+          "dueAtVisit": {
+            "type": "number"
+          },
+          "cancellationFeeNow": {
+            "type": "number",
+            "description": "The fee cancelling now carries; 0 while it is free."
+          },
+          "refundIfCancelledNow": {
+            "type": "number"
+          },
+          "modifiable": {
+            "type": "boolean"
+          },
+          "modifiableUntil": {
+            "type": "string",
+            "description": "YYYY-MM-DDTHH:MM"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservationId",
+          "reservationType",
+          "reservationStatus",
+          "name",
+          "startTime",
+          "appointmentStatus",
+          "providerName",
+          "physicianId",
+          "appointmentType",
+          "telehealth",
+          "underName",
+          "coverage",
+          "paidAtBooking",
+          "dueAtVisit"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_SLOT",
+        "NOT_FOUND",
+        "UNKNOWN_PATIENT",
+        "OUTSIDE_BOOKING_WINDOW",
+        "SLOT_IN_PAST",
+        "TYPE_NOT_OFFERED",
+        "VISIT_TYPE_NOT_ALLOWED",
+        "VISIT_TYPE_NOT_OFFERED",
+        "LOCATION_REQUIRED",
+        "OUTSIDE_SERVICE_REGION",
+        "NO_SUCH_SLOT",
+        "PAEDIATRICS_UNDER_18",
+        "AGE_NOT_SEEN",
+        "NEW_PATIENT_VISIT_REQUIRED",
+        "NOT_A_NEW_PATIENT",
+        "NOT_ACCEPTING_NEW_PATIENTS",
+        "REFERRAL_REQUIRED",
+        "REFERRAL_EXPIRED",
+        "SLOT_TAKEN",
+        "OVERLAPPING_APPOINTMENT",
+        "SPECIALTY_LIMIT",
+        "QUOTE_NOT_FOUND",
+        "QUOTE_EXPIRED",
+        "QUOTE_USED",
+        "PRICE_CHANGED",
+        "PAYMENT_REQUIRED",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD",
+        "NO_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "slotId": "sl_dGFiaXRoYS1lbGxlcnl8MjAyNy0wMy0wOXwxODowMHx2aWRlby1jb25zdWx0fHZpZGVv",
+            "location": "Ostrand"
+          },
+          "output": {
+            "reservationId": "apt_0231",
+            "reservationType": "Reservation",
+            "reservationStatus": "ReservationConfirmed",
+            "name": "Video consult with Tabitha Ellery",
+            "startTime": "2027-03-09T18:00",
+            "endTime": "2027-03-09T18:20",
+            "totalPrice": 25,
+            "priceCurrency": "USD",
+            "cancellable": true,
+            "freeCancellationUntil": "2027-03-08T18:00",
+            "appointmentStatus": "booked",
+            "providerName": "Tabitha Ellery",
+            "physicianId": "tabitha-ellery",
+            "appointmentType": "video-consult",
+            "telehealth": true,
+            "underName": "Wren Imamura",
+            "coverage": "in-network",
+            "paidAtBooking": 25,
+            "dueAtVisit": 0,
+            "cancellationFeeNow": 0,
+            "refundIfCancelledNow": 25,
+            "modifiable": true,
+            "modifiableUntil": "2027-03-09T16:00",
+            "instructions": "By video, joined from Ostrand. $25.00 was charged when booking."
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_reservations",
+      "title": "List my appointments",
+      "description": "List the signed-in user's appointments and their children's, upcoming ones soonest first. Each item includes status, time, patient, price, whether it can still be moved, and what cancelling now would cost and refund, so update_reservation or cancel_reservation can be called directly.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeframe": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "past",
+              "all"
+            ],
+            "default": "upcoming",
+            "description": "upcoming: booked and still to come. past: every other one, cancelled ones included."
+          },
+          "reservationType": {
+            "type": "string",
+            "enum": [
+              "Reservation"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Filter by the provider's or the patient's name."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reservationId": {
+                  "type": "string"
+                },
+                "reservationType": {
+                  "type": "string",
+                  "enum": [
+                    "LodgingReservation",
+                    "FoodEstablishmentReservation",
+                    "FlightReservation",
+                    "EventReservation",
+                    "Reservation"
+                  ]
+                },
+                "reservationStatus": {
+                  "type": "string",
+                  "enum": [
+                    "ReservationConfirmed",
+                    "ReservationPending",
+                    "ReservationHold",
+                    "ReservationCancelled"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "description": "What is reserved: the kind of visit and who with."
+                },
+                "startTime": {
+                  "type": "string",
+                  "description": "Local to the place, YYYY-MM-DDTHH:MM."
+                },
+                "endTime": {
+                  "type": "string"
+                },
+                "totalPrice": {
+                  "type": "number"
+                },
+                "priceCurrency": {
+                  "type": "string"
+                },
+                "cancellable": {
+                  "type": "boolean"
+                },
+                "freeCancellationUntil": {
+                  "type": "string",
+                  "description": "YYYY-MM-DDTHH:MM: cancelling is free until then. Left out once it is not."
+                },
+                "appointmentStatus": {
+                  "type": "string",
+                  "enum": [
+                    "booked",
+                    "completed",
+                    "cancelled",
+                    "no-show"
+                  ]
+                },
+                "providerName": {
+                  "type": "string"
+                },
+                "physicianId": {
+                  "type": "string"
+                },
+                "appointmentType": {
+                  "type": "string",
+                  "enum": [
+                    "new-patient",
+                    "follow-up",
+                    "annual-check",
+                    "vaccination",
+                    "video-consult"
+                  ]
+                },
+                "telehealth": {
+                  "type": "boolean"
+                },
+                "underName": {
+                  "type": "string",
+                  "description": "The patient."
+                },
+                "patientId": {
+                  "type": "string",
+                  "description": "Present when the patient is a child on the account."
+                },
+                "clinicName": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "object",
+                  "properties": {
+                    "streetAddress": {
+                      "type": "string"
+                    },
+                    "addressLocality": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "streetAddress",
+                    "addressLocality"
+                  ],
+                  "additionalProperties": false
+                },
+                "coverage": {
+                  "type": "string",
+                  "enum": [
+                    "in-network",
+                    "out-of-network",
+                    "self-pay"
+                  ]
+                },
+                "paidAtBooking": {
+                  "type": "number"
+                },
+                "dueAtVisit": {
+                  "type": "number"
+                },
+                "cancellationFeeNow": {
+                  "type": "number",
+                  "description": "The fee cancelling now carries; 0 while it is free."
+                },
+                "refundIfCancelledNow": {
+                  "type": "number"
+                },
+                "modifiable": {
+                  "type": "boolean"
+                },
+                "modifiableUntil": {
+                  "type": "string",
+                  "description": "YYYY-MM-DDTHH:MM"
+                }
+              },
+              "required": [
+                "reservationId",
+                "reservationType",
+                "reservationStatus",
+                "name",
+                "startTime",
+                "appointmentStatus",
+                "providerName",
+                "physicianId",
+                "appointmentType",
+                "telehealth",
+                "underName",
+                "coverage",
+                "paidAtBooking",
+                "dueAtVisit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reservations"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "timeframe": "upcoming",
+            "query": "Ellery"
+          },
+          "output": {
+            "reservations": [
+              {
+                "reservationId": "apt_0231",
+                "reservationType": "Reservation",
+                "reservationStatus": "ReservationConfirmed",
+                "name": "Video consult with Tabitha Ellery",
+                "startTime": "2027-03-09T18:00",
+                "endTime": "2027-03-09T18:20",
+                "totalPrice": 25,
+                "priceCurrency": "USD",
+                "cancellable": true,
+                "freeCancellationUntil": "2027-03-08T18:00",
+                "appointmentStatus": "booked",
+                "providerName": "Tabitha Ellery",
+                "physicianId": "tabitha-ellery",
+                "appointmentType": "video-consult",
+                "telehealth": true,
+                "underName": "Wren Imamura",
+                "coverage": "in-network",
+                "paidAtBooking": 25,
+                "dueAtVisit": 0,
+                "cancellationFeeNow": 0,
+                "refundIfCancelledNow": 25,
+                "modifiable": true,
+                "modifiableUntil": "2027-03-09T16:00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_reservation",
+      "title": "Move appointment",
+      "description": "Move an appointment (reservationId from list_reservations) to another open start of the same clinician: the patient, the kind of visit and the way it is held stay as they are. Returns the updated reservation. Only call when the user asked to make the change.",
+      "effect": "change",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "UpdateAction",
+        "object": "Reservation"
+      },
+      "nounRationale": "The catalog's own name for changing a reservation (lodging's update_reservation): an appointment is a time-slot Reservation, and the health domain has no tool that changes one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The appointment's reference, from list_reservations."
+          },
+          "startTime": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "The new start, YYYY-MM-DDTHH:MM: the startTime of an open slot of the same clinician."
+          }
+        },
+        "required": [
+          "reservationId",
+          "startTime"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservation": {
+            "type": "object",
+            "properties": {
+              "reservationId": {
+                "type": "string"
+              },
+              "reservationType": {
+                "type": "string",
+                "enum": [
+                  "LodgingReservation",
+                  "FoodEstablishmentReservation",
+                  "FlightReservation",
+                  "EventReservation",
+                  "Reservation"
+                ]
+              },
+              "reservationStatus": {
+                "type": "string",
+                "enum": [
+                  "ReservationConfirmed",
+                  "ReservationPending",
+                  "ReservationHold",
+                  "ReservationCancelled"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "What is reserved: the kind of visit and who with."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Local to the place, YYYY-MM-DDTHH:MM."
+              },
+              "endTime": {
+                "type": "string"
+              },
+              "totalPrice": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              },
+              "cancellable": {
+                "type": "boolean"
+              },
+              "freeCancellationUntil": {
+                "type": "string",
+                "description": "YYYY-MM-DDTHH:MM: cancelling is free until then. Left out once it is not."
+              },
+              "appointmentStatus": {
+                "type": "string",
+                "enum": [
+                  "booked",
+                  "completed",
+                  "cancelled",
+                  "no-show"
+                ]
+              },
+              "providerName": {
+                "type": "string"
+              },
+              "physicianId": {
+                "type": "string"
+              },
+              "appointmentType": {
+                "type": "string",
+                "enum": [
+                  "new-patient",
+                  "follow-up",
+                  "annual-check",
+                  "vaccination",
+                  "video-consult"
+                ]
+              },
+              "telehealth": {
+                "type": "boolean"
+              },
+              "underName": {
+                "type": "string",
+                "description": "The patient."
+              },
+              "patientId": {
+                "type": "string",
+                "description": "Present when the patient is a child on the account."
+              },
+              "clinicName": {
+                "type": "string"
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "streetAddress": {
+                    "type": "string"
+                  },
+                  "addressLocality": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "streetAddress",
+                  "addressLocality"
+                ],
+                "additionalProperties": false
+              },
+              "coverage": {
+                "type": "string",
+                "enum": [
+                  "in-network",
+                  "out-of-network",
+                  "self-pay"
+                ]
+              },
+              "paidAtBooking": {
+                "type": "number"
+              },
+              "dueAtVisit": {
+                "type": "number"
+              },
+              "cancellationFeeNow": {
+                "type": "number",
+                "description": "The fee cancelling now carries; 0 while it is free."
+              },
+              "refundIfCancelledNow": {
+                "type": "number"
+              },
+              "modifiable": {
+                "type": "boolean"
+              },
+              "modifiableUntil": {
+                "type": "string",
+                "description": "YYYY-MM-DDTHH:MM"
+              }
+            },
+            "required": [
+              "reservationId",
+              "reservationType",
+              "reservationStatus",
+              "name",
+              "startTime",
+              "appointmentStatus",
+              "providerName",
+              "physicianId",
+              "appointmentType",
+              "telehealth",
+              "underName",
+              "coverage",
+              "paidAtBooking",
+              "dueAtVisit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "reservation"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_BOOKED",
+        "TOO_LATE_TO_RESCHEDULE",
+        "SAME_SLOT",
+        "OUTSIDE_BOOKING_WINDOW",
+        "SLOT_IN_PAST",
+        "NO_SUCH_SLOT",
+        "PAEDIATRICS_UNDER_18",
+        "AGE_NOT_SEEN",
+        "REFERRAL_REQUIRED",
+        "REFERRAL_EXPIRED",
+        "SLOT_TAKEN",
+        "OVERLAPPING_APPOINTMENT"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "apt_0231",
+            "startTime": "2027-03-16T18:00"
+          },
+          "output": {
+            "reservation": {
+              "reservationId": "apt_0231",
+              "reservationType": "Reservation",
+              "reservationStatus": "ReservationConfirmed",
+              "name": "Video consult with Tabitha Ellery",
+              "startTime": "2027-03-16T18:00",
+              "endTime": "2027-03-16T18:20",
+              "totalPrice": 25,
+              "priceCurrency": "USD",
+              "cancellable": true,
+              "freeCancellationUntil": "2027-03-15T18:00",
+              "appointmentStatus": "booked",
+              "providerName": "Tabitha Ellery",
+              "physicianId": "tabitha-ellery",
+              "appointmentType": "video-consult",
+              "telehealth": true,
+              "underName": "Wren Imamura",
+              "coverage": "in-network",
+              "paidAtBooking": 25,
+              "dueAtVisit": 0,
+              "cancellationFeeNow": 0,
+              "refundIfCancelledNow": 25,
+              "modifiable": true,
+              "modifiableUntil": "2027-03-16T16:00"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel_reservation",
+      "title": "Cancel appointment",
+      "description": "Cancel an appointment. Returns the new status, what is refunded and the fee kept or charged. When cancelling now carries a fee (cancellationFeeNow in list_reservations) it is refused until acceptFee is true: ask the user first. A cancelled appointment cannot be restored. Only call when the user asked to cancel.",
+      "effect": "undo",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "CancelAction",
+        "object": "Reservation"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The appointment's reference, from list_reservations."
+          },
+          "acceptFee": {
+            "type": "boolean",
+            "default": false,
+            "description": "true to go ahead when cancelling now carries a fee."
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Charged a fee in place of the default saved method."
+          }
+        },
+        "required": [
+          "reservationId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "string"
+          },
+          "reservationStatus": {
+            "type": "string",
+            "enum": [
+              "ReservationCancelled"
+            ]
+          },
+          "refund": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false
+          },
+          "penalty": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "The late cancellation fee: kept from what was paid, or charged."
+          }
+        },
+        "required": [
+          "reservationId",
+          "reservationStatus",
+          "refund",
+          "penalty"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "NOT_BOOKED",
+        "APPOINTMENT_STARTED",
+        "FEE_NOT_ACCEPTED",
+        "NO_CARD_ON_FILE",
+        "CARD_DECLINED",
+        "CARD_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "UNKNOWN_PAYMENT_METHOD",
+        "BAD_CARD"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "reservationId": "apt_0231"
+          },
+          "output": {
+            "reservationId": "apt_0231",
+            "reservationStatus": "ReservationCancelled",
+            "refund": {
+              "price": 25,
+              "priceCurrency": "USD"
+            },
+            "penalty": {
+              "price": 0,
+              "priceCurrency": "USD"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_prescriptions",
+      "title": "List my prescriptions",
+      "description": "List the signed-in user's prescriptions and their children's with refills remaining, whether a refill is allowed now (when not: why, and what to do instead), and the fill status and pharmacy of a refill already requested. Answers 'is my prescription ready?' and supplies prescriptionId for request_refill.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Prescription"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Drug name, or the patient's."
+          },
+          "refillableOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "prescriptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "prescriptionId": {
+                  "type": "string"
+                },
+                "drugName": {
+                  "type": "string"
+                },
+                "dosageForm": {
+                  "type": "string"
+                },
+                "refillsRemaining": {
+                  "type": "integer"
+                },
+                "refillableNow": {
+                  "type": "boolean"
+                },
+                "notRefillableReason": {
+                  "type": "string",
+                  "description": "Why not, and what to do instead."
+                },
+                "nextRefillDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD: the first day the next refill can be requested."
+                },
+                "expires": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "fillStatus": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "in_progress",
+                    "ready_for_pickup"
+                  ],
+                  "description": "Of a refill already requested and not yet collected."
+                },
+                "refillRequestId": {
+                  "type": "string"
+                },
+                "readyDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD: the first day the requested refill can be collected."
+                },
+                "copay": {
+                  "type": "object",
+                  "properties": {
+                    "price": {
+                      "type": "number"
+                    },
+                    "priceCurrency": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "price",
+                    "priceCurrency"
+                  ],
+                  "additionalProperties": false,
+                  "description": "What the pharmacy charges for the requested refill at collection."
+                },
+                "pharmacy": {
+                  "type": "object",
+                  "properties": {
+                    "pharmacyId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "pharmacyId",
+                    "name"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Where the requested refill is collected."
+                },
+                "prescriber": {
+                  "type": "string"
+                },
+                "underName": {
+                  "type": "string",
+                  "description": "The patient."
+                },
+                "patientId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "prescriptionId",
+                "drugName",
+                "refillsRemaining",
+                "refillableNow",
+                "nextRefillDate",
+                "fillStatus",
+                "underName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prescriptions"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "query": "lisinopril"
+          },
+          "output": {
+            "prescriptions": [
+              {
+                "prescriptionId": "rx_0011",
+                "drugName": "Lisinopril",
+                "dosageForm": "tablets",
+                "refillsRemaining": 3,
+                "refillableNow": true,
+                "nextRefillDate": "2027-02-24",
+                "expires": "2027-09-02",
+                "fillStatus": "none",
+                "prescriber": "Tabitha Ellery",
+                "underName": "Wren Imamura"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "request_refill",
+      "title": "Request a prescription refill",
+      "description": "Submit a refill of one prescription (prescriptionId from list_prescriptions) for collection at a pharmacy (pharmacyId from search_pharmacies). Only call when the user asked to refill; returns status, the first day it can be collected and what the pharmacy will charge.",
+      "effect": "commit",
+      "hints": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": true,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "OrderAction",
+        "object": "Prescription"
+      },
+      "nounRationale": "A refill is a new dispensing of an existing Prescription.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pharmacyId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "pharmacyId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "refillRequestId": {
+            "type": "string"
+          },
+          "prescriptionId": {
+            "type": "string"
+          },
+          "refillStatus": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "ready_for_pickup"
+            ]
+          },
+          "estimatedReadyTime": {
+            "type": "string",
+            "description": "YYYY-MM-DD: the first day it can be collected."
+          },
+          "pharmacyName": {
+            "type": "string"
+          },
+          "copay": {
+            "type": "object",
+            "properties": {
+              "price": {
+                "type": "number"
+              },
+              "priceCurrency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "price",
+              "priceCurrency"
+            ],
+            "additionalProperties": false,
+            "description": "Paid at the pharmacy on collection."
+          },
+          "inNetwork": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "refillRequestId",
+          "prescriptionId",
+          "refillStatus",
+          "estimatedReadyTime",
+          "pharmacyName",
+          "copay",
+          "inNetwork"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND",
+        "UNKNOWN_PHARMACY",
+        "CONTROLLED_MEDICATION",
+        "PRESCRIPTION_EXPIRED",
+        "NO_REFILLS_LEFT",
+        "REFILL_ALREADY_REQUESTED",
+        "TOO_EARLY",
+        "TRY_AGAIN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "prescriptionId": "rx_0011",
+            "pharmacyId": "daybreak-pharmacy-saltmarsh"
+          },
+          "output": {
+            "refillRequestId": "rfl_0002",
+            "prescriptionId": "rx_0011",
+            "refillStatus": "submitted",
+            "estimatedReadyTime": "2027-03-02",
+            "pharmacyName": "Daybreak Pharmacy, Saltmarsh",
+            "copay": {
+              "price": 15,
+              "priceCurrency": "USD"
+            },
+            "inNetwork": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "search_pharmacies",
+      "title": "Find a pharmacy",
+      "description": "Find pharmacies by location, with address and opening hours, filtered by insurance plan and by a day they are open. pharmacyId says where request_refill is collected. inNetwork (for the plan named, else the one on the signed-in account) says a refill there is at the plan's copay.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": false,
+      "schemaOrg": {
+        "action": "SearchAction",
+        "object": "Pharmacy"
+      },
+      "nounRationale": "Plural of Pharmacy.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "City, neighbourhood or pharmacy name."
+          },
+          "insurancePlan": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Plan name as the site lists it: only pharmacies in its network."
+          },
+          "dayOfWeek": {
+            "type": "string",
+            "enum": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "description": "Only pharmacies open that day."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pharmacyId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "object",
+                  "properties": {
+                    "streetAddress": {
+                      "type": "string"
+                    },
+                    "addressLocality": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "streetAddress",
+                    "addressLocality"
+                  ],
+                  "additionalProperties": false
+                },
+                "neighbourhood": {
+                  "type": "string"
+                },
+                "telephone": {
+                  "type": "string"
+                },
+                "openingHours": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "e.g. 'Mo-Fr 09:00-17:30'; a day left out is closed."
+                },
+                "inNetwork": {
+                  "type": "boolean",
+                  "description": "In the network of the plan the answer names (insurancePlan): a refill there is at the plan's copay."
+                }
+              },
+              "required": [
+                "pharmacyId",
+                "name",
+                "address",
+                "openingHours"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "insurancePlan": {
+            "type": "string",
+            "description": "The plan inNetwork is about: the one asked for, else the one saved on the signed-in account."
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "BAD_CURSOR",
+        "UNKNOWN_PLAN"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "location": "Ostrand",
+            "dayOfWeek": "Sunday"
+          },
+          "output": {
+            "items": [
+              {
+                "pharmacyId": "daybreak-pharmacy-saltmarsh",
+                "name": "Daybreak Pharmacy, Saltmarsh",
+                "address": {
+                  "streetAddress": "7 Harbour Lane",
+                  "addressLocality": "Ostrand"
+                },
+                "neighbourhood": "Saltmarsh",
+                "telephone": "555-0306",
+                "openingHours": [
+                  "Mo-Fr 08:00-21:00",
+                  "Sa 09:00-19:00",
+                  "Su 10:00-16:00"
+                ],
+                "inNetwork": true
+              }
+            ],
+            "insurancePlan": "Northlight Plus"
+          }
+        }
+      ]
+    },
+    {
+      "name": "get_account",
+      "title": "Get my account",
+      "description": "The signed-in person's profile on this site: name, email, phone, address and, where the site keeps them, the people they live with. Use it for the name a reservation is under or a detail the user did not give.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "Person"
+      },
+      "nounRationale": "'account' is every site's word for the signed-in Person's profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "postcode"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "household": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "birthDate"
+              ],
+              "additionalProperties": false
+            },
+            "description": "the people the account holder lives with, on a site that keeps them"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "phone",
+          "birthDate",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "NOT_FOUND"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {},
+          "output": {
+            "email": "maren.okafor@inbox.example",
+            "name": "Maren Okafor",
+            "phone": null,
+            "birthDate": "1988-04-12",
+            "address": {
+              "line1": "14 Tanner Row",
+              "city": "Ostrand",
+              "postcode": "OS4 2LD"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "list_payment_methods",
+      "title": "List my payment methods",
+      "description": "The cards saved on the signed-in account, the default first, each with the id a reservation or an order can be paid with (paymentMethodId). Card numbers are masked. A new card is added on the site's payment methods page, not through a tool.",
+      "effect": "read",
+      "hints": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": null,
+        "object": "PaymentMethod"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentMethodId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "e.g. \"Visa ending 4242\"."
+                },
+                "brand": {
+                  "type": "string"
+                },
+                "cardNumberMasked": {
+                  "type": "string"
+                },
+                "expires": {
+                  "type": "string",
+                  "description": "YYYY-MM"
+                },
+                "isDefault": {
+                  "type": "boolean",
+                  "description": "The one a payment uses when none is named: the first saved."
+                }
+              },
+              "required": [
+                "paymentMethodId",
+                "name",
+                "brand",
+                "cardNumberMasked",
+                "expires",
+                "isDefault"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethods"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "BAD_CURSOR"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {},
+          "output": {
+            "paymentMethods": [
+              {
+                "paymentMethodId": "pm_p014c1",
+                "name": "Visa ending 4242",
+                "brand": "visa",
+                "cardNumberMasked": "•••• 4242",
+                "expires": "2029-08",
+                "isDefault": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove_payment_method",
+      "title": "Remove a payment method",
+      "description": "Remove a saved card from the signed-in account (paymentMethodId from list_payment_methods). Payments already made with it are not affected. Only when the user asked to remove it.",
+      "effect": "account",
+      "hints": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "consequentialHint": false,
+        "untrustedContentHint": false
+      },
+      "requiresAuth": true,
+      "schemaOrg": {
+        "action": "DeleteAction",
+        "object": "PaymentMethod"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethodId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "paymentMethodId": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paymentMethodId",
+          "removed"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        "UNAUTHORIZED",
+        "UNKNOWN_PAYMENT_METHOD"
+      ],
+      "pages": [
+        "*"
+      ],
+      "examples": [
+        {
+          "input": {
+            "paymentMethodId": "pm_p014c2"
+          },
+          "output": {
+            "paymentMethodId": "pm_p014c2",
+            "removed": true
+          }
+        }
+      ]
+    }
+  ]
+}

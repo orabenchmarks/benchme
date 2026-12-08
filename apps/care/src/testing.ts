@@ -1,4 +1,4 @@
-import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
+import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, toolsetHeaders, type Pool } from "@benchme/core";
 import { careSituations, cujV2, scenarios, type CareRole, type CareRows, type Persona } from "@benchme/scenarios";
 import { BRIDGE_TOKEN_HEADER, MCP_SESSION_HEADER, personaMethodId, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
@@ -27,6 +27,10 @@ export type Answer = { status: number; body: Record<string, unknown> & { items?:
 /** A tool's answer as a caller reads it, and every byte the door sent back. */
 export type ToolAnswer = Record<string, unknown> & { items?: Record<string, unknown>[]; raw: string };
 export type Client = { call(name: string, args?: Record<string, unknown>): Promise<ToolAnswer>; headers: Record<string, string> };
+/** What a tool answered through a page's bridge, read loosely: a test says which fields it holds it to. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ToolResult = Record<string, any>;
+export type Agent = { jar: Jar; call(name: string, args?: Record<string, unknown>, page?: string): Promise<ToolResult> };
 
 /** One seeded workspace, and the ways into it. */
 export class Workspace {
@@ -47,6 +51,11 @@ export class Workspace {
 
   gateway(): Record<string, string> {
     return { [WORKSPACE_HEADER]: this.id, [WORKSPACE_SIG_HEADER]: signWorkspaceHeader(SECRET, this.id), "x-forwarded-prefix": `/w/${this.id}/care` };
+  }
+
+  /** The gateway's headers for a workspace minted with `toolset` for this site: the toolset, signed for the workspace. */
+  minted(toolset: string): Record<string, string> {
+    return toolsetHeaders(SECRET, this.id, toolset);
   }
 
   persona(id: string): Persona {
@@ -96,12 +105,18 @@ export class Workspace {
     return { res, text, message: JSON.parse(line ? line.slice(5) : text) as { result: { isError?: boolean; content: { text: string }[]; tools?: Record<string, unknown>[] } } };
   }
 
-  /** An MCP client: signed in with the sign-in tool when a persona is given, as an agent with only the tools would be. */
-  async client(p?: { email: string; password: string }): Promise<Client> {
-    const { res } = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, {});
-    const headers = { [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
+  /**
+   * An MCP client: signed in with the sign-in tool when a persona is given, as an agent with only the tools would be.
+   * With `toolset`, a client of a workspace minted with that toolset for this site.
+   */
+  async client(p?: { email: string; password: string }, toolset?: string): Promise<Client> {
+    const minted = toolset ? this.minted(toolset) : {};
+    const { res } = await this.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, minted);
+    const headers = { ...minted, [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
     const call = async (name: string, args: Record<string, unknown> = {}): Promise<ToolAnswer> => {
       const { message, text } = await this.rpc("tools/call", { name, arguments: args }, headers);
+      // A tool the set does not have is the protocol's own error, not a tool's answer.
+      if (!message.result) throw new Error(`the MCP server answered ${text.slice(0, 300)}`);
       const body = message.result.content[0]?.text ?? "{}";
       // A protocol-level refusal (an argument the tool does not take) is words, not JSON.
       try {
@@ -117,8 +132,14 @@ export class Workspace {
     return { call, headers };
   }
 
-  async listTools(): Promise<Record<string, unknown>[]> {
-    return (await this.rpc("tools/list", {}, {})).message.result.tools ?? [];
+  /** The tools a direct MCP client is listed; with `toolset`, of a workspace minted with it for this site. */
+  async listTools(toolset?: string): Promise<Record<string, unknown>[]> {
+    return (await this.rpc("tools/list", {}, toolset ? this.minted(toolset) : {})).message.result.tools ?? [];
+  }
+
+  /** The same, by name and in order. */
+  async mcpTools(toolset?: string): Promise<string[]> {
+    return (await this.listTools(toolset)).map((tool) => String(tool.name));
   }
 
   /** The site's ledger as the verifier reads it: every entry after `from`. */
@@ -131,9 +152,23 @@ export class Workspace {
     return (await this.ledger()).at(-1)?.seq ?? 0;
   }
 
-  /** A browser on the site's pages: it keeps the cookies it is given (the session, the bridge's), as a browser does. */
-  jar(): Jar {
-    return new Jar(this.site.baseUrl, this.gateway(), `/w/${this.id}/care`);
+  /**
+   * A browser on the site's pages: it keeps the cookies it is given (the session, the bridge's), as a browser does.
+   * With `toolset`, as the gateway serves a workspace minted with that toolset for this site.
+   */
+  jar(toolset?: string): Jar {
+    return new Jar(this.site.baseUrl, { ...this.gateway(), ...(toolset ? this.minted(toolset) : {}) }, `/w/${this.id}/care`);
+  }
+
+  /**
+   * An agent in a person's browser, in a workspace minted with `toolset`: signed in on the site's own sign-in page
+   * when a persona is given (such a toolset may have no tool that takes a password), and calling the tools a page
+   * registers, the front page's unless another is named.
+   */
+  async agent(toolset: string, p?: { email: string; password: string }): Promise<Agent> {
+    const jar = this.jar(toolset);
+    if (p) await jar.signIn(p);
+    return { jar, call: async (name, args = {}, page = "/") => (await jar.bridge(page)).call(name, args) as Promise<ToolResult> };
   }
 }
 
@@ -185,8 +220,8 @@ export class Jar {
     return this;
   }
 
-  /** The page's WebMCP bridge: the page's kind, the tools it registers, and a call through it with the page's own token and this jar's cookies. */
-  async bridge(path: string): Promise<{ status: number; kind: string | null; tools: string[]; call: (name: string, args?: Record<string, unknown>) => Promise<Record<string, unknown>> }> {
+  /** The page's WebMCP bridge: the page's kind, its HTML, the tools it registers, and a call through it with the page's own token and this jar's cookies. */
+  async bridge(path: string): Promise<{ status: number; kind: string | null; text: string; tools: string[]; call: (name: string, args?: Record<string, unknown>) => Promise<Record<string, unknown>> }> {
     const page = await this.get(path);
     const found = /data-webmcp="bridge">\(function\(\)\{var cfg=(\{.*?\});var seq=0/s.exec(page.text);
     if (!found) throw new Error(`the page at ${path} (${page.status}) carries no WebMCP bridge`);
@@ -194,6 +229,7 @@ export class Jar {
     return {
       status: page.status,
       kind: /<body[^>]* data-page="([^"]+)"/.exec(page.text)?.[1] ?? null,
+      text: page.text,
       tools: cfg.tools.map((t) => t.name),
       call: async (name, args = {}) => {
         const res = await this.send("POST", "/mcp", { headers: { accept: "application/json, text/event-stream", [BRIDGE_TOKEN_HEADER]: cfg.token }, json: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } } });

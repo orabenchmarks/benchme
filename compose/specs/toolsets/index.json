@@ -39,7 +39,8 @@
         "air",
         "stays",
         "tables",
-        "tickets"
+        "tickets",
+        "care"
       ],
       "defaultOf": []
     },
@@ -60,7 +61,8 @@
         "air",
         "stays",
         "tables",
-        "tickets"
+        "tickets",
+        "care"
       ],
       "defaultOf": []
     }

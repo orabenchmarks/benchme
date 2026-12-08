@@ -15,6 +15,7 @@ import { toolCatalog } from "../../../../apps/care/dist/mcp/tools.js";
 import { call, defineSite, toolsFromRegistry } from "../kit.mjs";
 import { bookTemplates } from "./care/book.mjs";
 import { findTemplates } from "./care/find.mjs";
+import common from "./care/common.mjs";
 import { SITE, careIndex } from "./care/kit.mjs";
 import { peopleTemplates } from "./care/people.mjs";
 
@@ -55,6 +56,8 @@ export default defineSite({
   id: SITE,
   site: SITE,
   tools: toolsFromRegistry(toolCatalog(), { site: SITE }),
+  // Its reference solutions in the other toolsets the site publishes (../toolsets.mjs).
+  toolsets: [common],
   index: careIndex,
   // One more saved card is a write nobody asked for. The site's tool takes the card's fields as they are.
   probe: () => call("add_payment_method", { number: "4242424242424242", expMonth: 12, expYear: 2030, cvc: "123" }),
