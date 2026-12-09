@@ -90,11 +90,65 @@ doors. A site reads it there and nowhere else; a header a client sends is
 dropped. A site asked for a toolset it does not publish serves no tools at all
 for that workspace, never another set in its place.
 
+## What a journey expects, by toolset
+
+A cuj-v2 journey's key says which tool calls every correct solution through
+the tools makes (`key.expectedCall`, and each later step's; README § cuj-v2).
+Another toolset makes the same step with differently named calls, so the key
+says them for each toolset the corpus's sites publish:
+
+```json
+"key": {
+  "expectedCall": [
+    { "functionName": "quote_stay", "arguments": { "stayId": "maison-ember", "roomId": "cosy-double", "ratePlan": "flexible", "checkIn": "2027-06-16", "checkOut": "2027-06-18" } },
+    { "functionName": "book_stay", "arguments": { "quoteId": { "$pattern": "^q_" }, "payment": { "methodId": "pm_p048c1" } } }
+  ],
+  "expectedCallByToolset": {
+    "common@1": [ { "functionName": "reserve_lodging", "arguments": { "offerId": { "$pattern": "^ofq?_" } } } ],
+    "common-per-page@1": [ { "functionName": "reserve_lodging", "arguments": { "offerId": { "$pattern": "^ofq?_" } } } ]
+  }
+}
+```
+
+- `expectedCall` is what a workspace minted with no toolset expects: the
+  sites' own tools. It is the value it always was.
+- `expectedCallByToolset[<id>]` is what a workspace minted with that toolset
+  expects (`"toolset": "<id>"`, or the deployment's `BENCHME_TOOLSET`). A site
+  that does not publish the toolset serves its own tools in such a workspace,
+  so its calls there are its own.
+- A toolset a step has no expected call in is left out of the object, and the
+  object is left out when it is empty.
+
+The lists are not written by hand. A site says, tool by tool, how each of its
+own calls is made in the other toolset (its translation,
+`tools/intent-corpus/cuj2/sites/<site>/common.mjs`), and every journey's
+reference solution is translated call by call and read by the one rule that
+reads the site's own: a call is expected only if every correct solution
+through those tools must make it. So the lists differ by more than names:
+
+| The site's own tools | The catalog's definitions |
+| --- | --- |
+| A quote is priced, then booked by its id: both calls are expected | A reservation takes an offer whether or not it was priced first: only the reservation is expected |
+| A payment names its saved method | A payment that names none uses the first saved: the person's first card is not named in the key |
+| A change is made against a change quote | A change is asked for by what changes: only the change is expected |
+
+A step with a call the toolset cannot make (a card typed into a tool, an
+account made by one: such a toolset takes neither) expects no call there, and
+neither does a later step that needs what that call answered.
+
 ## The toolsets in this repository
 
 `compose/specs/toolsets/index.json` lists them. Each has a catalog file: the
 site's default at `compose/specs/tools/<site>.json`, every other at
 `compose/specs/toolsets/<name>@<version>/<site>.json`.
+
+The index says of each toolset what every site that publishes it says alike
+(its title, profile, serving and the catalog it is based on), its summary once
+where the sites word it alike and each site's (`summaries`, by site) where each
+describes its own tools in it, and the sites that have it.
+`node tools/tool-catalog.mjs` writes it from the sites' code, and refuses a site
+that gives a toolset id another title, profile, serving or source than the
+others do: one id names one set of definitions wherever it is published.
 
 ### `native@1`: the sites' own tools
 
@@ -107,9 +161,11 @@ exactly as it was before toolsets existed.
 ### `common@1` and `common-per-page@1`: the WebMCP common-tools catalog
 
 The definitions of the [WebMCP common-tools catalog](https://github.com/GoogleChromeLabs/webmcp-common-tools)
-(release 0.1.0), for the sites whose business the catalog has a domain for.
-Larchmere Stays (`stays`) has it now; the other sites follow. It comes in two
-placements of the same twelve definitions:
+(release 0.1.0), for the sites whose business the catalog has a domain for:
+Larchmere Stays (`stays`), Tallowmere Air (`air`), Thistlecombe Tables
+(`tables`), Orrowen (`tickets`) and Calvenor Health (`care`). Halden Audio
+(`market`) follows when the catalog publishes commerce. Each site's comes in
+two placements of the same twelve definitions:
 
 - **`common@1`**: every page registers all twelve.
 - **`common-per-page@1`**: each tool is registered only by the pages a person
@@ -327,6 +383,18 @@ A toolset is served one of two ways (`serving` in its catalog):
   the site's own, and a booking walked page by page to the same rows.
 - The gateway's tests hold each toolset's view to its catalog file, and the
   image's copy lines to the catalog files the repository has.
+- `node tools/intent-corpus.mjs --check`: every journey's expected calls in
+  every toolset are what the sites' translations give, and a translation that
+  does not cover a tool a journey calls, or makes a call the toolset's own
+  schema refuses, refuses the corpus by name
+  (`tools/intent-corpus/cuj2/toolsets.test.mjs` holds the rules).
+- The integrity proof's last pass (`tools/intent-integrity/cuj2.mjs`), per
+  toolset, against a live stack: in a workspace minted with the toolset, every
+  journey it can carry is done by its translated solution through the pages'
+  WebMCP tools, each call from a page that registers its tool, in the session
+  the person's own sign-in page made. Every state step passes and every write
+  came through `webmcp`. A journey with a step the toolset cannot make, or
+  whose person has no account to sign in to, is passed over by name.
 - `tools/sites-e2e/webmcp-toolsets.spec.ts`, in a browser with WebMCP on: the
   same pages register the toolset's definitions in a workspace minted with it
   and the site's own in one minted with none, and a journey through the
@@ -335,10 +403,11 @@ A toolset is served one of two ways (`serving` in its catalog):
 
 ## Not in this change
 
-- `common@1` for the other five sites (air, tables, tickets, care; market when
-  the catalog publishes commerce).
-- A journey's expected calls per toolset: the corpus carries them for
-  `native@1` only, so the evals of a journey are measured on that toolset.
+- `common@1` and `common-per-page@1` for market, when the catalog publishes
+  commerce.
+- The webmcp-evals suite (`compose/specs/cuj-v2.webmcp-evals.json`) holds the
+  sites' own calls only. A toolset's calls are in the corpus, beside them
+  (`expectedCallByToolset`).
 - The verdict does not say which toolset a workspace was served; a platform
   reads it from the workspace (`GET /api/workspaces/<id>`).
 - Toolsets kept as files, for a deployment on Kubernetes: the chart sets

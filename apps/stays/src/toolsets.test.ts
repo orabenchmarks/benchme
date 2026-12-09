@@ -1,5 +1,5 @@
 import { staysFaultedIds, staysInventory, staysRoomsLeft, type Persona } from "@benchme/scenarios";
-import { COMMON_TOOLS_CATALOG, READ_ACTION, addOverlayToolsets, catalogText, lintToolset, profiles, toolCatalog, type LedgerEntry } from "@benchme/site-kit";
+import { COMMON_TOOLS_CATALOG, READ_ACTION, addOverlayToolsets, catalogText, lintToolset, placementDifferences, profiles, toolCatalog, type LedgerEntry } from "@benchme/site-kit";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -101,6 +101,9 @@ describe("common-per-page@1", () => {
   it("puts each tool on the pages the site's own tool for the same thing is on: nothing new is said about where a person does what", () => {
     expect(Object.keys(OWN_NAME)).toEqual(TOOLS);
     for (const tool of entries(PER_PAGE)) expect([tool.name, tool.pages]).toEqual([tool.name, ownTools().get(OWN_NAME[tool.name] as string)?.pages]);
+    // The kit's own check says the same, and says where when it does not: one tool moved is one difference.
+    expect(placementDifferences(published.get(PER_PAGE)!.tools, ownTools(), OWN_NAME)).toEqual([]);
+    expect(placementDifferences(published.get(COMMON)!.tools, ownTools(), OWN_NAME).length).toBe(Object.keys(STAYS_COMMON_PLACEMENT).length);
     // Written out once, so a change of either side is read here: a stay's page reads and prices, only the payment page reserves.
     expect(Object.fromEntries(entries(PER_PAGE).map((t) => [t.name, t.pages.join(" ")]))).toMatchObject({ get_lodging: "stay", get_lodging_quote: "stay review", reserve_lodging: "payment", list_reservations: "bookings", get_reservation: "confirmation booking", cancel_reservation: "booking" });
   });

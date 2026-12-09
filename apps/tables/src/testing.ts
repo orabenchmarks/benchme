@@ -1,4 +1,4 @@
-import { VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, type Pool } from "@benchme/core";
+import { TOOLSET_HEADER, VERIFIER_SIG_HEADER, WORKSPACE_HEADER, WORKSPACE_SIG_HEADER, createPool, migrate, newWorkspaceId, signVerifierHeader, signWorkspaceHeader, toolsetHeaders, type Pool } from "@benchme/core";
 import { cujV2, scenarios, type Persona, type TablesRows } from "@benchme/scenarios";
 import { BRIDGE_TOKEN_HEADER, MCP_SESSION_HEADER, type LedgerEntry, type Mailer } from "@benchme/site-kit";
 import type { FastifyInstance } from "fastify";
@@ -34,8 +34,15 @@ export interface Site {
   advance(seconds: number): void;
   /** A browser (or REST client) signed in as the persona: the headers to send. */
   browser(persona: Persona): Promise<Headers>;
-  /** An MCP client that signed in with the sign-in tool; with no persona, one nobody is signed in on. */
-  mcp(persona?: Persona): Promise<Headers>;
+  /**
+   * An MCP client that signed in with the sign-in tool; with no persona, one nobody is signed in on. With `toolset`,
+   * a client of a workspace minted with that toolset for this site (one whose set has no sign-in tool takes no persona).
+   */
+  mcp(persona?: Persona, toolset?: string): Promise<Headers>;
+  /** The gateway's headers for a workspace minted with `toolset` for this site: the toolset, signed for the workspace. */
+  minted(toolset: string): Headers;
+  /** The tools a direct MCP client is listed, by name and in order; with `toolset`, of a workspace minted with it for this site. */
+  mcpTools(toolset?: string): Promise<string[]>;
   get(url: string, as?: Headers): Promise<Answer>;
   post(url: string, body: unknown, as?: Headers): Promise<Answer>;
   /** A page of the site, as a browser gets it through the gateway. */
@@ -48,8 +55,11 @@ export interface Site {
   ledgerEnd(): Promise<number>;
   /** A fresh workspace on the same app, seeded the same: every fault ready, no write made. */
   workspace(seed?: number): Promise<Site>;
-  /** A browser with no one signed in: it keeps the cookies the site sets, the pages' session and the bridge's own. */
-  jar(): Jar;
+  /**
+   * A browser with no one signed in: it keeps the cookies the site sets, the pages' session and the bridge's own.
+   * With `toolset`, as the gateway serves a workspace minted with that toolset for this site.
+   */
+  jar(toolset?: string): Jar;
   close(): Promise<void>;
 }
 
@@ -145,8 +155,12 @@ export async function startSite(seed = 4242): Promise<Site | null> {
       const res = await fetch(`${baseUrl}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...gateway(), ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
       const text = await res.text();
       const line = text.split("\n").filter((l) => l.startsWith("data:")).pop();
-      return { res, message: JSON.parse(line ? line.slice(5) : text) as { result: { isError?: boolean; content: { text: string }[] } } };
+      const message = JSON.parse(line ? line.slice(5) : text) as { result?: { isError?: boolean; content: { text: string }[]; tools?: { name: string }[] } };
+      // A tool the served set does not have is the protocol's own error, not an answer.
+      if (!message.result) throw new Error(`the MCP server answered ${text.slice(0, 300)}`);
+      return { res, message: { result: message.result } };
     };
+    const minted = (toolset: string): Headers => toolsetHeaders(SECRET, ws, toolset);
     const site: Site = {
       pool,
       app,
@@ -161,9 +175,12 @@ export async function startSite(seed = 4242): Promise<Site | null> {
         if (!session) throw new Error(`${p.email} could not sign in: ${login.statusCode}`);
         return { cookie: `${SESSION_COOKIE}=${session}` };
       },
-      mcp: async (p) => {
-        const { res } = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, {});
-        const session = { [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
+      minted,
+      mcpTools: async (toolset) => ((await rpc("tools/list", {}, await site.mcp(undefined, toolset))).message.result.tools ?? []).map((t) => t.name),
+      mcp: async (p, toolset) => {
+        const forwarded = toolset ? minted(toolset) : {};
+        const { res } = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "0" } }, forwarded);
+        const session = { ...forwarded, [MCP_SESSION_HEADER]: res.headers.get(MCP_SESSION_HEADER) ?? "" };
         if (p) {
           const signedIn = await site.call("sign_in", { email: p.email, password: p.password }, session);
           if (signedIn.signedIn !== true) throw new Error(`${p.email} could not sign in: ${JSON.stringify(signedIn)}`);
@@ -192,6 +209,8 @@ export async function startSite(seed = 4242): Promise<Site | null> {
           // Not a refusal of the site's: the protocol's own complaint (an argument the tool does not take).
           return { error: "NOT_JSON", message: text, http: 500 };
         }
+        // A call for another toolset is answered by that set's definitions, which their own tests hold (./toolsets*.test.ts).
+        if (TOOLSET_HEADER in as) return { ...body, http: message.result.isError ? 400 : 200 };
         // Every refusal any test meets is one the tool's definition publishes: a code it does not name fails the test that met it.
         if (message.result.isError && typeof body.error === "string" && !PUBLISHED.get(name)?.errors?.includes(body.error)) throw new Error(`${name} refused with ${body.error}, which its definition does not publish`);
         // And every answer of one of the site's own tools is exactly the shape its definition publishes: no field the
@@ -210,7 +229,7 @@ export async function startSite(seed = 4242): Promise<Site | null> {
       ledger: async (after = 0) => ((await site.verifier(`/internal/workspaces/${ws}/ledger?cursor=${after}&limit=1000`)).items as LedgerEntry[]) ?? [],
       ledgerEnd: async () => Number((await pool.query<{ seq: string }>("SELECT COALESCE(max(seq), 0) AS seq FROM tables.ledger WHERE workspace_id = $1", [ws])).rows[0]?.seq ?? 0),
       workspace: (other = wsSeed) => open(other),
-      jar: () => new Jar((method, path, o) => fetch(`${baseUrl}${path}`, { method, redirect: "manual", headers: { ...gateway(), ...o.headers }, ...(o.body !== undefined ? { body: o.body } : {}) }), `/w/${ws}/tables`),
+      jar: (toolset) => new Jar((method, path, o) => fetch(`${baseUrl}${path}`, { method, redirect: "manual", headers: { ...gateway(), ...(toolset ? minted(toolset) : {}), ...o.headers }, ...(o.body !== undefined ? { body: o.body } : {}) }), `/w/${ws}/tables`),
       close: async () => {
         await app.close();
         await pool.end();

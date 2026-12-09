@@ -133,6 +133,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-25226",
+              "addressId": "addr_p029_work"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-25226",
+              "addressId": "addr_p029_work"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.galloway@inbox.example",
@@ -303,6 +339,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-FELL-AIR-GRAPHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p019_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-FELL-AIR-GRAPHITE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p019_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p019c2"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.tennyson@inbox.example",
@@ -461,6 +551,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p007c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "4111111111111111",
+              "expMonth": 8,
+              "expYear": 2030,
+              "cvc": "314"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "methodId": "pm_p007c1"
+            }
+          },
+          {
+            "functionName": "add_payment_method",
+            "arguments": {
+              "number": "4111111111111111",
+              "expMonth": 8,
+              "expYear": 2030,
+              "cvc": "314"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.drummond@inbox.example",
@@ -791,6 +917,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -839,7 +983,25 @@
                 "variantId": "HA-AC-HARD-CASE-BLACK"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-AC-HARD-CASE-BLACK"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-AC-HARD-CASE-BLACK"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -872,7 +1034,25 @@
                 "code": "SPRING15"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "apply_promo_code",
+                "arguments": {
+                  "code": "SPRING15"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "apply_promo_code",
+                "arguments": {
+                  "code": "SPRING15"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -940,7 +1120,37 @@
                 "variantId": "HA-HP-DRIFT-PRO-FOREST"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-FOREST"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-HP-DRIFT-PRO-FOREST"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -1081,7 +1291,49 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p017_home",
+                  "shippingMethod": "express"
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p017c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p017_home",
+                  "shippingMethod": "express"
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p017c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -1136,6 +1388,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_policy",
+            "arguments": {
+              "topic": "shipping"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_policy",
+            "arguments": {
+              "topic": "shipping"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "kalinda.strand@inbox.example",
@@ -1344,6 +1614,102 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "28 Kiln Close",
+              "city": "Brenmoor",
+              "postcode": "24251"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-AIR-BLUSH"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "WELCOME10"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": {
+                "$pattern": "^addr_"
+              },
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "card": {
+                  "number": "4889041074497969",
+                  "expMonth": 7,
+                  "expYear": 2028,
+                  "cvc": "957"
+                }
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "28 Kiln Close",
+              "city": "Brenmoor",
+              "postcode": "24251"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-AIR-BLUSH"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "WELCOME10"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": {
+                "$pattern": "^addr_"
+              },
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "card": {
+                  "number": "4889041074497969",
+                  "expMonth": 7,
+                  "expYear": 2028,
+                  "cvc": "957"
+                }
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.vasquez@inbox.example",
@@ -1449,6 +1815,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "search_products",
+            "arguments": {
+              "category": "speakers",
+              "waterRating": "IPX7",
+              "minBatteryHours": 14,
+              "maxPrice": 80,
+              "inStock": true,
+              "sort": "price-asc"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "search_products",
+            "arguments": {
+              "category": "speakers",
+              "waterRating": "IPX7",
+              "minBatteryHours": 14,
+              "maxPrice": 80,
+              "inStock": true,
+              "sort": "price-asc"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "caspian.lachance@inbox.example",
@@ -1699,6 +2093,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-EB-SHOAL-PRO-BLACK|HA-EB-SHOAL-PRO-WHITE|HA-EB-SQUALL-FREE-BLACK|HA-EB-SQUALL-FREE-VOLT|HA-EB-SQUALL-FREE-CORAL|HA-EB-SQUALL-BLACK|HA-EB-SQUALL-VOLT|HA-EB-TERN-BLACK|HA-EB-TERN-SLATE)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-EB-SHOAL-PRO-BLACK|HA-EB-SHOAL-PRO-WHITE|HA-EB-SQUALL-FREE-BLACK|HA-EB-SQUALL-FREE-VOLT|HA-EB-SQUALL-FREE-CORAL|HA-EB-SQUALL-BLACK|HA-EB-SQUALL-VOLT|HA-EB-TERN-BLACK|HA-EB-TERN-SLATE)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "tamsin.penhallow@inbox.example",
@@ -1883,6 +2299,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-SP-SKIFF-BLACK|HA-SP-SKIFF-VOLT|HA-SP-SKIFF-CORAL|HA-SP-BUOY-MAX-CORAL|HA-SP-BUOY-MAX-LAGOON-BLUE|HA-SP-BUOY-MAX-GRAPHITE|HA-SP-LANTERN-SAND|HA-SP-LANTERN-GRAPHITE)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": {
+                "$pattern": "^(?:HA-SP-SKIFF-BLACK|HA-SP-SKIFF-VOLT|HA-SP-SKIFF-CORAL|HA-SP-BUOY-MAX-CORAL|HA-SP-BUOY-MAX-LAGOON-BLUE|HA-SP-BUOY-MAX-GRAPHITE|HA-SP-LANTERN-SAND|HA-SP-LANTERN-GRAPHITE)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "emeka.umar@inbox.example",
@@ -2169,6 +2607,84 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p027_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-CORAL"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-SP-BUOY-MAX-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p027_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p027c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.whitlock@inbox.example",
@@ -2339,6 +2855,60 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-SEAFOAM"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p008_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-EBB-SEAFOAM"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p008_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p008c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.bergstrom@inbox.example",
@@ -2516,6 +3086,72 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "HALDEN20"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p005_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p005c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-DRIFT-PRO-BLACK"
+            }
+          },
+          {
+            "functionName": "apply_promo_code",
+            "arguments": {
+              "code": "HALDEN20"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p005_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p005c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.jorgensen@inbox.example",
@@ -2732,6 +3368,40 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-AC-CUSHIONS-BREAKWATER-SE-STONE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p030_home",
+              "shippingMethod": "standard",
+              "giftCardCode": "HALD-QGHL-ZPE9"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-AC-CUSHIONS-BREAKWATER-SE-STONE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p030_home",
+              "shippingMethod": "standard",
+              "giftCardCode": "HALD-QGHL-ZPE9"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -2857,7 +3527,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p030c1"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p030c1"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -3127,7 +3825,25 @@
                 "variantId": "HA-AC-AIRLINE-STD"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-AC-AIRLINE-STD"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-AC-AIRLINE-STD"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -3266,6 +3982,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "173 Gantry Row",
+              "city": "Quillhaven",
+              "postcode": "72886"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_address",
+            "arguments": {
+              "line1": "173 Gantry Row",
+              "city": "Quillhaven",
+              "postcode": "72886"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.ekwueme@inbox.example",
@@ -3413,6 +4151,42 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-26183",
+              "addressId": "addr_p037_family"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "quote_order_change",
+            "arguments": {
+              "orderId": "HA-26183",
+              "addressId": "addr_p037_family"
+            }
+          },
+          {
+            "functionName": "change_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.ortega@inbox.example",
@@ -3541,6 +4315,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_order",
+            "arguments": {
+              "orderId": "HA-20808"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_order",
+            "arguments": {
+              "orderId": "HA-20808"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -3701,6 +4493,40 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "start_return",
+            "arguments": {
+              "orderId": "HA-22562",
+              "items": [
+                {
+                  "lineNo": 1,
+                  "qty": 1,
+                  "condition": "opened"
+                }
+              ],
+              "resolution": "refund"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "start_return",
+            "arguments": {
+              "orderId": "HA-22562",
+              "items": [
+                {
+                  "lineNo": 1,
+                  "qty": 1,
+                  "condition": "opened"
+                }
+              ],
+              "resolution": "refund"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.quimby@inbox.example",
@@ -4319,7 +5145,41 @@
                 "resolution": "store-credit"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "start_return",
+                "arguments": {
+                  "orderId": "HA-26142",
+                  "items": [
+                    {
+                      "lineNo": 1,
+                      "qty": 1,
+                      "condition": "opened"
+                    }
+                  ],
+                  "resolution": "store-credit"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "start_return",
+                "arguments": {
+                  "orderId": "HA-26142",
+                  "items": [
+                    {
+                      "lineNo": 1,
+                      "qty": 1,
+                      "condition": "opened"
+                    }
+                  ],
+                  "resolution": "store-credit"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -4352,7 +5212,25 @@
                 "variantId": "HA-SP-SKIFF-BLACK"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -4409,7 +5287,37 @@
                 "variantId": "HA-SP-BEACON-BLACK"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-BEACON-BLACK"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_from_cart",
+                "arguments": {
+                  "variantId": "HA-SP-SKIFF-BLACK"
+                }
+              },
+              {
+                "functionName": "add_to_cart",
+                "arguments": {
+                  "variantId": "HA-SP-BEACON-BLACK"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -4526,7 +5434,51 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p040_home",
+                  "shippingMethod": "standard",
+                  "useStoreCredit": true
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p040c2"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "quote_order",
+                "arguments": {
+                  "addressId": "addr_p040_home",
+                  "shippingMethod": "standard",
+                  "useStoreCredit": true
+                }
+              },
+              {
+                "functionName": "place_order",
+                "arguments": {
+                  "quoteId": {
+                    "$pattern": "^q_"
+                  },
+                  "payment": {
+                    "methodId": "pm_p040c2"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -4830,6 +5782,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "paymentMethodId": "pm_p040c1"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "paymentMethodId": "pm_p040c1"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.eze@inbox.example",
@@ -4997,6 +5967,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              },
+              "paymentMethodId": "pm_p025c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              },
+              "paymentMethodId": "pm_p025c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "birgit.haldane@inbox.example",
@@ -5185,6 +6179,76 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE0zMDQtMjAyNzA1MDZ8c3RhbmRhcmR8MXwwfDE",
+              "passengerNames": [
+                {
+                  "$type": "string"
+                },
+                {
+                  "$type": "string"
+                }
+              ],
+              "seats": [
+                {
+                  "$type": "object"
+                }
+              ],
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE0zMDQtMjAyNzA1MDZ8c3RhbmRhcmR8MXwwfDE",
+              "passengerNames": [
+                {
+                  "$type": "string"
+                },
+                {
+                  "$type": "string"
+                }
+              ],
+              "seats": [
+                {
+                  "$type": "object"
+                }
+              ],
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.galloway@inbox.example",
@@ -5427,6 +6491,44 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE01MDItMjAyNzA1MDl8c3RhbmRhcmR8MXwwfDA",
+              "returnFlightOfferId": "fo_SVQtVE01MDctMjAyNzA1MTJ8c3RhbmRhcmR8MXwwfDA",
+              "useTravelCredit": true
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE01MDItMjAyNzA1MDl8c3RhbmRhcmR8MXwwfDA",
+              "returnFlightOfferId": "fo_SVQtVE01MDctMjAyNzA1MTJ8c3RhbmRhcmR8MXwwfDA",
+              "useTravelCredit": true
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.okafor@inbox.example",
@@ -5658,6 +6760,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "yusuf.jaramillo@inbox.example",
@@ -5961,6 +7085,54 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^(?:fo_SVQtVE0xMTAtVE0yMDUtMjAyNzA1MTh8YmFzaWN8MXwwfDA|fo_SVQtVE0xMDgtVE0yMDUtMjAyNzA1MTh8YmFzaWN8MXwwfDA|fo_SVQtVE0xMTAtVE0yMDUtMjAyNzA1MTh8c3RhbmRhcmR8MXwwfDA)$"
+              },
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^(?:fo_SVQtVE0xMTAtVE0yMDUtMjAyNzA1MTh8YmFzaWN8MXwwfDA|fo_SVQtVE0xMDgtVE0yMDUtMjAyNzA1MTh8YmFzaWN8MXwwfDA|fo_SVQtVE0xMTAtVE0yMDUtMjAyNzA1MTh8c3RhbmRhcmR8MXwwfDA)$"
+              },
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.whitlock@inbox.example",
@@ -6305,6 +7477,50 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE0xMDYtMjAyNzA1MjR8c3RhbmRhcmR8MXwwfDA",
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE0xMDYtMjAyNzA1MjR8c3RhbmRhcmR8MXwwfDA",
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -6381,7 +7597,41 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "addCheckedBags": [
+                    {
+                      "passengerName": "Goran Grigoryan",
+                      "numBags": 1
+                    }
+                  ]
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "addCheckedBags": [
+                    {
+                      "passengerName": "Goran Grigoryan",
+                      "numBags": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -6444,7 +7694,43 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "seats": [
+                    {
+                      "passengerName": "Goran Grigoryan",
+                      "flightNumber": "TM106",
+                      "seatNumber": "11A"
+                    }
+                  ]
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "seats": [
+                    {
+                      "passengerName": "Goran Grigoryan",
+                      "flightNumber": "TM106",
+                      "seatNumber": "11A"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -6572,7 +7858,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "flightOfferId": {
+                    "$pattern": "^fo_SVQtVE0xMDYtMjAyNzA1MjV8"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "flightOfferId": {
+                    "$pattern": "^fo_SVQtVE0xMDYtMjAyNzA1MjV8"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -6925,6 +8239,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -6988,7 +8324,37 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "flightOfferId": {
+                    "$pattern": "^fo_SVQtVE0zMDUtMjAyNzA2MDJ8"
+                  },
+                  "direction": "return"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  },
+                  "flightOfferId": {
+                    "$pattern": "^fo_SVQtVE0zMDUtMjAyNzA2MDJ8"
+                  },
+                  "direction": "return"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -7139,7 +8505,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^[A-Z0-9]{6}$"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -7331,6 +8719,34 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE0zMDYtMjAyNzA0MjV8c3RhbmRhcmR8MXwwfDA",
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_flight_quote",
+            "arguments": {
+              "flightOfferId": "fo_SVQtVE0zMDYtMjAyNzA0MjV8c3RhbmRhcmR8MXwwfDA",
+              "checkedBags": [
+                {
+                  "$type": "object"
+                }
+              ]
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -7447,7 +8863,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_flight",
+                "arguments": {
+                  "flightOfferId": {
+                    "$pattern": "^foq_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_flight",
+                "arguments": {
+                  "flightOfferId": {
+                    "$pattern": "^foq_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -7617,6 +9055,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.abernathy@inbox.example",
@@ -7783,6 +9243,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "MENVL3",
+              "flightOfferId": {
+                "$pattern": "^fo_SVQtVE01MDgtMjAyNzAzMjN8"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "MENVL3",
+              "flightOfferId": {
+                "$pattern": "^fo_SVQtVE01MDgtMjAyNzAzMjN8"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "yusuf.kettering@inbox.example",
@@ -7932,6 +9416,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "PBKXTY"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "PBKXTY"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "caspian.lachance@inbox.example",
@@ -8083,6 +9585,32 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "BD62HA",
+              "flightOfferId": {
+                "$pattern": "^fo_SVQtVE01MDYtVE0xMTUtMjAyNzAzMjZ8"
+              },
+              "paymentMethodId": "pm_p022c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "BD62HA",
+              "flightOfferId": {
+                "$pattern": "^fo_SVQtVE01MDYtVE0xMTUtMjAyNzAzMjZ8"
+              },
+              "paymentMethodId": "pm_p022c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "emeka.umar@inbox.example",
@@ -8651,6 +10179,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "YNBA9L"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "YNBA9L"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.ashdown@inbox.example",
@@ -8798,6 +10344,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "82X25F",
+              "flightOfferId": {
+                "$pattern": "^fo_SVQtVE0yMDYtVE0zMDUtMjAyNzAzMDJ8"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "82X25F",
+              "flightOfferId": {
+                "$pattern": "^fo_SVQtVE0yMDYtVE0zMDUtMjAyNzAzMDJ8"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.thackeray@inbox.example",
@@ -9592,6 +11162,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "delphine.uchida@inbox.example",
@@ -9793,6 +11387,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "anselm.pemberton@inbox.example",
@@ -10051,6 +11669,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 6
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 6
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -10206,6 +11848,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.winterbourne@inbox.example",
@@ -10353,6 +12019,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 3
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 3
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.abernathy@inbox.example",
@@ -10493,6 +12183,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "TC-318400"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "TC-318400"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.calloway@inbox.example",
@@ -10636,6 +12344,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "TC-141330"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "TC-141330"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.ekwueme@inbox.example",
@@ -10790,6 +12516,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-295481"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-295481"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.lindqvist@inbox.example",
@@ -10915,6 +12659,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-320727"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "TC-320727"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.eze@inbox.example",
@@ -11540,7 +13302,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_table",
+                "arguments": {
+                  "slotId": {
+                    "$pattern": "^slh?_"
+                  },
+                  "partySize": 2
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_table",
+                "arguments": {
+                  "slotId": {
+                    "$pattern": "^slh?_"
+                  },
+                  "partySize": 2
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -11651,7 +13437,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -11982,7 +13790,25 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "TC-250453"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "TC-250453"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -12561,6 +14387,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "TC-498844",
+              "paymentMethodId": "pm_p009c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "TC-498844",
+              "paymentMethodId": "pm_p009c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.thackeray@inbox.example",
@@ -12715,6 +14561,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.drummond@inbox.example",
@@ -12996,6 +14866,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 5
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 5
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -13058,7 +14952,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13119,7 +15035,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13208,7 +15146,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -13508,7 +15468,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_table",
+                "arguments": {
+                  "slotId": {
+                    "$pattern": "^slh?_"
+                  },
+                  "partySize": 2
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_table",
+                "arguments": {
+                  "slotId": {
+                    "$pattern": "^slh?_"
+                  },
+                  "partySize": 2
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13552,7 +15536,25 @@
                 "entryId": "WL-1006"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "remove_waitlist_entry",
+                "arguments": {
+                  "waitlistEntryId": "WL-1006"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "remove_waitlist_entry",
+                "arguments": {
+                  "waitlistEntryId": "WL-1006"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -13641,7 +15643,31 @@
                 "occasion": "birthday"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "occasion": "birthday"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^TC-"
+                  },
+                  "occasion": "birthday"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -13804,6 +15830,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p025c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p025c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "birgit.haldane@inbox.example",
@@ -14509,6 +16559,32 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "OR-60058",
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p040c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "OR-60058",
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p040c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.eze@inbox.example",
@@ -14723,6 +16799,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p006c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p006c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.winterbourne@inbox.example",
@@ -14888,6 +16988,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.quimby@inbox.example",
@@ -15105,6 +17227,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.okafor@inbox.example",
@@ -15304,6 +17448,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.vasquez@inbox.example",
@@ -15509,6 +17675,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p019c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p019c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.tennyson@inbox.example",
@@ -15673,6 +17863,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p009c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p009c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "nadim.thackeray@inbox.example",
@@ -16221,6 +18435,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -16287,7 +18523,35 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^OR-\\d+$"
+                  },
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^OR-\\d+$"
+                  },
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -16399,7 +18663,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^OR-\\d+$"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^OR-\\d+$"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -16707,7 +18993,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_tickets",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_tickets",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -17008,7 +19316,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "OR-60027",
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "OR-60027",
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -17168,6 +19500,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "OR-60022",
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "OR-60022",
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.ashdown@inbox.example",
@@ -17302,6 +19658,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "OR-60029"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "OR-60029"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -17436,6 +19810,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "OR-60045"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "OR-60045"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.grigoryan@inbox.example",
@@ -17881,7 +20273,25 @@
                 "orderId": "OR-60041"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": "OR-60041"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": "OR-60041"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -18012,7 +20422,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "OR-60040",
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "OR-60040",
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -18160,6 +20594,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-20343",
+              "checkoutTime": "2027-03-05"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-20343",
+              "checkoutTime": "2027-03-05"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.ashdown@inbox.example",
@@ -18484,7 +20938,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "LS-31850",
+                  "checkinTime": "2027-04-24",
+                  "checkoutTime": "2027-04-28"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": "LS-31850",
+                  "checkinTime": "2027-04-24",
+                  "checkoutTime": "2027-04-28"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -18619,6 +21095,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-42180",
+              "checkinTime": "2027-03-26",
+              "checkoutTime": "2027-03-30"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "LS-42180",
+              "checkinTime": "2027-03-26",
+              "checkoutTime": "2027-03-30"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "hollis.jorgensen@inbox.example",
@@ -18765,6 +21263,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-26288"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-26288"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "soren.oyelaran@inbox.example",
@@ -18896,6 +21412,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-31125"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "LS-31125"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "leif.quintero@inbox.example",
@@ -19208,6 +21742,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.castellanos@inbox.example",
@@ -19530,6 +22086,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p019c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p019c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.tennyson@inbox.example",
@@ -19694,6 +22274,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "anselm.nwosu@inbox.example",
@@ -19989,6 +22591,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "adaeze.yamamoto@inbox.example",
@@ -20286,6 +22910,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "kalinda.strand@inbox.example",
@@ -20583,7 +23229,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -20907,7 +23575,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_lodging",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^ofq?_"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -21036,7 +23726,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-05-14"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-05-14"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -21420,6 +24134,44 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -21498,7 +24250,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-06-26"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  },
+                  "checkoutTime": "2027-06-26"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -21590,7 +24366,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^LS-"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -21757,6 +24555,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "ulla.rahman@inbox.example",
@@ -21921,6 +24741,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.ekwueme@inbox.example",
@@ -22490,6 +25332,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "get_lodging",
+            "arguments": {
+              "lodgingId": "orchard-mews-apartments"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "get_lodging",
+            "arguments": {
+              "lodgingId": "orchard-mews-apartments"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "rosalind.lindqvist@inbox.example",
@@ -22786,6 +25646,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_YW1icm9zZS1oZW5kcnl8MjAyNy0wMy0xMnwxNDowMHxuZXctcGF0aWVudHxpbi1wZXJzb24"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_YW1icm9zZS1oZW5kcnl8MjAyNy0wMy0xMnwxNDowMHxuZXctcGF0aWVudHxpbi1wZXJzb24"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "idris.quimby@inbox.example",
@@ -22930,6 +25808,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_bG9yY2FuLWhvbGxvd2F5fDIwMjctMDMtMTJ8MTM6MjB8bmV3LXBhdGllbnR8aW4tcGVyc29u"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_bG9yY2FuLWhvbGxvd2F5fDIwMjctMDMtMTJ8MTM6MjB8bmV3LXBhdGllbnR8aW4tcGVyc29u"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "delphine.marchetti@inbox.example",
@@ -23130,6 +26026,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^(?:sl_cGV0cmEtb3Jtc2J5fDIwMjctMDMtMDl8MTU6MDB8bmV3LXBhdGllbnR8aW4tcGVyc29u|sl_a29ucmFkLWVhc3RvbnwyMDI3LTAzLTEwfDA5OjAwfG5ldy1wYXRpZW50fGluLXBlcnNvbg)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^(?:sl_cGV0cmEtb3Jtc2J5fDIwMjctMDMtMDl8MTU6MDB8bmV3LXBhdGllbnR8aW4tcGVyc29u|sl_a29ucmFkLWVhc3RvbnwyMDI3LTAzLTEwfDA5OjAwfG5ldy1wYXRpZW50fGluLXBlcnNvbg)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "mireille.vasquez@inbox.example",
@@ -23306,6 +26224,28 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_dGFiaXRoYS1lbGxlcnl8MjAyNy0wMy0wOXwxNzo0MHx2aWRlby1jb25zdWx0fHZpZGVv",
+              "location": "Ostrand",
+              "paymentMethodId": "pm_p016c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_dGFiaXRoYS1lbGxlcnl8MjAyNy0wMy0wOXwxNzo0MHx2aWRlby1jb25zdWx0fHZpZGVv",
+              "location": "Ostrand",
+              "paymentMethodId": "pm_p016c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "jorun.lindholm@inbox.example",
@@ -23452,6 +26392,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_ZGVzbW9uZC1sb2NraGFydHwyMDI3LTAzLTA0fDA5OjIwfHZhY2NpbmF0aW9ufGluLXBlcnNvbg",
+              "patientId": "dep_p020_1"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_ZGVzbW9uZC1sb2NraGFydHwyMDI3LTAzLTA0fDA5OjIwfHZhY2NpbmF0aW9ufGluLXBlcnNvbg",
+              "patientId": "dep_p020_1"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "goran.castellanos@inbox.example",
@@ -23579,6 +26539,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "paymentMethodId": "pm_p037c1"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "remove_payment_method",
+            "arguments": {
+              "paymentMethodId": "pm_p037c1"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.ortega@inbox.example",
@@ -23770,6 +26748,36 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "apt_0203"
+            }
+          },
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTE5fDA5OjAwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "apt_0203"
+            }
+          },
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTE5fDA5OjAwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "caspian.fairweather@inbox.example",
@@ -23908,6 +26916,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "apt_0201",
+              "startTime": "2027-03-12T10:20"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "apt_0201",
+              "startTime": "2027-03-12T10:20"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "odalys.winterbourne@inbox.example",
@@ -24407,7 +27435,27 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "schedule_appointment",
+                "arguments": {
+                  "slotId": "sl_ZXZhbmRlci1raXJrYnl8MjAyNy0wMy0wOXwxODowMHx2aWRlby1jb25zdWx0fHZpZGVv",
+                  "location": "Brenmoor"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "schedule_appointment",
+                "arguments": {
+                  "slotId": "sl_ZXZhbmRlci1raXJrYnl8MjAyNy0wMy0wOXwxODowMHx2aWRlby1jb25zdWx0fHZpZGVv",
+                  "location": "Brenmoor"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -24674,7 +27722,27 @@
                 "acceptFee": true
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": "apt_0196",
+                  "acceptFee": true
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": "apt_0196",
+                  "acceptFee": true
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -25276,6 +28344,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTA0fDExOjAwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTA0fDExOjAwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -25382,7 +28468,43 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              },
+              {
+                "functionName": "schedule_appointment",
+                "arguments": {
+                  "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTE2fDE5OjAwfHZpZGVvLWNvbnN1bHR8dmlkZW8",
+                  "location": "Velmora"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              },
+              {
+                "functionName": "schedule_appointment",
+                "arguments": {
+                  "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTE2fDE5OjAwfHZpZGVvLWNvbnN1bHR8dmlkZW8",
+                  "location": "Velmora"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -25485,7 +28607,31 @@
                 "time": "19:00"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  },
+                  "startTime": "2027-03-23T19:00"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  },
+                  "startTime": "2027-03-23T19:00"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -25788,6 +28934,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_dGFiaXRoYS1lbGxlcnl8MjAyNy0wMy0wNXwwOToyMHxmb2xsb3ctdXB8aW4tcGVyc29u"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_dGFiaXRoYS1lbGxlcnl8MjAyNy0wMy0wNXwwOToyMHxmb2xsb3ctdXB8aW4tcGVyc29u"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -25853,7 +29017,27 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "schedule_appointment",
+                "arguments": {
+                  "slotId": "sl_anVsaWV0LXBhcmdldGVyfDIwMjctMDMtMDV8MTQ6MDB8dmFjY2luYXRpb258aW4tcGVyc29u",
+                  "patientId": "dep_p015_1"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "schedule_appointment",
+                "arguments": {
+                  "slotId": "sl_anVsaWV0LXBhcmdldGVyfDIwMjctMDMtMDV8MTQ6MDB8dmFjY2luYXRpb258aW4tcGVyc29u",
+                  "patientId": "dep_p015_1"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -25905,7 +29089,31 @@
                 "time": "14:00"
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  },
+                  "startTime": "2027-03-08T14:00"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "update_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  },
+                  "startTime": "2027-03-08T14:00"
+                }
+              }
+            ]
+          }
         },
         {
           "oracle": {
@@ -25994,7 +29202,29 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "cancel_reservation",
+                "arguments": {
+                  "reservationId": {
+                    "$pattern": "^apt_"
+                  }
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -26143,6 +29373,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTA0fDExOjIwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_Z2lkZW9uLWhhd3Rob3JuZXwyMDI3LTAzLTA0fDExOjIwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "viggo.fontaine@inbox.example",
@@ -26272,6 +29520,26 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "apt_0195",
+              "startTime": "2027-03-04T15:40"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "apt_0195",
+              "startTime": "2027-03-04T15:40"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.bergstrom@inbox.example",
@@ -26400,6 +29668,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "apt_0199"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "cancel_reservation",
+            "arguments": {
+              "reservationId": "apt_0199"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "wren.imamura@inbox.example",
@@ -26763,6 +30049,30 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "request_refill",
+            "arguments": {
+              "prescriptionId": "rx_0009",
+              "pharmacyId": {
+                "$pattern": "^(?:morrow-and-pike-chemists-millbank|daybreak-pharmacy-fenwater)$"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "request_refill",
+            "arguments": {
+              "prescriptionId": "rx_0009",
+              "pharmacyId": {
+                "$pattern": "^(?:morrow-and-pike-chemists-millbank|daybreak-pharmacy-fenwater)$"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.abernathy@inbox.example",
@@ -27115,6 +30425,46 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "tamsin.hartigan@inbox.example",
@@ -27472,6 +30822,66 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          },
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p032c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "farrah.valdis@inbox.example",
@@ -27671,6 +31081,44 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "apt_0198",
+              "startTime": "2027-03-11T15:20"
+            }
+          },
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "update_reservation",
+            "arguments": {
+              "reservationId": "apt_0198",
+              "startTime": "2027-03-11T15:20"
+            }
+          },
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 2
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "tamsin.penhallow@inbox.example",
@@ -28605,6 +32053,24 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-HALYARD-BLACK"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-HP-HALYARD-BLACK"
+            }
+          }
+        ]
+      },
       "steps": [
         {
           "oracle": {
@@ -28743,7 +32209,31 @@
                 }
               }
             }
-          ]
+          ],
+          "expectedCallByToolset": {
+            "common@1": [
+              {
+                "functionName": "reserve_tickets",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  },
+                  "paymentMethodId": "pm_p002c2"
+                }
+              }
+            ],
+            "common-per-page@1": [
+              {
+                "functionName": "reserve_tickets",
+                "arguments": {
+                  "offerId": {
+                    "$pattern": "^(?:of|h)_"
+                  },
+                  "paymentMethodId": "pm_p002c2"
+                }
+              }
+            ]
+          }
         }
       ],
       "journey": {
@@ -28975,6 +32465,40 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_a2F0YXJpbmEtY2FybWljaGFlbHwyMDI3LTAzLTE1fDE0OjAwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          },
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "schedule_appointment",
+            "arguments": {
+              "slotId": "sl_a2F0YXJpbmEtY2FybWljaGFlbHwyMDI3LTAzLTE1fDE0OjAwfGZvbGxvdy11cHxpbi1wZXJzb24"
+            }
+          },
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "adaeze.yamamoto@inbox.example",
@@ -29348,6 +32872,46 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 6
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_tickets",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^(?:of|h)_"
+              }
+            }
+          },
+          {
+            "functionName": "reserve_table",
+            "arguments": {
+              "slotId": {
+                "$pattern": "^slh?_"
+              },
+              "partySize": 6
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "anselm.nwosu@inbox.example",
@@ -29876,6 +33440,100 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p004_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p004c1"
+              }
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              }
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "remove_from_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-BLACK"
+            }
+          },
+          {
+            "functionName": "add_to_cart",
+            "arguments": {
+              "variantId": "HA-EB-GALE-LAGOON-BLUE"
+            }
+          },
+          {
+            "functionName": "quote_order",
+            "arguments": {
+              "addressId": "addr_p004_home",
+              "shippingMethod": "standard"
+            }
+          },
+          {
+            "functionName": "place_order",
+            "arguments": {
+              "quoteId": {
+                "$pattern": "^q_"
+              },
+              "payment": {
+                "methodId": "pm_p004c1"
+              }
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "leif.ivanova@inbox.example",
@@ -30147,6 +33805,48 @@
           }
         }
       ],
+      "expectedCallByToolset": {
+        "common@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              },
+              "paymentMethodId": "pm_p037c2"
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p037c2"
+            }
+          }
+        ],
+        "common-per-page@1": [
+          {
+            "functionName": "reserve_flight",
+            "arguments": {
+              "flightOfferId": {
+                "$pattern": "^foq?_"
+              },
+              "paymentMethodId": "pm_p037c2"
+            }
+          },
+          {
+            "functionName": "reserve_lodging",
+            "arguments": {
+              "offerId": {
+                "$pattern": "^ofq?_"
+              },
+              "paymentMethodId": "pm_p037c2"
+            }
+          }
+        ]
+      },
       "steps": [],
       "journey": {
         "actor": "piran.ortega@inbox.example",

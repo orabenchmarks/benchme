@@ -220,3 +220,36 @@ test("a site that publishes more than its own tools gets a catalog for each tool
   assert.equal(run(f, "stays,air", "--check").status, 1);
   assert.match(run(f, "stays,air").err, /notes: not the catalog of any site, and not this tool's to remove/);
 });
+
+/** A site that publishes its own tools and `plain@1`, which it words `summary` and calls `title`. */
+const plainOn = (site, { summary = "The same tools under another name.", title = "Other words" } = {}) => `import { ToolRegistry, Toolsets, listingOnly, registerKitTools } from ${JSON.stringify(KIT)};
+import { z } from ${JSON.stringify(ZOD)};
+const READS = { readOnly: true, destructive: false, idempotent: true };
+const own = () => { const tools = new ToolRegistry({ vertical: "travel" }); ${SEARCH} return registerKitTools(tools, listingOnly()); };
+export const toolCatalog = own;
+export const toolsets = () => Toolsets.native(${JSON.stringify(site)}, own()).add({ id: "plain@1", title: ${JSON.stringify(title)}, summary: ${JSON.stringify(summary)}, profile: "cuj-v2", serving: "described", tools: own() });
+`;
+
+test("a toolset several sites publish is one entry of the index: its summary once when they word it alike, each site's when they do not, and refused when a site says otherwise of the set itself", () => {
+  const indexOf = (f) => JSON.parse(readFileSync(join(f.root, "toolsets", "index.json"), "utf8")).toolsets;
+  const alike = fixture({ stays: plainOn("stays"), air: plainOn("air") });
+  assert.equal(run(alike, "stays,air").status, 0);
+  const one = indexOf(alike).find((t) => t.id === "plain@1");
+  assert.deepEqual([one.summary, "summaries" in one, one.sites], ["The same tools under another name.", false, ["stays", "air"]]);
+  // Every site words its own tools (native@1) alike: one summary.
+  assert.equal(typeof indexOf(alike).find((t) => t.id === "native@1").summary, "string");
+
+  // Each site words the set of its own tools: no one site's words stand for the set, each site's are kept, by site.
+  const worded = fixture({ stays: plainOn("stays", { summary: "Stays in other words." }), air: plainOn("air", { summary: "Flights in other words." }) });
+  assert.equal(run(worded, "stays,air").status, 0);
+  const each = indexOf(worded).find((t) => t.id === "plain@1");
+  assert.deepEqual([Object.keys(each), each.summaries], [["id", "title", "summaries", "profile", "serving", "sites", "defaultOf"], { stays: "Stays in other words.", air: "Flights in other words." }]);
+  assert.equal(run(worded, "stays,air", "--check").status, 0);
+
+  // One id is one set of definitions: a site that names it otherwise writes nothing, and says why.
+  const otherwise = fixture({ stays: plainOn("stays"), air: plainOn("air", { title: "Different words" }) });
+  const refused = run(otherwise, "stays,air");
+  assert.equal(refused.status, 1);
+  assert.match(refused.err, /air: its plain@1 gives its title otherwise than stays's does/);
+  assert.equal(existsSync(join(otherwise.root, "toolsets")), false);
+});

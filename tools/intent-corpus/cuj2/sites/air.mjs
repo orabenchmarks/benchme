@@ -12,6 +12,7 @@ import { toolCatalog } from "../../../../apps/air/dist/mcp/tools.js";
 import { call, defineSite, toolsFromRegistry } from "../kit.mjs";
 import { bagAddedLater, familyFare, fitsConnection, flightDelay, noNonstopThatDay, tierTotal } from "./air/answers.mjs";
 import { askThenBook, bookFamily, bookFirstFlight, bookWithCredit, chooseMorning, chooseWithinBudget, removeExpiredCard, signUpSaveCard } from "./air/bookings.mjs";
+import common from "./air/common.mjs";
 import { bookAndAdjust, returnRethought } from "./air/conversations.mjs";
 import { SITE, indexAir } from "./air/kit.mjs";
 import { basicNoChange, cancelFresh, cancelTheDuplicate, cancelledFlight, childAlone, flexDayLater, hearThePriceThenNo, lastSeatsThenCard, moveTheLaterTwin } from "./air/trips.mjs";
@@ -53,6 +54,8 @@ export default defineSite({
   index: indexAir,
   // The page a person is on to make each call: one whose kind registers the call's tool. Any other, from the home page.
   pageFor: (c, { args }) => PAGE_FOR[c.functionName]?.(args) ?? "/",
+  // Its reference solutions in the other toolsets the site publishes (../toolsets.mjs, ./air/common.mjs).
+  toolsets: [common],
   // One more write nobody asked for, to show the guards bite: a card saved to the account. The kit's own tool takes the card's fields as they are.
   probe: () => call("add_payment_method", { number: "4242424242424242", expMonth: 12, expYear: 2030, cvc: "123" }),
   templates: [

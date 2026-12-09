@@ -1,6 +1,8 @@
-import { CHARGE_ERRORS, DomainError, QUOTE_ERRORS, SIGN_IN_REQUIRED_CODE, ToolRegistry, chargeWith, listShape, listingOnly, pageShape, paginate, registerKitTools, signedIn, writerOf, type CallerScope, type ToolHints } from "@benchme/site-kit";
+import { CUJ2_TODAY } from "@benchme/scenarios";
+import { CHARGE_ERRORS, DomainError, QUOTE_ERRORS, SIGN_IN_REQUIRED_CODE, ToolRegistry, Toolsets, chargeWith, listShape, listingOnly, pageShape, paginate, registerKitTools, signedIn, writerOf, type CallerScope, type ToolHints } from "@benchme/site-kit";
 import { bookShape, changeQuoteShape, changeShape, departureShape, itineraryShape, listTripsShape, policyShape, searchShape, tripRequestShape, tripShape } from "../api/inputs.js";
 import type { AirCatalog, AirTrips } from "../domain/ports.js";
+import { airCommonToolsets } from "../toolsets/common/index.js";
 import { changeQuoteOutput, creditsOutput, flightStatusOutput, itineraryOutput, membershipOutput, policyOutput, policySummary, quoteOutput, searchOutput, seatMapOutput, tripOutput } from "./outputs.js";
 
 /** What a tool runs on: the workspace, the site's rules with the ledger kept, and who is calling. */
@@ -221,3 +223,14 @@ export const AIR_TOOLS = airTools().list().map((t) => t.name);
 
 /** The site's whole registry as it is served, built with nothing behind it: what tools/tool-catalog.mjs writes the catalog from. */
 export const toolCatalog = (): ToolRegistry<ToolContext> => registerKitTools(airTools(), listingOnly());
+
+/**
+ * Every toolset the site publishes from its code, built with nothing behind it: what tools/tool-catalog.mjs writes
+ * the catalog files from. The same two calls the composition root makes, so what is listed is what is served.
+ */
+export function toolsets(): Toolsets<ToolContext> {
+  const kit = listingOnly();
+  const published = Toolsets.native("air", toolCatalog());
+  for (const set of airCommonToolsets({ kit: { callers: kit.callers, account: kit.account, payments: kit.payments }, today: CUJ2_TODAY })) published.add(set);
+  return published;
+}

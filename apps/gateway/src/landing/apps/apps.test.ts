@@ -327,7 +327,7 @@ describe("a site's toolsets", () => {
   const shown = (site: string, id: string) => withToolset(appOf(site), CATALOGS, id)!;
 
   it("are its own first, then every other there is a catalog of, by name and version; a site with no other has the one", () => {
-    expect(withSets).toEqual(["stays"]);
+    expect(withSets).toEqual(["air", "care", "stays", "tables", "tickets"]);
     for (const site of CATALOGUED) {
       const others = SETS.filter((set) => set.site === site);
       expect([site, CATALOGS.toolsetsOf(site).map((t) => [t.id, t.isDefault])]).toEqual([site, [["native@1", true], ...others.map((set) => [set.toolset, false])]]);
@@ -451,7 +451,7 @@ describe("a site's toolsets", () => {
   });
 
   it("names no toolset an app does not have: none in its place, and the ones it has", () => {
-    expect([withToolset(appOf("stays"), CATALOGS, "no-such@1"), withToolset(appOf("air"), CATALOGS, SETS[0]!.toolset), withToolset(appOf("mail"), CATALOGS, "native@1")]).toEqual([null, null, null]);
+    expect([withToolset(appOf("stays"), CATALOGS, "no-such@1"), withToolset(appOf("market"), CATALOGS, SETS[0]!.toolset), withToolset(appOf("mail"), CATALOGS, "native@1")]).toEqual([null, null, null]);
     expect(withToolset(appOf("stays"), CATALOGS, "native@1")).toBe(appOf("stays"));
     const page = unknownToolsetPage(appOf("stays"), "no-such@1", NAV);
     expect(textOf(page)).toContain("Larchmere Stays has no toolset no-such@1 here.");
@@ -498,7 +498,7 @@ describe("the routes", () => {
     // Its own toolset by name is its own page; one it does not have is not served another in its place.
     expect((await app.inject("/scenarios/cuj-v2/apps/stays?toolset=native%401")).body).toBe(appPage(appOf("stays"), { nav: NAV, mint: MINT }));
     expect((await app.inject("/scenarios/cuj-v2/apps/stays?toolset=")).body).toBe(appPage(appOf("stays"), { nav: NAV, mint: MINT }));
-    for (const url of ["/scenarios/cuj-v2/apps/stays?toolset=no-such%401", `/scenarios/cuj-v2/apps/air?toolset=${encodeURIComponent(SETS[0]!.toolset)}`, "/scenarios/cuj-v2/apps/mail?toolset=native%401"]) {
+    for (const url of ["/scenarios/cuj-v2/apps/stays?toolset=no-such%401", `/scenarios/cuj-v2/apps/market?toolset=${encodeURIComponent(SETS[0]!.toolset)}`, "/scenarios/cuj-v2/apps/mail?toolset=native%401"]) {
       const res = await app.inject(url);
       expect([url, res.statusCode, res.body.includes("<h1>No such toolset</h1>")]).toEqual([url, 404, true]);
     }

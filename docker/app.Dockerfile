@@ -70,8 +70,8 @@ COPY compose/specs/tools/market.json compose/specs/tools/air.json compose/specs/
 # And the catalogs of every other toolset a site publishes (docs/toolsets.md), which an app's page switches between:
 # each by name, in toolsets/<name>@<version>/ beside tools/, one line a toolset. The same gateway test holds these
 # lines to the files the repository has, so a toolset added without its line fails there.
-COPY compose/specs/toolsets/common@1/stays.json ./apps/gateway/tasks/toolsets/common@1/
-COPY compose/specs/toolsets/common-per-page@1/stays.json ./apps/gateway/tasks/toolsets/common-per-page@1/
+COPY compose/specs/toolsets/common@1/air.json compose/specs/toolsets/common@1/stays.json compose/specs/toolsets/common@1/tables.json compose/specs/toolsets/common@1/tickets.json compose/specs/toolsets/common@1/care.json ./apps/gateway/tasks/toolsets/common@1/
+COPY compose/specs/toolsets/common-per-page@1/air.json compose/specs/toolsets/common-per-page@1/stays.json compose/specs/toolsets/common-per-page@1/tables.json compose/specs/toolsets/common-per-page@1/tickets.json compose/specs/toolsets/common-per-page@1/care.json ./apps/gateway/tasks/toolsets/common-per-page@1/
 
 FROM ${NODE_IMAGE} AS runtime
 ARG APP

@@ -162,13 +162,20 @@ same whatever the toolset, so the same journeys can be run on two sets of
 definitions and compared.
 
 - `common@1` is the [WebMCP common-tools catalog](https://github.com/GoogleChromeLabs/webmcp-common-tools)'s
-  definitions, on Larchmere Stays so far: the catalog's names
-  (`search_lodging`, `reserve_lodging`), a search that answers with bookable
-  offers, one consequential call to reserve, payment by a saved method, and no
-  tool that takes a password or a card.
+  definitions, on every cuj-v2 site whose business the catalog has a domain
+  for: Larchmere Stays, Tallowmere Air, Thistlecombe Tables, Orrowen and
+  Calvenor Health (Halden Audio follows when the catalog publishes commerce).
+  Each site's tools by the catalog's names (`search_lodging`,
+  `reserve_lodging` on Stays), a search that answers with bookable offers or
+  slots, one consequential call to book, reserve or buy, payment by a saved
+  method, and no tool that takes a password or a card.
 - `common-per-page@1` is the same twelve definitions, each registered only by
   the pages a person does that thing on, as the site's own tools are placed:
   the two differ in placement and nothing else.
+- A workspace may be served a toolset on some sites and each site's own on
+  the rest (`"toolset": {"stays": "common@1", "air": "common@1"}`, or
+  `BENCHME_TOOLSET=stays=common@1,air=common@1` for a deployment): one
+  toolset named for every site is refused while a site does not publish it.
 - A toolset that only rewords another is a JSON file in `compose/toolsets/`,
   and needs no build.
 - A workspace keeps the toolset it was minted with, and a toolset some site
@@ -1742,6 +1749,27 @@ docker compose down -v               # stop and drop the database volume
   keeps working.
 
 ## Release
+
+_Chart 0.19.0: the WebMCP common-tools catalog's definitions on four more
+sites, and every journey's expected calls in each toolset. Tallowmere Air,
+Thistlecombe Tables, Orrowen and Calvenor Health now publish `common@1` and
+`common-per-page@1` beside their own tools, as Larchmere Stays has since
+0.18.0: the reservation tools and those of each site's own domain (flights,
+restaurants, events, health) by their catalog names, on every page or placed
+page by page, and their app pages switch between the three. Halden Audio keeps
+its own tools until the catalog publishes commerce, so a deployment names a
+toolset per site (`BENCHME_TOOLSET=air=common@1,care=common@1,…`); one toolset
+named for every site is refused while a site does not publish it. Every
+journey's key now says the calls a workspace minted with each toolset expects
+(`key.expectedCallByToolset`, and each later step's), translated call by call
+from the journey's reference solution: a site that does not publish the
+toolset expects its own calls there, and a step with a call the toolset cannot
+make (a card typed into a tool, an account made by one) expects none. The
+integrity proof walks each translated solution in a workspace minted with the
+toolset on the journey's sites that publish it, and names the journeys it
+passes over. No new image, variable or migration; no journey id, prompt,
+verifier check or site's own expected call changed, and a workspace minted
+without a toolset is the workspace it always was._
 
 _Chart 0.18.0: toolsets. A site's tool definitions have a name and a version,
 and a workspace is minted with the one its sites serve (`"toolset"` on
